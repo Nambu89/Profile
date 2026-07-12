@@ -44,6 +44,15 @@ Fernando Prada is an AI Architect and Tech Lead based in Zaragoza, Spain, curren
 - Conversational AI and chatbot design
 - Tech leadership and solution architecture
 
+## Articles
+
+Technical articles in Spanish published on [MSTechGeeks](https://mstechgeeks.com/author/nambu89/):
+
+- [Project Glasswing: Anthropic acaba de soltar una IA que encuentra bugs mejor que los humanos (y no piensa hacerla pública)](https://mstechgeeks.com/project-glasswing-claude-mythos-ciberseguridad-ia/) (2026-04-08): Ha pasado algo que no debería pasar desapercibido. Anthropic ha reunido a Amazon, Apple, Google, Microsoft, NVIDIA, CrowdStrike, Palo Alto Networks, Cisco, Broadcom, JPMorganChase y la Linux Foundation en una iniciativa conjunta de ciberseguridad. El nombre: Project Glasswing. El motivo:...
+- [De los sistemas multiagente al protocolo Agent2Agent (A2A)](https://mstechgeeks.com/sistemas-multiagente-protocolo-agent2agent/) (2025-12-01): Cómo A2A redefine la interoperabilidad entre agentes y acelera la próxima generación de ecosistemas de IA. En los últimos meses hemos visto una explosión de frameworks de agentes: desde AutoGen o LangChain hasta el nuevo y recién estrenado Microsoft Agent...
+- [TOON vs JSON: cómo reducir costes y ahorrar tokens en tus LLMs](https://mstechgeeks.com/toon-vs-json-ahorrar-tokens-llms/) (2025-11-19): Una notación ligera que puede reducir tus costes en IA hasta un 60 %… sin tocar una sola línea de tu modelo. Introducción Cada vez que trabajamos con modelos de lenguaje, pagamos por tokens.Y no, no hablamos de fichas de...
+- [Arquitectura de agentes con Microsoft Agent Framework](https://mstechgeeks.com/arquitectura-de-agentes-con-microsoft-agent-framework/) (2025-11-11): Cómo diseñar un ecosistema multiagente en Azure que razona, colabora y ejecuta tareas de forma autónoma. Hace tiempo que no escribo en un blog y ya me estaba picando el gusanillo de la escritura.Y qué mejor manera de volver que...
+
 ## Certifications
 
 - Azure AI Engineer Associate (Microsoft, Dec 2025)
@@ -57,3 +66,5 @@ Fernando Prada is an AI Architect and Tech Lead based in Zaragoza, Spain, curren
 - Email: fernandopradagorge@gmail.com
 - Location: Zaragoza, Spain
 - Booking: https://cal.com/fernando-prada-s6nq1v/30min
+
+# Last updated: 2026-07-12
