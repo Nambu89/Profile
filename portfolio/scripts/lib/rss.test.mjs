@@ -59,3 +59,24 @@ test('toArticle maps raw item to Article shape', () => {
     excerpt: 'Comparativa práctica entre TOON y JSON para reducir costes.',
   });
 });
+
+test('toArticle strips the WordPress footer sentence from the excerpt', () => {
+  const article = toArticle({
+    title: 'Mi Título',
+    link: 'https://mstechgeeks.com/mi-titulo/',
+    creator: 'nambu89',
+    pubDate: 'Wed, 08 Apr 2026 08:00:00 +0000',
+    categories: ['AI'],
+    description:
+      '<p>Contenido real de prueba. [&#8230;]</p>\n<p>La entrada <a href="x">Mi Título</a> se publicó primero en <a href="y">MSTech Geeks</a>.</p>',
+  });
+  assert.equal(article.excerpt, 'Contenido real de prueba.');
+  assert.ok(!article.excerpt.includes('se publicó primero en'));
+  assert.ok(!article.excerpt.includes('Mi Título'));
+});
+
+test('stripHtml removes markup revealed by entity decoding (no <script> survives)', () => {
+  const result = stripHtml('&lt;script&gt;alert(1)&lt;/script&gt; hola');
+  assert.ok(!result.includes('<script'), `expected no <script in: ${result}`);
+  assert.equal(result, 'alert(1) hola');
+});

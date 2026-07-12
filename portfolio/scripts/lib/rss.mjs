@@ -55,9 +55,15 @@ export function parseRss(xml) {
   return items;
 }
 
-/** Strip HTML tags, decode entities and collapse whitespace. */
+/**
+ * Strip HTML tags, decode entities and collapse whitespace.
+ * Tags are stripped again AFTER decoding so entity-encoded markup
+ * (e.g. `&lt;script&gt;`) cannot survive into the output — excerpts end up
+ * inside JSON-LD <script> blocks, where a literal `</script>` would break out.
+ */
 export function stripHtml(html) {
   return decodeEntities(html.replace(/<[^>]*>/g, ' '))
+    .replace(/<[^>]*>/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -68,8 +74,11 @@ export function toArticle(item) {
   const date = Number.isNaN(parsed.getTime()) ? '' : parsed.toISOString().slice(0, 10);
   const slug = item.link.replace(/\/+$/, '').split('/').pop() || item.link;
   const excerpt = stripHtml(item.description)
+    // WordPress footer boilerplate ("La entrada <título> se publicó primero en <blog>.")
+    .replace(/\s*La entrada .+ se publicó primero en .+$/u, '')
     .replace(/\s*\[…\]\s*$/, '…') // WordPress "[…]" truncation marker
-    .replace(/\.…$/, '.'); // avoid ".…" when the excerpt already ends a sentence
+    .replace(/\.…$/, '.') // avoid ".…" when the excerpt already ends a sentence
+    .trim();
   return {
     id: slug,
     title: stripHtml(item.title),
