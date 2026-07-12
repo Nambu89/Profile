@@ -14,7 +14,6 @@
     <!-- SEO Meta Tags -->
     <title>Fernando Prada — AI Architect & Tech Lead | Spain</title>
     <meta name="description" content="Fernando Prada is an AI Architect and Tech Lead at Devoteam, Spain. Specializing in multi-agent systems, RAG architectures, Azure OpenAI, LangChain, and FastAPI. Creator of Impuestify and OpoGuardia." />
-    <meta name="keywords" content="Fernando Prada, AI Architect, Tech Lead, Devoteam, Spain, multi-agent systems, RAG, Azure OpenAI, LangChain, FastAPI, React, Impuestify, OpoGuardia" />
     <meta name="author" content="Fernando Prada" />
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
 
@@ -22,8 +21,11 @@
     <meta property="og:type" content="profile" />
     <meta property="og:title" content="Fernando Prada — AI Architect & Tech Lead" />
     <meta property="og:description" content="AI Architect at Devoteam, Spain. Building multi-agent systems, RAG pipelines, and production AI solutions." />
-    <meta property="og:url" content="https://fernandoprada.com" />
+    <meta property="og:url" content="https://fernandoprada.com/" />
     <meta property="og:image" content="https://fernandoprada.com/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Fernando Prada — AI Architect & Tech Lead" />
     <meta property="og:locale" content="es_ES" />
     <meta property="og:locale:alternate" content="en_US" />
     <meta property="og:site_name" content="Fernando Prada Portfolio" />
@@ -39,18 +41,19 @@
     <!-- Theme Color -->
     <meta name="theme-color" content="#0a0a0b" />
 
-    <!-- Canonical + hreflang -->
-    <link rel="canonical" href="https://fernandoprada.com" />
-    <link rel="alternate" hreflang="es" href="https://fernandoprada.com" />
-    <link rel="alternate" hreflang="en" href="https://fernandoprada.com?lang=en" />
-    <link rel="alternate" hreflang="x-default" href="https://fernandoprada.com" />
+    <!-- Canonical -->
+    <link rel="canonical" href="https://fernandoprada.com/" />
+
+    <!-- Identity verification (rel=me) -->
+    <link rel="me" href="https://www.linkedin.com/in/fernandopradagorge/" />
+    <link rel="me" href="https://github.com/Nambu89" />
+    <link rel="me" href="https://mstechgeeks.com/author/nambu89/" />
+
+    <!-- PWA manifest -->
+    <link rel="manifest" href="/manifest.json" />
 
     <!-- LLM discovery -->
     <link rel="alternate" type="text/markdown" href="/llms.txt" title="LLM-friendly site summary" />
-
-    <!-- Fonts Preconnect -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
     <!-- JSON-LD Structured Data -->
     <script type="application/ld+json">
@@ -61,17 +64,17 @@
           "@type": "ProfilePage",
           "dateCreated": "2025-01-01",
           "dateModified": "2026-03-09",
-          "mainEntity": { "@id": "#fernando-prada" }
+          "mainEntity": { "@id": "https://fernandoprada.com/#fernando-prada" }
         },
         {
           "@type": "Person",
-          "@id": "#fernando-prada",
+          "@id": "https://fernandoprada.com/#fernando-prada",
           "name": "Fernando Prada",
           "givenName": "Fernando",
           "familyName": "Prada",
           "jobTitle": "AI Architect & Tech Lead",
           "description": "AI Architect and Tech Lead specializing in multi-agent systems, RAG architectures, and production AI solutions. Based in Spain, working at Devoteam.",
-          "url": "https://fernandoprada.com",
+          "url": "https://fernandoprada.com/",
           "image": "https://fernandoprada.com/og-image.jpg",
           "email": "fernandopradagorge@gmail.com",
           "worksFor": {
@@ -104,6 +107,7 @@
           "sameAs": [
             "https://www.linkedin.com/in/fernandopradagorge/",
             "https://github.com/Nambu89",
+            "https://mstechgeeks.com/author/nambu89/",
             "https://cal.com/fernando-prada-s6nq1v/30min"
           ],
           "hasCredential": [
@@ -112,6 +116,30 @@
               "name": "Azure AI Engineer Associate",
               "credentialCategory": "certification",
               "recognizedBy": { "@type": "Organization", "name": "Microsoft" }
+            },
+            {
+              "@type": "EducationalOccupationalCredential",
+              "name": "Generative AI with Azure OpenAI & Semantic Kernel",
+              "credentialCategory": "certification",
+              "recognizedBy": { "@type": "Organization", "name": "Microsoft" }
+            },
+            {
+              "@type": "EducationalOccupationalCredential",
+              "name": "NLP with Azure AI Language",
+              "credentialCategory": "certification",
+              "recognizedBy": { "@type": "Organization", "name": "Microsoft" }
+            },
+            {
+              "@type": "EducationalOccupationalCredential",
+              "name": "Azure AI Fundamentals",
+              "credentialCategory": "certification",
+              "recognizedBy": { "@type": "Organization", "name": "Microsoft" }
+            },
+            {
+              "@type": "EducationalOccupationalCredential",
+              "name": "AI Engineer Level 3",
+              "credentialCategory": "certification",
+              "recognizedBy": { "@type": "Organization", "name": "Devoteam" }
             }
           ],
           "makesOffer": {
@@ -126,10 +154,10 @@
         {
           "@type": "WebSite",
           "name": "Fernando Prada — AI Architect",
-          "url": "https://fernandoprada.com",
+          "url": "https://fernandoprada.com/",
           "description": "Portfolio of Fernando Prada, AI Architect & Tech Lead at Devoteam, Spain",
           "inLanguage": ["es", "en"],
-          "author": { "@id": "#fernando-prada" }
+          "author": { "@id": "https://fernandoprada.com/#fernando-prada" }
         },
         {
           "@type": "SoftwareApplication",
@@ -137,7 +165,7 @@
           "description": "AI-powered tax assistant using RAG and multi-agent systems for Spanish tax obligations. EU AI Act and GDPR compliant.",
           "applicationCategory": "FinanceApplication",
           "url": "https://impuestify.com",
-          "author": { "@id": "#fernando-prada" },
+          "author": { "@id": "https://fernandoprada.com/#fernando-prada" },
           "operatingSystem": "Web"
         },
         {
@@ -146,12 +174,16 @@
           "description": "Intelligent exam preparation platform for Spanish civil service exams with AI-generated adaptive practice tests.",
           "applicationCategory": "EducationalApplication",
           "url": "https://opoguardia.com",
-          "author": { "@id": "#fernando-prada" },
+          "author": { "@id": "https://fernandoprada.com/#fernando-prada" },
           "operatingSystem": "Web"
         }
       ]
     }
     </script>
+
+    <!-- Articles ItemList JSON-LD — stamped at build time by scripts/stamp-seo.mjs -->
+    <!-- ARTICLES-JSONLD:START -->
+    <!-- ARTICLES-JSONLD:END -->
   </head>
   <body>
     <div id="root"></div>
