@@ -43,6 +43,42 @@ Tracks en orden: **B (arquitectura/limpieza) → C (artículos) → D (SEO) → 
 Dependencias duras: C5–C6 requieren B4 (registry); D10–D11 requieren C (fetch-articles + articles.json); F8 requiere B4 + C; G4 requiere todo lo anterior; G5 requiere D + F + confirmación del usuario.
 
 > **Nota de drift:** los hunks citan el estado del código al momento de planificar. Si un track anterior movió líneas, anclar por las strings exactas citadas, no por número de línea; si un hunk no aplica limpio, adaptar mínimamente preservando la intención y verificar con `npm run build`.
+>
+> **Regla de merge por intención (crítica — del plan-check):** los tracks E y F fueron redactados contra el estado ORIGINAL del repo; algunas notas de coordinación tienen el orden invertido. El orden mandatado B→C→D→E→F→G SIEMPRE gana sobre esas notas. Al aplicar bloques NEW de E5/E10/F2/F3/F5 en archivos compartidos (`App.tsx`, `Hero.tsx`, `hooks/index.ts`), NUNCA reproducir el bloque NEW literal — reconciliar imports/exports contra el estado actual del archivo. En concreto:
+> - `App.tsx` (F3): mantener imports de `ErrorBoundary` (B5) y `sections` registry (B4) y `useTranslation` (B8); NO reintroducir `MouseGlow` (borrado en E10). Import de layout queda `{ Navbar }`.
+> - `hooks/index.ts`: estado final tras E10 = familia `useScrollAnimation` + `useLocalized` (B6); tras F2 se añade `useDeferredMount`. NUNCA re-añadir `useMousePosition` (E10 lo borra).
+> - `Hero.tsx` orb (F2 sobre B5): JSX final combinado:
+>   ```tsx
+>   <div className="hero__visual" ref={visualRef}>
+>       <div className="hero__orb" />
+>       {orbReady && (
+>           <ErrorBoundary fallback={null}>
+>               <Suspense fallback={null}>
+>                   <FloatingOrb />
+>               </Suspense>
+>           </ErrorBoundary>
+>       )}
+>   </div>
+>   ```
+>   (se preserva el ErrorBoundary de B5 con fallback null — el placeholder ya es hermano permanente).
+> - `Hero.tsx` `<section>` (F5 sobre E2): E2 ya puso `ref={heroRef}` en el `<section>`. F5 NO añade `sectionRef` — reutiliza `heroRef` para el IntersectionObserver.
+> - `package.json` (D10 sobre C4): C4 ya añadió `"prebuild": "node scripts/fetch-articles.mjs"`. D10 Step 2 = asegurar estado final igual al bloque NEW (prebuild con `&&  stamp-seo` + postbuild), no reemplazar el bloque OLD citado.
+> - `qa-visual-test.mjs` (G3 Step 2 sobre C7): edit idéntico — si C7 ya añadió `'articles'` a SECTIONS, saltar el step.
+> - `types/index.ts` (C1 sobre B7): anclar el append a "final del archivo, tras la interface Certification" (B7 habrá cambiado campos internos). Mensaje de commit de C1: `feat: Add Article type`.
+> - `Articles.tsx` (C6): importar y usar `sectionNumber(id)` de `../../data/sections` en vez de re-derivar con findIndex/padStart.
+> - `FerBotLauncher.tsx` (F3): importar gsap desde `../../lib/gsap` (convención E1), no de `'gsap'`.
+>
+> **Ajustes adicionales del plan-check (aplicar como parte de los tasks citados):**
+> - **B9 (ampliación de alcance):** además del fix de deps, envolver los efectos de `useScrollAnimation` y `useStaggerAnimation` en `gsap.matchMedia('(prefers-reduced-motion: no-preference)')` con estados finales directos en el contexto reduce — sin esto, el snapshot del prerender captura About/Projects/Articles a mitad de tween con opacity parcial inline (contradice spec §2).
+> - **D9 (robustez):** primer intento de instalación = `npx playwright install --with-deps chromium` (fallback sin `--with-deps` si apt no disponible); settle wait antes de serializar (`page.waitForTimeout(1500)` tras el scroll de vuelta arriba); tras serializar, strip de estilos inline `opacity` < 1 residuales como cinturón extra.
+> - **D9 (third-party scripts — del check de riesgos):** el snapshot serializa tags inyectados en runtime por Cal.com (`getCalApi` en Contact.tsx) y Vercel Analytics — baked en dist/index.html causan carga eager + doble inyección tras hydration (posible doble pageview). Fix obligatorio en prerender.mjs: bloquear esos hosts durante el prerender con `context.route(/app\.cal\.com|_vercel\/insights|va\.vercel-scripts\.com/, r => r.abort())` Y, antes de serializar, `page.evaluate` que elimine `script[src*="cal.com"], script[src*="vercel-insights"], script[src*="vercel-scripts"], script[src*="_vercel"]` residuales.
+> - **D9 (si Vercel no puede lanzar Chromium):** aceptado como riesgo conocido — el deploy sirve SPA shell y el check post-deploy de G4 lo detecta. Plan B futuro (fuera de alcance): `playwright-core` + `@sparticuz/chromium` o prerender en GitHub Action.
+> - **C4 (observabilidad):** loggear `items crudos del feed` vs `items conservados tras filtro de autor` en la salida de fetch-articles.mjs — hace visible un filtro que silenciosamente descarte artículos nuevos.
+> - **G3 (check extra):** añadir al QA de prerender un check de que ningún elemento del snapshot lleva `style` inline con `opacity` < 1 (regex sobre el HTML: `/style="[^"]*opacity:\s*0(\.\d+)?[^"]*"/` → 0 matches).
+> - **Sellos y working tree:** `stamp-seo.mjs`/`fetch-articles.mjs` ensucian el working tree en cada build (diffs de fecha). Comportamiento aceptado — G4 Step 5 los commitea; G1 añade nota en CLAUDE.md de que esos diffs son artefactos esperados del build y seguros de commitear.
+> - **F2 (belt-and-suspenders):** `useDeferredMount` devuelve `false` permanente también si `!document.createElement('canvas').getContext('webgl2') && !...getContext('webgl')` (WebGL ausente — el ErrorBoundary no captura fallos de contexto fuera de render).
+> - **G4 (post-deploy check):** añadir step final tras el deploy a producción: `curl` (o fetch) de https://fernandoprada.com/ y grep de `id="articles"` en el HTML crudo — detecta prerender silenciosamente saltado en Vercel. Marcar como manual si el deploy no ocurre en la sesión.
+> - **Desviación de spec asumida y aceptada (F1):** NO se añade `<link rel=preload>` de las 2 font faces above-the-fold (nombres hasheados por Vite lo hacen impracticable sin plugin extra; los `@import` de @fontsource en `main.tsx` ya entran en el CSS crítico bundleado). Se registra aquí como desviación deliberada de spec §4 — mismo tratamiento que la desviación requirements.txt de B3.
 
 ---
 
