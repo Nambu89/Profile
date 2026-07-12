@@ -5,7 +5,7 @@ import { en } from './locales/en';
 import { es } from './locales/es';
 
 i18n
-  .use(LanguageDetector) // Detecta el idioma del navegador
+  .use(LanguageDetector) // Detecta el idioma: ?lang= → localStorage → navegador
   .use(initReactI18next)
   .init({
     resources: {
@@ -13,13 +13,16 @@ i18n
       es: { translation: es }
     },
     fallbackLng: 'es', // Español por defecto
-    lng: localStorage.getItem('language') || 'es',
     interpolation: {
       escapeValue: false // React ya escapa por defecto
     },
     detection: {
-      order: ['localStorage', 'navigator'],
-      caches: ['localStorage']
+      order: ['querystring', 'localStorage', 'navigator'],
+      lookupQuerystring: 'lang',
+      lookupLocalStorage: 'language',
+      caches: ['localStorage'],
+      // Normaliza códigos regionales (es-ES → es) para que coincidan con los resources
+      convertDetectedLanguage: (lng) => lng.split('-')[0]
     }
   });
 

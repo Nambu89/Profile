@@ -7,8 +7,7 @@ export const LanguageSelector: React.FC = () => {
 
     const toggleLanguage = () => {
         const newLang = i18n.language === 'es' ? 'en' : 'es';
-        i18n.changeLanguage(newLang);
-        localStorage.setItem('language', newLang);
+        i18n.changeLanguage(newLang); // el detector cachea en localStorage('language')
     };
 
     return (
