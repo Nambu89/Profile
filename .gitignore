@@ -58,3 +58,4 @@ qa-screenshots/
 *.bak
 *.backup
 .superpowers/
+.git-stale-nested-repo-disabled/
