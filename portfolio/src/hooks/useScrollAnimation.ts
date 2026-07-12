@@ -23,19 +23,21 @@ export function useScrollAnimation<T extends HTMLElement>(
 ) {
     const ref = useRef<T>(null);
 
+    const {
+        start = 'top 80%',
+        end = 'bottom 20%',
+        scrub = false,
+        markers = false,
+        once = true
+    } = options;
+
     useEffect(() => {
         const element = ref.current;
         if (!element) return;
 
-        const {
-            start = 'top 80%',
-            end = 'bottom 20%',
-            scrub = false,
-            markers = false,
-            once = true
-        } = options;
+        const mm = gsap.matchMedia();
 
-        const ctx = gsap.context(() => {
+        mm.add('(prefers-reduced-motion: no-preference)', () => {
             gsap.from(element, {
                 opacity: 0,
                 y: 50,
@@ -50,10 +52,17 @@ export function useScrollAnimation<T extends HTMLElement>(
                     toggleActions: once ? 'play none none none' : 'play reverse play reverse'
                 }
             });
-        }, element);
+        });
 
-        return () => ctx.revert();
-    }, [options]);
+        mm.add('(prefers-reduced-motion: reduce)', () => {
+            // No animation: jump straight to the final visible state so
+            // reduced-motion users (and the prerender snapshot) never see
+            // hidden or translated content.
+            gsap.set(element, { opacity: 1, y: 0 });
+        });
+
+        return () => mm.revert();
+    }, [start, end, scrub, markers, once]);
 
     return ref;
 }
@@ -64,51 +73,43 @@ export function useStaggerAnimation<T extends HTMLElement>(
 ) {
     const ref = useRef<T>(null);
 
+    const { start = 'top 80%', markers = false } = options;
+
     useEffect(() => {
         const element = ref.current;
         if (!element) return;
 
-        const { start = 'top 80%', markers = false } = options;
         const children = element.querySelectorAll(childSelector);
 
         if (children.length === 0) return;
 
-        // Check for reduced motion preference
-        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const mm = gsap.matchMedia();
 
-        const ctx = gsap.context(() => {
-            if (prefersReducedMotion) {
-                // Simple fade-in for reduced motion
-                gsap.from(children, {
-                    opacity: 0,
-                    duration: 0.3,
-                    scrollTrigger: {
-                        trigger: element,
-                        start,
-                        markers,
-                        toggleActions: 'play none none none'
-                    }
-                });
-            } else {
-                // Full animation
-                gsap.from(children, {
-                    opacity: 0,
-                    y: 30,
-                    duration: 0.8,
-                    stagger: 0.1,
-                    ease: 'power3.out',
-                    scrollTrigger: {
-                        trigger: element,
-                        start,
-                        markers,
-                        toggleActions: 'play none none none'
-                    }
-                });
-            }
-        }, element);
+        mm.add('(prefers-reduced-motion: no-preference)', () => {
+            gsap.from(children, {
+                opacity: 0,
+                y: 30,
+                duration: 0.8,
+                stagger: 0.1,
+                ease: 'power3.out',
+                scrollTrigger: {
+                    trigger: element,
+                    start,
+                    markers,
+                    toggleActions: 'play none none none'
+                }
+            });
+        });
 
-        return () => ctx.revert();
-    }, [childSelector, options]);
+        mm.add('(prefers-reduced-motion: reduce)', () => {
+            // No animation: jump straight to the final visible state so
+            // reduced-motion users (and the prerender snapshot) never see
+            // hidden or translated content.
+            gsap.set(children, { opacity: 1, y: 0 });
+        });
+
+        return () => mm.revert();
+    }, [childSelector, start, markers]);
 
     return ref;
 }
