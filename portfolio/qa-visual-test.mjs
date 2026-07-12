@@ -8,7 +8,7 @@ const VIEWPORTS = [
     { name: 'desktop-1440', width: 1440, height: 900 },
 ];
 
-const SECTIONS = ['hero', 'about', 'journey', 'projects', 'skills', 'contact'];
+const SECTIONS = ['hero', 'about', 'journey', 'projects', 'articles', 'skills', 'contact'];
 
 async function run() {
     mkdirSync('qa-screenshots', { recursive: true });
