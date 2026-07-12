@@ -8,6 +8,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SectionTitle } from '../ui';
 import { skillGroups } from '../../data/portfolio';
+import { sectionNumber } from '../../data/sections';
 import './Skills.css';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -49,7 +50,7 @@ export const Skills: React.FC = () => {
         <section className="skills section" id="skills">
             <div className="container">
                 <SectionTitle
-                    number={t('skills.number')}
+                    number={sectionNumber('skills')}
                     title={t('skills.title')}
                     subtitle={t('skills.subtitle')}
                 />

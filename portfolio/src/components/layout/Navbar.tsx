@@ -5,6 +5,7 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { socialLinks } from '../../data/portfolio';
+import { sections } from '../../data/sections';
 import { LanguageSelector } from '../ui';
 import './Navbar.css';
 
@@ -13,14 +14,13 @@ export const Navbar: React.FC = () => {
     const [isScrolled, setIsScrolled] = useState(false);
     const [isMenuOpen, setIsMenuOpen] = useState(false);
 
-    // Dynamic nav items from translations
-    const navItems = [
-        { id: 'about', href: '#about', label: t('nav.about') },
-        { id: 'journey', href: '#journey', label: t('nav.journey') },
-        { id: 'projects', href: '#projects', label: t('nav.projects') },
-        { id: 'skills', href: '#skills', label: t('nav.skills') },
-        { id: 'contact', href: '#contact', label: t('nav.contact') }
-    ];
+    // Nav items derived from the sections registry (single source of truth)
+    const navItems = sections.map((s) => ({
+        id: s.id,
+        href: `#${s.id}`,
+        label: t(s.i18nKey)
+    }));
+    const splitIndex = Math.ceil(navItems.length / 2);
 
     useEffect(() => {
         const handleScroll = () => {
@@ -58,7 +58,7 @@ export const Navbar: React.FC = () => {
             <header className={`navbar ${isScrolled ? 'navbar--scrolled' : ''}`}>
                 <div className="navbar__container">
                     <nav className="navbar__nav navbar__nav--left">
-                        {navItems.slice(0, 3).map((item) => (
+                        {navItems.slice(0, splitIndex).map((item) => (
                             <a
                                 key={item.id}
                                 href={item.href}
@@ -71,7 +71,7 @@ export const Navbar: React.FC = () => {
                     </nav>
 
                     <nav className="navbar__nav navbar__nav--right">
-                        {navItems.slice(3).map((item) => (
+                        {navItems.slice(splitIndex).map((item) => (
                             <a
                                 key={item.id}
                                 href={item.href}

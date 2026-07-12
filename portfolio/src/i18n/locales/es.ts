@@ -22,7 +22,6 @@ export const es = {
 
   // About
   about: {
-    number: '01',
     title: 'Sobre mí',
     subtitle: 'De las Fuerzas Armadas a la Arquitectura de IA',
     bio1: 'Soy Fernando Prada, Arquitecto de IA y Líder Técnico en Devoteam. Mi trayectoria es única: del ejército español a la arquitectura de sistemas de inteligencia artificial.',
@@ -35,7 +34,6 @@ export const es = {
 
   // Journey
   journey: {
-    number: '02',
     title: 'Trayectoria',
     subtitle: 'Evolución profesional',
     tech: 'Tecnología',
@@ -46,7 +44,6 @@ export const es = {
 
   // Projects
   projects: {
-    number: '03',
     title: 'Proyectos',
     subtitle: 'Soluciones de IA en producción real',
     otherProjects: 'Otros Proyectos',
@@ -73,7 +70,6 @@ export const es = {
 
   // Skills
   skills: {
-    number: '04',
     title: 'Skills',
     subtitle: 'Tecnologías y herramientas',
     ai: 'AI & Generative AI',
@@ -89,7 +85,6 @@ export const es = {
 
   // Contact
   contact: {
-    number: '05',
     title: 'Contacto',
     subtitle: '¿Tienes un proyecto en mente?',
     text: 'Siempre estoy abierto a discutir nuevos proyectos, ideas creativas u oportunidades para aportar valor con soluciones de inteligencia artificial.',

@@ -9,6 +9,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SectionTitle } from '../ui';
 import { experiences } from '../../data/portfolio';
+import { sectionNumber } from '../../data/sections';
 import './Journey.css';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -63,7 +64,7 @@ export const Journey: React.FC = () => {
         <section className="journey section" id="journey">
             <div className="container">
                 <SectionTitle
-                    number={t('journey.number')}
+                    number={sectionNumber('journey')}
                     title={t('journey.title')}
                     subtitle={t('journey.subtitle')}
                 />

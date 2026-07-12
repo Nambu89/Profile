@@ -3,7 +3,7 @@
  * Following Open/Closed Principle - Easy to extend with new data
  */
 
-import type { PersonalInfo, SocialLink, Experience, Project, SkillGroup, NavItem } from '../types';
+import type { PersonalInfo, SocialLink, Experience, Project, SkillGroup } from '../types';
 
 // =========================================
 // Personal Information
@@ -310,18 +310,6 @@ export const skillGroups: SkillGroup[] = [
             { id: 'architecture', name: 'Solution Architecture', category: 'tools', level: 'expert' }
         ]
     }
-];
-
-// =========================================
-// Navigation
-// =========================================
-
-export const navItems: NavItem[] = [
-    { id: 'about', label: 'Sobre mí', href: '#about' },
-    { id: 'journey', label: 'Trayectoria', href: '#journey' },
-    { id: 'projects', label: 'Proyectos', href: '#projects' },
-    { id: 'skills', label: 'Skills', href: '#skills' },
-    { id: 'contact', label: 'Contacto', href: '#contact' }
 ];
 
 // =========================================

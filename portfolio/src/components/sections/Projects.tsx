@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { SectionTitle, Button, ChatDemo, HoverCard } from '../ui';
 import { useScrollAnimation } from '../../hooks';
 import { projects } from '../../data/portfolio';
+import { sectionNumber } from '../../data/sections';
 import './Projects.css';
 
 // Chat configurations for each project
@@ -62,7 +63,7 @@ export const Projects: React.FC = () => {
         <section className="projects section" id="projects">
             <div className="container">
                 <SectionTitle
-                    number={t('projects.number')}
+                    number={sectionNumber('projects')}
                     title={t('projects.title')}
                     subtitle={t('projects.subtitle')}
                 />

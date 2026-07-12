@@ -89,16 +89,6 @@ export interface SkillGroup {
 }
 
 // =========================================
-// Navigation Types
-// =========================================
-
-export interface NavItem {
-  id: string;
-  label: string;
-  href: string;
-}
-
-// =========================================
 // Animation Types
 // =========================================
 

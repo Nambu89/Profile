@@ -9,6 +9,7 @@ import gsap from 'gsap';
 import { SectionTitle } from '../ui';
 import { useScrollAnimation } from '../../hooks';
 import { personalInfo, certifications } from '../../data/portfolio';
+import { sectionNumber } from '../../data/sections';
 import profileImage from '../../assets/profile.jpg';
 import ai102Badge from '../../assets/ai102-badge.png';
 import './About.css';
@@ -75,7 +76,7 @@ export const About: React.FC = () => {
         <section className="about section" id="about">
             <div className="container">
                 <SectionTitle
-                    number={t('about.number')}
+                    number={sectionNumber('about')}
                     title={t('about.title')}
                     subtitle={t('about.subtitle')}
                 />
