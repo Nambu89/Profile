@@ -4,6 +4,7 @@ export const en = {
     about: 'About',
     journey: 'Journey',
     projects: 'Projects',
+    articles: 'Articles',
     skills: 'Skills',
     contact: 'Contact'
   },
@@ -78,6 +79,14 @@ export const en = {
     fullVersion: 'Access the full version',
     errorProcessing: 'Error processing your question. Please try again.',
     limitReached: 'Limit reached. Wait 1 minute or access the full version.'
+  },
+
+  // Articles
+  articles: {
+    title: 'Articles',
+    subtitle: 'What I write about AI on MSTechGeeks',
+    viewAll: 'View all on MSTechGeeks',
+    readArticle: 'Read article'
   },
 
   // Skills
