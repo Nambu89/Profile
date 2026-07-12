@@ -22,7 +22,8 @@ export const Journey: React.FC = () => {
     const formatMonthYear = (date: Date): string => {
         const formatted = new Intl.DateTimeFormat(i18n.language, {
             month: 'long',
-            year: 'numeric'
+            year: 'numeric',
+            timeZone: 'UTC'
         }).format(date);
         return formatted.charAt(0).toUpperCase() + formatted.slice(1);
     };
