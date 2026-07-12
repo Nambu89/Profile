@@ -220,7 +220,7 @@ export const Hero: React.FC = () => {
                 </div>
             </div>
 
-            <button className="hero__scroll" onClick={handleScrollDown} aria-label="Scroll down">
+            <button className="hero__scroll" onClick={handleScrollDown} aria-label={t('a11y.scrollDown')}>
                 <span className="hero__scroll-text">{t('hero.scroll')}</span>
                 <span className="hero__scroll-icon">
                     <ArrowDown />

@@ -4,6 +4,7 @@
  */
 
 import React, { Suspense, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Analytics } from '@vercel/analytics/react';
 import { Navbar, MouseGlow } from './components/layout';
 import { Hero } from './components/sections/Hero';
@@ -22,6 +23,8 @@ const SectionSkeleton: React.FC = () => (
 );
 
 const App: React.FC = () => {
+  const { t } = useTranslation();
+
   // Ensure page starts at top on load
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -31,7 +34,7 @@ const App: React.FC = () => {
     <>
       <Analytics />
       <a href="#main-content" className="skip-to-content">
-        Skip to content
+        {t('a11y.skipToContent')}
       </a>
       <ScrollProgress />
       <MouseGlow />

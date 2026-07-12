@@ -8,6 +8,15 @@ export const es = {
     contact: 'Contacto'
   },
 
+  // Accesibilidad
+  a11y: {
+    skipToContent: 'Saltar al contenido',
+    openMenu: 'Abrir menú',
+    closeMenu: 'Cerrar menú',
+    menuOverlay: 'Menú de navegación',
+    scrollDown: 'Bajar a la siguiente sección'
+  },
+
   // Hero
   hero: {
     title: 'AI Architect & Tech Lead',
@@ -57,6 +66,8 @@ export const es = {
     myRole: 'Mi rol',
     production: 'Producción',
     development: 'Desarrollo',
+    archived: 'Archivado',
+    stack: 'Stack',
 
     // Chat demos
     demoLimited: 'Esta es una versión demo limitada',

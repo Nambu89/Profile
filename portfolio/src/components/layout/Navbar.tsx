@@ -88,7 +88,7 @@ export const Navbar: React.FC = () => {
                     <button
                         className={`navbar__hamburger ${isMenuOpen ? 'navbar__hamburger--open' : ''}`}
                         onClick={() => setIsMenuOpen(!isMenuOpen)}
-                        aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
+                        aria-label={isMenuOpen ? t('a11y.closeMenu') : t('a11y.openMenu')}
                         aria-expanded={isMenuOpen}
                         aria-controls="fullscreen-menu"
                     >
@@ -104,7 +104,7 @@ export const Navbar: React.FC = () => {
                 id="fullscreen-menu"
                 className={`mobile-menu ${isMenuOpen ? 'mobile-menu--open' : ''}`}
                 aria-hidden={!isMenuOpen}
-                aria-label="Navigation menu overlay"
+                aria-label={t('a11y.menuOverlay')}
             >
                 {/* Menu Content */}
                 <nav className="mobile-menu__nav">

@@ -57,7 +57,7 @@ export const Projects: React.FC = () => {
                                 <div className="project-card__header">
                                     <div className="project-card__header-tags">
                                         <span className="project-card__status project-card__status--production">
-                                            {project.status}
+                                            {t(`projects.${project.status}`)}
                                         </span>
                                         <span className="project-card__category">{project.category}</span>
                                     </div>
@@ -115,7 +115,7 @@ export const Projects: React.FC = () => {
 
                                 {/* Tech Stack */}
                                 <div className="project-card__tech">
-                                    <h4 className="project-card__tech-title">Stack</h4>
+                                    <h4 className="project-card__tech-title">{t('projects.stack')}</h4>
                                     <div className="project-card__tech-tags">
                                         {project.technologies.map((tech) => (
                                             <span key={tech} className="project-card__tech-tag">{tech}</span>
