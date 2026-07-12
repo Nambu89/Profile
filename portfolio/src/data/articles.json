@@ -1,0 +1,34 @@
+[
+  {
+    "id": "project-glasswing-claude-mythos-ciberseguridad-ia",
+    "title": "Project Glasswing: Anthropic acaba de soltar una IA que encuentra bugs mejor que los humanos (y no piensa hacerla pública)",
+    "url": "https://mstechgeeks.com/project-glasswing-claude-mythos-ciberseguridad-ia/",
+    "date": "2026-04-08",
+    "tags": ["AI", "Cybersecurity", "Anthropic"],
+    "excerpt": "Anthropic presenta Project Glasswing, una IA capaz de encontrar vulnerabilidades mejor que los investigadores humanos. Analizamos qué significa para la ciberseguridad y por qué han decidido no hacerla pública."
+  },
+  {
+    "id": "sistemas-multiagente-protocolo-agent2agent",
+    "title": "De los sistemas multiagente al protocolo Agent2Agent (A2A)",
+    "url": "https://mstechgeeks.com/sistemas-multiagente-protocolo-agent2agent/",
+    "date": "2025-12-01",
+    "tags": ["AI", "Architecture", "A2A"],
+    "excerpt": "Un recorrido por la evolución de los sistemas multiagente hasta el protocolo Agent2Agent (A2A): cómo agentes de distintos proveedores pueden descubrirse, comunicarse y colaborar entre sí."
+  },
+  {
+    "id": "toon-vs-json-ahorrar-tokens-llms",
+    "title": "TOON vs JSON: cómo reducir costes y ahorrar tokens en tus LLMs",
+    "url": "https://mstechgeeks.com/toon-vs-json-ahorrar-tokens-llms/",
+    "date": "2025-11-19",
+    "tags": ["AI", "LLMs", "Optimización"],
+    "excerpt": "Comparativa práctica entre TOON y JSON como formato de entrada para LLMs: cuántos tokens ahorra, cuándo compensa usarlo y cómo reducir costes en tus integraciones."
+  },
+  {
+    "id": "arquitectura-de-agentes-con-microsoft-agent-framework",
+    "title": "Arquitectura de agentes con Microsoft Agent Framework",
+    "url": "https://mstechgeeks.com/arquitectura-de-agentes-con-microsoft-agent-framework/",
+    "date": "2025-11-11",
+    "tags": ["AI", "Azure", "Agentes"],
+    "excerpt": "Guía de arquitectura de agentes con Microsoft Agent Framework: orquestación, herramientas y patrones para construir agentes de IA listos para producción en el ecosistema Azure."
+  }
+]
