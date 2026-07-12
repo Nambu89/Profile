@@ -7,7 +7,7 @@ import React, { useRef, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import gsap from 'gsap';
 import { SectionTitle } from '../ui';
-import { useScrollAnimation } from '../../hooks';
+import { useScrollAnimation, useLocalized } from '../../hooks';
 import { personalInfo, certifications } from '../../data/portfolio';
 import { sectionNumber } from '../../data/sections';
 import profileImage from '../../assets/profile.jpg';
@@ -28,6 +28,7 @@ const STATS: StatConfig[] = [
 
 export const About: React.FC = () => {
     const { t } = useTranslation();
+    const localized = useLocalized();
     const imageRef = useScrollAnimation<HTMLDivElement>();
     const textRef = useScrollAnimation<HTMLDivElement>();
     const statsRef = useRef<HTMLDivElement>(null);
@@ -121,7 +122,7 @@ export const About: React.FC = () => {
                                 <img src={ai102Badge} alt="Azure AI Engineer Associate" className="about__certification-badge" loading="lazy" decoding="async" />
                                 <div className="about__certification-info">
                                     <span className="about__certification-title">{featuredCert.name}</span>
-                                    <span className="about__certification-issuer">{featuredCert.issuer} &bull; {featuredCert.date}</span>
+                                    <span className="about__certification-issuer">{featuredCert.issuer} &bull; {localized(featuredCert.date)}</span>
                                 </div>
                             </a>
                         )}

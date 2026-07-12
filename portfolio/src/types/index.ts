@@ -20,14 +20,13 @@ export interface PersonalInfo {
   subtitle: string;
   location: string;
   email: string;
-  bio: string[];
 }
 
 export interface SocialLink {
   id: string;
   name: string;
   url: string;
-  icon: string;
+  icon: 'linkedin' | 'github' | 'mail';
 }
 
 // =========================================
@@ -37,12 +36,11 @@ export interface SocialLink {
 export interface Experience {
   id: string;
   company: string;
-  role: string;
-  period: string;
+  role: LocalizedString;
   startDate: Date;
   endDate: Date | null;
-  description: string;
-  highlights: string[];
+  description: LocalizedString;
+  highlights: LocalizedString[];
   technologies?: string[];
   type: 'military' | 'corporate' | 'tech';
   logo?: string;
@@ -52,12 +50,19 @@ export interface Experience {
 // Project Types
 // =========================================
 
+export interface ProjectDemo {
+  apiUrl: string;
+  icon: string;
+  welcome: LocalizedString;
+  exampleQuestions: LocalizedString[];
+}
+
 export interface Project {
   id: string;
   name: string;
-  tagline: string;
-  description: string;
-  longDescription?: string;
+  tagline: LocalizedString;
+  description: LocalizedString;
+  longDescription?: LocalizedString;
   technologies: string[];
   features: string[];
   liveUrl?: string;
@@ -66,12 +71,13 @@ export interface Project {
   status: 'production' | 'development' | 'archived';
   highlighted: boolean;
   category: 'ai' | 'web' | 'automation' | 'other';
+  demo?: ProjectDemo;
 
   // Case Study Fields (for highlighted projects)
-  problem?: string;
-  approach?: string;
-  impact?: string[];
-  role?: string;
+  problem?: LocalizedString;
+  approach?: LocalizedString;
+  impact?: LocalizedString[];
+  role?: LocalizedString;
   constraints?: string[];
 }
 
@@ -113,7 +119,7 @@ export interface Certification {
   id: string;
   name: string;
   issuer: string;
-  date: string;
+  date: LocalizedString;
   credentialUrl?: string;
   badgeUrl?: string;
   featured: boolean;

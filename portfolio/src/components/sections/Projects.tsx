@@ -5,41 +5,10 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { SectionTitle, Button, ChatDemo, HoverCard } from '../ui';
-import { useScrollAnimation } from '../../hooks';
+import { useScrollAnimation, useLocalized } from '../../hooks';
 import { projects } from '../../data/portfolio';
 import { sectionNumber } from '../../data/sections';
 import './Projects.css';
-
-// Chat configurations for each project
-const chatConfigs: Record<string, {
-    apiUrl: string;
-    exampleQuestions: string[];
-    welcomeMessage: string;
-    icon: string;
-}> = {
-    impuestify: {
-        // Use relative path to leverage Vite proxy (avoids CORS)
-        apiUrl: '/api/demo/chat',
-        exampleQuestions: [
-            '¿Cuándo se presenta el IVA trimestral?',
-            '¿Qué es el modelo 303?',
-            '¿Cómo funciona la deducción del IVA?',
-        ],
-        welcomeMessage: '👋 ¡Hola! Soy el asistente fiscal de **Impuestify**.\n\nPregúntame sobre IVA, IRPF, impuestos de sociedades, plazos fiscales, o cualquier duda tributaria.\n\n💡 Esta es una versión demo limitada.',
-        icon: '🧾'
-    },
-    opoguardia: {
-        // Use relative path to leverage Vite proxy (avoids CORS)
-        apiUrl: '/api/v1/demo/chat',
-        exampleQuestions: [
-            '¿Cuáles son las funciones de la Guardia Civil?',
-            '¿Qué es el temario socio-cultural?',
-            '¿Cómo se estructura la organización territorial?',
-        ],
-        welcomeMessage: '👋 ¡Hola! Soy el tutor IA de **OpoGuardia**.\n\nPregúntame sobre el temario de Guardia Civil, funciones, organización, legislación, o cualquier duda sobre las oposiciones.\n\n💡 Esta es una versión demo limitada.',
-        icon: '🦅'
-    }
-};
 
 const ExternalLinkIcon = () => (
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -56,6 +25,7 @@ const GitHubIcon = () => (
 export const Projects: React.FC = () => {
     const { t } = useTranslation();
     const projectsRef = useScrollAnimation<HTMLDivElement>();
+    const localized = useLocalized();
     const highlightedProjects = projects.filter(p => p.highlighted);
     const otherProjects = projects.filter(p => !p.highlighted);
 
@@ -71,8 +41,8 @@ export const Projects: React.FC = () => {
                 {/* Featured Projects - Editorial Sections */}
                 <div ref={projectsRef} className="projects__featured">
                     {highlightedProjects.map((project, index) => {
-                        const chatConfig = chatConfigs[project.id];
-                        const hasDemo = Boolean(chatConfig);
+                        const demo = project.demo;
+                        const hasDemo = Boolean(demo);
 
                         return (
                         <article key={project.id} className={`project-card project-card--featured ${hasDemo ? 'project-card--with-demo' : ''}`}>
@@ -95,7 +65,7 @@ export const Projects: React.FC = () => {
 
                                 {/* Title */}
                                 <h3 className="project-card__title">{project.name}</h3>
-                                <p className="project-card__tagline">{project.tagline}</p>
+                                <p className="project-card__tagline">{localized(project.tagline)}</p>
 
                                 {/* Case Study Structure (if available) */}
                                 {project.problem ? (
@@ -103,13 +73,13 @@ export const Projects: React.FC = () => {
                                         {/* Problem */}
                                         <div className="case-study__section">
                                             <h4 className="case-study__label">{t('projects.problem')}</h4>
-                                            <p className="case-study__text">{project.problem}</p>
+                                            <p className="case-study__text">{localized(project.problem)}</p>
                                         </div>
 
                                         {/* Approach */}
                                         <div className="case-study__section">
                                             <h4 className="case-study__label">{t('projects.solution')}</h4>
-                                            <p className="case-study__text">{project.approach}</p>
+                                            <p className="case-study__text">{project.approach ? localized(project.approach) : null}</p>
                                         </div>
 
                                         {/* Impact */}
@@ -122,7 +92,7 @@ export const Projects: React.FC = () => {
                                                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                                                                 <polyline points="20 6 9 17 4 12" />
                                                             </svg>
-                                                            <span>{item}</span>
+                                                            <span>{localized(item)}</span>
                                                         </li>
                                                     ))}
                                                 </ul>
@@ -133,13 +103,13 @@ export const Projects: React.FC = () => {
                                         {project.role && (
                                             <div className="case-study__section case-study__section--role">
                                                 <h4 className="case-study__label">{t('projects.myRole')}</h4>
-                                                <p className="case-study__text case-study__text--small">{project.role}</p>
+                                                <p className="case-study__text case-study__text--small">{localized(project.role)}</p>
                                             </div>
                                         )}
                                     </div>
                                 ) : (
                                     <p className="project-card__description">
-                                        {project.longDescription || project.description}
+                                        {localized(project.longDescription ?? project.description)}
                                     </p>
                                 )}
 
@@ -181,17 +151,17 @@ export const Projects: React.FC = () => {
                             </div>
 
                             {/* Live Chat Demo */}
-                            {hasDemo && chatConfig && (
+                            {demo && (
                                 <div className="project-card__demo">
                                     <ChatDemo
                                         appId={project.id}
                                         appName={project.name}
-                                        appIcon={chatConfig.icon}
-                                        appTagline={project.tagline}
+                                        appIcon={demo.icon}
+                                        appTagline={localized(project.tagline)}
                                         appUrl={project.liveUrl || '#'}
-                                        apiUrl={chatConfig.apiUrl}
-                                        exampleQuestions={chatConfig.exampleQuestions}
-                                        welcomeMessage={chatConfig.welcomeMessage}
+                                        apiUrl={demo.apiUrl}
+                                        exampleQuestions={demo.exampleQuestions.map(localized)}
+                                        welcomeMessage={localized(demo.welcome)}
                                     />
                                 </div>
                             )}
@@ -213,8 +183,8 @@ export const Projects: React.FC = () => {
                                         </div>
 
                                         <h4 className="project-card__title">{project.name}</h4>
-                                        <p className="project-card__tagline">{project.tagline}</p>
-                                        <p className="project-card__description">{project.description}</p>
+                                        <p className="project-card__tagline">{localized(project.tagline)}</p>
+                                        <p className="project-card__description">{localized(project.description)}</p>
 
                                         <div className="project-card__tech">
                                             {project.technologies.slice(0, 3).map((tech) => (

@@ -39,7 +39,8 @@ export const es = {
     tech: 'Tecnología',
     military: 'Militar',
     description: 'Descripción',
-    period: 'Periodo'
+    period: 'Periodo',
+    present: 'Actualidad'
   },
 
   // Projects

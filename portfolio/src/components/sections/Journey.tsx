@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SectionTitle } from '../ui';
+import { useLocalized } from '../../hooks';
 import { experiences } from '../../data/portfolio';
 import { sectionNumber } from '../../data/sections';
 import './Journey.css';
@@ -15,7 +16,16 @@ import './Journey.css';
 gsap.registerPlugin(ScrollTrigger);
 
 export const Journey: React.FC = () => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
+    const localized = useLocalized();
+
+    const formatMonthYear = (date: Date): string => {
+        const formatted = new Intl.DateTimeFormat(i18n.language, {
+            month: 'long',
+            year: 'numeric'
+        }).format(date);
+        return formatted.charAt(0).toUpperCase() + formatted.slice(1);
+    };
     const containerRef = useRef<HTMLDivElement>(null);
     const scrollerRef = useRef<HTMLDivElement>(null);
     const progressRef = useRef<HTMLDivElement>(null);
@@ -73,16 +83,21 @@ export const Journey: React.FC = () => {
             <div ref={containerRef} className="journey__container">
                 <div ref={scrollerRef} className="journey__scroller">
                     {experiences.map((exp) => {
-                        const year = exp.period.split(' ').pop() ?? '';
+                        const year = exp.endDate
+                            ? String(exp.endDate.getFullYear())
+                            : t('journey.present');
+                        const period = `${formatMonthYear(exp.startDate)} - ${
+                            exp.endDate ? formatMonthYear(exp.endDate) : t('journey.present')
+                        }`;
                         return (
                             <div key={exp.id} className="journey__card">
                                 <span className="journey__year">{year}</span>
 
-                                <span className="journey__period">{exp.period}</span>
-                                <h3 className="journey__role">{exp.role}</h3>
+                                <span className="journey__period">{period}</span>
+                                <h3 className="journey__role">{localized(exp.role)}</h3>
                                 <h4 className="journey__company">{exp.company}</h4>
 
-                                <p className="journey__description">{exp.description}</p>
+                                <p className="journey__description">{localized(exp.description)}</p>
 
                                 {exp.technologies && (
                                     <div className="journey__tech-tags">

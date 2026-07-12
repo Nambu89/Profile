@@ -1,9 +1,16 @@
 /**
  * Portfolio Data - Single Source of Truth
- * Following Open/Closed Principle - Easy to extend with new data
+ * Translatable fields use LocalizedString ({ es, en }), resolved via useLocalized().
  */
 
-import type { PersonalInfo, SocialLink, Experience, Project, SkillGroup } from '../types';
+import type {
+    PersonalInfo,
+    SocialLink,
+    Experience,
+    Project,
+    SkillGroup,
+    Certification
+} from '../types';
 
 // =========================================
 // Personal Information
@@ -14,12 +21,7 @@ export const personalInfo: PersonalInfo = {
     title: 'AI Architect & Tech Lead',
     subtitle: 'Building intelligent solutions that matter',
     location: 'Zaragoza, España',
-    email: 'fernandopradagorge@gmail.com',
-    bio: [
-        'Soy Fernando Prada, Arquitecto de IA y Líder Técnico en Devoteam. Mi trayectoria es única: del ejército español a la arquitectura de sistemas de inteligencia artificial.',
-        'Diseño y desarrollo sistemas multi-agente, soluciones RAG y aplicaciones de IA en producción. Mi experiencia militar me enseñó disciplina, liderazgo y trabajo bajo presión, cualidades que aplico cada día en el desarrollo de tecnología.',
-        'Actualmente lidero proyectos de IA enterprise mientras desarrollo mis propios productos: Impuestify (asistente fiscal inteligente) y OpoGuardia (plataforma de preparación con IA).'
-    ]
+    email: 'fernandopradagorge@gmail.com'
 };
 
 // =========================================
@@ -55,16 +57,33 @@ export const experiences: Experience[] = [
     {
         id: 'devoteam',
         company: 'Devoteam Drago SAU',
-        role: 'Tech Lead & AI Architect',
-        period: 'Mayo 2025 - Actualidad',
+        role: {
+            es: 'Tech Lead & AI Architect',
+            en: 'Tech Lead & AI Architect'
+        },
         startDate: new Date('2025-05-01'),
         endDate: null,
-        description: 'Liderando proyectos de inteligencia artificial y arquitectura de soluciones enterprise.',
+        description: {
+            es: 'Liderando proyectos de inteligencia artificial y arquitectura de soluciones enterprise.',
+            en: 'Leading artificial intelligence projects and enterprise solution architecture.'
+        },
         highlights: [
-            'Diseño de arquitecturas de sistemas multi-agente',
-            'Implementación de soluciones RAG con OpenAI y Azure',
-            'Liderazgo técnico de equipos de desarrollo',
-            'Consultoría en adopción de IA para empresas'
+            {
+                es: 'Diseño de arquitecturas de sistemas multi-agente',
+                en: 'Design of multi-agent system architectures'
+            },
+            {
+                es: 'Implementación de soluciones RAG con OpenAI y Azure',
+                en: 'Implementation of RAG solutions with OpenAI and Azure'
+            },
+            {
+                es: 'Liderazgo técnico de equipos de desarrollo',
+                en: 'Technical leadership of development teams'
+            },
+            {
+                es: 'Consultoría en adopción de IA para empresas',
+                en: 'Consulting on enterprise AI adoption'
+            }
         ],
         technologies: ['OpenAI', 'Azure', 'FastAPI', 'React', 'LangChain', 'Multi-Agent Systems'],
         type: 'tech'
@@ -72,16 +91,33 @@ export const experiences: Experience[] = [
     {
         id: 'svan',
         company: 'Grupo SVAN',
-        role: 'Responsable Departamento Informática',
-        period: 'Julio 2024 - Mayo 2025',
+        role: {
+            es: 'Responsable Departamento Informática',
+            en: 'Head of IT Department'
+        },
         startDate: new Date('2024-07-01'),
         endDate: new Date('2025-05-01'),
-        description: 'Lideré la transformación digital del departamento IT, desarrollando soluciones de IA personalizadas.',
+        description: {
+            es: 'Lideré la transformación digital del departamento IT, desarrollando soluciones de IA personalizadas.',
+            en: 'I led the digital transformation of the IT department, developing custom AI solutions.'
+        },
         highlights: [
-            'Desarrollo de AmazonIA: Bot de sincronización con Shopping Feed',
-            'Creación del Asistente IA para el SAT (Servicio de Asistencia Técnica)',
-            'Automatización de procesos internos',
-            'Gestión del equipo de IT'
+            {
+                es: 'Desarrollo de AmazonIA: Bot de sincronización con Shopping Feed',
+                en: 'Development of AmazonIA: a synchronization bot for Shopping Feed'
+            },
+            {
+                es: 'Creación del Asistente IA para el SAT (Servicio de Asistencia Técnica)',
+                en: 'Creation of the AI Assistant for the Technical Support Service (SAT)'
+            },
+            {
+                es: 'Automatización de procesos internos',
+                en: 'Automation of internal processes'
+            },
+            {
+                es: 'Gestión del equipo de IT',
+                en: 'Management of the IT team'
+            }
         ],
         technologies: ['Python', 'OpenAI', 'APIs', 'Automatización', 'SQL'],
         type: 'tech'
@@ -89,32 +125,66 @@ export const experiences: Experience[] = [
     {
         id: 'gna',
         company: 'Grupo Nieto Adame (GNA)',
-        role: 'Administrativo',
-        period: 'Enero 2024 - Julio 2024',
+        role: {
+            es: 'Administrativo',
+            en: 'Administrative Officer'
+        },
         startDate: new Date('2024-01-01'),
         endDate: new Date('2024-07-01'),
-        description: 'Transición del sector militar al mundo corporativo, adquiriendo experiencia en gestión administrativa.',
+        description: {
+            es: 'Transición del sector militar al mundo corporativo, adquiriendo experiencia en gestión administrativa.',
+            en: 'Transition from the military to the corporate world, gaining experience in administrative management.'
+        },
         highlights: [
-            'Gestión administrativa y documental',
-            'Primeros pasos en el sector privado',
-            'Desarrollo de habilidades organizativas'
+            {
+                es: 'Gestión administrativa y documental',
+                en: 'Administrative and document management'
+            },
+            {
+                es: 'Primeros pasos en el sector privado',
+                en: 'First steps in the private sector'
+            },
+            {
+                es: 'Desarrollo de habilidades organizativas',
+                en: 'Development of organizational skills'
+            }
         ],
         type: 'corporate'
     },
     {
         id: 'ejercito',
         company: 'Ejército Español',
-        role: 'Militar Profesional',
-        period: 'Octubre 2016 - Febrero 2024',
+        role: {
+            es: 'Militar Profesional',
+            en: 'Professional Soldier'
+        },
         startDate: new Date('2016-10-01'),
         endDate: new Date('2024-02-01'),
-        description: 'Más de 7 años de servicio en las Fuerzas Armadas Españolas, desarrollando disciplina, liderazgo y capacidad de trabajo bajo presión.',
+        description: {
+            es: 'Más de 7 años de servicio en las Fuerzas Armadas Españolas, desarrollando disciplina, liderazgo y capacidad de trabajo bajo presión.',
+            en: 'Over 7 years of service in the Spanish Armed Forces, developing discipline, leadership, and the ability to work under pressure.'
+        },
         highlights: [
-            'Liderazgo de equipos en situaciones de alta presión',
-            'Planificación estratégica y táctica',
-            'Gestión de recursos y logística',
-            'Trabajo en equipo y camaradería',
-            'Disciplina y compromiso con la excelencia'
+            {
+                es: 'Liderazgo de equipos en situaciones de alta presión',
+                en: 'Leading teams in high-pressure situations'
+            },
+            {
+                es: 'Planificación estratégica y táctica',
+                en: 'Strategic and tactical planning'
+            },
+            {
+                es: 'Gestión de recursos y logística',
+                en: 'Resource and logistics management'
+            },
+            {
+                es: 'Trabajo en equipo y camaradería',
+                en: 'Teamwork and camaraderie'
+            },
+            {
+                es: 'Disciplina y compromiso con la excelencia',
+                en: 'Discipline and commitment to excellence'
+            }
         ],
         type: 'military'
     }
@@ -128,9 +198,18 @@ export const projects: Project[] = [
     {
         id: 'impuestify',
         name: 'Impuestify',
-        tagline: 'Asistente Fiscal Inteligente',
-        description: 'Plataforma de asistencia fiscal con IA que utiliza RAG y sistemas multi-agente para responder consultas sobre normativa española. Cumple con AI Act y RGPD.',
-        longDescription: 'Impuestify es un asistente fiscal completo que combina el poder de GPT-5-mini con sistemas de recuperación de información (RAG) y una arquitectura multi-agente. Diseñado con seguridad enterprise desde el inicio: defensa en profundidad contra ataques LLM, cumplimiento normativo europeo y protección de datos sensibles.',
+        tagline: {
+            es: 'Asistente Fiscal Inteligente',
+            en: 'Intelligent Tax Assistant'
+        },
+        description: {
+            es: 'Plataforma de asistencia fiscal con IA que utiliza RAG y sistemas multi-agente para responder consultas sobre normativa española. Cumple con AI Act y RGPD.',
+            en: 'AI-powered tax assistance platform that uses RAG and multi-agent systems to answer questions about Spanish tax regulations. Compliant with the AI Act and GDPR.'
+        },
+        longDescription: {
+            es: 'Impuestify es un asistente fiscal completo que combina el poder de GPT-5-mini con sistemas de recuperación de información (RAG) y una arquitectura multi-agente. Diseñado con seguridad enterprise desde el inicio: defensa en profundidad contra ataques LLM, cumplimiento normativo europeo y protección de datos sensibles.',
+            en: 'Impuestify is a complete tax assistant that combines the power of GPT-5-mini with retrieval-augmented generation (RAG) and a multi-agent architecture. Designed with enterprise security from the start: defense in depth against LLM attacks, European regulatory compliance, and protection of sensitive data.'
+        },
         technologies: ['FastAPI', 'React', 'OpenAI GPT-5-mini', 'Turso', 'Redis', 'Llama Guard', 'Multi-Agent Framework'],
         features: [
             'Cumplimiento AI Act y RGPD',
@@ -146,25 +225,78 @@ export const projects: Project[] = [
         status: 'production',
         highlighted: true,
         category: 'ai',
+        demo: {
+            // Use relative path to leverage Vite proxy (avoids CORS)
+            apiUrl: '/api/demo/chat',
+            icon: '🧾',
+            welcome: {
+                es: '👋 ¡Hola! Soy el asistente fiscal de **Impuestify**.\n\nPregúntame sobre IVA, IRPF, impuestos de sociedades, plazos fiscales, o cualquier duda tributaria.\n\n💡 Esta es una versión demo limitada.',
+                en: '👋 Hi! I am the **Impuestify** tax assistant.\n\nAsk me about VAT, income tax, corporate tax, tax deadlines, or any other tax question.\n\n💡 This is a limited demo version.'
+            },
+            exampleQuestions: [
+                {
+                    es: '¿Cuándo se presenta el IVA trimestral?',
+                    en: 'When is the quarterly VAT return due?'
+                },
+                {
+                    es: '¿Qué es el modelo 303?',
+                    en: 'What is Form 303?'
+                },
+                {
+                    es: '¿Cómo funciona la deducción del IVA?',
+                    en: 'How does VAT deduction work?'
+                }
+            ]
+        },
 
         // Case Study Fields
-        problem: 'Las consultas fiscales requieren conocimiento técnico especializado, actualizaciones normativas constantes y alta precisión. Los sistemas tradicionales no escalan, y las soluciones de IA genérica carecen de seguridad enterprise y cumplimiento normativo europeo.',
-        approach: 'Diseñé una arquitectura multi-agente con RAG semántico sobre normativa fiscal española. Implementé defensa en profundidad (Llama Guard, prompt injection protection, PII detection) y cumplimiento completo de AI Act y RGPD desde el diseño inicial.',
+        problem: {
+            es: 'Las consultas fiscales requieren conocimiento técnico especializado, actualizaciones normativas constantes y alta precisión. Los sistemas tradicionales no escalan, y las soluciones de IA genérica carecen de seguridad enterprise y cumplimiento normativo europeo.',
+            en: 'Tax queries require specialized technical knowledge, constant regulatory updates, and high accuracy. Traditional systems do not scale, and generic AI solutions lack enterprise security and European regulatory compliance.'
+        },
+        approach: {
+            es: 'Diseñé una arquitectura multi-agente con RAG semántico sobre normativa fiscal española. Implementé defensa en profundidad (Llama Guard, prompt injection protection, PII detection) y cumplimiento completo de AI Act y RGPD desde el diseño inicial.',
+            en: 'I designed a multi-agent architecture with semantic RAG over Spanish tax regulations. I implemented defense in depth (Llama Guard, prompt injection protection, PII detection) and full AI Act and GDPR compliance from the initial design.'
+        },
         impact: [
-            '95%+ accuracy en consultas fiscales verificadas',
-            '100% cumplimiento AI Act y RGPD',
-            'Reducción 70% tiempo de respuesta vs consultoría tradicional',
-            'Protección multicapa contra ataques LLM en producción'
+            {
+                es: '95%+ accuracy en consultas fiscales verificadas',
+                en: '95%+ accuracy on verified tax queries'
+            },
+            {
+                es: '100% cumplimiento AI Act y RGPD',
+                en: '100% AI Act and GDPR compliance'
+            },
+            {
+                es: 'Reducción 70% tiempo de respuesta vs consultoría tradicional',
+                en: '70% faster response time vs. traditional consultancy'
+            },
+            {
+                es: 'Protección multicapa contra ataques LLM en producción',
+                en: 'Multi-layer protection against LLM attacks in production'
+            }
         ],
-        role: 'AI Architect & Tech Lead - Diseño completo de arquitectura, implementación backend/frontend, seguridad y despliegue',
+        role: {
+            es: 'AI Architect & Tech Lead - Diseño completo de arquitectura, implementación backend/frontend, seguridad y despliegue',
+            en: 'AI Architect & Tech Lead - Full architecture design, backend/frontend implementation, security, and deployment'
+        },
         constraints: ['Cumplimiento normativo estricto (AI Act, RGPD)', 'Protección de datos sensibles (PII)', 'Alta precisión requerida (fiscal compliance)']
     },
     {
         id: 'opoguardia',
         name: 'OpoGuardia',
-        tagline: 'Plataforma de Preparación con IA',
-        description: 'Sistema de preparación para oposiciones de Guardia Civil potenciado por IA. Diseñado con seguridad enterprise y cumplimiento RGPD.',
-        longDescription: 'OpoGuardia revoluciona la preparación de oposiciones con IA. Arquitectura segura con protección multicapa contra ataques LLM, cumplimiento normativo europeo (AI Act, RGPD), y sistema robusto de gestión de datos de estudiantes.',
+        tagline: {
+            es: 'Plataforma de Preparación con IA',
+            en: 'AI-Powered Exam Preparation Platform'
+        },
+        description: {
+            es: 'Sistema de preparación para oposiciones de Guardia Civil potenciado por IA. Diseñado con seguridad enterprise y cumplimiento RGPD.',
+            en: 'AI-powered preparation system for the Guardia Civil competitive exams. Designed with enterprise security and GDPR compliance.'
+        },
+        longDescription: {
+            es: 'OpoGuardia revoluciona la preparación de oposiciones con IA. Arquitectura segura con protección multicapa contra ataques LLM, cumplimiento normativo europeo (AI Act, RGPD), y sistema robusto de gestión de datos de estudiantes.',
+            en: 'OpoGuardia revolutionizes competitive exam preparation with AI. Secure architecture with multi-layer protection against LLM attacks, European regulatory compliance (AI Act, GDPR), and a robust student data management system.'
+        },
         technologies: ['FastAPI', 'React', 'OpenAI', 'Turso', 'Stripe', 'Google OAuth', 'Resend'],
         features: [
             'Cumplimiento AI Act y RGPD',
@@ -180,24 +312,74 @@ export const projects: Project[] = [
         status: 'production',
         highlighted: true,
         category: 'ai',
+        demo: {
+            // Use relative path to leverage Vite proxy (avoids CORS)
+            apiUrl: '/api/v1/demo/chat',
+            icon: '🦅',
+            welcome: {
+                es: '👋 ¡Hola! Soy el tutor IA de **OpoGuardia**.\n\nPregúntame sobre el temario de Guardia Civil, funciones, organización, legislación, o cualquier duda sobre las oposiciones.\n\n💡 Esta es una versión demo limitada.',
+                en: '👋 Hi! I am the **OpoGuardia** AI tutor.\n\nAsk me about the Guardia Civil syllabus, duties, organization, legislation, or anything about the competitive exams.\n\n💡 This is a limited demo version.'
+            },
+            exampleQuestions: [
+                {
+                    es: '¿Cuáles son las funciones de la Guardia Civil?',
+                    en: 'What are the duties of the Guardia Civil?'
+                },
+                {
+                    es: '¿Qué es el temario socio-cultural?',
+                    en: 'What is the socio-cultural syllabus?'
+                },
+                {
+                    es: '¿Cómo se estructura la organización territorial?',
+                    en: 'How is the territorial organization structured?'
+                }
+            ]
+        },
 
         // Case Study Fields
-        problem: 'La preparación de oposiciones tiene altos costes económicos, puede llegar a ser ineficiente y poco personalizada. Estudiantes necesitan feedback inmediato, exámenes adaptativos y tutorización 24/7. Las academias requieren escalabilidad multi-tenant con protección de datos personales.',
-        approach: 'Construí un tutor IA con RAG sobre temario oficial de Guardia Civil, exámenes adaptativos por dificultad, y arquitectura multi-tenant segura. Integración con Stripe para pagos, Google OAuth para autenticación, y sistema completo de analytics para profesores.',
+        problem: {
+            es: 'La preparación de oposiciones tiene altos costes económicos, puede llegar a ser ineficiente y poco personalizada. Estudiantes necesitan feedback inmediato, exámenes adaptativos y tutorización 24/7. Las academias requieren escalabilidad multi-tenant con protección de datos personales.',
+            en: 'Preparing for competitive exams involves high costs and can be inefficient and impersonal. Students need immediate feedback, adaptive exams, and 24/7 tutoring. Academies require multi-tenant scalability with personal data protection.'
+        },
+        approach: {
+            es: 'Construí un tutor IA con RAG sobre temario oficial de Guardia Civil, exámenes adaptativos por dificultad, y arquitectura multi-tenant segura. Integración con Stripe para pagos, Google OAuth para autenticación, y sistema completo de analytics para profesores.',
+            en: 'I built an AI tutor with RAG over the official Guardia Civil syllabus, difficulty-adaptive exams, and a secure multi-tenant architecture. Stripe integration for payments, Google OAuth for authentication, and a full analytics system for teachers.'
+        },
         impact: [
-            'Reducción 60% tiempo de preparación reportado',
-            'Multi-tenant en producción (academias + estudiantes)',
-            'Cumplimiento RGPD con datos personales',
-            '100% uptime desde lanzamiento'
+            {
+                es: 'Reducción 60% tiempo de preparación reportado',
+                en: '60% reduction in reported preparation time'
+            },
+            {
+                es: 'Multi-tenant en producción (academias + estudiantes)',
+                en: 'Multi-tenant in production (academies + students)'
+            },
+            {
+                es: 'Cumplimiento RGPD con datos personales',
+                en: 'GDPR compliance with personal data'
+            },
+            {
+                es: '100% uptime desde lanzamiento',
+                en: '100% uptime since launch'
+            }
         ],
-        role: 'Full-Stack AI Developer - Arquitectura completa, backend (FastAPI), frontend (React), integración pagos y analytics',
+        role: {
+            es: 'Full-Stack AI Developer - Arquitectura completa, backend (FastAPI), frontend (React), integración pagos y analytics',
+            en: 'Full-Stack AI Developer - Complete architecture, backend (FastAPI), frontend (React), payments integration, and analytics'
+        },
         constraints: ['Protección de datos personales (RGPD)', 'Sistema multi-tenant seguro', 'Exámenes adaptativos con bajo coste LLM']
     },
     {
         id: 'amazonia',
         name: 'AmazonIA',
-        tagline: 'Bot de Sincronización E-commerce',
-        description: 'Bot impulsado por IA para cargar productos en Shopping Feed mediante API y sincronización nocturna con CSV.',
+        tagline: {
+            es: 'Bot de Sincronización E-commerce',
+            en: 'E-commerce Synchronization Bot'
+        },
+        description: {
+            es: 'Bot impulsado por IA para cargar productos en Shopping Feed mediante API y sincronización nocturna con CSV.',
+            en: 'AI-powered bot that uploads products to Shopping Feed via API, with nightly CSV synchronization.'
+        },
         technologies: ['Python', 'OpenAI', 'APIs', 'Automatización'],
         features: [
             'Sincronización automática de catálogos',
@@ -213,8 +395,14 @@ export const projects: Project[] = [
     {
         id: 'asistente-sat',
         name: 'Asistente IA SAT',
-        tagline: 'Asistente para Servicio Técnico',
-        description: 'Asistente de IA para ayudar a los técnicos de servicio postventa en la resolución de incidencias de electrodomésticos.',
+        tagline: {
+            es: 'Asistente para Servicio Técnico',
+            en: 'Technical Support Assistant'
+        },
+        description: {
+            es: 'Asistente de IA para ayudar a los técnicos de servicio postventa en la resolución de incidencias de electrodomésticos.',
+            en: 'AI assistant that helps after-sales service technicians resolve home appliance issues.'
+        },
         technologies: ['Python', 'OpenAI', 'FastAPI'],
         features: [
             'Diagnóstico asistido por IA',
@@ -230,8 +418,14 @@ export const projects: Project[] = [
     {
         id: 'agent-framework',
         name: 'Agent Framework Multi-system',
-        tagline: 'Framework para Sistemas Multi-Agente',
-        description: 'Framework propio para orquestación de sistemas multi-agente con soporte para múltiples proveedores de LLM.',
+        tagline: {
+            es: 'Framework para Sistemas Multi-Agente',
+            en: 'Multi-Agent Systems Framework'
+        },
+        description: {
+            es: 'Framework propio para orquestación de sistemas multi-agente con soporte para múltiples proveedores de LLM.',
+            en: 'In-house framework for orchestrating multi-agent systems, with support for multiple LLM providers.'
+        },
         technologies: ['Python', 'LangChain', 'OpenAI', 'Arquitectura de Agentes'],
         features: [
             'Orquestación de múltiples agentes',
@@ -316,14 +510,12 @@ export const skillGroups: SkillGroup[] = [
 // Certifications
 // =========================================
 
-import type { Certification } from '../types';
-
 export const certifications: Certification[] = [
     {
         id: 'ai-102',
         name: 'Azure AI Engineer Associate',
         issuer: 'Microsoft',
-        date: 'Diciembre 2025',
+        date: { es: 'Diciembre 2025', en: 'December 2025' },
         credentialUrl: 'https://learn.microsoft.com/api/credentials/share/es-es/FernandoPrada-9858/B2807D412F82FE43?sharingId',
         featured: true
     },
@@ -331,7 +523,7 @@ export const certifications: Certification[] = [
         id: 'genai-semantic',
         name: 'Generative AI with Azure OpenAI & Semantic Kernel',
         issuer: 'Microsoft Applied Skills',
-        date: 'Enero 2026',
+        date: { es: 'Enero 2026', en: 'January 2026' },
         credentialUrl: 'https://learn.microsoft.com/api/credentials/share/es-es/FernandoPrada-9858/17C0975530FC28BB?sharingId',
         featured: true
     },
@@ -339,7 +531,7 @@ export const certifications: Certification[] = [
         id: 'nlp-azure',
         name: 'NLP with Azure AI Language',
         issuer: 'Microsoft Applied Skills',
-        date: 'Enero 2026',
+        date: { es: 'Enero 2026', en: 'January 2026' },
         credentialUrl: 'https://learn.microsoft.com/api/credentials/share/es-es/FernandoPrada-9858/86A8D579E658AA8F?sharingId',
         featured: false
     },
@@ -347,15 +539,14 @@ export const certifications: Certification[] = [
         id: 'ai-900',
         name: 'Azure AI Fundamentals',
         issuer: 'Microsoft',
-        date: 'Julio 2025',
+        date: { es: 'Julio 2025', en: 'July 2025' },
         featured: false
     },
     {
         id: 'devoteam-ai3',
         name: 'AI Engineer Level 3',
         issuer: 'Devoteam',
-        date: 'Diciembre 2025',
+        date: { es: 'Diciembre 2025', en: 'December 2025' },
         featured: false
     }
 ];
-
