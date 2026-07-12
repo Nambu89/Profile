@@ -1,4 +1,5 @@
 export { Button } from './Button';
+export { ErrorBoundary } from './ErrorBoundary';
 export { SectionTitle } from './SectionTitle';
 export { ChatDemo } from './ChatDemo';
 export { ParticleBackground } from './ParticleBackground';

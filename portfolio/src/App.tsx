@@ -7,13 +7,19 @@ import React, { Suspense, useEffect } from 'react';
 import { Analytics } from '@vercel/analytics/react';
 import { Navbar, MouseGlow } from './components/layout';
 import { Hero } from './components/sections/Hero';
-import { ScrollProgress, FerBot } from './components/ui';
+import { ScrollProgress, FerBot, ErrorBoundary } from './components/ui';
 import { sections } from './data/sections';
 
 // Styles
 import './styles/variables.css';
 import './styles/base.css';
 import './styles/animations.css';
+
+/** Reserves viewport-sized space while a lazy section chunk loads
+ *  (prevents layout shift and ScrollTrigger mis-measurement). */
+const SectionSkeleton: React.FC = () => (
+  <div className="section-skeleton" style={{ minHeight: '100vh' }} aria-hidden="true" />
+);
 
 const App: React.FC = () => {
   // Ensure page starts at top on load
@@ -33,11 +39,13 @@ const App: React.FC = () => {
       <FerBot />
       <main id="main-content">
         <Hero />
-        {sections.map(({ id, Component }) => (
-          <Suspense key={id} fallback={null}>
-            <Component />
-          </Suspense>
-        ))}
+        <ErrorBoundary>
+          {sections.map(({ id, Component }) => (
+            <Suspense key={id} fallback={<SectionSkeleton />}>
+              <Component />
+            </Suspense>
+          ))}
+        </ErrorBoundary>
       </main>
     </>
   );

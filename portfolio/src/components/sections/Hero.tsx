@@ -6,7 +6,7 @@ import React, { useEffect, useRef, lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { track } from '@vercel/analytics';
 import gsap from 'gsap';
-import { ParticleBackground } from '../ui';
+import { ParticleBackground, ErrorBoundary } from '../ui';
 import { personalInfo, socialLinks } from '../../data/portfolio';
 import './Hero.css';
 
@@ -211,9 +211,11 @@ export const Hero: React.FC = () => {
 
                     {/* Right column: 3D interactive orb */}
                     <div className="hero__visual" ref={visualRef}>
-                        <Suspense fallback={<div className="hero__orb" />}>
-                            <FloatingOrb />
-                        </Suspense>
+                        <ErrorBoundary fallback={<div className="hero__orb" />}>
+                            <Suspense fallback={<div className="hero__orb" />}>
+                                <FloatingOrb />
+                            </Suspense>
+                        </ErrorBoundary>
                     </div>
                 </div>
             </div>
