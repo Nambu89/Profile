@@ -75,6 +75,24 @@ test('toArticle strips the WordPress footer sentence from the excerpt', () => {
   assert.ok(!article.excerpt.includes('Mi Título'));
 });
 
+test('toArticle preserves real prose containing "La entrada" and strips only the trailing footer', () => {
+  const article = toArticle({
+    title: 'Mi Articulo Real',
+    link: 'https://mstechgeeks.com/mi-articulo-real/',
+    creator: 'nambu89',
+    pubDate: 'Wed, 08 Apr 2026 08:00:00 +0000',
+    categories: ['Seguridad'],
+    description:
+      '<p>La entrada de credenciales robadas fue el vector inicial. Resto del analisis del incidente.</p>\n<p>La entrada <a href="x">Mi Articulo Real</a> se publicó primero en <a href="y">MSTech Geeks</a>.</p>',
+  });
+  assert.equal(
+    article.excerpt,
+    'La entrada de credenciales robadas fue el vector inicial. Resto del analisis del incidente.'
+  );
+  assert.ok(!article.excerpt.includes('se publicó primero en'));
+  assert.ok(!article.excerpt.includes('Mi Articulo Real'));
+});
+
 test('stripHtml removes markup revealed by entity decoding (no <script> survives)', () => {
   const result = stripHtml('&lt;script&gt;alert(1)&lt;/script&gt; hola');
   assert.ok(!result.includes('<script'), `expected no <script in: ${result}`);

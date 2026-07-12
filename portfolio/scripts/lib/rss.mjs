@@ -73,9 +73,15 @@ export function toArticle(item) {
   const parsed = new Date(item.pubDate);
   const date = Number.isNaN(parsed.getTime()) ? '' : parsed.toISOString().slice(0, 10);
   const slug = item.link.replace(/\/+$/, '').split('/').pop() || item.link;
-  const excerpt = stripHtml(item.description)
-    // WordPress footer boilerplate ("La entrada <título> se publicó primero en <blog>.")
-    .replace(/\s*La entrada .+ se publicó primero en .+$/u, '')
+  let excerpt = stripHtml(item.description);
+  // WordPress footer boilerplate ("La entrada <título> se publicó primero en <blog>.").
+  // "La entrada" is ordinary Spanish prose, so anchor on its LAST occurrence and
+  // require the fixed trailing blog name — earlier genuine "La entrada …" survives.
+  const footerStart = excerpt.lastIndexOf('La entrada ');
+  if (footerStart !== -1 && /se publicó primero en MSTech Geeks\s*\.?\s*$/u.test(excerpt.slice(footerStart))) {
+    excerpt = excerpt.slice(0, footerStart);
+  }
+  excerpt = excerpt
     .replace(/\s*\[…\]\s*$/, '…') // WordPress "[…]" truncation marker
     .replace(/\.…$/, '.') // avoid ".…" when the excerpt already ends a sentence
     .trim();
