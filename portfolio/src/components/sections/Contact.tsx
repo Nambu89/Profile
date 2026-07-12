@@ -162,7 +162,7 @@ export const Contact: React.FC = () => {
                                 key={link.id}
                                 href={link.url}
                                 target="_blank"
-                                rel="noopener noreferrer"
+                                rel={link.id === 'email' ? 'noopener noreferrer' : 'me noopener noreferrer'}
                                 className="contact__social-link"
                                 aria-label={link.name}
                             >

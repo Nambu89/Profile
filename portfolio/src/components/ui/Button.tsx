@@ -14,6 +14,8 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
     fullWidth?: boolean;
     href?: string;
     external?: boolean;
+    /** Adds rel="me" — identity link to a profile owned by the site author */
+    me?: boolean;
 }
 
 export const Button: React.FC<ButtonProps> = ({
@@ -25,6 +27,7 @@ export const Button: React.FC<ButtonProps> = ({
     fullWidth = false,
     href,
     external = false,
+    me = false,
     className = '',
     ...props
 }) => {
@@ -46,12 +49,15 @@ export const Button: React.FC<ButtonProps> = ({
     );
 
     if (href) {
+        const rel = [me && 'me', external && 'noopener noreferrer']
+            .filter(Boolean)
+            .join(' ') || undefined;
         return (
             <a
                 href={href}
                 className={classes}
                 target={external ? '_blank' : undefined}
-                rel={external ? 'noopener noreferrer' : undefined}
+                rel={rel}
             >
                 {content}
             </a>
