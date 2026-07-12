@@ -4,6 +4,13 @@
  */
 
 // =========================================
+// Localization Types
+// =========================================
+
+/** A string with Spanish and English variants, resolved at render via useLocalized(). */
+export type LocalizedString = { es: string; en: string };
+
+// =========================================
 // Personal Data Types
 // =========================================
 
