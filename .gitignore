@@ -57,3 +57,4 @@ qa-screenshots/
 # Backup files
 *.bak
 *.backup
+.superpowers/
