@@ -29,7 +29,11 @@ export const sections: SectionDef[] = [
         i18nKey: 'nav.projects',
         Component: lazy(() => import('../components/sections/Projects').then(m => ({ default: m.Projects })))
     },
-    // Track C inserts the 'articles' entry here (id: 'articles', i18nKey: 'nav.articles', sections/Articles).
+    {
+        id: 'articles',
+        i18nKey: 'nav.articles',
+        Component: lazy(() => import('../components/sections/Articles').then(m => ({ default: m.Articles })))
+    },
     {
         id: 'skills',
         i18nKey: 'nav.skills',
