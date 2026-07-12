@@ -124,3 +124,16 @@ export interface Certification {
   badgeUrl?: string;
   featured: boolean;
 }
+
+// =========================================
+// Articles Types
+// =========================================
+
+export interface Article {
+  id: string;
+  title: string;
+  url: string;
+  date: string; // ISO yyyy-mm-dd
+  tags: string[];
+  excerpt: string;
+}
