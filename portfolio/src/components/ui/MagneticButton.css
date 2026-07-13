@@ -38,8 +38,8 @@
     inset: -2px;
     background: radial-gradient(
         circle at center,
-        rgba(45, 138, 94, 0.4) 0%,
-        rgba(210, 255, 0, 0.2) 50%,
+        rgba(210, 255, 0, 0.3) 0%,
+        rgba(210, 255, 0, 0.12) 50%,
         transparent 100%
     );
     opacity: 0;
@@ -79,9 +79,9 @@
 }
 
 .magnetic-button--outline:hover {
-    border-color: var(--color-accent);
-    color: var(--color-accent-light);
-    background: rgba(45, 138, 94, 0.1);
+    border-color: var(--color-accent-electric);
+    color: var(--color-accent-electric);
+    background: rgba(210, 255, 0, 0.06);
 }
 
 /* Sizes */

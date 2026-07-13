@@ -35,15 +35,15 @@
 
 /* Variants */
 .btn--primary {
-    background: var(--color-accent);
+    background: var(--color-accent-electric);
     color: var(--color-bg-primary);
-    border: 2px solid var(--color-accent);
+    border: 2px solid var(--color-accent-electric);
 }
 
 .btn--primary:hover {
-    background: var(--color-accent-hover);
-    border-color: var(--color-accent-hover);
-    box-shadow: var(--shadow-glow);
+    background: var(--color-accent-electric-hover);
+    border-color: var(--color-accent-electric-hover);
+    box-shadow: 0 0 30px var(--color-accent-electric-glow);
     transform: translateY(-2px);
 }
 

@@ -14,8 +14,7 @@
     width: 0%;
     background: linear-gradient(
         90deg,
-        var(--color-accent) 0%,
-        var(--color-accent-light) 50%,
+        rgba(210, 255, 0, 0.35) 0%,
         var(--color-accent-electric) 100%
     );
     box-shadow: 0 0 10px rgba(210, 255, 0, 0.5);
