@@ -13,6 +13,8 @@ i18n
       es: { translation: es }
     },
     fallbackLng: 'es', // Español por defecto
+    // Sin esto, un ?lang= arbitrario acaba en i18n.language y rompe Intl.DateTimeFormat
+    supportedLngs: ['es', 'en'],
     interpolation: {
       escapeValue: false // React ya escapa por defecto
     },
