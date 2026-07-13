@@ -4,14 +4,11 @@
 
 import React, { useRef, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { gsap, ScrollTrigger } from '../../lib/gsap';
 import { SectionTitle } from '../ui';
 import { skillGroups } from '../../data/portfolio';
 import { sectionNumber } from '../../data/sections';
 import './Skills.css';
-
-gsap.registerPlugin(ScrollTrigger);
 
 export const Skills: React.FC = () => {
     const { t } = useTranslation();

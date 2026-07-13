@@ -5,13 +5,10 @@
 import React, { useRef, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { track } from '@vercel/analytics';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { gsap, ScrollTrigger } from '../../lib/gsap';
 import { getCalApi } from '@calcom/embed-react';
 import { personalInfo, socialLinks } from '../../data/portfolio';
 import './Contact.css';
-
-gsap.registerPlugin(ScrollTrigger);
 
 const CalendarIcon = () => (
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">

@@ -5,15 +5,12 @@
 
 import React, { useRef, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { gsap, ScrollTrigger } from '../../lib/gsap';
 import { SectionTitle } from '../ui';
 import { useLocalized } from '../../hooks';
 import { experiences } from '../../data/portfolio';
 import { sectionNumber } from '../../data/sections';
 import './Journey.css';
-
-gsap.registerPlugin(ScrollTrigger);
 
 export const Journey: React.FC = () => {
     const { t, i18n } = useTranslation();
