@@ -10,7 +10,7 @@
     font-family: var(--font-body);
     font-weight: 500;
     text-decoration: none;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-brand);
     cursor: pointer;
     transition: all var(--duration-normal) var(--ease-out-expo);
     position: relative;

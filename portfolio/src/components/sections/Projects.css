@@ -83,7 +83,7 @@
     letter-spacing: 0.12em;
     font-weight: 600;
     padding: var(--space-xs) var(--space-sm);
-    border-radius: 2px;
+    border-radius: var(--radius-brand);
 }
 
 .project-card__status--production {
@@ -216,7 +216,7 @@
     color: var(--color-text-secondary);
     background: var(--color-bg-elevated);
     padding: var(--space-xs) var(--space-sm);
-    border-radius: 2px;
+    border-radius: var(--radius-brand);
     border: 1px solid var(--color-border);
     transition: border-color var(--duration-fast), color var(--duration-fast);
 }
@@ -265,18 +265,20 @@
 .project-card--small {
     background: rgba(255, 255, 255, 0.02);
     border: 1px solid var(--color-border);
-    border-radius: 2px;
+    border-radius: var(--radius-brand);
     padding: var(--space-xl);
-    transition: border-color var(--duration-normal), transform var(--duration-normal);
+    transition: border-color var(--duration-normal), transform var(--duration-normal),
+                box-shadow var(--duration-normal);
     display: flex;
     flex-direction: column;
     gap: var(--space-sm);
-    box-shadow: none;
+    box-shadow: var(--elevation-highlight);
 }
 
 .project-card--small:hover {
     border-color: var(--color-accent);
     transform: translateY(-2px);
+    box-shadow: var(--elevation-highlight), var(--elevation-hover-glow);
 }
 
 .project-card--small .project-card__header {

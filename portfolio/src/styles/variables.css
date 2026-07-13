@@ -76,13 +76,18 @@
   --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.4);
   --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.5);
   --shadow-glow: 0 0 40px var(--color-accent-glow);
-  
+
+  /* Dark elevation — inset top highlight instead of invisible black shadows */
+  --elevation-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --elevation-hover-glow: 0 0 24px rgba(210, 255, 0, 0.12);
+
   /* Border Radius */
   --radius-sm: 0.25rem;
   --radius-md: 0.5rem;
   --radius-lg: 1rem;
   --radius-xl: 1.5rem;
   --radius-full: 9999px;
+  --radius-brand: 2px; /* sharp brand radius: CTAs, buttons, tags */
   
   /* Z-Index Scale */
   --z-behind: -1;
