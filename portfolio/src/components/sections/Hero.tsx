@@ -5,7 +5,8 @@
 import React, { useEffect, useRef, lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { track } from '@vercel/analytics';
-import gsap from 'gsap';
+import { useGSAP } from '@gsap/react';
+import { gsap } from '../../lib/gsap';
 import { ParticleBackground, ErrorBoundary } from '../ui';
 import { personalInfo, socialLinks } from '../../data/portfolio';
 import './Hero.css';
@@ -63,6 +64,7 @@ const SplitChars: React.FC<{
             <span
                 key={i}
                 className={className}
+                aria-hidden="true"
                 style={{ display: 'inline-block', whiteSpace: char === ' ' ? 'pre' : undefined }}
             >
                 {char === ' ' ? '\u00A0' : char}
@@ -73,6 +75,7 @@ const SplitChars: React.FC<{
 
 export const Hero: React.FC = () => {
     const { t } = useTranslation();
+    const heroRef = useRef<HTMLElement>(null);
     const spotlightRef = useRef<HTMLDivElement>(null);
     const nameRef = useRef<HTMLHeadingElement>(null);
     const roleRef = useRef<HTMLParagraphElement>(null);
@@ -82,36 +85,42 @@ export const Hero: React.FC = () => {
     const socialRef = useRef<HTMLDivElement>(null);
     const visualRef = useRef<HTMLDivElement>(null);
 
-    // Kinetic typography + staggered reveal
-    useEffect(() => {
-        if (!nameRef.current) return;
+    // Kinetic typography + staggered reveal.
+    // Initial hidden states are set ONLY inside the no-preference context,
+    // so reduced-motion users (and the prerender snapshot) see final states — no opacity:0 flash.
+    useGSAP(
+        () => {
+            if (!nameRef.current) return;
 
-        const chars = nameRef.current.querySelectorAll('.hero__char');
-        const tl = gsap.timeline({ defaults: { ease: 'power4.out' } });
+            const chars = nameRef.current.querySelectorAll('.hero__char');
+            const mm = gsap.matchMedia();
 
-        // Set initial states
-        gsap.set(chars, { y: '100%', opacity: 0 });
-        gsap.set(
-            [roleRef.current, subtitleRef.current, proofRef.current, ctaRef.current, socialRef.current],
-            { opacity: 0, y: 20 }
-        );
-        gsap.set(visualRef.current, { opacity: 0, scale: 0.8 });
+            mm.add('(prefers-reduced-motion: no-preference)', () => {
+                gsap.set(chars, { y: '100%', opacity: 0 });
+                gsap.set(
+                    [roleRef.current, subtitleRef.current, proofRef.current, ctaRef.current, socialRef.current],
+                    { opacity: 0, y: 20 }
+                );
+                gsap.set(visualRef.current, { opacity: 0, scale: 0.8 });
 
-        // Stagger character reveal
-        tl.to(chars, {
-            y: '0%',
-            opacity: 1,
-            stagger: 0.04,
-            duration: 0.8,
-            delay: 0.3
-        })
-        .to(roleRef.current, { opacity: 1, y: 0, duration: 0.6 }, '-=0.3')
-        .to(subtitleRef.current, { opacity: 1, y: 0, duration: 0.5 }, '-=0.3')
-        .to(proofRef.current, { opacity: 1, y: 0, duration: 0.4 }, '-=0.2')
-        .to(ctaRef.current, { opacity: 1, y: 0, duration: 0.4 }, '-=0.2')
-        .to(socialRef.current, { opacity: 1, y: 0, duration: 0.4 }, '-=0.2')
-        .to(visualRef.current, { opacity: 1, scale: 1, duration: 0.8, ease: 'back.out(1.4)' }, '-=0.6');
-    }, []);
+                const tl = gsap.timeline({ defaults: { ease: 'power4.out' } });
+                tl.to(chars, {
+                    y: '0%',
+                    opacity: 1,
+                    stagger: 0.04,
+                    duration: 0.8,
+                    delay: 0.3
+                })
+                    .to(roleRef.current, { opacity: 1, y: 0, duration: 0.6 }, '-=0.3')
+                    .to(subtitleRef.current, { opacity: 1, y: 0, duration: 0.5 }, '-=0.3')
+                    .to(proofRef.current, { opacity: 1, y: 0, duration: 0.4 }, '-=0.2')
+                    .to(ctaRef.current, { opacity: 1, y: 0, duration: 0.4 }, '-=0.2')
+                    .to(socialRef.current, { opacity: 1, y: 0, duration: 0.4 }, '-=0.2')
+                    .to(visualRef.current, { opacity: 1, scale: 1, duration: 0.8, ease: 'back.out(1.4)' }, '-=0.6');
+            });
+        },
+        { scope: heroRef }
+    );
 
     // Cursor spotlight effect
     useEffect(() => {
@@ -143,7 +152,7 @@ export const Hero: React.FC = () => {
     };
 
     return (
-        <section className="hero" id="hero">
+        <section className="hero" id="hero" ref={heroRef}>
             <ParticleBackground />
 
             {/* Cursor spotlight overlay */}
@@ -153,7 +162,7 @@ export const Hero: React.FC = () => {
                 <div className="hero__grid">
                     {/* Left column: Text content */}
                     <div className="hero__content">
-                        <h1 ref={nameRef} className="hero__name">
+                        <h1 ref={nameRef} className="hero__name" aria-label={personalInfo.name}>
                             <SplitChars text={personalInfo.name} className="hero__char" />
                         </h1>
                         <p ref={roleRef} className="hero__role">
