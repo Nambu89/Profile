@@ -1,0 +1,187 @@
+#!/usr/bin/env node
+/**
+ * prerender.mjs — postbuild step. Serves dist/ with `vite preview`, loads the
+ * page in headless Chromium (reduced motion, es-ES locale, 1440x900), scrolls
+ * to mount every lazy section, then snapshots the rendered DOM back into
+ * dist/index.html so non-JS crawlers (GPTBot, ClaudeBot, PerplexityBot) see
+ * real content.
+ *
+ * README:
+ * - NEVER fails the build: any error -> console.warn + exit 0, dist/index.html
+ *   is left as the original SPA shell.
+ * - Vercel: the FIRST build on a fresh image downloads Chromium via
+ *   `npx playwright install --with-deps chromium`, so it can take a few
+ *   minutes longer.
+ * - React re-mounts over the prerendered HTML with createRoot (same content,
+ *   imperceptible flash) — this is intentional, see design doc §2.
+ * - Third-party runtime scripts (Cal.com embed, Vercel Analytics) are blocked
+ *   during the prerender AND stripped from the snapshot: baked-in tags would
+ *   load eagerly on every visit and get re-injected after hydration (double
+ *   pageviews).
+ */
+import { spawn, spawnSync } from 'node:child_process';
+import { existsSync, writeFileSync } from 'node:fs';
+import { resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const PORTS = [4173, 4174, 4175];
+const SECTION_SELECTORS = ['#about', '#journey', '#projects', '#articles', '#skills', '#contact'];
+// Runtime-injected third-party hosts that must not run during the prerender
+// nor leak into the snapshot (Cal.com embed, Vercel Analytics).
+const BLOCKED_HOSTS = /app\.cal\.com|_vercel\/insights|va\.vercel-scripts\.com/;
+const THIRD_PARTY_SCRIPT_SELECTOR =
+    'script[src*="cal.com"], script[src*="vercel-insights"], script[src*="vercel-scripts"], script[src*="_vercel"]';
+
+function startPreview(port) {
+    return spawn('npx', ['vite', 'preview', '--port', String(port), '--strictPort'], {
+        cwd: ROOT,
+        shell: true,
+        stdio: 'ignore'
+    });
+}
+
+async function waitForServer(url, timeoutMs) {
+    const deadline = Date.now() + timeoutMs;
+    while (Date.now() < deadline) {
+        try {
+            const res = await fetch(url);
+            if (res.ok) return true;
+        } catch {
+            /* server not up yet */
+        }
+        await new Promise((r) => setTimeout(r, 500));
+    }
+    return false;
+}
+
+function killTree(child) {
+    if (!child || child.killed) return;
+    if (process.platform === 'win32') {
+        spawnSync('taskkill', ['/pid', String(child.pid), '/T', '/F'], { stdio: 'ignore' });
+    } else {
+        child.kill('SIGTERM');
+    }
+}
+
+function installChromium() {
+    console.warn('[prerender] chromium launch failed — running `npx playwright install --with-deps chromium`...');
+    const withDeps = spawnSync('npx', ['playwright', 'install', '--with-deps', 'chromium'], {
+        cwd: ROOT,
+        shell: true,
+        stdio: 'inherit'
+    });
+    if (withDeps.status !== 0) {
+        // --with-deps needs apt/root; fall back to a plain browser download.
+        console.warn('[prerender] install --with-deps failed — retrying without --with-deps...');
+        spawnSync('npx', ['playwright', 'install', 'chromium'], { cwd: ROOT, shell: true, stdio: 'inherit' });
+    }
+}
+
+async function launchChromium() {
+    const { chromium } = await import('playwright');
+    try {
+        return await chromium.launch({ headless: true });
+    } catch {
+        installChromium();
+        return await chromium.launch({ headless: true }); // second failure -> main catch
+    }
+}
+
+/** Scroll through the (growing) document to trigger lazy sections / ScrollTriggers. */
+function scrollThrough(page) {
+    return page.evaluate(async () => {
+        const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+        let y = 0;
+        while (y < document.body.scrollHeight) {
+            y += 600;
+            window.scrollTo(0, y);
+            await sleep(150);
+        }
+    });
+}
+
+async function main() {
+    const distIndex = resolve(ROOT, 'dist/index.html');
+    if (!existsSync(distIndex)) {
+        console.warn('[prerender] dist/index.html not found — run vite build first. Skipping.');
+        return;
+    }
+
+    let preview = null;
+    let browser = null;
+    try {
+        let url = null;
+        for (const port of PORTS) {
+            const child = startPreview(port);
+            const candidate = `http://localhost:${port}/`;
+            // 30s: a cold `npx` + OneDrive/CI filesystem can take >10s to boot vite.
+            if (await waitForServer(candidate, 30_000)) {
+                preview = child;
+                url = candidate;
+                break;
+            }
+            killTree(child); // port busy or failed to boot — try next
+        }
+        if (!url) {
+            console.warn('[prerender] vite preview did not start on any port. Skipping.');
+            return;
+        }
+
+        browser = await launchChromium();
+        const context = await browser.newContext({
+            viewport: { width: 1440, height: 900 },
+            reducedMotion: 'reduce',
+            // The language detector falls back to navigator.language: force es-ES
+            // so the snapshot matches <html lang="es"> and the ES canonical.
+            locale: 'es-ES'
+        });
+        await context.route(BLOCKED_HOSTS, (route) => route.abort());
+        const page = await context.newPage();
+        await page.goto(url, { waitUntil: 'networkidle', timeout: 30_000 });
+
+        // First pass mounts the lazy sections (document height grows as chunks land).
+        await scrollThrough(page);
+
+        for (const selector of SECTION_SELECTORS) {
+            await page.waitForSelector(selector, { state: 'attached', timeout: 30_000 });
+        }
+
+        // Second pass over the now-final height so every ScrollTrigger below the
+        // first pass's max scroll has fired too.
+        await scrollThrough(page);
+
+        await page.evaluate(() => window.scrollTo(0, 0));
+        // Settle: let any in-flight GSAP tween reach its final state before serializing.
+        await page.waitForTimeout(1500);
+
+        await page.evaluate((thirdPartySelector) => {
+            // Drop runtime-injected third-party script tags (Cal.com, Vercel
+            // Analytics): baked into the snapshot they would load eagerly on every
+            // visit AND get re-injected after hydration (double pageviews).
+            document.querySelectorAll(thirdPartySelector).forEach((el) => el.remove());
+
+            // Belt and braces: no element may keep a residual inline opacity < 1
+            // left by an animation — that would bake hidden content into the snapshot.
+            document.querySelectorAll('[style]').forEach((el) => {
+                const opacity = parseFloat(el.style && el.style.opacity);
+                if (!Number.isNaN(opacity) && opacity < 1) {
+                    el.style.removeProperty('opacity');
+                    if (!el.getAttribute('style')) el.removeAttribute('style');
+                }
+            });
+        }, THIRD_PARTY_SCRIPT_SELECTOR);
+
+        const html = await page.evaluate(() => document.documentElement.outerHTML);
+        writeFileSync(distIndex, `<!DOCTYPE html>\n${html}`);
+        console.log(`[prerender] dist/index.html snapshot written (${Math.round(html.length / 1024)} KB)`);
+    } catch (err) {
+        console.warn(`[prerender] skipped, dist/index.html left as SPA shell: ${err.message}`);
+    } finally {
+        if (browser) await browser.close().catch(() => {});
+        killTree(preview);
+    }
+}
+
+await main();
+process.exit(0);
