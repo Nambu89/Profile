@@ -20,7 +20,7 @@
  *   pageviews).
  */
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, writeFileSync } from 'node:fs';
+import { existsSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -37,7 +37,10 @@ function startPreview(port) {
     return spawn('npx', ['vite', 'preview', '--port', String(port), '--strictPort'], {
         cwd: ROOT,
         shell: true,
-        stdio: 'ignore'
+        stdio: 'ignore',
+        // POSIX: own process group, so killTree can signal the whole tree
+        // (shell wrapper AND vite) — child.kill alone only hits the shell.
+        detached: process.platform !== 'win32'
     });
 }
 
@@ -60,7 +63,13 @@ function killTree(child) {
     if (process.platform === 'win32') {
         spawnSync('taskkill', ['/pid', String(child.pid), '/T', '/F'], { stdio: 'ignore' });
     } else {
-        child.kill('SIGTERM');
+        // Negative pid targets the detached process group (see startPreview),
+        // killing shell wrapper + vite together. Fallback: direct signal.
+        try {
+            process.kill(-child.pid, 'SIGTERM');
+        } catch {
+            child.kill('SIGTERM');
+        }
     }
 }
 
@@ -173,9 +182,18 @@ async function main() {
         }, THIRD_PARTY_SCRIPT_SELECTOR);
 
         const html = await page.evaluate(() => document.documentElement.outerHTML);
-        writeFileSync(distIndex, `<!DOCTYPE html>\n${html}`);
+        // Atomic replace: write a temp file and rename it over dist/index.html.
+        // A mid-write failure (e.g. disk full) must never ship a truncated
+        // index.html — rename either fully succeeds or leaves the valid shell.
+        writeFileSync(`${distIndex}.tmp`, `<!DOCTYPE html>\n${html}`);
+        renameSync(`${distIndex}.tmp`, distIndex);
         console.log(`[prerender] dist/index.html snapshot written (${Math.round(html.length / 1024)} KB)`);
     } catch (err) {
+        try {
+            rmSync(`${distIndex}.tmp`, { force: true }); // never deploy a partial temp file
+        } catch {
+            /* best effort */
+        }
         console.warn(`[prerender] skipped, dist/index.html left as SPA shell: ${err.message}`);
     } finally {
         if (browser) await browser.close().catch(() => {});
