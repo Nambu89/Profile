@@ -3,7 +3,8 @@
  * Uses GSAP ScrollTrigger for pinned horizontal scrolling
  */
 
-import React, { useRef, useEffect } from 'react';
+import React, { useRef } from 'react';
+import { useGSAP } from '@gsap/react';
 import { useTranslation } from 'react-i18next';
 import { gsap, ScrollTrigger } from '../../lib/gsap';
 import { SectionTitle } from '../ui';
@@ -28,26 +29,33 @@ export const Journey: React.FC = () => {
     const scrollerRef = useRef<HTMLDivElement>(null);
     const progressRef = useRef<HTMLDivElement>(null);
 
-    useEffect(() => {
-        const container = containerRef.current;
-        const scroller = scrollerRef.current;
-        const progressBar = progressRef.current;
-        if (!container || !scroller) return;
+    useGSAP(
+        () => {
+            const container = containerRef.current;
+            const scroller = scrollerRef.current;
+            const progressBar = progressRef.current;
+            if (!container || !scroller) return;
 
-        // Delay initialization to let lazy-loaded layout settle and prevent auto-scroll
-        const timer = setTimeout(() => {
-            const ctx = gsap.context(() => {
-                ScrollTrigger.refresh();
-                const totalWidth = scroller.scrollWidth - container.offsetWidth;
+            const mm = gsap.matchMedia();
+
+            // Reduced motion: vertical stacked list — no pin, no horizontal scrub
+            mm.add('(prefers-reduced-motion: reduce)', () => {
+                container.classList.add('journey--static');
+                return () => container.classList.remove('journey--static');
+            });
+
+            mm.add('(prefers-reduced-motion: no-preference)', () => {
+                const getDistance = () => scroller.scrollWidth - container.offsetWidth;
 
                 gsap.to(scroller, {
-                    x: -totalWidth,
+                    x: () => -getDistance(),
                     ease: 'none',
                     scrollTrigger: {
                         trigger: container,
                         pin: true,
                         scrub: 1,
-                        end: () => `+=${totalWidth}`,
+                        end: () => `+=${getDistance()}`,
+                        invalidateOnRefresh: true,
                         onUpdate: (self) => {
                             if (progressBar) {
                                 progressBar.style.width = `${self.progress * 100}%`;
@@ -55,18 +63,13 @@ export const Journey: React.FC = () => {
                         },
                     },
                 });
-            }, container);
 
-            // Store ctx for cleanup
-            (container as HTMLDivElement & { _gsapCtx?: gsap.Context })._gsapCtx = ctx;
-        }, 100);
-
-        return () => {
-            clearTimeout(timer);
-            const ctx = (container as HTMLDivElement & { _gsapCtx?: gsap.Context })._gsapCtx;
-            if (ctx) ctx.revert();
-        };
-    }, []);
+                // Re-measure once webfonts settle (replaces the old setTimeout(100) hack)
+                document.fonts.ready.then(() => ScrollTrigger.refresh());
+            });
+        },
+        { scope: containerRef }
+    );
 
     return (
         <section className="journey section" id="journey">

@@ -109,3 +109,22 @@
         max-width: 550px;
     }
 }
+
+/* =========================================
+   Reduced motion — vertical stacked fallback
+   (.journey--static is added by Journey.tsx inside the
+   prefers-reduced-motion: reduce matchMedia context)
+   ========================================= */
+.journey--static .journey__scroller {
+    flex-direction: column;
+    gap: var(--space-xl);
+}
+
+.journey--static .journey__card {
+    width: 100%;
+    max-width: 700px;
+}
+
+.journey--static .journey__progress {
+    display: none;
+}
