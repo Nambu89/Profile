@@ -2,9 +2,10 @@
  * Skills Section - Flowing text layout with level-based sizing
  */
 
-import React, { useRef, useEffect } from 'react';
+import React, { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { gsap, ScrollTrigger } from '../../lib/gsap';
+import { useGSAP } from '@gsap/react';
+import { gsap } from '../../lib/gsap';
 import { SectionTitle } from '../ui';
 import { skillGroups } from '../../data/portfolio';
 import { sectionNumber } from '../../data/sections';
@@ -14,34 +15,30 @@ export const Skills: React.FC = () => {
     const { t } = useTranslation();
     const skillsRef = useRef<HTMLDivElement>(null);
 
-    useEffect(() => {
-        if (!skillsRef.current) return;
+    // Word stagger only when motion is allowed; reduce-users see words instantly.
+    useGSAP(
+        () => {
+            const mm = gsap.matchMedia();
 
-        const words = skillsRef.current.querySelectorAll('.skills__word');
-
-        gsap.set(words, { opacity: 0, y: 20 });
-
-        gsap.to(words, {
-            opacity: 1,
-            y: 0,
-            duration: 0.6,
-            stagger: 0.03,
-            ease: 'power3.out',
-            scrollTrigger: {
-                trigger: skillsRef.current,
-                start: 'top 80%',
-                once: true,
-            },
-        });
-
-        return () => {
-            ScrollTrigger.getAll().forEach((trigger) => {
-                if (trigger.trigger === skillsRef.current) {
-                    trigger.kill();
-                }
+            mm.add('(prefers-reduced-motion: no-preference)', () => {
+                const words = gsap.utils.toArray<HTMLElement>('.skills__word');
+                gsap.set(words, { opacity: 0, y: 20 });
+                gsap.to(words, {
+                    opacity: 1,
+                    y: 0,
+                    duration: 0.6,
+                    stagger: 0.03,
+                    ease: 'power3.out',
+                    scrollTrigger: {
+                        trigger: skillsRef.current,
+                        start: 'top 80%',
+                        once: true,
+                    },
+                });
             });
-        };
-    }, []);
+        },
+        { scope: skillsRef }
+    );
 
     return (
         <section className="skills section" id="skills">

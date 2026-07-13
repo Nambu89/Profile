@@ -5,7 +5,8 @@
 import React, { useRef, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { track } from '@vercel/analytics';
-import { gsap, ScrollTrigger } from '../../lib/gsap';
+import { useGSAP } from '@gsap/react';
+import { gsap } from '../../lib/gsap';
 import { getCalApi } from '@calcom/embed-react';
 import { personalInfo, socialLinks } from '../../data/portfolio';
 import './Contact.css';
@@ -67,63 +68,61 @@ export const Contact: React.FC = () => {
         })();
     }, []);
 
-    useEffect(() => {
-        if (!titleRef.current || !contentRef.current) return;
+    // Split-text reveal only when motion is allowed. Under reduced motion the
+    // title stays as plain text (also what the prerender snapshot captures).
+    useGSAP(
+        () => {
+            const title = titleRef.current;
+            const content = contentRef.current;
+            if (!title || !content) return;
 
-        const titleText = titleRef.current.textContent || '';
-        titleRef.current.innerHTML = '';
+            const mm = gsap.matchMedia();
 
-        const chars = titleText.split('').map((char) => {
-            const span = document.createElement('span');
-            span.textContent = char === ' ' ? '\u00A0' : char;
-            span.style.display = 'inline-block';
-            span.style.opacity = '0';
-            span.style.transform = 'translateY(40px)';
-            titleRef.current?.appendChild(span);
-            return span;
-        });
+            mm.add('(prefers-reduced-motion: no-preference)', () => {
+                const titleText = title.textContent || '';
+                title.innerHTML = '';
+                title.setAttribute('aria-label', titleText);
 
-        gsap.to(chars, {
-            opacity: 1,
-            y: 0,
-            duration: 0.8,
-            stagger: 0.02,
-            ease: 'power4.out',
-            scrollTrigger: {
-                trigger: titleRef.current,
-                start: 'top 80%',
-                once: true,
-            },
-        });
+                const chars = titleText.split('').map((char) => {
+                    const span = document.createElement('span');
+                    span.textContent = char === ' ' ? '\u00A0' : char;
+                    span.style.display = 'inline-block';
+                    span.setAttribute('aria-hidden', 'true');
+                    title.appendChild(span);
+                    return span;
+                });
 
-        const contentElements = contentRef.current.querySelectorAll(
-            '.contact__text, .contact__email, .contact__cta, .contact__social'
-        );
+                gsap.set(chars, { opacity: 0, y: 40 });
+                gsap.to(chars, {
+                    opacity: 1,
+                    y: 0,
+                    duration: 0.8,
+                    stagger: 0.02,
+                    ease: 'power4.out',
+                    scrollTrigger: { trigger: title, start: 'top 80%', once: true },
+                });
 
-        gsap.from(contentElements, {
-            opacity: 0,
-            y: 30,
-            duration: 0.8,
-            stagger: 0.15,
-            ease: 'power3.out',
-            scrollTrigger: {
-                trigger: contentRef.current,
-                start: 'top 70%',
-                once: true,
-            },
-        });
+                const contentElements = content.querySelectorAll(
+                    '.contact__text, .contact__email, .contact__cta, .contact__social'
+                );
+                gsap.from(contentElements, {
+                    opacity: 0,
+                    y: 30,
+                    duration: 0.8,
+                    stagger: 0.15,
+                    ease: 'power3.out',
+                    scrollTrigger: { trigger: content, start: 'top 70%', once: true },
+                });
 
-        return () => {
-            ScrollTrigger.getAll().forEach((trigger) => {
-                if (
-                    trigger.trigger === titleRef.current ||
-                    trigger.trigger === contentRef.current
-                ) {
-                    trigger.kill();
-                }
+                // Restore plain text if the media context flips at runtime
+                return () => {
+                    title.textContent = titleText;
+                    title.removeAttribute('aria-label');
+                };
             });
-        };
-    }, []);
+        },
+        { scope: contentRef }
+    );
 
     return (
         <section className="contact section" id="contact">
