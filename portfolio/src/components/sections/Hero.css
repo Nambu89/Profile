@@ -46,10 +46,10 @@
 .hero__name {
     font-family: var(--font-heading);
     font-size: var(--text-hero);
-    font-weight: 900;
+    font-weight: 700; /* Space Grotesk real max — was synthesized 900 */
     color: var(--color-text-primary);
     line-height: 0.9;
-    letter-spacing: -0.04em;
+    letter-spacing: -0.05em; /* tightened to compensate lighter weight */
     overflow: hidden;
     margin: 0;
 }

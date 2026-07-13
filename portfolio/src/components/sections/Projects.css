@@ -39,7 +39,7 @@
     left: -0.05em;
     font-family: var(--font-mono);
     font-size: 8rem;
-    font-weight: 800;
+    font-weight: 500; /* JetBrains Mono real weight — was synthesized 800 */
     color: var(--color-accent);
     opacity: 0.06;
     line-height: 1;

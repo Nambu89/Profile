@@ -74,7 +74,8 @@
 .about__stat-number {
     font-family: var(--font-heading);
     font-size: var(--text-display, 3rem);
-    font-weight: 900;
+    font-weight: 700;
+    letter-spacing: -0.02em;
     color: var(--color-accent-electric, var(--color-accent-light));
     line-height: 1;
 }
