@@ -6,7 +6,7 @@
 import React, { Suspense, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Analytics } from '@vercel/analytics/react';
-import { Navbar, MouseGlow } from './components/layout';
+import { Navbar } from './components/layout';
 import { Hero } from './components/sections/Hero';
 import { ScrollProgress, FerBot, ErrorBoundary } from './components/ui';
 import { sections } from './data/sections';
@@ -37,7 +37,6 @@ const App: React.FC = () => {
         {t('a11y.skipToContent')}
       </a>
       <ScrollProgress />
-      <MouseGlow />
       <Navbar />
       <FerBot />
       <main id="main-content">
