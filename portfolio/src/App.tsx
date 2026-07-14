@@ -106,7 +106,10 @@ const App: React.FC = () => {
       <ScrollProgress />
       <Navbar />
       {ferbotActive ? (
-        <Suspense fallback={null}>
+        // Keep the launcher on screen while the chunk is in flight — a null fallback
+        // makes the button vanish between click and arrival on a slow connection.
+        // This copy is inert: a second click must not queue a double-open.
+        <Suspense fallback={<FerBotLauncher onOpen={() => {}} />}>
           <FerBot initialOpen />
         </Suspense>
       ) : (
