@@ -2,7 +2,8 @@
    Base Styles - CSS Reset & Foundation
    ========================================= */
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap');
+/* Fonts are self-hosted via @fontsource — imported in src/main.tsx.
+   No Google Fonts @import here: it was a render-blocking third-party request. */
 
 *,
 *::before,
