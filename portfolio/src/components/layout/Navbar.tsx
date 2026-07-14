@@ -24,10 +24,16 @@ export const Navbar: React.FC = () => {
 
     useEffect(() => {
         const handleScroll = () => {
-            setIsScrolled(window.scrollY > 50);
+            const next = window.scrollY > 50;
+            // Only touch state when crossing the 50px threshold — avoids
+            // scheduling a re-render on every single scroll event.
+            setIsScrolled(prev => (prev === next ? prev : next));
         };
 
-        window.addEventListener('scroll', handleScroll);
+        handleScroll(); // sync initial state (page can load mid-scroll)
+        // passive: the handler never preventDefault()s, so the browser can
+        // scroll without waiting on it.
+        window.addEventListener('scroll', handleScroll, { passive: true });
         return () => window.removeEventListener('scroll', handleScroll);
     }, []);
 
