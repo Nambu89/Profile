@@ -8,6 +8,7 @@ import { track } from '@vercel/analytics';
 import { useGSAP } from '@gsap/react';
 import { gsap } from '../../lib/gsap';
 import { MagneticButton, ParticleBackground, ErrorBoundary } from '../ui';
+import { useDeferredMount } from '../../hooks';
 import { personalInfo, socialLinks } from '../../data/portfolio';
 import './Hero.css';
 
@@ -75,6 +76,9 @@ const SplitChars: React.FC<{
 
 export const Hero: React.FC = () => {
     const { t } = useTranslation();
+    // Gates the WebGL orb: stays false until load + idle, and forever on
+    // reduced-motion / small-viewport / no-WebGL (chunk is never requested).
+    const orbReady = useDeferredMount();
     const heroRef = useRef<HTMLElement>(null);
     const spotlightRef = useRef<HTMLDivElement>(null);
     const nameRef = useRef<HTMLHeadingElement>(null);
@@ -216,13 +220,18 @@ export const Hero: React.FC = () => {
                         </div>
                     </div>
 
-                    {/* Right column: 3D interactive orb */}
+                    {/* Right column: 3D interactive orb — deferred until load + idle.
+                        The static glow placeholder is a permanent sibling, so it is what
+                        the prerender snapshot (reduced-motion) and no-WebGL clients see. */}
                     <div className="hero__visual" ref={visualRef}>
-                        <ErrorBoundary fallback={<div className="hero__orb" />}>
-                            <Suspense fallback={<div className="hero__orb" />}>
-                                <FloatingOrb />
-                            </Suspense>
-                        </ErrorBoundary>
+                        <div className="hero__orb" />
+                        {orbReady && (
+                            <ErrorBoundary fallback={null}>
+                                <Suspense fallback={null}>
+                                    <FloatingOrb />
+                                </Suspense>
+                            </ErrorBoundary>
+                        )}
                     </div>
                 </div>
             </div>

@@ -91,7 +91,9 @@ export const FloatingOrb: React.FC = () => {
     return (
         <Canvas
             camera={{ position: [0, 0, 5], fov: 45 }}
-            style={{ width: '100%', height: '100%' }}
+            // Absolute: the Canvas overlays the static .hero__orb glow, which is now a
+            // permanent sibling rather than a fallback (.hero__visual is position:relative).
+            style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
             gl={{ antialias: true, alpha: true }}
             dpr={[1, 1.5]}
         >
