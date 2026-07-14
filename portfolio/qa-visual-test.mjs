@@ -10,6 +10,10 @@ const VIEWPORTS = [
 
 const SECTIONS = ['hero', 'about', 'journey', 'projects', 'articles', 'skills', 'contact'];
 
+// Defaults to the dev server. Override when 5199 is taken or to test the built
+// output: QA_BASE_URL=http://localhost:4200 node qa-visual-test.mjs
+const BASE_URL = process.env.QA_BASE_URL ?? 'http://localhost:5199';
+
 async function run() {
     mkdirSync('qa-screenshots', { recursive: true });
     const browser = await chromium.launch();
@@ -18,7 +22,7 @@ async function run() {
     for (const vp of VIEWPORTS) {
         const context = await browser.newContext({ viewport: { width: vp.width, height: vp.height } });
         const page = await context.newPage();
-        await page.goto('http://localhost:5199', { waitUntil: 'networkidle', timeout: 30000 });
+        await page.goto(BASE_URL, { waitUntil: 'networkidle', timeout: 30000 });
         await page.waitForTimeout(2000); // Wait for GSAP animations
 
         // Full page screenshot
@@ -76,7 +80,7 @@ async function run() {
     // Check font family
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const page = await context.newPage();
-    await page.goto('http://localhost:5199', { waitUntil: 'networkidle', timeout: 30000 });
+    await page.goto(BASE_URL, { waitUntil: 'networkidle', timeout: 30000 });
     await page.waitForTimeout(1500);
 
     const fontFamily = await page.$eval('.hero__name', el => getComputedStyle(el).fontFamily);
