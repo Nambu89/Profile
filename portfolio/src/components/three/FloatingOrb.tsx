@@ -105,6 +105,11 @@ export const FloatingOrb: React.FC<FloatingOrbProps> = ({ frameloop = 'always' }
             // Absolute: the Canvas overlays the static .hero__orb glow, which is now a
             // permanent sibling rather than a fallback (.hero__visual is position:relative).
             style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
+            // offsetSize: measure the parent with offsetWidth/offsetHeight instead of
+            // getBoundingClientRect. Hero's entrance tween scales .hero__visual from 0.8,
+            // and the rect is transform-inclusive — mounting mid-tween sized the canvas to
+            // 80% (320px of 400px) forever, since a transform never fires ResizeObserver.
+            resize={{ offsetSize: true }}
             gl={{ antialias: true, alpha: true }}
             dpr={[1, 1.5]}
         >

@@ -130,11 +130,17 @@
     box-shadow: 0 0 20px var(--color-accent-electric-glow);
 }
 
-/* Visual element — right column */
+/* Visual element — right column.
+   width:100% is load-bearing: `justify-self: center` makes the inline size
+   fit-content, i.e. derived from IN-FLOW children — and there are none (the
+   R3F Canvas is position:absolute, the .hero__orb glow is height/width:100%
+   of an indefinite parent). Without it the box resolves to 0x0, the Canvas is
+   never sized (so WebGL never draws) and the static glow is invisible too. */
 .hero__visual {
     display: none;
     position: relative;
     aspect-ratio: 1;
+    width: 100%;
     max-width: 400px;
     justify-self: center;
 }
