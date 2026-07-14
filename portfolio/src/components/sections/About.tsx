@@ -5,7 +5,7 @@
 
 import React, { useRef, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import gsap from 'gsap';
+import { gsap } from '../../lib/gsap';
 import { SectionTitle } from '../ui';
 import { useScrollAnimation, useLocalized } from '../../hooks';
 import { personalInfo, certifications } from '../../data/portfolio';
