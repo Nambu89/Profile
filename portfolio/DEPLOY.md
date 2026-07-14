@@ -1,126 +1,203 @@
-# 🚀 Deploy a Vercel
+# Deploy a Vercel — Portfolio + FerBot
 
-## Opción 1: Deploy mediante GitHub (Recomendado)
+Todo el proyecto se despliega en Vercel: frontend (Vite) + backend de FerBot (función serverless Python).
+Guía única de deploy — sustituye al antiguo `DEPLOYMENT.md`.
 
-### Paso 1: Conectar Repository
-1. Ve a [vercel.com](https://vercel.com)
-2. Haz clic en "Add New Project"
-3. Importa el repositorio de GitHub: `Nambu89/Profile`
-4. Selecciona la carpeta `portfolio` como raíz del proyecto
+## Estructura del deploy
 
-### Paso 2: Configuración del Proyecto
-Vercel detectará automáticamente que es un proyecto Vite, pero verifica:
+```
+portfolio/
+├── api/                    # Backend FerBot (Vercel Serverless Function, runtime Python)
+│   ├── index.py            # FastAPI — el ACTIVO. Declara @app.post("/api/ferbot/chat")
+│   ├── preprocess_cv.py    # Preprocesado del CV (offline, no se ejecuta en runtime)
+│   └── data/
+│       ├── cv_data.json    # CV procesado (lo consume el RAG)
+│       └── CV_LinkedIn.pdf # CV original
+├── scripts/                # Hooks de build (prebuild/postbuild)
+│   ├── fetch-articles.mjs  # Snapshot RSS de mstechgeeks.com → src/data/articles.json
+│   ├── stamp-seo.mjs       # Estampa JSON-LD (index.html), llms.txt y sitemap.xml
+│   ├── prerender.mjs       # Prerender de dist/index.html con Playwright
+│   └── lib/                # rss.mjs + stamp.mjs (+ sus tests con node --test)
+├── src/                    # Frontend React
+├── public/                 # Estáticos (llms.txt, sitemap.xml, robots.txt, og-image.jpg...)
+├── dist/                   # Build output (lo que sirve Vercel)
+├── requirements.txt        # Deps Python de la función FerBot — NO BORRAR (ver abajo)
+└── vercel.json             # Rewrites + headers — NO modificar sin confirmar con el usuario
+```
 
-**Build Settings:**
-- Framework Preset: `Vite`
-- Root Directory: `portfolio`
-- Build Command: `npm run build`
-- Output Directory: `dist`
+> **`requirements.txt` (aviso).** Vive en la raíz de `portfolio/`, no dentro de `api/`. El runtime
+> Python de Vercel instala desde ahí las dependencias de la función FerBot (fastapi, openai, groq,
+> tiktoken, numpy...). Parece un resto del proyecto viejo, pero **borrarlo rompe FerBot en producción**.
 
-**Environment Variables:**
-No hay variables de entorno necesarias para este proyecto.
+## Build pipeline
 
-### Paso 3: Deploy
-1. Haz clic en "Deploy"
-2. Espera a que termine el build (~2-3 minutos)
-3. Tu sitio estará disponible en: `https://[tu-proyecto].vercel.app`
+`npm run build` encadena tres fases mediante npm lifecycle hooks (sin tocar `vercel.json`):
 
-### Paso 4: Configurar Dominio Personalizado (Opcional)
-1. En el dashboard del proyecto, ve a "Settings" → "Domains"
-2. Añade tu dominio: `fernandoprada.com`
-3. Sigue las instrucciones para configurar DNS
+1. `prebuild` → `node scripts/fetch-articles.mjs && node scripts/stamp-seo.mjs`
+2. `build` → `tsc -b && vite build`
+3. `postbuild` → `node scripts/prerender.mjs`
 
----
+Los tres scripts **nunca rompen el build**: ante cualquier error → `console.warn` + `exit 0`.
+
+- RSS caído → se conserva el snapshot commiteado de `src/data/articles.json`.
+- Chromium no disponible → `dist/index.html` se queda como SPA shell sin prerender.
+
+El build reescribe con la fecha del día `index.html`, `public/llms.txt`, `public/sitemap.xml` y
+`src/data/articles.json`. Esos diffs en `git status` son artefactos esperados del build y seguros
+de commitear (`chore:`).
+
+### Aviso: el prerender puede saltarse silenciosamente en Vercel
+
+`prerender.mjs` necesita el Chromium de Playwright. Si el build de Vercel no consigue lanzarlo
+(el script intenta `npx playwright install --with-deps chromium` y, si falla, sin `--with-deps`),
+el postbuild emite un warning, sale con 0 y **el deploy continúa sirviendo la SPA sin prerenderizar**.
+
+Consecuencia: los usuarios siguen viendo el sitio (React renderiza en cliente), pero los crawlers y
+los motores de IA sin JS (GPTBot, ClaudeBot, PerplexityBot) ven un shell vacío. Por eso la
+[verificación post-deploy](#verificación-post-deploy-obligatoria) es obligatoria.
+
+## Variables de entorno en Vercel
+
+Settings → Environment Variables:
+
+```
+OPENAI_API_KEY=tu_api_key_de_openai
+GROQ_API_KEY=tu_api_key_de_groq
+```
+
+## Opción 1: Deploy mediante GitHub (recomendado)
+
+1. [vercel.com](https://vercel.com) → "Add New Project" → importa `Nambu89/Profile`.
+2. Build Settings:
+   - Framework Preset: `Vite`
+   - Root Directory: `portfolio`
+   - Build Command: `npm run build` (arrastra `prebuild` y `postbuild` automáticamente)
+   - Output Directory: `dist`
+3. Deploy (~2-3 min; el primer build tarda más si descarga Chromium).
+4. Dominio: Settings → Domains → `fernandoprada.com`.
+
+Deploy automático una vez conectado:
+
+- **Production**: commits a `main` → producción
+- **Preview**: commits a otras ramas → deploy de preview
 
 ## Opción 2: Deploy mediante CLI
 
-### Instalación de Vercel CLI
 ```bash
 npm install -g vercel
-```
-
-### Login
-```bash
 vercel login
-```
-
-### Deploy
-```bash
-# Desde la carpeta portfolio
 cd portfolio
-
-# Deploy a producción
 vercel --prod
 ```
 
----
+`vercel --prod` construye en la infraestructura de Vercel, así que el prerender depende de que
+Chromium arranque allí. Para forzar un deploy con el prerender hecho **en local** (donde Playwright
+ya está instalado), construye local y sube el resultado:
 
-## 🔄 Deploy Automático
-
-Una vez configurado, cada push a la rama `main` desplegará automáticamente:
-- **Production**: commits a `main` → deploy a producción
-- **Preview**: commits a otras ramas → deploy de preview
-
-Para desplegar manualmente desde otra rama:
 ```bash
-git checkout claude/improve-professional-website-CWdh0
-vercel --prod
+cd portfolio
+vercel build --prod              # ejecuta npm run build AQUÍ (prerender incluido)
+vercel deploy --prebuilt --prod  # sube dist/ ya prerenderizado, sin rebuild remoto
 ```
 
----
+## Rutas de la API
 
-## 📊 Configuración Incluida
+- `/api/ferbot/chat` (POST) → chat de FerBot, servido por `api/index.py`. La ruta completa está
+  declarada dentro del propio FastAPI; no hay rewrite de `/api/ferbot/*` en `vercel.json`.
+- `/api/demo/*` → Impuestify, reescrito a `https://taxia-production.up.railway.app`.
+- `/api/v1/demo/*` → OpoGuardia, reescrito a `https://proyectopicolo-production.up.railway.app`.
 
-El archivo `vercel.json` ya incluye:
-- ✅ Rewrites para SPA (Single Page Application)
-- ✅ Headers de seguridad (X-Frame-Options, CSP, etc.)
-- ✅ Cache optimizado para assets estáticos
-- ✅ Configuración framework Vite
+No existe endpoint de health.
 
----
+## Verificación post-deploy (OBLIGATORIA)
 
-## 🎯 URLs del Proyecto
+Tras cada deploy a producción, comprobar que el prerender llegó a Vercel:
 
-**Production**: https://fernandoprada.vercel.app
-**Preview**: Se genera automáticamente para cada PR
-
----
-
-## 🔍 Troubleshooting
-
-### Build falla
 ```bash
-# Verificar que funcione localmente
-npm run build
-
-# Limpiar caché
-rm -rf node_modules dist
-npm install
-npm run build
+curl -s https://fernandoprada.com/ | grep -c 'id="articles"'
 ```
 
-### Favicon no aparece
-- Verifica que `/favicon.svg` esté en la carpeta `public`
-- Limpia caché del navegador (Ctrl+Shift+R)
-- Verifica en Vercel Dashboard que el archivo se haya subido
+- **≥ 1** → el HTML crudo trae el contenido: prerender OK.
+- **0** → Vercel sirvió la SPA shell (Chromium no arrancó en el build). Revisa el log del deploy
+  buscando `[prerender] skipped` y redespliega con el flujo `vercel build --prod` +
+  `vercel deploy --prebuilt --prod` de arriba.
 
-### Chat demos no funcionan
-- Verifica que los endpoints estén accesibles:
-  - Impuestify: https://proud-celebration-production-2fbb.up.railway.app/api/demo/chat
-  - OpoGuardia: https://proyectopicolo-production.up.railway.app/api/v1/demo/chat
-- Verifica CORS en los backends
+Comprobaciones locales antes de desplegar (desde `portfolio/`):
 
----
+```bash
+npm run build                                                # exit 0, con logs de prebuild/postbuild
+node --test scripts/lib/rss.test.mjs scripts/lib/stamp.test.mjs
+node qa-prerender-test.mjs                                   # QA del dist: contenido, SEO, JSON-LD, responsive
+```
 
-## 📝 Notas
+## Desarrollo local
 
-- El proyecto usa React + Vite + TypeScript
-- Los assets se cachean por 1 año automáticamente
-- El HTML se sirve con headers de seguridad
-- PWA manifest incluido en `/manifest.json`
-- Favicon SVG responsive incluido
+```bash
+# Frontend
+cd portfolio
+npm run dev
 
----
+# Backend FerBot (opcional, para testing local)
+cd FerBot/backend
+uvicorn app.main:app --reload
+```
 
-**Última actualización**: Enero 2026
-**Autor**: Fernando Prada
+El proxy de Vite redirige `/api/ferbot/*` a `http://localhost:8000/api/*` en desarrollo
+(ver `vite.config.ts`).
+
+## Configuración incluida (vercel.json)
+
+- Rewrites: SPA + proxies de las demos (Railway).
+- Headers de seguridad: HSTS, CSP, X-Frame-Options DENY, X-Content-Type-Options, Referrer-Policy,
+  Permissions-Policy.
+- Headers CORS para `/api/*`.
+- Cache inmutable (1 año) para `/assets/*`.
+
+**No modificar `vercel.json` sin confirmar con el usuario** (regla del proyecto).
+
+## URLs del proyecto
+
+- **Production**: https://fernandoprada.com (alias: https://fernandoprada.vercel.app)
+- **Preview**: se genera automáticamente para cada PR/rama
+
+## Troubleshooting
+
+### El build falla
+
+```bash
+npm run build                                              # reproducir en local
+rm -rf node_modules dist && npm install && npm run build   # limpiar caché
+```
+
+Si el error viene de `prebuild`/`postbuild`, no debería romper el build (salen con 0): busca el
+`console.warn` del script en el log.
+
+### El contenido no aparece en el HTML crudo (prerender saltado)
+
+Ver [Verificación post-deploy](#verificación-post-deploy-obligatoria).
+
+### La API no responde
+
+- Verifica `OPENAI_API_KEY` / `GROQ_API_KEY` en Vercel.
+- Logs: Vercel Dashboard → Deployments → [deploy] → Function Logs.
+- Si el error es de import de Python, revisa que `requirements.txt` siga en `portfolio/`.
+
+### Cold starts lentos
+
+- Primera llamada tras inactividad: 5-10 s (Vercel mantiene la función warm ~5 min).
+- Los embeddings se cachean en memoria global y el CV se parsea una vez por función warm.
+
+### Las demos de chat no funcionan
+
+- Verifica los endpoints de Railway de los rewrites de `vercel.json`.
+- Verifica CORS en esos backends.
+
+### El favicon no aparece
+
+- `/favicon.svg` debe estar en `public/`; limpia la caché del navegador (Ctrl+Shift+R).
+
+## Monitoreo
+
+- **Analytics**: Vercel Analytics (habilitar en dashboard: Settings → Analytics).
+- **Function Logs**: Vercel Dashboard.
+- Los errores del chat se muestran al usuario en el propio chat.
