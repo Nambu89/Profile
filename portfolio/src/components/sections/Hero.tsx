@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { track } from '@vercel/analytics';
 import { useGSAP } from '@gsap/react';
 import { gsap } from '../../lib/gsap';
-import { ParticleBackground, ErrorBoundary } from '../ui';
+import { MagneticButton, ParticleBackground, ErrorBoundary } from '../ui';
 import { personalInfo, socialLinks } from '../../data/portfolio';
 import './Hero.css';
 
@@ -183,22 +183,20 @@ export const Hero: React.FC = () => {
 
                         {/* CTAs */}
                         <div ref={ctaRef} className="hero__cta">
-                            <a
+                            <MagneticButton
+                                variant="primary"
+                                size="md"
                                 href="#projects"
                                 onClick={handleScrollToProjects}
-                                className="hero__cta-button hero__cta-button--primary"
                             >
-                                <span>{t('hero.cta1')}</span>
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                {t('hero.cta1')}
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                                     <path d="M5 12h14M12 5l7 7-7 7" />
                                 </svg>
-                            </a>
-                            <button
-                                onClick={handleOpenFerBot}
-                                className="hero__cta-button hero__cta-button--outline"
-                            >
-                                <span>{t('hero.cta2')}</span>
-                            </button>
+                            </MagneticButton>
+                            <MagneticButton variant="outline" size="md" onClick={handleOpenFerBot}>
+                                {t('hero.cta2')}
+                            </MagneticButton>
                         </div>
 
                         {/* Social */}

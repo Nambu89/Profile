@@ -24,7 +24,9 @@
 }
 
 .magnetic-button__text {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-sm);
 }
 
 .magnetic-button__icon {

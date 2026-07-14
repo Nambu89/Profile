@@ -8,6 +8,7 @@ import { track } from '@vercel/analytics';
 import { useGSAP } from '@gsap/react';
 import { gsap } from '../../lib/gsap';
 import { getCalApi } from '@calcom/embed-react';
+import { MagneticButton } from '../ui';
 import { personalInfo, socialLinks } from '../../data/portfolio';
 import './Contact.css';
 
@@ -134,15 +135,16 @@ export const Contact: React.FC = () => {
                     <p className="contact__text">{t('contact.text')}</p>
 
                     <div className="contact__cta">
-                        <button
-                            className="contact__book-button"
+                        <MagneticButton
+                            variant="primary"
+                            size="lg"
+                            icon={<CalendarIcon />}
                             data-cal-link="fernando-prada-s6nq1v/30min"
                             data-cal-config='{"theme":"dark"}'
                             onClick={() => track('booking_clicked', { source: 'contact' })}
                         >
-                            <CalendarIcon />
-                            <span>{t('contact.button')}</span>
-                        </button>
+                            {t('contact.button')}
+                        </MagneticButton>
                     </div>
 
                     <a
