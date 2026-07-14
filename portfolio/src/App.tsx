@@ -10,7 +10,7 @@ import { track } from '@vercel/analytics';
 import { Navbar } from './components/layout';
 import { Hero } from './components/sections/Hero';
 import { ScrollProgress, FerBotLauncher, ErrorBoundary } from './components/ui';
-import { sections, prefetchSections } from './data/sections';
+import { sections } from './data/sections';
 
 // Styles
 import './styles/variables.css';
@@ -51,14 +51,16 @@ const App: React.FC = () => {
     return () => window.removeEventListener('openFerBot', activate);
   }, []);
 
-  // Warm the lazy chunks (sections + FerBot) while the browser is idle, so
-  // scrolling never hits an empty Suspense gap and the first FerBot open is instant.
+  // Warm the FerBot chunk while the browser is idle, so the first open is instant.
+  // The section chunks need no prefetch: all six <Component/>s below are rendered
+  // unconditionally, so their lazy() factories already run on the initial render.
+  // FerBot is the only chunk that stays unrequested until the user acts.
   useEffect(() => {
     // Never prefetch under automation. The postbuild prerender drives this page
     // with Playwright and snapshots the DOM: any chunk imported here gets a
     // <link rel="modulepreload"> injected by Vite's preload helper, which would
     // then be baked into dist/index.html and load eagerly — before `load` — for
-    // every real visitor, defeating the point of lazy-loading them.
+    // every real visitor, defeating the point of lazy-loading it.
     if (navigator.webdriver) return;
 
     let cancelled = false;
@@ -67,7 +69,6 @@ const App: React.FC = () => {
 
     const prefetch = () => {
       if (cancelled) return;
-      prefetchSections();
       void import('./components/ui/FerBot');
     };
 

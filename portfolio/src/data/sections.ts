@@ -51,23 +51,8 @@ export function sectionNumber(id: string): string {
     return String(sections.findIndex((s) => s.id === id) + 1).padStart(2, '0');
 }
 
-/**
- * Warm the lazy section chunks while the browser is idle, so Suspense never
- * shows an empty fallback when the user scrolls.
- *
- * The import paths must mirror the lazy() calls above — Vite dedupes identical
- * specifiers into the same chunk, so these resolve to exactly the chunks the
- * registry already points at (no duplicated code, no extra chunks).
- *
- * Call sites must gate this behind window 'load' + idle. See App.tsx.
- */
-export function prefetchSections(): void {
-    void Promise.allSettled([
-        import('../components/sections/About'),
-        import('../components/sections/Journey'),
-        import('../components/sections/Projects'),
-        import('../components/sections/Articles'),
-        import('../components/sections/Skills'),
-        import('../components/sections/Contact')
-    ]);
-}
+// No idle prefetch here on purpose: App renders all six <Component/>s
+// unconditionally, so React calls every lazy() factory during the INITIAL
+// render and the chunks are already in flight before window 'load'. An idle
+// prefetch would only re-import cached modules, while costing six
+// __vitePreload call sites + the __vite__mapDeps table on the eager entry chunk.
