@@ -2,7 +2,7 @@
  * Hero Section - Asymmetric layout with kinetic typography
  */
 
-import React, { useEffect, useRef, lazy, Suspense } from 'react';
+import React, { useEffect, useRef, useState, lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { track } from '@vercel/analytics';
 import { useGSAP } from '@gsap/react';
@@ -79,7 +79,9 @@ export const Hero: React.FC = () => {
     // Gates the WebGL orb: stays false until load + idle, and forever on
     // reduced-motion / small-viewport / no-WebGL (chunk is never requested).
     const orbReady = useDeferredMount();
+    // heroRef doubles as the useGSAP scope and the IntersectionObserver target.
     const heroRef = useRef<HTMLElement>(null);
+    const [isHeroVisible, setIsHeroVisible] = useState(true);
     const spotlightRef = useRef<HTMLDivElement>(null);
     const nameRef = useRef<HTMLHeadingElement>(null);
     const roleRef = useRef<HTMLParagraphElement>(null);
@@ -139,6 +141,21 @@ export const Hero: React.FC = () => {
         return () => window.removeEventListener('mousemove', handleMouseMove);
     }, []);
 
+    // Pause the particle rAF + the orb render loop while Hero is out of the
+    // viewport — both otherwise run forever, for the whole page, once mounted.
+    useEffect(() => {
+        const el = heroRef.current;
+        if (!el) return;
+
+        const observer = new IntersectionObserver(
+            ([entry]) => setIsHeroVisible(entry.isIntersecting),
+            { threshold: 0 }
+        );
+        observer.observe(el);
+
+        return () => observer.disconnect();
+    }, []);
+
     const handleScrollToProjects = (e: React.MouseEvent) => {
         e.preventDefault();
         track('cta_view_projects');
@@ -157,7 +174,7 @@ export const Hero: React.FC = () => {
 
     return (
         <section className="hero" id="hero" ref={heroRef}>
-            <ParticleBackground />
+            <ParticleBackground paused={!isHeroVisible} />
 
             {/* Cursor spotlight overlay */}
             <div ref={spotlightRef} className="hero__spotlight" />
@@ -228,7 +245,7 @@ export const Hero: React.FC = () => {
                         {orbReady && (
                             <ErrorBoundary fallback={null}>
                                 <Suspense fallback={null}>
-                                    <FloatingOrb />
+                                    <FloatingOrb frameloop={isHeroVisible ? 'always' : 'never'} />
                                 </Suspense>
                             </ErrorBoundary>
                         )}

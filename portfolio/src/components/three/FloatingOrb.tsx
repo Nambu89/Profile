@@ -87,9 +87,20 @@ const GlowRing: React.FC = () => {
     );
 };
 
-export const FloatingOrb: React.FC = () => {
+interface FloatingOrbProps {
+    /**
+     * 'never' freezes the R3F render loop while Hero is off-screen: no useFrame
+     * callbacks, no gl.render, and R3F cancels its rAF entirely (the loop stops
+     * once no root asks to repeat). Flipping back to 'always' restarts it — the
+     * root store subscription re-invalidates on the state change.
+     */
+    frameloop?: 'always' | 'never';
+}
+
+export const FloatingOrb: React.FC<FloatingOrbProps> = ({ frameloop = 'always' }) => {
     return (
         <Canvas
+            frameloop={frameloop}
             camera={{ position: [0, 0, 5], fov: 45 }}
             // Absolute: the Canvas overlays the static .hero__orb glow, which is now a
             // permanent sibling rather than a fallback (.hero__visual is position:relative).

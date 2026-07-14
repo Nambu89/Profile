@@ -14,16 +14,26 @@ interface Particle {
     radius: number;
 }
 
-export const ParticleBackground: React.FC = () => {
+interface ParticleBackgroundProps {
+    /** Stops the animation loop (e.g. while Hero is scrolled out of view). */
+    paused?: boolean;
+}
+
+const TARGET_FPS = 30;
+const FRAME_INTERVAL = 1000 / TARGET_FPS;
+
+export const ParticleBackground: React.FC<ParticleBackgroundProps> = ({ paused = false }) => {
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const particlesRef = useRef<Particle[]>([]);
     const mouseRef = useRef({ x: 0, y: 0 });
     const animationFrameRef = useRef<number | undefined>(undefined);
     const lastFrameTimeRef = useRef<number>(0);
-    const TARGET_FPS = 30;
-    const FRAME_INTERVAL = 1000 / TARGET_FPS;
 
     useEffect(() => {
+        // Reduced motion: never start the rAF loop. The CSS already hides the
+        // canvas, but the loop kept burning CPU (O(n^2) connection pass) behind it.
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
         const canvas = canvasRef.current;
         if (!canvas) return;
 
@@ -38,17 +48,20 @@ export const ParticleBackground: React.FC = () => {
         resize();
         window.addEventListener('resize', resize);
 
-        // Initialize particles — fewer on mobile for performance
-        const isMobile = canvas.width < 768;
-        const maxParticles = isMobile ? 40 : 100;
-        const particleCount = Math.min(Math.floor((canvas.width * canvas.height) / 15000), maxParticles);
-        particlesRef.current = Array.from({ length: particleCount }, () => ({
-            x: Math.random() * canvas.width,
-            y: Math.random() * canvas.height,
-            vx: (Math.random() - 0.5) * 0.5,
-            vy: (Math.random() - 0.5) * 0.5,
-            radius: Math.random() * 2 + 1
-        }));
+        // Initialize particles once (guarded so positions persist across
+        // pause/resume) — fewer on mobile for performance
+        if (particlesRef.current.length === 0) {
+            const isMobile = canvas.width < 768;
+            const maxParticles = isMobile ? 40 : 100;
+            const particleCount = Math.min(Math.floor((canvas.width * canvas.height) / 15000), maxParticles);
+            particlesRef.current = Array.from({ length: particleCount }, () => ({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                vx: (Math.random() - 0.5) * 0.5,
+                vy: (Math.random() - 0.5) * 0.5,
+                radius: Math.random() * 2 + 1
+            }));
+        }
 
         // Track mouse position
         const handleMouseMove = (e: globalThis.MouseEvent) => {
@@ -120,9 +133,11 @@ export const ParticleBackground: React.FC = () => {
             animationFrameRef.current = requestAnimationFrame(animate);
         };
 
-        animationFrameRef.current = requestAnimationFrame(animate);
+        if (!paused) {
+            animationFrameRef.current = requestAnimationFrame(animate);
+        }
 
-        // Cleanup
+        // Cleanup — also runs when `paused` flips, cancelling the loop
         return () => {
             window.removeEventListener('resize', resize);
             window.removeEventListener('mousemove', handleMouseMove);
@@ -130,7 +145,7 @@ export const ParticleBackground: React.FC = () => {
                 cancelAnimationFrame(animationFrameRef.current);
             }
         };
-    }, []);
+    }, [paused]);
 
     return (
         <div className="particle-background" aria-hidden="true">
