@@ -12,14 +12,14 @@ import { Hero } from './components/sections/Hero';
 import { ScrollProgress, FerBotLauncher, ErrorBoundary } from './components/ui';
 import { sections } from './data/sections';
 
-// FerBot chat panel — loaded on first open (launcher click or 'openFerBot' event).
-// Keep this specifier identical to the prefetch below so both resolve to one chunk.
-const FerBot = lazy(() => import('./components/ui/FerBot').then(m => ({ default: m.FerBot })));
-
 // Styles
 import './styles/variables.css';
 import './styles/base.css';
 import './styles/animations.css';
+
+// FerBot chat panel — loaded on first open (launcher click or 'openFerBot' event).
+// Keep this specifier identical to the prefetch below so both resolve to one chunk.
+const FerBot = lazy(() => import('./components/ui/FerBot').then(m => ({ default: m.FerBot })));
 
 /** Reserves viewport-sized space while a lazy section chunk loads
  *  (prevents layout shift and ScrollTrigger mis-measurement). */
