@@ -15,9 +15,14 @@ interface Message {
     timestamp: Date;
 }
 
-export const FerBot: React.FC = () => {
+interface FerBotProps {
+    /** Open the chat immediately on mount (lazy-launcher flow). */
+    initialOpen?: boolean;
+}
+
+export const FerBot: React.FC<FerBotProps> = ({ initialOpen = false }) => {
     const { t, i18n } = useTranslation();
-    const [isOpen, setIsOpen] = useState(false);
+    const [isOpen, setIsOpen] = useState(initialOpen);
     const [messages, setMessages] = useState<Message[]>([]);
     const [input, setInput] = useState('');
     const [isLoading, setIsLoading] = useState(false);

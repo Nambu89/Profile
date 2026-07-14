@@ -7,4 +7,6 @@ export { HoverCard } from './HoverCard';
 export { MagneticButton } from './MagneticButton';
 export { ScrollProgress } from './ScrollProgress';
 export { LanguageSelector } from './LanguageSelector';
-export { FerBot } from './FerBot';
+// FerBot itself is NOT re-exported: a static re-export here would drag the chat
+// panel (and its CSS) into the eager bundle. App.tsx imports it dynamically.
+export { FerBotLauncher } from './FerBotLauncher';
