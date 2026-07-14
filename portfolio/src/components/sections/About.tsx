@@ -85,10 +85,15 @@ export const About: React.FC = () => {
                 <div className="about__grid">
                     <div ref={imageRef} className="about__image-wrapper">
                         <div className="about__image-container">
+                            {/* Intrinsic size of the asset (416x368). CSS still owns the
+                                rendered box (.about__image: width 100%, aspect-ratio 1) —
+                                these only let the browser reserve space before load. */}
                             <img
                                 src={profileImage}
                                 alt={personalInfo.name}
                                 className="about__image"
+                                width={416}
+                                height={368}
                                 loading="lazy"
                                 decoding="async"
                             />
@@ -119,7 +124,10 @@ export const About: React.FC = () => {
                                 rel="noopener noreferrer"
                                 className="about__certification"
                             >
-                                <img src={ai102Badge} alt="Azure AI Engineer Associate" className="about__certification-badge" loading="lazy" decoding="async" />
+                                {/* Intrinsic size of the asset (600x600). The badge is the real
+                                    CLS source: CSS sets width 80px + height auto, so without a
+                                    known ratio the box has zero height until the image lands. */}
+                                <img src={ai102Badge} alt="Azure AI Engineer Associate" className="about__certification-badge" width={600} height={600} loading="lazy" decoding="async" />
                                 <div className="about__certification-info">
                                     <span className="about__certification-title">{featuredCert.name}</span>
                                     <span className="about__certification-issuer">{featuredCert.issuer} &bull; {localized(featuredCert.date)}</span>
