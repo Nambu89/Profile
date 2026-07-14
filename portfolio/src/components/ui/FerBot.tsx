@@ -6,7 +6,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { track } from '@vercel/analytics';
-import gsap from 'gsap';
+import { gsap } from '../../lib/gsap';
 import './FerBot.css';
 
 interface Message {
@@ -47,26 +47,32 @@ export const FerBot: React.FC = () => {
         return () => window.removeEventListener('openFerBot', handleOpenEvent);
     }, []);
 
-    // Animate chat open/close
+    // Animate chat open/close — motion only. Under `reduce` the panel simply
+    // appears at its final state instead of ramping up from opacity 0.
     useEffect(() => {
-        if (chatRef.current) {
-            if (isOpen) {
-                gsap.fromTo(chatRef.current,
-                    {
-                        scale: 0.8,
-                        opacity: 0,
-                        y: 20
-                    },
-                    {
-                        scale: 1,
-                        opacity: 1,
-                        y: 0,
-                        duration: 0.3,
-                        ease: 'back.out(1.7)'
-                    }
-                );
-            }
-        }
+        const chat = chatRef.current;
+        if (!chat || !isOpen) return;
+
+        const mm = gsap.matchMedia();
+
+        mm.add('(prefers-reduced-motion: no-preference)', () => {
+            gsap.fromTo(chat,
+                {
+                    scale: 0.8,
+                    opacity: 0,
+                    y: 20
+                },
+                {
+                    scale: 1,
+                    opacity: 1,
+                    y: 0,
+                    duration: 0.3,
+                    ease: 'back.out(1.7)'
+                }
+            );
+        });
+
+        return () => mm.revert();
     }, [isOpen]);
 
     // Auto-scroll to bottom on new messages
@@ -74,17 +80,27 @@ export const FerBot: React.FC = () => {
         messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     }, [messages]);
 
-    // Floating button pulse animation
+    // Floating button pulse — perpetual tween, so it must be gated AND cleaned up:
+    // under `reduce` it never starts (the prerender snapshot would otherwise bake a
+    // mid-frame inline scale into the launcher), and it is reverted when the chat
+    // opens or the widget unmounts.
     useEffect(() => {
-        if (buttonRef.current && !isOpen) {
-            gsap.to(buttonRef.current, {
+        const button = buttonRef.current;
+        if (!button || isOpen) return;
+
+        const mm = gsap.matchMedia();
+
+        mm.add('(prefers-reduced-motion: no-preference)', () => {
+            gsap.to(button, {
                 scale: 1.1,
                 duration: 1.5,
                 repeat: -1,
                 yoyo: true,
                 ease: 'sine.inOut'
             });
-        }
+        });
+
+        return () => mm.revert();
     }, [isOpen]);
 
     const handleSendMessage = async () => {
