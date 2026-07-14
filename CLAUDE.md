@@ -7,17 +7,19 @@ Profile/
 ├── portfolio/           # Frontend React + TypeScript + Vite
 │   ├── src/
 │   │   ├── components/
-│   │   │   ├── layout/      # Navbar, MouseGlow
-│   │   │   ├── sections/    # Hero, About, Journey, Projects, Skills, Contact
-│   │   │   ├── ui/          # FerBot, BlurText, ChatDemo, MagneticButton...
-│   │   │   └── three/       # NeuralBrain, FloatingOrb (React Three Fiber)
-│   │   ├── data/            # Portfolio data (projects, skills)
-│   │   ├── hooks/           # Custom React hooks
+│   │   │   ├── layout/      # Navbar
+│   │   │   ├── sections/    # Hero, About, Journey, Projects, Articles, Skills, Contact
+│   │   │   ├── ui/          # FerBot, ChatDemo, MagneticButton, ErrorBoundary...
+│   │   │   └── three/       # FloatingOrb (React Three Fiber)
+│   │   ├── data/            # portfolio.ts + articles.json (snapshot RSS) + sections.ts (registry)
+│   │   ├── hooks/           # useScrollAnimation, useLocalized, useDeferredMount
 │   │   ├── i18n/            # Internationalization ES/EN
+│   │   ├── lib/             # gsap.ts (único registerPlugin del proyecto)
 │   │   ├── styles/          # Global CSS
 │   │   └── types/           # TypeScript types
-│   ├── api/                 # CV data + preprocessing
-│   ├── public/              # Static assets
+│   ├── api/                 # FerBot serverless (index.py) + CV data
+│   ├── scripts/             # Build hooks: fetch-articles / stamp-seo / prerender
+│   ├── public/              # Static assets (llms.txt, sitemap.xml, robots.txt...)
 │   └── dist/                # Build output
 ├── FerBot/                  # AI chat backend (Vercel serverless)
 │   └── backend/             # FastAPI + RAG + OpenAI
@@ -26,23 +28,42 @@ Profile/
 
 ## Stack
 
-- **Frontend**: React 18, TypeScript 5.9, Vite 7, Three.js 0.182, R3F, Drei
-- **Animaciones**: GSAP 3.14, CSS transitions
-- **i18n**: react-i18next (ES default, EN)
+- **Frontend**: React 19, TypeScript 5.9, Vite 7, Three.js 0.182, R3F, Drei
+- **Animaciones**: GSAP 3.14 (`src/lib/gsap.ts` centraliza `registerPlugin`), CSS transitions
+- **Tipografía**: self-hosted vía @fontsource (Inter, Space Grotesk, JetBrains Mono)
+- **i18n**: react-i18next (ES default, EN) + data layer localizado (`LocalizedString` + `useLocalized()`)
 - **Deploy frontend**: Vercel (vercel.json con rewrites)
-- **FerBot backend**: FastAPI + RAG + OpenAI (directo, sin N8N)
-- **Scheduling**: Google Calendar API (para agendar llamadas desde FerBot)
+- **Build hooks**: npm lifecycle, NO vercel.json (ver sección siguiente)
+- **FerBot backend**: FastAPI + RAG + OpenAI (`portfolio/api/index.py`, serverless — directo, sin N8N)
+- **Booking**: Cal.com embed (`@calcom/embed-react`) en Contact y FerBot
 - **Design tooling**: Google Stitch (MCP) para prototipos UI
 - **Analytics**: Vercel Analytics
+
+## Pipeline de build
+
+`npm run build` (cwd `portfolio/`) encadena tres fases vía npm lifecycle hooks:
+
+1. `prebuild` → `node scripts/fetch-articles.mjs && node scripts/stamp-seo.mjs`
+   - `fetch-articles.mjs`: snapshot del RSS de mstechgeeks.com → `src/data/articles.json`
+   - `stamp-seo.mjs`: estampa JSON-LD (ItemList + dateModified) en `index.html`, `## Articles` + `Last updated` en `public/llms.txt`, y `<lastmod>` en `public/sitemap.xml`
+2. `build` → `tsc -b && vite build`
+3. `postbuild` → `node scripts/prerender.mjs` (snapshot Playwright de `dist/index.html` para crawlers e IAs)
+
+Los tres scripts **NUNCA rompen el build**: ante cualquier error → `console.warn` + `exit 0`.
+Tests unitarios: `node --test scripts/lib/rss.test.mjs scripts/lib/stamp.test.mjs`.
+QA del prerender: `node qa-prerender-test.mjs` (requiere `npm run build` previo).
 
 ## Convenciones
 
 - TypeScript strict, no `any` explícito
-- Componentes funcionales con hooks, no clases
+- Componentes funcionales con hooks, no clases (excepción: `ErrorBoundary`, que la API de React obliga a ser clase)
 - CSS modules o archivos `.css` por componente en `ui/`
 - Imports: React → libs externas → componentes → utils → types → styles
 - Commits semánticos: `feat:`, `fix:`, `refactor:`, `chore:`, `docs:`
 - i18n: todas las strings visibles via `t('key')`, nunca hardcoded
+- Secciones: se registran en `src/data/sections.ts` (registry único). Ese registry alimenta el render de `App.tsx`, los links del Navbar y el número de sección (`sectionNumber(id)`) — no duplicar el orden en ningún otro sitio. Hero queda fuera (es eager)
+- Texto de datos bilingüe: tipo `LocalizedString` (`{ es, en }`) + hook `useLocalized()`
+- GSAP: importar siempre desde `src/lib/gsap.ts`, nunca de `'gsap'` directamente
 
 ## Paleta de colores
 
@@ -59,8 +80,10 @@ Profile/
 - **NO** instalar dependencias sin justificación
 - **NO** hacer push sin confirmación explícita
 - **NO** escribir secrets en archivos (todo via env vars en Vercel)
+- **NO** borrar `portfolio/requirements.txt`: el runtime Python de Vercel instala desde ahí las deps de la función FerBot (`api/index.py`). Borrarlo rompe FerBot en producción
 - Entorno Windows: usar `venv/Scripts/python.exe` para Python
 - Siempre ejecutar `npm run build` post-cambios para verificar TypeScript
+- **Artefactos sellados por el build**: cada `npm run build` reescribe con la fecha del día `portfolio/index.html`, `portfolio/public/llms.txt`, `portfolio/public/sitemap.xml` y (si el RSS responde) `portfolio/src/data/articles.json`. Aparecen como modificados en `git status` sin que nadie los haya tocado: es el comportamiento esperado y son seguros de commitear (`chore:`). No revertirlos ni "arreglarlos"
 
 ## Agentes disponibles
 
