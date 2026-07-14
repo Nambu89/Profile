@@ -18,9 +18,14 @@
  *   during the prerender AND stripped from the snapshot: baked-in tags would
  *   load eagerly on every visit and get re-injected after hydration (double
  *   pageviews).
+ * - Same story for <link> tags: mounting the lazy sections makes Vite's preload
+ *   helper inject <link rel="modulepreload"> / <link rel="stylesheet"> for each
+ *   chunk into <head>. Baked into the snapshot they would eagerly (and, for CSS,
+ *   render-blockingly) load every lazy chunk on every visit — the exact opposite
+ *   of lazy-loading them. Only the links present in the original shell survive.
  */
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -32,6 +37,11 @@ const SECTION_SELECTORS = ['#about', '#journey', '#projects', '#articles', '#ski
 const BLOCKED_HOSTS = /app\.cal\.com|_vercel\/insights|va\.vercel-scripts\.com/;
 const THIRD_PARTY_SCRIPT_SELECTOR =
     'script[src*="cal.com"], script[src*="vercel-insights"], script[src*="vercel-scripts"], script[src*="_vercel"]';
+
+/** href values of every <link> in the original build shell — the allowlist for the snapshot. */
+function shellLinkHrefs(html) {
+    return [...html.matchAll(/<link\b[^>]*\bhref="([^"]+)"/gi)].map((m) => m[1]);
+}
 
 function startPreview(port) {
     return spawn('npx', ['vite', 'preview', '--port', String(port), '--strictPort'], {
@@ -117,6 +127,12 @@ async function main() {
         return;
     }
 
+    // Read BEFORE serving: this is the untouched shell, so its <link>s are exactly
+    // the ones Vite emitted at build time (entry preloads, index CSS, icon,
+    // canonical, hreflang...). Anything else in the snapshot was injected at
+    // runtime by the lazy chunks and must not ship.
+    const allowedLinkHrefs = shellLinkHrefs(readFileSync(distIndex, 'utf8'));
+
     let preview = null;
     let browser = null;
     try {
@@ -164,22 +180,47 @@ async function main() {
         // Settle: let any in-flight GSAP tween reach its final state before serializing.
         await page.waitForTimeout(1500);
 
-        await page.evaluate((thirdPartySelector) => {
-            // Drop runtime-injected third-party script tags (Cal.com, Vercel
-            // Analytics): baked into the snapshot they would load eagerly on every
-            // visit AND get re-injected after hydration (double pageviews).
-            document.querySelectorAll(thirdPartySelector).forEach((el) => el.remove());
+        const removedLinks = await page.evaluate(
+            ({ thirdPartySelector, allowedHrefs }) => {
+                // Drop runtime-injected third-party script tags (Cal.com, Vercel
+                // Analytics): baked into the snapshot they would load eagerly on every
+                // visit AND get re-injected after hydration (double pageviews).
+                document.querySelectorAll(thirdPartySelector).forEach((el) => el.remove());
 
-            // Belt and braces: no element may keep a residual inline opacity < 1
-            // left by an animation — that would bake hidden content into the snapshot.
-            document.querySelectorAll('[style]').forEach((el) => {
-                const opacity = parseFloat(el.style && el.style.opacity);
-                if (!Number.isNaN(opacity) && opacity < 1) {
-                    el.style.removeProperty('opacity');
-                    if (!el.getAttribute('style')) el.removeAttribute('style');
+                // Drop <link>s the runtime injected. Mounting the lazy sections makes
+                // Vite's preload helper append a modulepreload (+ stylesheet) per chunk;
+                // serialized into index.html they would force every lazy chunk to load
+                // on every visit. An empty allowlist means the regex failed — strip
+                // nothing rather than risk nuking the real ones.
+                const removed = [];
+                if (allowedHrefs.length > 0) {
+                    const allowed = new Set(allowedHrefs);
+                    document.querySelectorAll('link[href]').forEach((el) => {
+                        const href = el.getAttribute('href');
+                        if (!allowed.has(href)) {
+                            removed.push(href);
+                            el.remove();
+                        }
+                    });
                 }
-            });
-        }, THIRD_PARTY_SCRIPT_SELECTOR);
+
+                // Belt and braces: no element may keep a residual inline opacity < 1
+                // left by an animation — that would bake hidden content into the snapshot.
+                document.querySelectorAll('[style]').forEach((el) => {
+                    const opacity = parseFloat(el.style && el.style.opacity);
+                    if (!Number.isNaN(opacity) && opacity < 1) {
+                        el.style.removeProperty('opacity');
+                        if (!el.getAttribute('style')) el.removeAttribute('style');
+                    }
+                });
+
+                return removed;
+            },
+            { thirdPartySelector: THIRD_PARTY_SCRIPT_SELECTOR, allowedHrefs: allowedLinkHrefs }
+        );
+        if (removedLinks.length > 0) {
+            console.log(`[prerender] stripped ${removedLinks.length} runtime-injected <link> tag(s) (lazy-chunk preloads)`);
+        }
 
         const html = await page.evaluate(() => document.documentElement.outerHTML);
         // Atomic replace: write a temp file and rename it over dist/index.html.
