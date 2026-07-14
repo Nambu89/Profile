@@ -117,13 +117,19 @@ const App: React.FC = () => {
       )}
       <main id="main-content">
         <Hero />
-        <ErrorBoundary>
-          {sections.map(({ id, Component }) => (
-            <Suspense key={id} fallback={<SectionSkeleton />}>
+        {/* One ErrorBoundary per section, not one around all six: a section that
+            throws at render — or whose lazy chunk fails to fetch (a returning
+            visitor on a stale index.html after a redeploy) — is isolated, so the
+            other five still render. Fallback stays null: a dead section vanishes
+            quietly instead of showing a broken box, and the prerender snapshot
+            keeps the surviving sections instead of timing out to the SPA shell. */}
+        {sections.map(({ id, Component }) => (
+          <ErrorBoundary key={id} fallback={null}>
+            <Suspense fallback={<SectionSkeleton />}>
               <Component />
             </Suspense>
-          ))}
-        </ErrorBoundary>
+          </ErrorBoundary>
+        ))}
       </main>
     </>
   );
