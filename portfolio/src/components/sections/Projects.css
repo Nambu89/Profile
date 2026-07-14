@@ -222,7 +222,7 @@
 }
 
 .project-card__tech-tag:hover {
-    border-color: var(--color-accent);
+    border-color: var(--color-accent-electric);
     color: var(--color-text-primary);
 }
 
@@ -276,7 +276,7 @@
 }
 
 .project-card--small:hover {
-    border-color: var(--color-accent);
+    border-color: var(--color-accent-electric);
     transform: translateY(-2px);
     box-shadow: var(--elevation-highlight), var(--elevation-hover-glow);
 }
@@ -320,7 +320,7 @@
 }
 
 .project-card__link:hover {
-    color: var(--color-accent-light);
+    color: var(--color-accent-electric);
 }
 
 /* =========================================

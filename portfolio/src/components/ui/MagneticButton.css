@@ -7,7 +7,10 @@
     font-weight: 500;
     text-decoration: none;
     cursor: pointer;
-    border: none;
+    /* Transparent 2px border on the base so every variant reserves the same
+       box height — the outline variant only recolors it. */
+    border: 2px solid transparent;
+    box-sizing: border-box;
     border-radius: var(--radius-brand);
     transition: all var(--duration-fast) var(--ease-out-expo);
     overflow: hidden;
@@ -61,23 +64,24 @@
 }
 
 .magnetic-button--primary:hover {
-    background: #e0ff3a;
-    box-shadow: 0 0 30px rgba(210, 255, 0, 0.4);
+    background: var(--color-accent-electric-hover);
+    box-shadow: 0 0 30px var(--color-accent-electric-glow);
 }
 
 .magnetic-button--secondary {
-    background: var(--color-accent);
-    color: var(--color-text-primary);
+    background: var(--color-accent-electric);
+    color: var(--color-bg-primary);
 }
 
 .magnetic-button--secondary:hover {
-    background: var(--color-accent-light);
+    background: var(--color-accent-electric-hover);
+    box-shadow: 0 0 30px var(--color-accent-electric-glow);
 }
 
 .magnetic-button--outline {
     background: transparent;
     color: var(--color-text-primary);
-    border: 2px solid var(--color-border);
+    border-color: var(--color-border);
 }
 
 .magnetic-button--outline:hover {

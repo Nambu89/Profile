@@ -275,8 +275,8 @@
 
 .chat-demo__example-button:hover {
     background: rgba(255, 255, 255, 0.08);
-    border-color: var(--color-accent);
-    color: var(--color-accent-light);
+    border-color: var(--color-accent-electric);
+    color: var(--color-accent-electric);
     transform: translateX(4px);
 }
 
@@ -307,7 +307,7 @@
 }
 
 .chat-demo__input:focus {
-    border-color: var(--color-accent);
+    border-color: var(--color-accent-electric);
     background: rgba(255, 255, 255, 0.08);
 }
 

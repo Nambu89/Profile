@@ -193,7 +193,7 @@
 
 .ferbot__message--assistant .ferbot__message-content {
     background: rgba(255, 255, 255, 0.08);
-    color: var(--text-color);
+    color: var(--color-text-primary);
     border-bottom-left-radius: 4px;
     border: 1px solid rgba(255, 255, 255, 0.1);
 }
@@ -215,7 +215,8 @@
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: var(--text-color);
+    /* Follows the assistant bubble's text colour in both colour schemes. */
+    background: currentColor;
     opacity: 0.6;
     animation: typing 1.4s ease-in-out infinite;
 }
@@ -257,7 +258,7 @@
     background: rgba(255, 255, 255, 0.05);
     border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 8px;
-    color: var(--text-color);
+    color: var(--color-text-primary);
     font-size: 0.875rem;
     font-family: inherit;
     resize: none;
@@ -345,7 +346,8 @@
     }
 }
 
-/* Dark mode adjustments */
+/* Light colour-scheme adjustments — the panel turns light, so text must flip
+   to the near-black surface token or it renders white-on-white. */
 @media (prefers-color-scheme: light) {
     .ferbot__chat {
         background: rgba(255, 255, 255, 0.95);
@@ -353,11 +355,13 @@
 
     .ferbot__message--assistant .ferbot__message-content {
         background: rgba(0, 0, 0, 0.05);
+        color: var(--color-bg-primary);
         border-color: rgba(0, 0, 0, 0.1);
     }
 
     .ferbot__input {
         background: rgba(0, 0, 0, 0.05);
+        color: var(--color-bg-primary);
         border-color: rgba(0, 0, 0, 0.1);
     }
 

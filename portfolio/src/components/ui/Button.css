@@ -55,8 +55,8 @@
 
 .btn--secondary:hover {
     background: var(--color-bg-card);
-    border-color: var(--color-accent);
-    color: var(--color-accent-light);
+    border-color: var(--color-accent-electric);
+    color: var(--color-accent-electric);
 }
 
 .btn--ghost {
@@ -66,18 +66,18 @@
 }
 
 .btn--ghost:hover {
-    color: var(--color-accent-light);
-    background: rgba(45, 138, 94, 0.1);
+    color: var(--color-accent-electric);
+    background: rgba(210, 255, 0, 0.1);
 }
 
 .btn--outline {
     background: transparent;
-    color: var(--color-accent-light);
-    border: 2px solid var(--color-accent);
+    color: var(--color-accent-electric);
+    border: 2px solid var(--color-accent-electric);
 }
 
 .btn--outline:hover {
-    background: var(--color-accent);
+    background: var(--color-accent-electric);
     color: var(--color-bg-primary);
 }
 

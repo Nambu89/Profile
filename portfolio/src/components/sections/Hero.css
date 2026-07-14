@@ -143,7 +143,7 @@
     width: 100%;
     height: 100%;
     border-radius: 50%;
-    background: radial-gradient(circle at 30% 30%, var(--color-accent-electric-glow), var(--color-accent-glow, rgba(99, 102, 241, 0.15)), transparent 70%);
+    background: radial-gradient(circle at 30% 30%, var(--color-accent-electric-glow), var(--color-accent-glow), transparent 70%);
     filter: blur(40px);
     animation: orbPulse 4s ease-in-out infinite alternate;
 }

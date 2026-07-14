@@ -46,7 +46,7 @@
 }
 
 .navbar__logo:hover .navbar__logo-text {
-    color: var(--color-accent-light);
+    color: var(--color-accent-electric);
 }
 
 /* Navigation Links */

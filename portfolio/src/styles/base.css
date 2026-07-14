@@ -130,12 +130,12 @@ button {
 }
 
 ::-webkit-scrollbar-thumb {
-    background: var(--color-accent);
+    background: var(--color-accent-electric);
     border-radius: var(--radius-full);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    background: var(--color-accent-light);
+    background: var(--color-accent-electric-hover);
 }
 
 /* Focus Styles — interactive: electric lime */
