@@ -7,6 +7,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { track } from '@vercel/analytics';
 import { gsap } from '../../lib/gsap';
+import { Markdown } from './Markdown';
 import './FerBot.css';
 
 interface Message {
@@ -237,7 +238,9 @@ export const FerBot: React.FC<FerBotProps> = ({ initialOpen = false }) => {
                                 className={`ferbot__message ferbot__message--${message.role}`}
                             >
                                 <div className="ferbot__message-content">
-                                    {message.content}
+                                    {message.role === 'assistant'
+                                        ? <Markdown text={message.content} />
+                                        : message.content}
                                 </div>
                                 <div className="ferbot__message-time">
                                     {message.timestamp.toLocaleTimeString(i18n.language, {
