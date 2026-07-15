@@ -44,6 +44,12 @@ export interface Experience {
   technologies?: string[];
   type: 'military' | 'corporate' | 'tech';
   logo?: string;
+  /** Optional third-party interview / press feature about this role. */
+  interview?: {
+    url: string;
+    source: string;
+    quote: LocalizedString;
+  };
 }
 
 // =========================================

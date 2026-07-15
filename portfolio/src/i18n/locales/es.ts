@@ -50,7 +50,11 @@ export const es = {
     military: 'Militar',
     description: 'Descripción',
     period: 'Periodo',
-    present: 'Actualidad'
+    present: 'Actualidad',
+    interview: {
+      label: 'Entrevista',
+      readFull: 'Leer entrevista completa'
+    }
   },
 
   // Projects

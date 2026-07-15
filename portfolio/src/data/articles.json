@@ -1,5 +1,21 @@
 [
   {
+    "id": "turboquant-azure-ai-foundry-eficiencia-inferencia",
+    "title": "TurboQuant y Microsoft Foundry: cuando la eficiencia deja de ser opcional",
+    "url": "https://mstechgeeks.com/turboquant-azure-ai-foundry-eficiencia-inferencia/",
+    "date": "2026-07-15",
+    "tags": [
+      "AI",
+      "Copilot",
+      "Info",
+      "Agent Framework",
+      "Agents",
+      "Azure AI Foundry",
+      "Desarrollo Cloud"
+    ],
+    "excerpt": "Google acaba de publicar TurboQuant y, y tiene implicaciones directas para quienes trabajamos con Azure AI Foundry. A primera vista parece una optimización más, pero no lo es, o al menos no del tipo que puedes ignorar. El paper ataca..."
+  },
+  {
     "id": "project-glasswing-claude-mythos-ciberseguridad-ia",
     "title": "Project Glasswing: Anthropic acaba de soltar una IA que encuentra bugs mejor que los humanos (y no piensa hacerla pública)",
     "url": "https://mstechgeeks.com/project-glasswing-claude-mythos-ciberseguridad-ia/",

@@ -50,7 +50,11 @@ export const en = {
     military: 'Military',
     description: 'Description',
     period: 'Period',
-    present: 'Present'
+    present: 'Present',
+    interview: {
+      label: 'Interview',
+      readFull: 'Read full interview'
+    }
   },
 
   // Projects

@@ -86,6 +86,14 @@ export const experiences: Experience[] = [
             }
         ],
         technologies: ['OpenAI', 'Azure', 'FastAPI', 'React', 'LangChain', 'Multi-Agent Systems'],
+        interview: {
+            url: 'https://www.devoteam.com/es/equipo/fernando-prada-lider-tecnico-ia-devoteam/',
+            source: 'Devoteam',
+            quote: {
+                es: 'Solo es imposible aquello que no se intenta. La regla del 1%: siempre un 1% mejor que ayer.',
+                en: "The only thing that's impossible is what you don't attempt. The 1% rule: always 1% better than yesterday."
+            }
+        },
         type: 'tech'
     },
     {

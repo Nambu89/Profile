@@ -109,6 +109,25 @@ export const Journey: React.FC = () => {
                                         ))}
                                     </div>
                                 )}
+
+                                {exp.interview && (
+                                    <div className="journey__interview">
+                                        <span className="journey__interview-label">
+                                            📰 {t('journey.interview.label')} · {exp.interview.source}
+                                        </span>
+                                        <blockquote className="journey__interview-quote">
+                                            {localized(exp.interview.quote)}
+                                        </blockquote>
+                                        <a
+                                            className="journey__interview-link"
+                                            href={exp.interview.url}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                        >
+                                            {t('journey.interview.readFull')} ↗
+                                        </a>
+                                    </div>
+                                )}
                             </div>
                         );
                     })}
