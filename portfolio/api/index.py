@@ -421,7 +421,7 @@ class RAGService:
             max_retries=2
         )
         self.embedding_service = embedding_service
-        self.model = "gpt-4o-mini"
+        self.model = "gpt-5.4-mini"
 
     def get_system_prompt(self, language: str = "es") -> str:
         """Get system prompt in specified language"""
@@ -478,6 +478,33 @@ TONE: Professional, friendly, technical when necessary"""
         }
         return prompts.get(language, prompts["es"])
 
+    def _create_chat_completion(self, messages: List[Dict], max_output_tokens: int = 800):
+        """
+        Call the chat model with parameters compatible across model generations.
+
+        GPT-5.x models reject `max_tokens` (require `max_completion_tokens`) and
+        reject any non-default `temperature`. So the primary call uses the modern
+        params. If the configured model turns out to be a legacy one that doesn't
+        accept `max_completion_tokens`, fall back to the classic params instead of
+        failing the whole request.
+        """
+        try:
+            return self.client.chat.completions.create(
+                model=self.model,
+                messages=messages,
+                max_completion_tokens=max_output_tokens,
+            )
+        except Exception as e:
+            err = str(e).lower()
+            if "max_completion_tokens" in err or "max_tokens" in err:
+                return self.client.chat.completions.create(
+                    model=self.model,
+                    messages=messages,
+                    max_tokens=max_output_tokens,
+                    temperature=0.7,
+                )
+            raise
+
     def generate_response(
         self,
         question: str,
@@ -519,12 +546,7 @@ PREGUNTA DEL USUARIO:
 
         # Generate response
         try:
-            response = self.client.chat.completions.create(
-                model=self.model,
-                messages=messages,
-                temperature=0.7,
-                max_tokens=500
-            )
+            response = self._create_chat_completion(messages, max_output_tokens=800)
 
             answer = response.choices[0].message.content
 
@@ -785,7 +807,7 @@ async def chat(request: ChatRequest, req: Request):
         return ChatResponse(
             answer=result["answer"],
             sources=result.get("sources", []),
-            model=result.get("model", "gpt-4o-mini"),
+            model=result.get("model", "gpt-5.4-mini"),
             tokens_used=result.get("tokens_used", 0),
             warnings=safety_check.get("warnings", [])
         )
