@@ -211,18 +211,29 @@ def sanitize_conversation_history(history: Optional[List[Dict]]) -> Optional[Lis
 # ==============================================================================
 
 def _extract_json(text: str) -> Optional[dict]:
-    """Best-effort: pull the first JSON object out of a model response."""
+    """Best-effort: pull a JSON object out of a model response.
+
+    gpt-oss-safeguard is a reasoning model, so the final JSON verdict can be
+    preceded by reasoning text. Try the whole string first, then the last
+    flat {...} object (the verdict), then a greedy outermost match.
+    """
     if not text:
         return None
     try:
         return json.loads(text)
     except Exception:
-        match = re.search(r"\{.*\}", text, re.DOTALL)
-        if match:
-            try:
-                return json.loads(match.group())
-            except Exception:
-                return None
+        pass
+    for candidate in reversed(re.findall(r"\{[^{}]*\}", text, re.DOTALL)):
+        try:
+            return json.loads(candidate)
+        except Exception:
+            continue
+    match = re.search(r"\{.*\}", text, re.DOTALL)
+    if match:
+        try:
+            return json.loads(match.group())
+        except Exception:
+            return None
     return None
 
 
@@ -262,6 +273,8 @@ class ContentModerator:
             return {"is_safe": True, "category": None, "risk_level": "none", "latency_ms": 0}
         try:
             start = time.time()
+            # Reasoning model (Harmony): reasoning tokens precede the JSON verdict,
+            # so give it room and keep effort low for fast classification.
             response = self.client.chat.completions.create(
                 model=self.model,
                 messages=[
@@ -269,7 +282,8 @@ class ContentModerator:
                     {"role": "user", "content": content},
                 ],
                 temperature=0.0,
-                max_completion_tokens=200,
+                max_completion_tokens=1024,
+                reasoning_effort="low",
             )
             latency_ms = int((time.time() - start) * 1000)
             verdict = _extract_json((response.choices[0].message.content or "").strip())
