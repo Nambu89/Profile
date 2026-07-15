@@ -679,6 +679,7 @@ def check_rate_limit(client_ip: str) -> bool:
 
 
 @app.post("/api/ferbot/chat", response_model=ChatResponse)
+@app.post("/api/index", response_model=ChatResponse)
 async def chat(request: ChatRequest, req: Request):
     """
     Chat endpoint for FerBot with comprehensive security

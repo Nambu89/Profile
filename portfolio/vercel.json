@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/api/ferbot/(.*)",
+      "destination": "/api/index"
+    },
+    {
       "source": "/api/demo/(.*)",
       "destination": "https://taxia-production.up.railway.app/api/demo/$1"
     },
