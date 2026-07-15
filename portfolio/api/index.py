@@ -380,7 +380,7 @@ class EmbeddingService:
             for chunk, embedding in zip(chunks, embeddings)
         ]
 
-    def search_similar(self, query: str, top_k: int = 3) -> List[Dict]:
+    def search_similar(self, query: str, top_k: int = 6) -> List[Dict]:
         """Find most similar chunks to query"""
         if not self.embeddings_cache:
             return []
@@ -515,7 +515,7 @@ CONVERSATION:
     ) -> Dict:
         """Generate response using RAG"""
         # Retrieve relevant context
-        similar_chunks = self.embedding_service.search_similar(question, top_k=3)
+        similar_chunks = self.embedding_service.search_similar(question, top_k=6)
 
         # Build context from chunks
         context_parts = []
