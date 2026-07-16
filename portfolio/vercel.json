@@ -56,7 +56,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://app.cal.com https://cdn.vercel-insights.com https://va.vercel-scripts.com; style-src 'self' 'unsafe-inline' https://app.cal.com; font-src 'self'; img-src 'self' data: blob: https:; connect-src 'self' https://fernandoprada.com https://*.railway.app https://app.cal.com https://vitals.vercel-insights.com https://va.vercel-scripts.com; frame-src https://app.cal.com;"
+          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://app.cal.com https://cdn.vercel-insights.com https://va.vercel-scripts.com; style-src 'self' 'unsafe-inline' https://app.cal.com; font-src 'self'; img-src 'self' data: blob: https:; connect-src 'self' https://*.railway.app https://app.cal.com https://vitals.vercel-insights.com https://va.vercel-scripts.com; frame-src https://app.cal.com;"
         },
         {
           "key": "X-Robots-Tag",

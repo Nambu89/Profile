@@ -74,7 +74,7 @@ GROQ_API_KEY=tu_api_key_de_groq
    - Build Command: `npm run build` (arrastra `prebuild` y `postbuild` automáticamente)
    - Output Directory: `dist`
 3. Deploy (~2-3 min; el primer build tarda más si descarga Chromium).
-4. Dominio: Settings → Domains → `fernandoprada.com`.
+4. Dominio: Settings → Domains → `fernandopradagorge.dev`.
 
 Deploy automático una vez conectado:
 
@@ -114,7 +114,7 @@ No existe endpoint de health.
 Tras cada deploy a producción, comprobar que el prerender llegó a Vercel:
 
 ```bash
-curl -s https://fernandoprada.com/ | grep -c 'id="articles"'
+curl -s https://fernandopradagorge.dev/ | grep -c 'id="articles"'
 ```
 
 - **≥ 1** → el HTML crudo trae el contenido: prerender OK.
@@ -157,7 +157,7 @@ El proxy de Vite redirige `/api/ferbot/*` a `http://localhost:8000/api/*` en des
 
 ## URLs del proyecto
 
-- **Production**: https://fernandoprada.com (alias: https://fernandoprada.vercel.app)
+- **Production**: https://fernandopradagorge.dev (alias: https://fernandoprada.vercel.app)
 - **Preview**: se genera automáticamente para cada PR/rama
 
 ## Troubleshooting

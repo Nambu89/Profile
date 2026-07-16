@@ -117,7 +117,7 @@ const html = `<!DOCTYPE html>
     <div class="role">AI Architect & Tech Lead</div>
     <div class="company">Devoteam &middot; Spain</div>
   </div>
-  <div class="url">fernandoprada.com</div>
+  <div class="url">fernandopradagorge.dev</div>
 </body>
 </html>`;
 

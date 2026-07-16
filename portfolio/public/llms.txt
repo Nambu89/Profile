@@ -8,11 +8,11 @@ Fernando Prada is an AI Architect and Tech Lead based in Zaragoza, Spain, curren
 
 ## Key Links
 
-- [Portfolio](https://fernandoprada.com): Personal portfolio showcasing projects, skills, and professional experience
-- [About](https://fernandoprada.com/#about): Background — from the Spanish Armed Forces to AI Architecture
-- [Projects](https://fernandoprada.com/#projects): Featured AI and software engineering projects in production
-- [Skills](https://fernandoprada.com/#skills): Technical skills and competencies
-- [Contact](https://fernandoprada.com/#contact): Get in touch or schedule a call
+- [Portfolio](https://fernandopradagorge.dev): Personal portfolio showcasing projects, skills, and professional experience
+- [About](https://fernandopradagorge.dev/#about): Background — from the Spanish Armed Forces to AI Architecture
+- [Projects](https://fernandopradagorge.dev/#projects): Featured AI and software engineering projects in production
+- [Skills](https://fernandopradagorge.dev/#skills): Technical skills and competencies
+- [Contact](https://fernandopradagorge.dev/#contact): Get in touch or schedule a call
 
 ## Products
 

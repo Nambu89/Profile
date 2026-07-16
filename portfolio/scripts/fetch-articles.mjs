@@ -25,7 +25,7 @@ async function fetchFeedPage(page) {
   const url = page === 1 ? FEED_URL : `${FEED_URL}?paged=${page}`;
   const res = await fetch(url, {
     signal: AbortSignal.timeout(15000),
-    headers: { 'user-agent': 'fernandoprada.com build (articles snapshot)' },
+    headers: { 'user-agent': 'fernandopradagorge.dev build (articles snapshot)' },
   });
   if (!res.ok) return null; // WordPress returns 404 past the last page
   return res.text();

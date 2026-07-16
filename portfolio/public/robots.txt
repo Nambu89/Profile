@@ -3,7 +3,7 @@
 
 User-agent: *
 Allow: /
-Sitemap: https://fernandoprada.com/sitemap.xml
+Sitemap: https://fernandopradagorge.dev/sitemap.xml
 
 # AI Search Crawlers — explicitly allowed
 User-agent: GPTBot
