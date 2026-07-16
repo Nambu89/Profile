@@ -13,30 +13,6 @@
     gap: var(--space-2xl);
 }
 
-/* Image */
-.about__image-wrapper {
-    position: relative;
-}
-
-.about__image-container {
-    max-width: 300px;
-    margin: 0 auto;
-}
-
-.about__image {
-    width: 100%;
-    aspect-ratio: 1;
-    object-fit: cover;
-    clip-path: polygon(0 0, 100% 4%, 96% 100%, 4% 96%);
-    filter: grayscale(30%);
-    transition: all 0.5s ease;
-}
-
-.about__image:hover {
-    filter: grayscale(0%);
-    clip-path: polygon(0 0, 100% 0%, 100% 100%, 0% 100%);
-}
-
 /* Text */
 .about__text {
     display: flex;
@@ -130,13 +106,15 @@
     object-fit: contain;
 }
 
-/* Tablet+ */
+/* Tablet+ — single centered column now that the photo lives in the Hero */
 @media (min-width: 768px) {
     .about__grid {
-        display: grid;
-        grid-template-columns: 1fr 1.5fr;
-        gap: var(--space-3xl);
-        align-items: start;
+        align-items: center;
+    }
+
+    .about__text {
+        max-width: 820px;
+        width: 100%;
     }
 }
 

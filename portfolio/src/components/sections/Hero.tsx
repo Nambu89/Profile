@@ -2,20 +2,15 @@
  * Hero Section - Asymmetric layout with kinetic typography
  */
 
-import React, { useEffect, useRef, useState, lazy, Suspense } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { track } from '@vercel/analytics';
 import { useGSAP } from '@gsap/react';
 import { gsap } from '../../lib/gsap';
-import { MagneticButton, ParticleBackground, ErrorBoundary } from '../ui';
-import { useDeferredMount } from '../../hooks';
+import { MagneticButton, ParticleBackground } from '../ui';
 import { personalInfo, socialLinks } from '../../data/portfolio';
+import profileImage from '../../assets/profile.jpg';
 import './Hero.css';
-
-// Lazy load 3D orb — heavy WebGL dependency
-const FloatingOrb = lazy(() =>
-    import('../three/FloatingOrb').then(m => ({ default: m.FloatingOrb }))
-);
 
 // SVG Icons
 const ArrowDown = () => (
@@ -76,9 +71,6 @@ const SplitChars: React.FC<{
 
 export const Hero: React.FC = () => {
     const { t } = useTranslation();
-    // Gates the WebGL orb: stays false until load + idle, and forever on
-    // reduced-motion / small-viewport / no-WebGL (chunk is never requested).
-    const orbReady = useDeferredMount();
     // heroRef doubles as the useGSAP scope and the IntersectionObserver target.
     const heroRef = useRef<HTMLElement>(null);
     const [isHeroVisible, setIsHeroVisible] = useState(true);
@@ -237,18 +229,22 @@ export const Hero: React.FC = () => {
                         </div>
                     </div>
 
-                    {/* Right column: 3D interactive orb — deferred until load + idle.
-                        The static glow placeholder is a permanent sibling, so it is what
-                        the prerender snapshot (reduced-motion) and no-WebGL clients see. */}
+                    {/* Right column: brand-treated portrait. A permanent DOM element
+                        (not lazy) so the prerender snapshot and no-WebGL clients see it. */}
                     <div className="hero__visual" ref={visualRef}>
-                        <div className="hero__orb" />
-                        {orbReady && (
-                            <ErrorBoundary fallback={null}>
-                                <Suspense fallback={null}>
-                                    <FloatingOrb frameloop={isHeroVisible ? 'always' : 'never'} />
-                                </Suspense>
-                            </ErrorBoundary>
-                        )}
+                        <div className="hero__portrait">
+                            <span className="hero__portrait-glow" aria-hidden="true" />
+                            <img
+                                src={profileImage}
+                                alt={personalInfo.name}
+                                className="hero__portrait-img"
+                                width={416}
+                                height={368}
+                                loading="eager"
+                                fetchPriority="high"
+                                decoding="async"
+                            />
+                        </div>
                     </div>
                 </div>
             </div>

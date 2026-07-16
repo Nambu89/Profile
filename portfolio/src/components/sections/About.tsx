@@ -8,9 +8,8 @@ import { useTranslation } from 'react-i18next';
 import { gsap } from '../../lib/gsap';
 import { SectionTitle } from '../ui';
 import { useScrollAnimation, useLocalized } from '../../hooks';
-import { personalInfo, certifications } from '../../data/portfolio';
+import { certifications } from '../../data/portfolio';
 import { sectionNumber } from '../../data/sections';
-import profileImage from '../../assets/profile.jpg';
 import ai102Badge from '../../assets/ai102-badge.png';
 import './About.css';
 
@@ -29,7 +28,6 @@ const STATS: StatConfig[] = [
 export const About: React.FC = () => {
     const { t } = useTranslation();
     const localized = useLocalized();
-    const imageRef = useScrollAnimation<HTMLDivElement>();
     const textRef = useScrollAnimation<HTMLDivElement>();
     const statsRef = useRef<HTMLDivElement>(null);
     const hasAnimated = useRef(false);
@@ -83,23 +81,6 @@ export const About: React.FC = () => {
                 />
 
                 <div className="about__grid">
-                    <div ref={imageRef} className="about__image-wrapper">
-                        <div className="about__image-container">
-                            {/* Intrinsic size of the asset (416x368). CSS still owns the
-                                rendered box (.about__image: width 100%, aspect-ratio 1) —
-                                these only let the browser reserve space before load. */}
-                            <img
-                                src={profileImage}
-                                alt={personalInfo.name}
-                                className="about__image"
-                                width={416}
-                                height={368}
-                                loading="lazy"
-                                decoding="async"
-                            />
-                        </div>
-                    </div>
-
                     <div ref={textRef} className="about__text">
                         <p className="about__paragraph about__paragraph--lead">
                             {t('about.bio1')}

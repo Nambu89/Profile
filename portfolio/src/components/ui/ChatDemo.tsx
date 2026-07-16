@@ -45,12 +45,16 @@ export const ChatDemo: React.FC<ChatDemoProps> = ({
     const [input, setInput] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const [remainingRequests, setRemainingRequests] = useState<number | null>(null);
-    const messagesEndRef = useRef<HTMLDivElement>(null);
+    const messagesContainerRef = useRef<HTMLDivElement>(null);
     const inputRef = useRef<HTMLInputElement>(null);
 
-    // Auto scroll to bottom
+    // Scroll only the inner message list to the bottom — never the document.
+    // scrollIntoView() walks up every scrollable ancestor and would yank the
+    // whole page down to this below-fold demo the moment the welcome message
+    // mounts. Setting scrollTop on the container is confined to the chat list.
     const scrollToBottom = () => {
-        messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+        const container = messagesContainerRef.current;
+        if (container) container.scrollTop = container.scrollHeight;
     };
 
     useEffect(() => {
@@ -152,7 +156,7 @@ export const ChatDemo: React.FC<ChatDemoProps> = ({
             </div>
 
             {/* Messages Container */}
-            <div className="chat-demo__messages">
+            <div className="chat-demo__messages" ref={messagesContainerRef}>
                 {messages.map((message) => (
                     <div
                         key={message.id}
@@ -197,8 +201,6 @@ export const ChatDemo: React.FC<ChatDemoProps> = ({
                         </div>
                     </div>
                 )}
-
-                <div ref={messagesEndRef} />
             </div>
 
             {/* Example Questions */}
