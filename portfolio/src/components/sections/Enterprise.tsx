@@ -5,7 +5,7 @@
 
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { SectionTitle, HoverCard } from '../ui';
+import { SectionTitle, HoverCard, CaseMetrics } from '../ui';
 import { useScrollAnimation, useLocalized } from '../../hooks';
 import { enterpriseCases } from '../../data/portfolio';
 import { sectionNumber } from '../../data/sections';
@@ -47,6 +47,8 @@ export const Enterprise: React.FC = () => {
                                 <span className="enterprise-card__sector">{localized(c.sector)}</span>
                                 <h3 className="enterprise-card__title">{localized(c.name)}</h3>
                                 <p className="enterprise-card__type">{localized(c.type)}</p>
+
+                                {c.metrics && <CaseMetrics metrics={c.metrics} />}
 
                                 <div className="enterprise-card__block">
                                     <h4 className="enterprise-card__label">{t('enterprise.problem')}</h4>
@@ -92,6 +94,9 @@ export const Enterprise: React.FC = () => {
                                     <article className="enterprise-card enterprise-card--small">
                                         <span className="enterprise-card__sector">{localized(c.sector)}</span>
                                         <h4 className="enterprise-card__title">{localized(c.name)}</h4>
+                                        {/* Solo las dos primeras: en una card estrecha, cuatro cifras
+                                            dejan de ser un titular y pasan a ser una tabla. */}
+                                        {c.metrics && <CaseMetrics metrics={c.metrics.slice(0, 2)} />}
                                         <p className="enterprise-card__text">{localized(c.problem)}</p>
                                         <div className="enterprise-card__tags">
                                             {c.stack.slice(0, 3).map((tech) => (

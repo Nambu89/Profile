@@ -92,8 +92,20 @@ export interface Project {
 // =========================================
 
 /**
+ * Una cifra dura del caso, para la tira de métricas de la card.
+ * Se renderiza grande y escaneable: es lo primero que lee un humano y lo que
+ * un motor generativo extrae mejor (el paper de GEO de Princeton mide que
+ * añadir estadísticas es de los cambios con más impacto en ser citado).
+ */
+export interface CaseMetric {
+  /** La cifra tal cual se pinta: '7 min', '60+', '8x'. Corta: es tipografía grande. */
+  value: string;
+  label: LocalizedString;
+}
+
+/**
  * Caso enterprise anonimizado. NUNCA lleva nombre de cliente:
- * sector, problema, arquitectura, stack e impacto son lo publicable.
+ * sector, problema, arquitectura, stack, métricas e impacto son lo publicable.
  */
 export interface EnterpriseCase {
   id: string;
@@ -104,6 +116,8 @@ export interface EnterpriseCase {
   type: LocalizedString;
   problem: LocalizedString;
   architecture: LocalizedString;
+  /** Cifras confirmadas. Nada de objetivos ni de metas: solo lo medido. */
+  metrics?: CaseMetric[];
   impact: LocalizedString[];
   stack: string[];
   /** Términos de búsqueda para SEO/llms.txt. No se renderizan como tags. */
@@ -119,6 +133,7 @@ export interface EnablementTrack {
   id: string;
   title: LocalizedString;
   description: LocalizedString;
+  metrics?: CaseMetric[];
   topics: LocalizedString[];
 }
 

@@ -162,6 +162,19 @@
     font-size: var(--text-sm);
 }
 
+/* La card pequeña es estrecha y la tira ya no es el titular de la sección:
+   más compacta, y sin la regla inferior para que respire con el párrafo. */
+.enterprise-card--small .case-metrics {
+    gap: var(--space-sm);
+    margin-bottom: var(--space-md);
+    padding: var(--space-md) 0;
+    border-bottom: none;
+}
+
+.enterprise-card--small .case-metrics__value {
+    font-size: var(--text-lg);
+}
+
 @media (max-width: 768px) {
     .enterprise-card {
         padding: var(--space-lg);

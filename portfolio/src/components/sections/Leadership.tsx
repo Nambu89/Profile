@@ -5,7 +5,7 @@
 
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { SectionTitle } from '../ui';
+import { SectionTitle, CaseMetrics } from '../ui';
 import { useScrollAnimation, useLocalized } from '../../hooks';
 import { enablementTracks } from '../../data/portfolio';
 import { sectionNumber } from '../../data/sections';
@@ -39,6 +39,8 @@ export const Leadership: React.FC = () => {
                         <article key={track.id} className="leadership-track">
                             <h3 className="leadership-track__title">{localized(track.title)}</h3>
                             <p className="leadership-track__description">{localized(track.description)}</p>
+
+                            {track.metrics && <CaseMetrics metrics={track.metrics} />}
 
                             <h4 className="leadership-track__label">{t('leadership.topics')}</h4>
                             <ul className="leadership-track__topics">

@@ -1,6 +1,7 @@
 export { Button } from './Button';
 export { ErrorBoundary } from './ErrorBoundary';
 export { SectionTitle } from './SectionTitle';
+export { CaseMetrics } from './CaseMetrics';
 export { ChatDemo } from './ChatDemo';
 export { ParticleBackground } from './ParticleBackground';
 export { HoverCard } from './HoverCard';

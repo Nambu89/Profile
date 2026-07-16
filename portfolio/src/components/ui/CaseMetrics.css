@@ -1,0 +1,33 @@
+.case-metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: var(--space-md);
+    margin: 0 0 var(--space-xl);
+    padding: var(--space-lg) 0;
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.case-metrics__value {
+    font-family: var(--font-heading);
+    font-size: var(--text-2xl);
+    font-weight: 700;
+    line-height: 1.1;
+    /* accent-electric: es el lima. --color-accent es el verde y no llega a
+       4.5:1 sobre estas superficies. Aquí además interesa que grite. */
+    color: var(--color-accent-electric);
+}
+
+.case-metrics__label {
+    margin: var(--space-xs) 0 0;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    line-height: 1.4;
+    color: var(--color-text-secondary);
+}
+
+@media (max-width: 480px) {
+    .case-metrics {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}

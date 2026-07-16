@@ -527,25 +527,31 @@ export const enterpriseCases: EnterpriseCase[] = [
         sector: { es: 'RegTech / Gobierno de IA', en: 'RegTech / AI governance' },
         type: { es: 'Producto SaaS B2B', en: 'B2B SaaS product' },
         problem: {
-            es: 'Medir si un sistema de IA cumple los marcos regulatorios europeos y nacionales se hace con cuestionarios declarativos: el resultado depende de lo que alguien afirma, no de lo que el sistema hace de verdad.',
-            en: 'Measuring whether an AI system complies with European and national regulatory frameworks is done through declarative questionnaires: the result depends on what someone claims, not on what the system actually does.'
+            es: 'Evaluar si un sistema de IA cumple los marcos regulatorios europeos y nacionales exigía días de revisión manual: lectura normativa, comprobación de evidencias y validación cruzada entre 12 dimensiones, 193 medidas guía y 16 documentos oficiales. Y se hacía con cuestionarios declarativos: el resultado dependía de lo que alguien afirmaba, no de lo que el sistema hace.',
+            en: 'Assessing whether an AI system complies with European and national regulatory frameworks took days of manual review: reading the regulation, checking evidence and cross-validating across 12 dimensions, 193 guidance measures and 16 official documents. And it ran on declarative questionnaires: the result depended on what someone claimed, not on what the system does.'
         },
         architecture: {
-            es: 'Sistema multiagente que analiza artefactos reales del proyecto —código fuente, documentación, modelos y evidencias técnicas— con evaluación por dimensiones. Cada dimensión emite score de cumplimiento, evidencias detectadas, gaps priorizados y la referencia normativa que los sustenta.',
-            en: "A multi-agent system that analyses the project's real artefacts — source code, documentation, models and technical evidence — with dimension-by-dimension assessment. Each dimension emits a compliance score, detected evidence, prioritised gaps and the regulatory reference behind them."
+            es: 'Plataforma SaaS B2B sobre Azure AI Foundry con 19 agentes persistentes especializados en dimensiones de cumplimiento, análisis legal, scoring y trazabilidad. Analiza artefactos reales del proyecto —código fuente, documentación, modelos y evidencias técnicas— sobre unos 510 pares Apartado × Medida. Cada dimensión emite score, evidencias detectadas, gaps priorizados y la referencia normativa que los sustenta.',
+            en: "A B2B SaaS platform on Azure AI Foundry with 19 persistent agents specialised in compliance dimensions, legal analysis, scoring and traceability. It analyses the project's real artefacts — source code, documentation, models and technical evidence — across roughly 510 Section × Measure pairs. Each dimension emits a score, detected evidence, prioritised gaps and the regulatory reference behind them."
         },
+        metrics: [
+            { value: '7 min', label: { es: 'por evaluación, antes días', en: 'per assessment, was days' } },
+            { value: '50+', label: { es: 'análisis y pilotos reales', en: 'real analyses and pilots' } },
+            { value: '19', label: { es: 'agentes persistentes', en: 'persistent agents' } },
+            { value: '193', label: { es: 'medidas guía cubiertas', en: 'guidance measures covered' } }
+        ],
         impact: [
             {
-                es: 'Informe ejecutivo con porcentaje global de cumplimiento y desglose por áreas',
-                en: 'Executive report with an overall compliance percentage and a breakdown by area'
+                es: 'De días de análisis manual a 7 minutos por evaluación',
+                en: 'From days of manual analysis down to 7 minutes per assessment'
             },
             {
-                es: 'Exposición potencial al riesgo cuantificada, no estimada a ojo',
-                en: 'Potential risk exposure quantified rather than eyeballed'
+                es: 'Más de 50 análisis y pilotos reales ejecutados',
+                en: 'Over 50 real analyses and pilots run'
             },
             {
-                es: 'Plan de adaptación accionable y priorizado por impacto',
-                en: 'Actionable adaptation plan, prioritised by impact'
+                es: '12 dimensiones y 193 medidas guía sobre unos 510 pares de evaluación',
+                en: '12 dimensions and 193 guidance measures across some 510 assessment pairs'
             },
             {
                 es: 'Evaluación sobre evidencia real del proyecto, no sobre formularios',
@@ -569,25 +575,31 @@ export const enterpriseCases: EnterpriseCase[] = [
             en: "Migrating analytics assets across BI ecosystems is not about moving data: you have to interpret the source system's structures, transformation logic, expressions, models and visualisations. Doing it by hand does not scale and logic gets lost along the way."
         },
         architecture: {
-            es: 'Pipeline multiagente por fases —discovery, interpretación del origen, traducción de lógica, generación del modelo, creación de salidas compatibles y verificación técnica final— con parser propio de formatos complejos y validación determinista post-build.',
-            en: 'A phased multi-agent pipeline — discovery, source interpretation, logic translation, model generation, compatible output creation and final technical verification — with a custom parser for complex formats and deterministic post-build validation.'
+            es: 'Pipeline multiagente por fases —discovery, interpretación del origen, traducción de lógica, generación del modelo, creación de salidas compatibles y verificación técnica final— con parser propio de formatos complejos y validación determinista post-build. Cubre más de 60 dashboards y 15 tipos de visualización, con más de 215 tests verdes en los bloques de migración y validación.',
+            en: 'A phased multi-agent pipeline — discovery, source interpretation, logic translation, model generation, compatible output creation and final technical verification — with a custom parser for complex formats and deterministic post-build validation. It covers over 60 dashboards and 15 visualisation types, backed by more than 215 green tests across the migration and validation blocks.'
         },
+        metrics: [
+            { value: '2 meses', label: { es: 'de entrega, antes 6+', en: 'to deliver, was 6+' } },
+            { value: '60+', label: { es: 'dashboards migrados', en: 'dashboards migrated' } },
+            { value: '100/100', label: { es: 'en verificación post-build', en: 'on post-build verification' } },
+            { value: '215+', label: { es: 'tests verdes', en: 'green tests' } }
+        ],
         impact: [
+            {
+                es: 'De migraciones de hasta 6 meses o más a un horizonte de 2 meses o menos',
+                en: 'From migrations of up to 6 months or more down to 2 months or less'
+            },
+            {
+                es: 'Más de 60 dashboards y 15 tipos de visualización cubiertos',
+                en: 'Over 60 dashboards and 15 visualisation types covered'
+            },
+            {
+                es: 'Validación E2E real: 2 páginas, 24 visuales fieles, score 100/100',
+                en: 'Real E2E validation: 2 pages, 24 faithful visuals, 100/100 score'
+            },
             {
                 es: 'Traduce lógica analítica entre ecosistemas, no solo datos',
                 en: 'Translates analytics logic across ecosystems, not just data'
-            },
-            {
-                es: 'Validación determinista post-build: el resultado se verifica, no se supone',
-                en: 'Deterministic post-build validation: the result is verified, not assumed'
-            },
-            {
-                es: 'Interfaz para seguir el pipeline y revisar el output fase a fase',
-                en: 'An interface to follow the pipeline and review the output phase by phase'
-            },
-            {
-                es: 'Heurística, parsing y LLMs combinados según lo que cada fase necesita',
-                en: 'Heuristics, parsing and LLMs combined according to what each phase needs'
             }
         ],
         stack: ['Multi-Agent', 'Python', 'Power BI', 'Microsoft Fabric', 'Custom Parser', 'Deterministic Validation'],
@@ -603,29 +615,35 @@ export const enterpriseCases: EnterpriseCase[] = [
         sector: { es: 'Automatización documental enterprise', en: 'Enterprise document automation' },
         type: { es: 'Plataforma documental', en: 'Document platform' },
         problem: {
-            es: 'Generar documentos de negocio complejos a partir de muchas fuentes documentales es lento, repetitivo y sale distinto según quién lo haga.',
-            en: 'Generating complex business documents from many document sources is slow, repetitive, and comes out different depending on who does it.'
+            es: 'Generar pliegos, propuestas y documentación técnica compleja dependía de ciclos de alrededor de 2 meses: múltiples revisiones y mucha coordinación manual entre equipos técnicos, comerciales y de cumplimiento. Y el resultado salía distinto según quién lo hiciera.',
+            en: 'Producing tenders, proposals and complex technical documentation ran on cycles of around 2 months: multiple review rounds and heavy manual coordination between technical, sales and compliance teams. And the output came out different depending on who did it.'
         },
         architecture: {
-            es: 'Agentes especializados coordinados vía Agent-to-Agent sobre varios proveedores cloud y múltiples modelos, con routing por coste, calidad y disponibilidad. Cubre ingesta documental, priorización de fuentes, recuperación contextual y generación especializada, con concurrencia y streaming en la interfaz operativa.',
-            en: 'Specialised agents coordinated Agent-to-Agent across several cloud providers and multiple models, with routing by cost, quality and availability. It covers document ingestion, source prioritisation, contextual retrieval and specialised generation, with concurrency and streaming in the operational interface.'
+            es: 'Agentes especializados coordinados vía Agent-to-Agent sobre varios proveedores cloud, con routing entre 7 o más modelos por coste, calidad y disponibilidad. Admite hasta 10 archivos y 200 MB por caso, y cubre ingesta documental, priorización de fuentes, recuperación contextual y generación especializada, con concurrencia y streaming en la interfaz operativa.',
+            en: 'Specialised agents coordinated Agent-to-Agent across several cloud providers, routing between 7 or more models by cost, quality and availability. It takes up to 10 files and 200 MB per case, and covers document ingestion, source prioritisation, contextual retrieval and specialised generation, with concurrency and streaming in the operational interface.'
         },
+        metrics: [
+            { value: '4 días', label: { es: 'por documento, antes ~2 meses', en: 'per document, was ~2 months' } },
+            { value: '~85%', label: { es: 'del primer borrador reutilizable', en: 'of the first draft reusable' } },
+            { value: '7+', label: { es: 'modelos con routing', en: 'models with routing' } },
+            { value: '200 MB', label: { es: 'y hasta 10 archivos por caso', en: 'and up to 10 files per case' } }
+        ],
         impact: [
             {
-                es: 'Routing entre proveedores y modelos según coste, calidad y disponibilidad',
-                en: 'Routing across providers and models by cost, quality and availability'
+                es: 'De ciclos de alrededor de 2 meses a 4 días, sujeto a la validación interna del proceso',
+                en: 'From cycles of around 2 months down to 4 days, subject to the internal review process'
             },
             {
-                es: 'Coordinación Agent-to-Agent entre agentes especializados',
-                en: 'Agent-to-Agent coordination between specialised agents'
+                es: 'Primer borrador reutilizable en torno al 85%',
+                en: 'First draft reusable at around 85%'
             },
             {
-                es: 'Menos retrabajo manual en procesos documentales intensivos',
-                en: 'Less manual rework in document-intensive processes'
+                es: 'Routing entre 7 o más modelos según coste, calidad y disponibilidad',
+                en: 'Routing across 7 or more models by cost, quality and availability'
             },
             {
-                es: 'Output consistente entre equipos y personas',
-                en: 'Consistent output across teams and people'
+                es: 'Controles de compliance sobre un set de 101 tests',
+                en: 'Compliance controls over a set of 101 tests'
             }
         ],
         stack: ['Multi-Agent', 'A2A', 'Multicloud', 'Azure AI Foundry', 'Python', 'Streaming'],
@@ -641,29 +659,35 @@ export const enterpriseCases: EnterpriseCase[] = [
         sector: { es: 'Gobierno BI enterprise', en: 'Enterprise BI governance' },
         type: { es: 'Plataforma enterprise multiagente', en: 'Enterprise multi-agent platform' },
         problem: {
-            es: 'El ecosistema Power BI / Fabric de una gran organización acumula deuda técnica: naming inconsistente, modelos semánticos lentos, DAX ineficiente, documentación desactualizada y gobierno de KPIs difuso. Un asistente aislado no arregla eso.',
-            en: "A large organisation's Power BI / Fabric ecosystem accumulates technical debt: inconsistent naming, slow semantic models, inefficient DAX, stale documentation and blurry KPI governance. A standalone assistant does not fix that."
+            es: 'El ecosistema Power BI / Fabric de una gran organización acumula deuda técnica: naming inconsistente, modelos semánticos lentos, DAX ineficiente, documentación desactualizada y gobierno de KPIs difuso. Validar un modelo llevaba días o semanas de trabajo manual sobre un alcance de 16 modelos. Un asistente aislado no arregla eso.',
+            en: "A large organisation's Power BI / Fabric ecosystem accumulates technical debt: inconsistent naming, slow semantic models, inefficient DAX, stale documentation and blurry KPI governance. Validating a model took days or weeks of manual work across a scope of 16 models. A standalone assistant does not fix that."
         },
+        metrics: [
+            { value: '2 días', label: { es: 'de validación, antes días o semanas', en: 'to validate, was days or weeks' } },
+            { value: '16', label: { es: 'modelos semánticos en alcance', en: 'semantic models in scope' } },
+            { value: '15', label: { es: 'agentes-producto, 3 ya operativos', en: 'agent-products, 3 already live' } },
+            { value: '294+', label: { es: 'tests verdes en la base técnica', en: 'green tests on the technical base' } }
+        ],
         architecture: {
             es: 'Plan de adopción de agentes para el área BI con despliegue progresivo y priorización por retorno visible. Catálogo de agentes especializados por capa: demanda (copilot de dashboards, diseño de mockups), planificación (estimación de esfuerzo), desarrollo (validación de modelo, optimización DAX, refactorización semántica, análisis de relaciones), diseño (UX/UI, layout del modelo), calidad y gobierno (consistencia de KPIs, seguridad RLS/OLS), despliegue y operación (Dev→Test→Prod, dependencias del dataset, analítica de uso) y gobierno documental (diccionario de datos y documentación técnica automática).',
             en: 'An agent adoption plan for the BI area, with progressive rollout prioritised by visible return. A catalogue of specialised agents by layer: demand (dashboard copilot, mockup design), planning (effort estimation), development (model validation, DAX optimisation, semantic refactoring, relationship analysis), design (dashboard UX/UI, model layout), quality and governance (KPI consistency, RLS/OLS security), deployment and operations (Dev→Test→Prod, dataset dependencies, usage analytics) and document governance (automatic data dictionary and technical documentation).'
         },
         impact: [
             {
-                es: 'Q1 — quick wins: estimación de esfuerzo, validación de modelos y documentación automática sobre 1-2 modelos críticos',
-                en: 'Q1 — quick wins: effort estimation, model validation and automatic documentation on 1-2 critical models'
+                es: 'La validación de modelos pasa de días o semanas a poco más de 2 días',
+                en: 'Model validation goes from days or weeks to a little over 2 days'
             },
             {
-                es: 'Q2 — optimización técnica: DAX, refactorización semántica y análisis de relaciones para bajar deuda técnica',
-                en: 'Q2 — technical optimisation: DAX, semantic refactoring and relationship analysis to cut technical debt'
+                es: '15 agentes-producto desplegados a lo largo de 4 trimestres, 3 ya publicados en entorno operativo',
+                en: '15 agent-products rolled out over 4 quarters, 3 already live in the operational environment'
             },
             {
-                es: 'Q3 — gobierno: mockups, UX/UI, layout, consistencia de KPIs y seguridad de roles',
-                en: 'Q3 — governance: mockups, UX/UI, layout, KPI consistency and role security'
+                es: 'Base técnica validada con más de 294 tests verdes',
+                en: 'Technical base validated with more than 294 green tests'
             },
             {
-                es: 'Q4 — escalado: despliegue, dependencias y analítica de uso para industrializar la operación',
-                en: 'Q4 — scaling: deployment, dependencies and usage analytics to industrialise operations'
+                es: 'Arranque por 3 quick wins priorizados: estimación, validación y documentación',
+                en: 'Kicked off with 3 prioritised quick wins: estimation, validation and documentation'
             }
         ],
         stack: ['Multi-Agent', 'Microsoft Fabric', 'Power BI', 'XMLA / TOM', 'DAX', 'Azure AI Foundry'],
@@ -683,21 +707,25 @@ export const enterpriseCases: EnterpriseCase[] = [
             en: 'R&D teams work over large, heterogeneous technical corpora where what matters is buried in figures, tables and documents in several languages.'
         },
         architecture: {
-            es: 'Búsqueda avanzada, procesamiento documental, comprensión multimodal y agentes para consulta contextual sobre Azure AI Foundry. No es un chatbot genérico: cada respuesta mantiene el vínculo con el documento de origen.',
-            en: 'Advanced search, document processing, multimodal understanding and agents for contextual querying on Azure AI Foundry. Not a generic chatbot: every answer keeps the link back to its source document.'
+            es: 'Demo estructurada en 6 actos sobre un corpus técnico en PDF y XLSM, con interacción en inglés, español e italiano. Combina búsqueda avanzada, procesamiento documental, comprensión multimodal y agentes sobre Azure AI Foundry. No es un chatbot genérico: cada respuesta mantiene el vínculo con el documento de origen.',
+            en: 'A demo structured in 6 acts over a technical corpus in PDF and XLSM, with interaction in English, Spanish and Italian. It combines advanced search, document processing, multimodal understanding and agents on Azure AI Foundry. Not a generic chatbot: every answer keeps the link back to its source document.'
         },
+        metrics: [
+            { value: '6', label: { es: 'actos de demo', en: 'demo acts' } },
+            { value: '3', label: { es: 'idiomas: ES, EN, IT', en: 'languages: ES, EN, IT' } }
+        ],
         impact: [
             {
-                es: 'Navegación de corpus técnicos complejos sin perder el hilo',
-                en: 'Navigation of complex technical corpora without losing the thread'
+                es: 'Decenas de documentos técnicos con múltiples tablas y curvas, navegables',
+                en: 'Dozens of technical documents with multiple tables and curves, made navigable'
             },
             {
                 es: 'Comprensión de figuras y tablas, no solo de texto plano',
                 en: 'Understanding of figures and tables, not just plain text'
             },
             {
-                es: 'Trabajo multilingüe sobre el mismo corpus',
-                en: 'Multilingual work over the same corpus'
+                es: 'Interacción en inglés, español e italiano sobre el mismo corpus',
+                en: 'Interaction in English, Spanish and Italian over the same corpus'
             },
             {
                 es: 'Trazabilidad documental en cada respuesta',
@@ -717,29 +745,35 @@ export const enterpriseCases: EnterpriseCase[] = [
         sector: { es: 'Rescate arquitectónico', en: 'Architectural rescue' },
         type: { es: 'Refactorización crítica', en: 'Critical refactoring' },
         problem: {
-            es: 'Un pipeline documental acumulaba el texto bruto de múltiples PDFs en memoria y lo pasaba como payload excesivo a los servicios siguientes. Frágil, caro y con techo de escala.',
-            en: 'A document pipeline accumulated the raw text of multiple PDFs in memory and passed it as an oversized payload to downstream services. Fragile, expensive and capped in scale.'
+            es: 'Un pipeline documental acumulaba en memoria el texto bruto de expedientes con entre 3 y 189 PDFs cada uno, y lo pasaba como payload excesivo a los servicios siguientes. Frágil, caro y con techo de escala en cuanto un expediente crecía.',
+            en: 'A document pipeline accumulated in memory the raw text of case files holding between 3 and 189 PDFs each, then passed it as an oversized payload to downstream services. Fragile, expensive and capped in scale the moment a case file grew.'
         },
         architecture: {
-            es: 'Rediseño desacoplado: consolidación de texto por expediente, artefactos intermedios persistentes, separación entre extracción y resumido, captura de metadatos estructurados desde el origen y migración a modelos más eficientes.',
-            en: 'A decoupled redesign: text consolidated per case file, persistent intermediate artefacts, extraction split from summarisation, structured metadata captured at the source, and migration to more efficient models.'
+            es: 'Rediseño desacoplado validado sobre 33 expedientes: consolidación de texto por expediente, artefacto intermedio persistente en Markdown, separación entre extracción y resumido, captura de metadatos estructurados desde el origen y migración a un modelo más eficiente con contexto de hasta 400K tokens. 60 tests cubren el flujo.',
+            en: 'A decoupled redesign validated over 33 case files: text consolidated per case, a persistent intermediate Markdown artefact, extraction split from summarisation, structured metadata captured at the source, and migration to a more efficient model with context up to 400K tokens. 60 tests cover the flow.'
         },
+        metrics: [
+            { value: '8x', label: { es: 'más barato en entrada', en: 'cheaper on input' } },
+            { value: '4x', label: { es: 'más barato en salida', en: 'cheaper on output' } },
+            { value: '1,18M', label: { es: 'caracteres por carga', en: 'characters per load' } },
+            { value: '189', label: { es: 'PDFs en el expediente mayor', en: 'PDFs in the largest case file' } }
+        ],
         impact: [
             {
-                es: 'De arquitectura frágil a mantenible y preparada para escalar',
-                en: 'From a fragile architecture to a maintainable one, ready to scale'
+                es: 'Coste de inferencia 8x menor en entrada y 4x menor en salida tras migrar de modelo',
+                en: 'Inference cost 8x lower on input and 4x lower on output after the model migration'
             },
             {
-                es: 'Extracción y resumido desacoplados: cada uno falla y se reintenta por separado',
-                en: 'Extraction and summarisation decoupled: each fails and retries on its own'
+                es: 'Cargas de hasta 1,18 millones de caracteres, con contexto de hasta 400K tokens',
+                en: 'Loads of up to 1.18 million characters, with context up to 400K tokens'
             },
             {
-                es: 'Artefactos intermedios persistentes en vez de estado en memoria',
-                en: 'Persistent intermediate artefacts instead of in-memory state'
+                es: 'Validado sobre 33 expedientes de entre 3 y 189 PDFs cada uno',
+                en: 'Validated over 33 case files holding between 3 and 189 PDFs each'
             },
             {
-                es: 'Coste por expediente reducido al migrar a modelos más eficientes',
-                en: 'Cost per case file reduced by migrating to more efficient models'
+                es: 'De un flujo frágil en memoria a artefactos persistentes: cada fase falla y se reintenta sola',
+                en: 'From a fragile in-memory flow to persistent artefacts: each stage fails and retries on its own'
             }
         ],
         stack: ['Python', 'Azure', 'Blob Storage', 'Document Processing', 'Architecture Refactor'],
@@ -755,25 +789,29 @@ export const enterpriseCases: EnterpriseCase[] = [
         sector: { es: 'Legal-tech / Knowledge systems', en: 'Legal-tech / Knowledge systems' },
         type: { es: 'Sistema de conocimiento documental', en: 'Document knowledge system' },
         problem: {
-            es: 'Sobre un expediente grande y heterogéneo la dificultad no es recuperar contenido: es separar señal de ruido y sostener cada afirmación del resumen con su fuente.',
-            en: 'Over a large, heterogeneous case file the difficulty is not retrieving content: it is separating signal from noise and backing every statement in the summary with its source.'
+            es: 'Un expediente típico trae de 200 a 500 documentos, y los complejos llegan a miles. Leerlos, ordenarlos, priorizarlos y sintetizarlos llevaba semanas. Y la dificultad real no es recuperar contenido: es separar señal de ruido y sostener cada afirmación del resumen con su fuente.',
+            en: 'A typical case file carries 200 to 500 documents, and complex ones run into the thousands. Reading, sorting, prioritising and synthesising them took weeks. And the real difficulty is not retrieving content: it is separating signal from noise and backing every statement in the summary with its source.'
         },
         architecture: {
-            es: 'Clasificación documental, selección de documentos clave, síntesis estructurada y vínculo explícito entre cada afirmación y su evidencia. Devuelve dos artefactos: índice estructurado del expediente y resumen ejecutivo trazable.',
-            en: 'Document classification, key-document selection, structured synthesis and an explicit link between every statement and its evidence. It returns two artefacts: a structured index of the case file and a traceable executive summary.'
+            es: 'Arquitectura multiagente que evolucionó de 3 agentes en PoC a 5 en piloto y 7 en la versión avanzada, con validación adicional y refuerzo de citas. Clasificación documental, selección de documentos clave, síntesis estructurada y vínculo explícito entre cada afirmación y su evidencia. Devuelve dos artefactos: índice estructurado del expediente y resumen ejecutivo trazable.',
+            en: 'A multi-agent architecture that grew from 3 agents in PoC to 5 in pilot and 7 in the advanced version, with extra validation and citation reinforcement. Document classification, key-document selection, structured synthesis and an explicit link between every statement and its evidence. It returns two artefacts: a structured index of the case file and a traceable executive summary.'
         },
+        metrics: [
+            { value: '200-500', label: { es: 'documentos por expediente', en: 'documents per case file' } },
+            { value: '7', label: { es: 'agentes, desde 3 en la PoC', en: 'agents, up from 3 in the PoC' } }
+        ],
         impact: [
             {
-                es: 'Índice estructurado del expediente completo',
-                en: 'Structured index of the full case file'
+                es: 'Expedientes de 200 a 500 documentos de forma habitual, y miles en operaciones complejas',
+                en: 'Case files of 200 to 500 documents routinely, and thousands in complex operations'
+            },
+            {
+                es: 'La arquitectura escaló de 3 agentes en PoC a 7 en la versión avanzada',
+                en: 'The architecture scaled from 3 agents in PoC to 7 in the advanced version'
             },
             {
                 es: 'Resumen ejecutivo con trazabilidad afirmación → fuente',
                 en: 'Executive summary with statement → source traceability'
-            },
-            {
-                es: 'Filtrado de señal frente a ruido sobre corpus grandes',
-                en: 'Signal-versus-noise filtering over large corpora'
             },
             {
                 es: 'Ninguna afirmación sin evidencia detrás',
@@ -798,9 +836,14 @@ export const enablementTracks: EnablementTrack[] = [
             en: 'Azure AI Foundry, Terraform and enterprise deployment workshops'
         },
         description: {
-            es: 'Diseño e imparto workshops técnicos para equipos que necesitan aterrizar IA en Azure. No son sesiones teóricas: se conectan a problemas reales de adopción, infraestructura, permisos y automatización.',
-            en: 'I design and deliver technical workshops for teams that need to land AI on Azure. Not abstract theory sessions: they connect to real problems of adoption, infrastructure, permissions and automation.'
+            es: 'Diseño e imparto workshops técnicos para equipos que necesitan aterrizar IA en Azure. Hasta la fecha, 100 horas impartidas, workshops de hasta 60 asistentes y alrededor de 20 componentes desplegados. No son sesiones teóricas: el objetivo no es que entiendan la tecnología, sino que puedan desplegarla y operarla con criterios enterprise.',
+            en: 'I design and deliver technical workshops for teams that need to land AI on Azure. So far: 100 hours delivered, workshops of up to 60 attendees, and around 20 components deployed. Not abstract theory sessions: the goal is not that they understand the technology, but that they can deploy and run it to enterprise standards.'
         },
+        metrics: [
+            { value: '100 h', label: { es: 'de formación impartidas', en: 'of training delivered' } },
+            { value: '60', label: { es: 'asistentes en el mayor workshop', en: 'attendees in the largest workshop' } },
+            { value: '~20', label: { es: 'componentes desplegados', en: 'components deployed' } }
+        ],
         topics: [
             { es: 'Azure AI Foundry', en: 'Azure AI Foundry' },
             { es: 'Despliegue de modelos', en: 'Model deployment' },
