@@ -1,9 +1,52 @@
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
+
+/**
+ * Preloads the webfonts that render above the fold.
+ *
+ * They are reached through @font-face in the bundled CSS, so the browser only
+ * discovers them once that CSS has downloaded and parsed — late enough that
+ * they often land AFTER first paint. With `font-display: swap` the text is
+ * painted in the fallback face and then repainted in the real one, and since
+ * the metrics differ, the layout jumps: Lighthouse measured CLS 0.159 on one
+ * run out of three, blaming "Web font loaded" on exactly these two files. It
+ * is a race, and losing it costs ~7 points of performance score.
+ *
+ * The filenames are content-hashed, so they cannot be hardcoded in index.html;
+ * this reads them back off the bundle instead. Only the two culprits are
+ * preloaded — pulling in every face would just move the bandwidth fight.
+ */
+function preloadCriticalFonts(): Plugin {
+  const CRITICAL = [
+    /space-grotesk-latin-wght-normal-[^/]+\.woff2$/,  // hero heading
+    /jetbrains-mono-latin-400-normal-[^/]+\.woff2$/,  // hero role + proof line
+  ]
+
+  return {
+    name: 'preload-critical-fonts',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, ctx) {
+        if (!ctx.bundle) return html
+        const tags = Object.keys(ctx.bundle)
+          .filter((file) => CRITICAL.some((re) => re.test(file)))
+          .map((file) => ({
+            tag: 'link',
+            // crossorigin is required even same-origin: fonts are fetched in
+            // CORS mode, and without it the preload is discarded and refetched.
+            attrs: { rel: 'preload', href: `/${file}`, as: 'font', type: 'font/woff2', crossorigin: '' },
+            injectTo: 'head-prepend' as const,
+          }))
+        return { html, tags }
+      },
+    },
+  }
+}
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), preloadCriticalFonts()],
   server: {
     proxy: {
       '/api/demo': {
