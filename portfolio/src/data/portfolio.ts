@@ -19,7 +19,7 @@ import type {
 export const personalInfo: PersonalInfo = {
     name: 'Fernando Prada',
     title: 'AI Architect & Tech Lead',
-    subtitle: 'Building intelligent solutions that matter',
+    subtitle: 'Multi-agent systems, RAG and enterprise AI in production',
     location: 'Zaragoza, España',
     email: 'fernandopradagorge@gmail.com'
 };
@@ -155,6 +155,69 @@ export const experiences: Experience[] = [
             {
                 es: 'Desarrollo de habilidades organizativas',
                 en: 'Development of organizational skills'
+            }
+        ],
+        type: 'corporate'
+    },
+    {
+        id: 'nuclio',
+        company: 'Nuclio Digital School',
+        role: {
+            es: 'Máster en Data Science & AI',
+            en: "Master's in Data Science & AI"
+        },
+        startDate: new Date('2023-10-01'),
+        endDate: new Date('2024-07-01'),
+        description: {
+            es: 'Mi salto formal al mundo del dato y la IA, compaginado con el último tramo de la etapa militar. Es el punto de inflexión de toda la trayectoria posterior.',
+            en: 'My formal jump into data and AI, combined with the last stretch of my military years. It is the turning point for everything that came after.'
+        },
+        highlights: [
+            {
+                es: 'Fundamentos de Machine Learning y Deep Learning',
+                en: 'Machine Learning and Deep Learning foundations'
+            },
+            {
+                es: 'Redes neuronales y predicción de series temporales',
+                en: 'Neural networks and time series forecasting'
+            },
+            {
+                es: 'Primeros sistemas de IA aplicados a problemas de negocio',
+                en: 'First AI systems applied to business problems'
+            }
+        ],
+        technologies: ['Python', 'Machine Learning', 'Deep Learning', 'Data Science'],
+        type: 'education'
+    },
+    {
+        id: 'asesor-financiero',
+        company: 'Ejercicio independiente',
+        role: {
+            es: 'Asesor Financiero y Fiscal',
+            en: 'Independent Financial & Tax Advisor'
+        },
+        startDate: new Date('2019-06-01'),
+        endDate: new Date('2024-01-01'),
+        description: {
+            es: 'Compaginado con la etapa militar. Este background fiscal es el origen directo de Impuestify: conocía el problema desde dentro antes de construir la solución.',
+            en: 'Alongside my military years. This tax background is where Impuestify came from: I knew the problem from the inside before building the solution.'
+        },
+        highlights: [
+            {
+                es: 'Gestión de IRPF e Impuesto de Sociedades',
+                en: 'IRPF and corporate tax management'
+            },
+            {
+                es: 'Trimestrales de autónomos',
+                en: 'Quarterly returns for the self-employed'
+            },
+            {
+                es: 'IRPF de despliegues en el extranjero de militares y guardias civiles',
+                en: 'IRPF for overseas deployments of military and Guardia Civil personnel'
+            },
+            {
+                es: 'Carteras de inversión en criptoactivos',
+                en: 'Crypto investment portfolios'
             }
         ],
         type: 'corporate'

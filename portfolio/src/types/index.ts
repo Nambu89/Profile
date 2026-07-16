@@ -42,7 +42,7 @@ export interface Experience {
   description: LocalizedString;
   highlights: LocalizedString[];
   technologies?: string[];
-  type: 'military' | 'corporate' | 'tech';
+  type: 'military' | 'corporate' | 'tech' | 'education';
   logo?: string;
   /** Optional third-party interview / press feature about this role. */
   interview?: {

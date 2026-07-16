@@ -21,10 +21,10 @@ export const es = {
   // Hero
   hero: {
     title: 'AI Architect & Tech Lead',
-    subtitle: 'Construyendo soluciones inteligentes que importan',
-    proof1: 'AI enterprise en producción',
-    proof2: 'Multi-agent systems',
-    proof3: 'RAG & Azure OpenAI',
+    subtitle: 'Arquitecturas multiagente, RAG y gobierno de IA. Del diseño a producción.',
+    proof1: 'Sistemas multiagente',
+    proof2: 'RAG & Azure AI Foundry',
+    proof3: 'IA enterprise en producción',
     cta1: 'Prueba el sistema',
     cta2: 'Hablemos',
     scroll: 'Scroll'
@@ -33,10 +33,10 @@ export const es = {
   // About
   about: {
     title: 'Sobre mí',
-    subtitle: 'De las Fuerzas Armadas a la Arquitectura de IA',
-    bio1: 'Soy Fernando Prada, Arquitecto de IA y Líder Técnico en Devoteam. Mi trayectoria es única: del ejército español a la arquitectura de sistemas de inteligencia artificial.',
-    bio2: 'Diseño y desarrollo sistemas multi-agente, soluciones RAG y aplicaciones de IA en producción. Mi experiencia militar me enseñó disciplina, liderazgo y trabajo bajo presión, cualidades que aplico cada día en el desarrollo de tecnología.',
-    bio3: 'Actualmente lidero proyectos de IA enterprise mientras desarrollo mis propios productos: Impuestify (asistente fiscal inteligente) y OpoGuardia (plataforma de preparación con IA).',
+    subtitle: 'Arquitectura, liderazgo técnico e IA en producción',
+    bio1: 'Soy Fernando Prada, AI Architect & Tech Lead en Devoteam. Diseño arquitecturas de IA para empresa —sistemas multiagente, RAG, automatización documental— y lidero su aterrizaje técnico hasta producción.',
+    bio2: 'Más de 8 años de experiencia profesional. Trabajo sobre Azure AI Foundry y Azure OpenAI con foco en trazabilidad, seguridad y gobierno: sistemas que se pueden auditar, mantener e industrializar, no demos.',
+    bio3: 'No me quedo en el diagrama: reviso el detalle técnico, desbloqueo equipos y acompaño la adopción con workshops de Foundry, Terraform y despliegue reproducible. En paralelo construyo mis propios productos SaaS con IA, Impuestify y OpoGuardia. Vengo de las Fuerzas Armadas, y esa etapa es la que me dejó la forma de trabajar bajo presión.',
     statYears: 'Años de Experiencia',
     statProjects: 'Proyectos en Producción',
     statCerts: 'Certificaciones'

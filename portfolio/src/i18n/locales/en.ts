@@ -21,10 +21,10 @@ export const en = {
   // Hero
   hero: {
     title: 'AI Architect & Tech Lead',
-    subtitle: 'Building intelligent solutions that matter',
-    proof1: 'AI enterprise in production',
-    proof2: 'Multi-agent systems',
-    proof3: 'RAG & Azure OpenAI',
+    subtitle: 'Multi-agent architectures, RAG and AI governance. From design to production.',
+    proof1: 'Multi-agent systems',
+    proof2: 'RAG & Azure AI Foundry',
+    proof3: 'Enterprise AI in production',
     cta1: 'Try the system',
     cta2: "Let's talk",
     scroll: 'Scroll'
@@ -33,10 +33,10 @@ export const en = {
   // About
   about: {
     title: 'About Me',
-    subtitle: 'From the Armed Forces to AI Architecture',
-    bio1: "I'm Fernando Prada, AI Architect and Tech Lead at Devoteam. My path is unique: from the Spanish Army to artificial intelligence systems architecture.",
-    bio2: 'I design and develop multi-agent systems, RAG solutions, and production AI applications. My military experience taught me discipline, leadership, and working under pressure—qualities I apply daily in technology development.',
-    bio3: 'Currently, I lead enterprise AI projects while developing my own products: Impuestify (intelligent tax assistant) and OpoGuardia (AI-powered exam preparation platform).',
+    subtitle: 'Architecture, technical leadership and AI in production',
+    bio1: "I'm Fernando Prada, AI Architect & Tech Lead at Devoteam. I design enterprise AI architectures — multi-agent systems, RAG, document automation — and lead them all the way into production.",
+    bio2: 'Over 8 years of professional experience. I work on Azure AI Foundry and Azure OpenAI with a focus on traceability, security and governance: systems you can audit, maintain and industrialise, not demos.',
+    bio3: "I don't stop at the diagram: I review the technical detail, unblock teams and support adoption with workshops on Foundry, Terraform and reproducible deployment. Alongside that I build my own AI SaaS products, Impuestify and OpoGuardia. I come from the Spanish Armed Forces, and that's where my way of working under pressure comes from.",
     statYears: 'Years of Experience',
     statProjects: 'Projects in Production',
     statCerts: 'Certifications'

@@ -32,8 +32,8 @@ const SECTION_CONTENT = [
     // The h1 is split into one <span> per character (SplitChars), so the plain
     // name is not contiguous in the markup — its aria-label is the readable copy.
     ['hero', 'aria-label="Fernando Prada"'],
-    ['hero', 'Construyendo soluciones inteligentes que importan'],
-    ['about', 'De las Fuerzas Armadas a la Arquitectura de IA'],
+    ['hero', 'Arquitecturas multiagente, RAG y gobierno de IA'],
+    ['about', 'Arquitectura, liderazgo técnico e IA en producción'],
     ['journey', 'Evolución profesional'],
     ['projects', 'Soluciones de IA en producción real'],
     ['articles', 'Lo que escribo sobre IA en MSTechGeeks'],
