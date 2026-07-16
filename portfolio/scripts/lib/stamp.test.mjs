@@ -38,7 +38,7 @@ test('buildArticlesJsonLd wraps a parseable ItemList in a script tag', () => {
     assert.equal(first.item.url, 'https://mstechgeeks.com/a1/');
     assert.equal(first.item.datePublished, '2026-04-08');
     assert.equal(first.item.inLanguage, 'es');
-    assert.equal(first.item.author['@id'], 'https://fernandoprada.com/#fernando-prada');
+    assert.equal(first.item.author['@id'], 'https://fernandopradagorge.dev/#fernando-prada');
 });
 
 test('buildArticlesJsonLd neutralizes </script> smuggled in titles or excerpts', () => {

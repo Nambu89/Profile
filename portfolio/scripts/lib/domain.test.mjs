@@ -1,0 +1,58 @@
+/**
+ * Guardia de dominio canónico. Lee los artefactos públicos REALES (no mocks):
+ * si alguno vuelve a mencionar el dominio viejo, este test falla.
+ * fernandoprada.com es otro hosting (nginx), no este proyecto — apuntar ahí
+ * el canonical regala la autoridad SEO a un sitio ajeno.
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+import { SITE_ORIGIN, PERSON_ID } from './stamp.mjs';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const STALE = 'fernandoprada.com';
+
+const PUBLIC_ARTIFACTS = [
+    'index.html',
+    'public/robots.txt',
+    'public/sitemap.xml',
+    'public/llms.txt',
+    'vercel.json',
+    'generate-og-image.mjs',
+    'scripts/fetch-articles.mjs',
+];
+
+test('SITE_ORIGIN es el dominio de producción real', () => {
+    assert.equal(SITE_ORIGIN, 'https://fernandopradagorge.dev');
+});
+
+test('PERSON_ID deriva de SITE_ORIGIN', () => {
+    assert.equal(PERSON_ID, `${SITE_ORIGIN}/#fernando-prada`);
+});
+
+for (const rel of PUBLIC_ARTIFACTS) {
+    test(`${rel} no menciona el dominio viejo`, () => {
+        const content = readFileSync(join(ROOT, rel), 'utf8');
+        assert.ok(
+            !content.includes(STALE),
+            `${rel} todavía contiene "${STALE}" — apunta a otro hosting`
+        );
+    });
+}
+
+test('index.html declara el canonical correcto', () => {
+    const html = readFileSync(join(ROOT, 'index.html'), 'utf8');
+    assert.ok(html.includes(`<link rel="canonical" href="${SITE_ORIGIN}/" />`));
+});
+
+test('sitemap.xml apunta al dominio real', () => {
+    const xml = readFileSync(join(ROOT, 'public/sitemap.xml'), 'utf8');
+    assert.ok(xml.includes(`<loc>${SITE_ORIGIN}/</loc>`));
+});
+
+test('robots.txt referencia el sitemap del dominio real', () => {
+    const txt = readFileSync(join(ROOT, 'public/robots.txt'), 'utf8');
+    assert.ok(txt.includes(`Sitemap: ${SITE_ORIGIN}/sitemap.xml`));
+});

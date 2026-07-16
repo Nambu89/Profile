@@ -4,7 +4,10 @@
  * All functions are idempotent: applying them twice yields the same output.
  */
 
-export const PERSON_ID = 'https://fernandoprada.com/#fernando-prada';
+/** Dominio canónico de producción. Única fuente de verdad del build.
+ *  fernandoprada.com es OTRO hosting (nginx), no este proyecto. */
+export const SITE_ORIGIN = 'https://fernandopradagorge.dev';
+export const PERSON_ID = `${SITE_ORIGIN}/#fernando-prada`;
 export const AUTHOR_PAGE_URL = 'https://mstechgeeks.com/author/nambu89/';
 
 /**
