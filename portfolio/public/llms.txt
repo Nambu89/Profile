@@ -93,6 +93,4 @@ Technical articles in Spanish published on [MSTechGeeks](https://mstechgeeks.com
 - Location: Zaragoza, Spain
 - Booking: https://cal.com/fernando-prada-s6nq1v/30min
 
-# Last updated: 2026-07-10
-
-# build-probe: PROBE-K7X2
+# Last updated: 2026-07-16
