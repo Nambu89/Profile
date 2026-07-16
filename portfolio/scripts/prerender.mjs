@@ -97,7 +97,30 @@ function installChromium() {
     }
 }
 
+/**
+ * Vercel's build image is Amazon Linux and lacks the shared libraries Chromium
+ * links against (libnspr4, libnss3...). Playwright downloads the browser fine
+ * — it just can't start it — and `install --with-deps` can't help either: it
+ * shells out to apt, and there is neither apt nor root here. @sparticuz/chromium
+ * ships a Chromium built for this exact platform, carrying its own libs.
+ * playwright drives it over CDP via executablePath, so playwright-core is not
+ * needed on top.
+ */
+async function launchVercelChromium() {
+    const { chromium } = await import('playwright');
+    const { default: sparticuz } = await import('@sparticuz/chromium');
+    return chromium.launch({
+        headless: true,
+        executablePath: await sparticuz.executablePath(),
+        args: sparticuz.args
+    });
+}
+
 async function launchChromium() {
+    // Straight to the bundled build on Vercel: the stock one provably cannot
+    // start there, so trying it first only burns ~10s downloading a dead binary.
+    if (process.env.VERCEL) return launchVercelChromium();
+
     const { chromium } = await import('playwright');
     try {
         return await chromium.launch({ headless: true });
