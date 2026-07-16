@@ -7,6 +7,7 @@ import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Analytics } from '@vercel/analytics/react';
 import { track } from '@vercel/analytics';
+import { SpeedInsights } from '@vercel/speed-insights/react';
 import { Navbar } from './components/layout';
 import { Hero } from './components/sections/Hero';
 import { ScrollProgress, FerBotLauncher, ErrorBoundary } from './components/ui';
@@ -100,6 +101,7 @@ const App: React.FC = () => {
   return (
     <>
       <Analytics />
+      <SpeedInsights />
       <a href="#main-content" className="skip-to-content">
         {t('a11y.skipToContent')}
       </a>
