@@ -44,7 +44,9 @@
     padding: 0.25rem 0.6rem;
     border-radius: var(--radius-sm);
     background: var(--color-bg-elevated);
-    color: var(--color-accent);
+    /* accent-light, not accent: #2d8a5e on this surface is 4.05:1 — under the
+       4.5:1 WCAG AA needs for text this size. accent-light gets 5.82:1. */
+    color: var(--color-accent-light);
     font-family: var(--font-mono);
     font-size: var(--text-xs);
     letter-spacing: 0.04em;
