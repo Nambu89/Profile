@@ -17,7 +17,8 @@ export const es = {
     openMenu: 'Abrir menú',
     closeMenu: 'Cerrar menú',
     menuOverlay: 'Menú de navegación',
-    scrollDown: 'Bajar a la siguiente sección'
+    scrollDown: 'Bajar a la siguiente sección',
+    toggleLanguage: 'cambiar idioma'
   },
 
   // Hero
@@ -102,6 +103,7 @@ export const es = {
     stack: 'Stack',
 
     // Chat demos
+    send: 'Enviar pregunta',
     demoLimited: 'Esta es una versión demo limitada',
     questionsLeft: 'preguntas restantes',
     tryAsking: 'Prueba preguntando:',

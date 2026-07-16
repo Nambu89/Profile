@@ -17,7 +17,8 @@ export const en = {
     openMenu: 'Open menu',
     closeMenu: 'Close menu',
     menuOverlay: 'Navigation menu',
-    scrollDown: 'Scroll to next section'
+    scrollDown: 'Scroll to next section',
+    toggleLanguage: 'switch language'
   },
 
   // Hero
@@ -102,6 +103,7 @@ export const en = {
     stack: 'Stack',
 
     // Chat demos
+    send: 'Send question',
     demoLimited: 'This is a limited demo version',
     questionsLeft: 'questions left',
     tryAsking: 'Try asking:',

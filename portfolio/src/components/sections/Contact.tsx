@@ -58,15 +58,41 @@ export const Contact: React.FC = () => {
     const titleRef = useRef<HTMLHeadingElement>(null);
     const contentRef = useRef<HTMLDivElement>(null);
 
-    // Initialize Cal.com embed
+    // Cal.com embed, loaded only once the section is within reach.
+    // It used to load on mount, and since App renders every section on the
+    // initial render, that meant fetching app.cal.com on EVERY visit —
+    // third-party cookies included — for a button most visitors never reach.
+    // The script must be in place before the click, though: the booking popup
+    // is wired through the button's data-cal-link attribute, so waiting for the
+    // click itself would swallow the first one. 400px of rootMargin buys the
+    // fetch enough head start while the user is still scrolling towards it.
     useEffect(() => {
-        (async function () {
+        const el = contentRef.current;
+        if (!el) return;
+
+        let loaded = false;
+        const load = async () => {
+            if (loaded) return;
+            loaded = true;
             const cal = await getCalApi();
             cal('ui', {
                 theme: 'dark',
                 styles: { branding: { brandColor: '#D2FF00' } },
             });
-        })();
+        };
+
+        const observer = new IntersectionObserver(
+            (entries) => {
+                if (entries[0].isIntersecting) {
+                    void load();
+                    observer.disconnect();
+                }
+            },
+            { rootMargin: '400px' }
+        );
+        observer.observe(el);
+
+        return () => observer.disconnect();
     }, []);
 
     // Split-text reveal only when motion is allowed. Under reduced motion the

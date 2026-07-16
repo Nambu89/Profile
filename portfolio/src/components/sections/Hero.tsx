@@ -94,9 +94,14 @@ export const Hero: React.FC = () => {
             const mm = gsap.matchMedia();
 
             mm.add('(prefers-reduced-motion: no-preference)', () => {
+                // The subtitle is deliberately NOT hidden: it is the LCP element on
+                // mobile, and it ships painted in the prerendered HTML. Hiding it
+                // here and fading it in at the end of the timeline pushed LCP to
+                // 3.9s — 81% of that was render delay waiting for this animation,
+                // not for the network. It stays put; everything else still animates.
                 gsap.set(chars, { y: '100%', opacity: 0 });
                 gsap.set(
-                    [roleRef.current, subtitleRef.current, proofRef.current, ctaRef.current, socialRef.current],
+                    [roleRef.current, proofRef.current, ctaRef.current, socialRef.current],
                     { opacity: 0, y: 20 }
                 );
                 gsap.set(visualRef.current, { opacity: 0, scale: 0.8 });
@@ -110,7 +115,6 @@ export const Hero: React.FC = () => {
                     delay: 0.3
                 })
                     .to(roleRef.current, { opacity: 1, y: 0, duration: 0.6 }, '-=0.3')
-                    .to(subtitleRef.current, { opacity: 1, y: 0, duration: 0.5 }, '-=0.3')
                     .to(proofRef.current, { opacity: 1, y: 0, duration: 0.4 }, '-=0.2')
                     .to(ctaRef.current, { opacity: 1, y: 0, duration: 0.4 }, '-=0.2')
                     .to(socialRef.current, { opacity: 1, y: 0, duration: 0.4 }, '-=0.2')
@@ -249,7 +253,9 @@ export const Hero: React.FC = () => {
                 </div>
             </div>
 
-            <button className="hero__scroll" onClick={handleScrollDown} aria-label={t('a11y.scrollDown')}>
+            {/* WCAG 2.5.3 (Label in Name): the accessible name has to contain the
+                visible "Scroll", so the label extends it instead of replacing it. */}
+            <button className="hero__scroll" onClick={handleScrollDown} aria-label={`${t('hero.scroll')} — ${t('a11y.scrollDown')}`}>
                 <span className="hero__scroll-text">{t('hero.scroll')}</span>
                 <span className="hero__scroll-icon">
                     <ArrowDown />

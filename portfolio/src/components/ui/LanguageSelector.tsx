@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import './LanguageSelector.css';
 
 export const LanguageSelector: React.FC = () => {
-    const { i18n } = useTranslation();
+    const { t, i18n } = useTranslation();
 
     const toggleLanguage = () => {
         const newLang = i18n.language === 'es' ? 'en' : 'es';
@@ -14,7 +14,10 @@ export const LanguageSelector: React.FC = () => {
         <button
             className="language-selector"
             onClick={toggleLanguage}
-            aria-label="Toggle language"
+            /* WCAG 2.5.3 (Label in Name): the accessible name must contain the
+               visible text. A bare "Toggle language" hid the "ES"/"EN" the user
+               reads, so voice control could not target this button by name. */
+            aria-label={`${i18n.language === 'es' ? 'ES' : 'EN'} — ${t('a11y.toggleLanguage')}`}
         >
             <span className="language-selector__current">
                 {i18n.language === 'es' ? 'ES' : 'EN'}

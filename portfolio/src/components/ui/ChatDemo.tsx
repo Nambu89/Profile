@@ -3,6 +3,7 @@
  */
 
 import React, { useState, useRef, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import './ChatDemo.css';
 
 interface Message {
@@ -33,6 +34,7 @@ interface ChatDemoProps {
 }
 
 export const ChatDemo: React.FC<ChatDemoProps> = ({
+    appId,
     appName,
     appIcon,
     appTagline,
@@ -41,6 +43,7 @@ export const ChatDemo: React.FC<ChatDemoProps> = ({
     exampleQuestions,
     welcomeMessage,
 }) => {
+    const { t } = useTranslation();
     const [messages, setMessages] = useState<Message[]>([]);
     const [input, setInput] = useState('');
     const [isLoading, setIsLoading] = useState(false);
@@ -228,7 +231,7 @@ export const ChatDemo: React.FC<ChatDemoProps> = ({
                     type="text"
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
-                    placeholder="Escribe tu pregunta sobre impuestos..."
+                    placeholder={t(appId === 'opoguardia' ? 'projects.typeQuestionOpo' : 'projects.typeQuestion')}
                     className="chat-demo__input"
                     maxLength={500}
                     disabled={isLoading}
@@ -237,6 +240,7 @@ export const ChatDemo: React.FC<ChatDemoProps> = ({
                     type="submit"
                     disabled={!input.trim() || isLoading}
                     className="chat-demo__send-button"
+                    aria-label={t('projects.send')}
                 >
                     {isLoading ? (
                         <span className="chat-demo__send-loading">⏳</span>
