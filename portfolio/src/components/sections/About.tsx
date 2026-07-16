@@ -10,7 +10,7 @@ import { SectionTitle } from '../ui';
 import { useScrollAnimation, useLocalized } from '../../hooks';
 import { certifications } from '../../data/portfolio';
 import { sectionNumber } from '../../data/sections';
-import ai102Badge from '../../assets/ai102-badge.png';
+import ai102Badge from '../../assets/ai102-badge.webp';
 import './About.css';
 
 interface StatConfig {
@@ -105,10 +105,12 @@ export const About: React.FC = () => {
                                 rel="noopener noreferrer"
                                 className="about__certification"
                             >
-                                {/* Intrinsic size of the asset (600x600). The badge is the real
-                                    CLS source: CSS sets width 80px + height auto, so without a
-                                    known ratio the box has zero height until the image lands. */}
-                                <img src={ai102Badge} alt="Azure AI Engineer Associate" className="about__certification-badge" width={600} height={600} loading="lazy" decoding="async" />
+                                {/* Intrinsic size of the asset (160x160 — 2x the 80px CSS width).
+                                    The badge is the real CLS source: CSS sets width 80px + height
+                                    auto, so without a known ratio the box has zero height until
+                                    the image lands. The 1:1 ratio is what matters here, not the
+                                    absolute numbers. */}
+                                <img src={ai102Badge} alt="Azure AI Engineer Associate" className="about__certification-badge" width={160} height={160} loading="lazy" decoding="async" />
                                 <div className="about__certification-info">
                                     <span className="about__certification-title">{featuredCert.name}</span>
                                     <span className="about__certification-issuer">{featuredCert.issuer} &bull; {localized(featuredCert.date)}</span>

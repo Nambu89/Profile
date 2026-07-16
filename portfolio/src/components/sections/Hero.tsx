@@ -9,7 +9,7 @@ import { useGSAP } from '@gsap/react';
 import { gsap } from '../../lib/gsap';
 import { MagneticButton, ParticleBackground } from '../ui';
 import { personalInfo, socialLinks } from '../../data/portfolio';
-import profileImage from '../../assets/profile.jpg';
+import profileImage from '../../assets/profile.webp';
 import './Hero.css';
 
 // SVG Icons
