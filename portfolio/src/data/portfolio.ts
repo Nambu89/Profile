@@ -166,8 +166,8 @@ export const experiences: Experience[] = [
             es: 'Máster en Data Science & AI',
             en: "Master's in Data Science & AI"
         },
-        startDate: new Date('2023-10-01'),
-        endDate: new Date('2024-07-01'),
+        startDate: new Date('2023-09-01'),
+        endDate: new Date('2024-04-01'),
         description: {
             es: 'Mi salto formal al mundo del dato y la IA, compaginado con el último tramo de la etapa militar. Es el punto de inflexión de toda la trayectoria posterior.',
             en: 'My formal jump into data and AI, combined with the last stretch of my military years. It is the turning point for everything that came after.'
