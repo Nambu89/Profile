@@ -1,16 +1,19 @@
 # Fernando Prada
 
-> AI Architect & Tech Lead at Devoteam (Spain). Specialist in multi-agent systems, RAG architectures, and production AI solutions. Building intelligent systems with Azure OpenAI, LangChain, FastAPI, and React.
+> AI Architect & Tech Lead at Devoteam (Spain). Specialist in multi-agent systems, RAG, Azure AI Foundry, technical governance, document automation and enterprise AI solutions in production. Over 8 years of professional experience.
 
 ## About
 
-Fernando Prada is an AI Architect and Tech Lead based in Zaragoza, Spain, currently working at Devoteam. His career path is unique: from the Spanish Armed Forces to artificial intelligence systems architecture. He designs and builds production-grade AI systems including multi-agent orchestration, retrieval-augmented generation (RAG) pipelines, and conversational AI platforms. His technical stack spans Azure OpenAI, LangChain, LangGraph, FastAPI, React, and TypeScript. He holds the Microsoft Azure AI Engineer Associate certification.
+Fernando Prada is an AI Architect and Tech Lead based in Zaragoza, Spain, currently working at Devoteam. Over 8 years of professional experience. His career path is unique: from the Spanish Armed Forces, via a Master's in Data Science & AI (Nuclio Digital School, September 2023 to April 2024), to enterprise AI architecture. He designs enterprise AI architectures — multi-agent systems, retrieval-augmented generation (RAG) pipelines, document automation and AI governance platforms — and leads them into production, with a focus on traceability, security and industrialisation. His technical stack spans Azure AI Foundry, Azure OpenAI, Microsoft Agent Framework, LangChain, LangGraph, Semantic Kernel, FastAPI, React, TypeScript and Terraform. He holds the Microsoft Azure AI Engineer Associate certification.
 
 ## Key Links
 
 - [Portfolio](https://fernandopradagorge.dev): Personal portfolio showcasing projects, skills, and professional experience
 - [About](https://fernandopradagorge.dev/#about): Background — from the Spanish Armed Forces to AI Architecture
-- [Projects](https://fernandopradagorge.dev/#projects): Featured AI and software engineering projects in production
+- [Journey](https://fernandopradagorge.dev/#journey): Career timeline, from the Spanish Army to Devoteam
+- [Enterprise AI](https://fernandopradagorge.dev/#enterprise): Anonymized enterprise AI and multi-agent architecture case studies
+- [Projects](https://fernandopradagorge.dev/#projects): Own AI SaaS products in production
+- [Leadership](https://fernandopradagorge.dev/#leadership): Workshops, enablement and technical leadership
 - [Skills](https://fernandopradagorge.dev/#skills): Technical skills and competencies
 - [Contact](https://fernandopradagorge.dev/#contact): Get in touch or schedule a call
 
@@ -18,6 +21,22 @@ Fernando Prada is an AI Architect and Tech Lead based in Zaragoza, Spain, curren
 
 - [Impuestify](https://impuestify.com): AI-powered tax assistant that helps users navigate Spanish tax obligations using RAG, multi-agent systems (CoordinatorAgent, TaxAgent, PayslipAgent), and GPT-5-mini. Compliant with EU AI Act and GDPR. 95%+ accuracy on verified tax queries.
 - [OpoGuardia](https://opoguardia.com): Intelligent exam preparation platform for Spanish civil service exams (oposiciones de Guardia Civil) with AI-generated adaptive practice tests, RAG-powered tutoring, and multi-tenant support for academies. 60% reported reduction in preparation time.
+
+## Enterprise Work (anonymized client cases)
+
+Client names are withheld; sector, problem, architecture and impact are public.
+
+- **Multi-agent compliance SaaS platform for AI systems** (RegTech / AI governance): Analyses an AI system's real artefacts — source code, documentation, models, technical evidence — and scores compliance against European and national regulatory frameworks by dimension. Emits evidence, prioritised gaps, regulatory references and an actionable adaptation plan, not a declarative questionnaire. Keywords: AI compliance, multi-agent architecture, enterprise AI governance, traceability, AI Act readiness, scoring engine, evidence-based assessment.
+- **Multi-agent analytics migration platform** (Analytics / BI modernisation): Migrates complex analytics assets between BI ecosystems. Custom parser for complex formats, analytics logic translation, target artefact generation and deterministic post-build validation. Keywords: analytics migration, multi-agent pipeline, semantic model generation, deterministic validation, Power BI engineering, BI modernization.
+- **Multicloud multi-agent system for complex document generation** (Enterprise document automation): Specialised agents coordinated Agent-to-Agent across multiple cloud providers and models, with routing by cost, quality and availability. Document ingestion, source prioritisation, contextual retrieval, concurrency and streaming. Keywords: document automation, multi-agent orchestration, multicloud AI, A2A, routing by cost and quality, enterprise workflow automation.
+- **Multi-agent governance and engineering system for Power BI / Fabric** (Enterprise BI governance): An agent adoption plan for a large organisation's BI area. Specialised agents for model validation, DAX optimisation, semantic refactoring, relationship analysis, dashboard UX/UI, KPI consistency, RLS/OLS security, deployment, dataset dependencies, usage analytics and automatic documentation. Progressive Q1-Q4 rollout prioritised by visible return. Keywords: Power BI governance, Microsoft Fabric, semantic model engineering, multi-agent enterprise platform, DAX optimization, model validation, BI DevOps, KPI governance, RLS / OLS, analytics operations.
+- **Industrial multimodal demo for R&D** (Industrial / R&D): Turns complex technical documentation into navigable, traceable knowledge. Advanced search, document processing, multimodal understanding and agents on Azure AI Foundry. Multilingual, with document traceability in every answer.
+- **Resilient document pipeline for complex case files** (Architectural rescue): Redesign of a pipeline that accumulated raw PDF text in memory. Text consolidated per case file, persistent intermediate artefacts, extraction decoupled from summarisation, structured metadata at source, migration to more efficient models.
+- **Specialised document system with strong traceability** (Legal-tech / Knowledge systems): Turns large heterogeneous corpora into a structured case-file index plus an executive summary where every statement links back to its source. Document classification, key-document selection, structured synthesis.
+
+## Workshops & Enablement
+
+- **Azure AI Foundry, Terraform and enterprise deployment workshops**: Design and delivery of technical workshops for teams landing AI on Azure. Covers Azure AI Foundry, model deployment, permissions and roles, OIDC / Workload Identity Federation, Terraform, Azure Pipelines and reproducible deployment. Connected to real adoption, infrastructure and automation problems, not abstract theory.
 
 ## Professional Experience
 
@@ -33,16 +52,18 @@ Fernando Prada is an AI Architect and Tech Lead based in Zaragoza, Spain, curren
 
 ## Expertise
 
-- Multi-agent systems (LangGraph, LangChain, custom orchestration)
-- Retrieval-Augmented Generation (RAG) pipelines
-- Azure OpenAI Service and GPT integration
-- Production AI security (Llama Guard, prompt injection protection, PII detection)
-- EU AI Act and GDPR compliance for AI systems
-- FastAPI backend development
+- Multi-agent systems (Microsoft Agent Framework, LangGraph, LangChain, Semantic Kernel, custom orchestration)
+- Retrieval-Augmented Generation (RAG) with traceable sources
+- Azure AI Foundry and Azure OpenAI
+- Enterprise AI governance, compliance and traceability
+- Document automation and complex document pipelines
+- AI compliance assessment (EU AI Act, GDPR)
+- Power BI / Microsoft Fabric engineering and governance (XMLA, TOM, DAX)
+- Production AI security (prompt injection protection, PII detection, content moderation)
+- FastAPI and Python backend development
 - React + TypeScript frontend
-- Cloud architecture (Azure, Vercel, Railway)
-- Conversational AI and chatbot design
-- Tech leadership and solution architecture
+- Cloud architecture and IaC (Azure, Terraform, OIDC / Workload Identity Federation, Azure Pipelines)
+- Technical workshops, enablement and team leadership
 
 ## Articles
 
