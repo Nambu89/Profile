@@ -3,8 +3,10 @@ export const es = {
   nav: {
     about: 'Sobre mí',
     journey: 'Trayectoria',
+    enterprise: 'Enterprise',
     projects: 'Proyectos',
     articles: 'Artículos',
+    leadership: 'Liderazgo',
     skills: 'Skills',
     contact: 'Contacto'
   },
@@ -57,10 +59,35 @@ export const es = {
     }
   },
 
+  // Enterprise
+  enterprise: {
+    title: 'Enterprise AI',
+    subtitle: 'Arquitecturas multiagente y sistemas de IA en organizaciones grandes',
+    intro: 'Casos reales de cliente, anonimizados. Se muestra el sector, el problema, la arquitectura y el impacto; nunca el nombre.',
+    problem: 'Problema',
+    architecture: 'Arquitectura',
+    impact: 'Impacto',
+    stack: 'Stack',
+    moreCases: 'Más casos'
+  },
+
+  // Leadership
+  leadership: {
+    title: 'Liderazgo & Enablement',
+    subtitle: 'Workshops, transferencia y adopción técnica',
+    intro: 'Diseñar la arquitectura no basta si el equipo no puede sostenerla. Acompaño la adopción: reviso el detalle técnico, desbloqueo equipos y traduzco entre negocio, arquitectura e implementación.',
+    topics: 'Contenidos',
+    pillarsTitle: 'Cómo trabajo con los equipos',
+    pillar1: 'Explicar tecnología compleja sin diluirla',
+    pillar2: 'Acompañar la adopción práctica de IA enterprise',
+    pillar3: 'Conectar negocio, arquitectura e implementación',
+    pillar4: 'Desbloquear equipos en el detalle técnico'
+  },
+
   // Projects
   projects: {
     title: 'Proyectos',
-    subtitle: 'Soluciones de IA en producción real',
+    subtitle: 'Productos propios con IA en producción',
     otherProjects: 'Otros Proyectos',
     viewCode: 'Ver código',
     goToApp: 'Ir a la app',

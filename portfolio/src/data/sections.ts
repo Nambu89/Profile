@@ -25,6 +25,11 @@ export const sections: SectionDef[] = [
         Component: lazy(() => import('../components/sections/Journey').then(m => ({ default: m.Journey })))
     },
     {
+        id: 'enterprise',
+        i18nKey: 'nav.enterprise',
+        Component: lazy(() => import('../components/sections/Enterprise').then(m => ({ default: m.Enterprise })))
+    },
+    {
         id: 'projects',
         i18nKey: 'nav.projects',
         Component: lazy(() => import('../components/sections/Projects').then(m => ({ default: m.Projects })))
@@ -33,6 +38,11 @@ export const sections: SectionDef[] = [
         id: 'articles',
         i18nKey: 'nav.articles',
         Component: lazy(() => import('../components/sections/Articles').then(m => ({ default: m.Articles })))
+    },
+    {
+        id: 'leadership',
+        i18nKey: 'nav.leadership',
+        Component: lazy(() => import('../components/sections/Leadership').then(m => ({ default: m.Leadership })))
     },
     {
         id: 'skills',

@@ -88,6 +88,41 @@ export interface Project {
 }
 
 // =========================================
+// Enterprise Case Types
+// =========================================
+
+/**
+ * Caso enterprise anonimizado. NUNCA lleva nombre de cliente:
+ * sector, problema, arquitectura, stack e impacto son lo publicable.
+ */
+export interface EnterpriseCase {
+  id: string;
+  name: LocalizedString;
+  /** Sector del cliente, nunca su nombre. */
+  sector: LocalizedString;
+  /** Naturaleza del trabajo: producto SaaS, plataforma, rescate arquitectónico... */
+  type: LocalizedString;
+  problem: LocalizedString;
+  architecture: LocalizedString;
+  impact: LocalizedString[];
+  stack: string[];
+  /** Términos de búsqueda para SEO/llms.txt. No se renderizan como tags. */
+  keywords: string[];
+  featured: boolean;
+}
+
+// =========================================
+// Enablement / Leadership Types
+// =========================================
+
+export interface EnablementTrack {
+  id: string;
+  title: LocalizedString;
+  description: LocalizedString;
+  topics: LocalizedString[];
+}
+
+// =========================================
 // Skills Types
 // =========================================
 

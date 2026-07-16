@@ -9,7 +9,9 @@ import type {
     Experience,
     Project,
     SkillGroup,
-    Certification
+    Certification,
+    EnterpriseCase,
+    EnablementTrack
 } from '../types';
 
 // =========================================
@@ -508,6 +510,306 @@ export const projects: Project[] = [
         status: 'development',
         highlighted: false,
         category: 'ai'
+    }
+];
+
+// =========================================
+// Enterprise Cases (anonimizados)
+// =========================================
+
+export const enterpriseCases: EnterpriseCase[] = [
+    {
+        id: 'ai-compliance-saas',
+        name: {
+            es: 'Plataforma SaaS multiagente de compliance para sistemas de IA',
+            en: 'Multi-agent compliance SaaS platform for AI systems'
+        },
+        sector: { es: 'RegTech / Gobierno de IA', en: 'RegTech / AI governance' },
+        type: { es: 'Producto SaaS B2B', en: 'B2B SaaS product' },
+        problem: {
+            es: 'Medir si un sistema de IA cumple los marcos regulatorios europeos y nacionales se hace con cuestionarios declarativos: el resultado depende de lo que alguien afirma, no de lo que el sistema hace de verdad.',
+            en: 'Measuring whether an AI system complies with European and national regulatory frameworks is done through declarative questionnaires: the result depends on what someone claims, not on what the system actually does.'
+        },
+        architecture: {
+            es: 'Sistema multiagente que analiza artefactos reales del proyecto —código fuente, documentación, modelos y evidencias técnicas— con evaluación por dimensiones. Cada dimensión emite score de cumplimiento, evidencias detectadas, gaps priorizados y la referencia normativa que los sustenta.',
+            en: "A multi-agent system that analyses the project's real artefacts — source code, documentation, models and technical evidence — with dimension-by-dimension assessment. Each dimension emits a compliance score, detected evidence, prioritised gaps and the regulatory reference behind them."
+        },
+        impact: [
+            {
+                es: 'Informe ejecutivo con porcentaje global de cumplimiento y desglose por áreas',
+                en: 'Executive report with an overall compliance percentage and a breakdown by area'
+            },
+            {
+                es: 'Exposición potencial al riesgo cuantificada, no estimada a ojo',
+                en: 'Potential risk exposure quantified rather than eyeballed'
+            },
+            {
+                es: 'Plan de adaptación accionable y priorizado por impacto',
+                en: 'Actionable adaptation plan, prioritised by impact'
+            },
+            {
+                es: 'Evaluación sobre evidencia real del proyecto, no sobre formularios',
+                en: "Assessment grounded in the project's real evidence, not in forms"
+            }
+        ],
+        stack: ['Azure AI Foundry', 'Multi-Agent', 'Python', 'FastAPI', 'React', 'Scoring Engine'],
+        keywords: ['AI compliance', 'multi-agent architecture', 'enterprise AI governance', 'traceability', 'AI Act readiness', 'scoring engine', 'evidence-based assessment'],
+        featured: true
+    },
+    {
+        id: 'bi-migration-platform',
+        name: {
+            es: 'Plataforma multiagente de migración analítica entre ecosistemas BI',
+            en: 'Multi-agent analytics migration platform across BI ecosystems'
+        },
+        sector: { es: 'Analítica / Modernización BI', en: 'Analytics / BI modernisation' },
+        type: { es: 'Plataforma de migración analítica', en: 'Analytics migration platform' },
+        problem: {
+            es: 'Migrar activos analíticos entre ecosistemas BI no es mover datos: hay que interpretar estructuras, lógica de transformación, expresiones, modelos y visualizaciones del sistema origen. A mano no escala y se pierde lógica por el camino.',
+            en: "Migrating analytics assets across BI ecosystems is not about moving data: you have to interpret the source system's structures, transformation logic, expressions, models and visualisations. Doing it by hand does not scale and logic gets lost along the way."
+        },
+        architecture: {
+            es: 'Pipeline multiagente por fases —discovery, interpretación del origen, traducción de lógica, generación del modelo, creación de salidas compatibles y verificación técnica final— con parser propio de formatos complejos y validación determinista post-build.',
+            en: 'A phased multi-agent pipeline — discovery, source interpretation, logic translation, model generation, compatible output creation and final technical verification — with a custom parser for complex formats and deterministic post-build validation.'
+        },
+        impact: [
+            {
+                es: 'Traduce lógica analítica entre ecosistemas, no solo datos',
+                en: 'Translates analytics logic across ecosystems, not just data'
+            },
+            {
+                es: 'Validación determinista post-build: el resultado se verifica, no se supone',
+                en: 'Deterministic post-build validation: the result is verified, not assumed'
+            },
+            {
+                es: 'Interfaz para seguir el pipeline y revisar el output fase a fase',
+                en: 'An interface to follow the pipeline and review the output phase by phase'
+            },
+            {
+                es: 'Heurística, parsing y LLMs combinados según lo que cada fase necesita',
+                en: 'Heuristics, parsing and LLMs combined according to what each phase needs'
+            }
+        ],
+        stack: ['Multi-Agent', 'Python', 'Power BI', 'Microsoft Fabric', 'Custom Parser', 'Deterministic Validation'],
+        keywords: ['analytics migration', 'multi-agent pipeline', 'semantic model generation', 'deterministic validation', 'Power BI engineering', 'BI modernization'],
+        featured: true
+    },
+    {
+        id: 'multicloud-doc-platform',
+        name: {
+            es: 'Sistema multiagente multicloud para generación documental compleja',
+            en: 'Multicloud multi-agent system for complex document generation'
+        },
+        sector: { es: 'Automatización documental enterprise', en: 'Enterprise document automation' },
+        type: { es: 'Plataforma documental', en: 'Document platform' },
+        problem: {
+            es: 'Generar documentos de negocio complejos a partir de muchas fuentes documentales es lento, repetitivo y sale distinto según quién lo haga.',
+            en: 'Generating complex business documents from many document sources is slow, repetitive, and comes out different depending on who does it.'
+        },
+        architecture: {
+            es: 'Agentes especializados coordinados vía Agent-to-Agent sobre varios proveedores cloud y múltiples modelos, con routing por coste, calidad y disponibilidad. Cubre ingesta documental, priorización de fuentes, recuperación contextual y generación especializada, con concurrencia y streaming en la interfaz operativa.',
+            en: 'Specialised agents coordinated Agent-to-Agent across several cloud providers and multiple models, with routing by cost, quality and availability. It covers document ingestion, source prioritisation, contextual retrieval and specialised generation, with concurrency and streaming in the operational interface.'
+        },
+        impact: [
+            {
+                es: 'Routing entre proveedores y modelos según coste, calidad y disponibilidad',
+                en: 'Routing across providers and models by cost, quality and availability'
+            },
+            {
+                es: 'Coordinación Agent-to-Agent entre agentes especializados',
+                en: 'Agent-to-Agent coordination between specialised agents'
+            },
+            {
+                es: 'Menos retrabajo manual en procesos documentales intensivos',
+                en: 'Less manual rework in document-intensive processes'
+            },
+            {
+                es: 'Output consistente entre equipos y personas',
+                en: 'Consistent output across teams and people'
+            }
+        ],
+        stack: ['Multi-Agent', 'A2A', 'Multicloud', 'Azure AI Foundry', 'Python', 'Streaming'],
+        keywords: ['document automation', 'multi-agent orchestration', 'multicloud AI', 'A2A', 'routing by cost and quality', 'enterprise workflow automation'],
+        featured: true
+    },
+    {
+        id: 'bi-governance-agents',
+        name: {
+            es: 'Sistema multiagente de gobierno e ingeniería sobre Power BI / Fabric',
+            en: 'Multi-agent governance and engineering system for Power BI / Fabric'
+        },
+        sector: { es: 'Gobierno BI enterprise', en: 'Enterprise BI governance' },
+        type: { es: 'Plataforma enterprise multiagente', en: 'Enterprise multi-agent platform' },
+        problem: {
+            es: 'El ecosistema Power BI / Fabric de una gran organización acumula deuda técnica: naming inconsistente, modelos semánticos lentos, DAX ineficiente, documentación desactualizada y gobierno de KPIs difuso. Un asistente aislado no arregla eso.',
+            en: "A large organisation's Power BI / Fabric ecosystem accumulates technical debt: inconsistent naming, slow semantic models, inefficient DAX, stale documentation and blurry KPI governance. A standalone assistant does not fix that."
+        },
+        architecture: {
+            es: 'Plan de adopción de agentes para el área BI con despliegue progresivo y priorización por retorno visible. Catálogo de agentes especializados por capa: demanda (copilot de dashboards, diseño de mockups), planificación (estimación de esfuerzo), desarrollo (validación de modelo, optimización DAX, refactorización semántica, análisis de relaciones), diseño (UX/UI, layout del modelo), calidad y gobierno (consistencia de KPIs, seguridad RLS/OLS), despliegue y operación (Dev→Test→Prod, dependencias del dataset, analítica de uso) y gobierno documental (diccionario de datos y documentación técnica automática).',
+            en: 'An agent adoption plan for the BI area, with progressive rollout prioritised by visible return. A catalogue of specialised agents by layer: demand (dashboard copilot, mockup design), planning (effort estimation), development (model validation, DAX optimisation, semantic refactoring, relationship analysis), design (dashboard UX/UI, model layout), quality and governance (KPI consistency, RLS/OLS security), deployment and operations (Dev→Test→Prod, dataset dependencies, usage analytics) and document governance (automatic data dictionary and technical documentation).'
+        },
+        impact: [
+            {
+                es: 'Q1 — quick wins: estimación de esfuerzo, validación de modelos y documentación automática sobre 1-2 modelos críticos',
+                en: 'Q1 — quick wins: effort estimation, model validation and automatic documentation on 1-2 critical models'
+            },
+            {
+                es: 'Q2 — optimización técnica: DAX, refactorización semántica y análisis de relaciones para bajar deuda técnica',
+                en: 'Q2 — technical optimisation: DAX, semantic refactoring and relationship analysis to cut technical debt'
+            },
+            {
+                es: 'Q3 — gobierno: mockups, UX/UI, layout, consistencia de KPIs y seguridad de roles',
+                en: 'Q3 — governance: mockups, UX/UI, layout, KPI consistency and role security'
+            },
+            {
+                es: 'Q4 — escalado: despliegue, dependencias y analítica de uso para industrializar la operación',
+                en: 'Q4 — scaling: deployment, dependencies and usage analytics to industrialise operations'
+            }
+        ],
+        stack: ['Multi-Agent', 'Microsoft Fabric', 'Power BI', 'XMLA / TOM', 'DAX', 'Azure AI Foundry'],
+        keywords: ['Power BI governance', 'Microsoft Fabric', 'semantic model engineering', 'multi-agent enterprise platform', 'DAX optimization', 'model validation', 'BI DevOps', 'KPI governance', 'RLS / OLS', 'analytics operations'],
+        featured: true
+    },
+    {
+        id: 'industrial-multimodal-demo',
+        name: {
+            es: 'Demo industrial multimodal para I+D',
+            en: 'Industrial multimodal demo for R&D'
+        },
+        sector: { es: 'Industrial / I+D', en: 'Industrial / R&D' },
+        type: { es: 'Demo avanzada / innovación aplicada', en: 'Advanced demo / applied innovation' },
+        problem: {
+            es: 'Los equipos de I+D trabajan sobre corpus técnicos grandes y heterogéneos donde lo útil está enterrado en figuras, tablas y documentos en varios idiomas.',
+            en: 'R&D teams work over large, heterogeneous technical corpora where what matters is buried in figures, tables and documents in several languages.'
+        },
+        architecture: {
+            es: 'Búsqueda avanzada, procesamiento documental, comprensión multimodal y agentes para consulta contextual sobre Azure AI Foundry. No es un chatbot genérico: cada respuesta mantiene el vínculo con el documento de origen.',
+            en: 'Advanced search, document processing, multimodal understanding and agents for contextual querying on Azure AI Foundry. Not a generic chatbot: every answer keeps the link back to its source document.'
+        },
+        impact: [
+            {
+                es: 'Navegación de corpus técnicos complejos sin perder el hilo',
+                en: 'Navigation of complex technical corpora without losing the thread'
+            },
+            {
+                es: 'Comprensión de figuras y tablas, no solo de texto plano',
+                en: 'Understanding of figures and tables, not just plain text'
+            },
+            {
+                es: 'Trabajo multilingüe sobre el mismo corpus',
+                en: 'Multilingual work over the same corpus'
+            },
+            {
+                es: 'Trazabilidad documental en cada respuesta',
+                en: 'Document traceability in every answer'
+            }
+        ],
+        stack: ['Azure AI Foundry', 'Multimodal', 'Azure AI Search', 'Multi-Agent', 'Python'],
+        keywords: ['multimodal RAG', 'industrial AI', 'Azure AI Foundry', 'document intelligence', 'multilingual retrieval', 'traceability'],
+        featured: false
+    },
+    {
+        id: 'resilient-doc-pipeline',
+        name: {
+            es: 'Pipeline documental resiliente para expedientes complejos',
+            en: 'Resilient document pipeline for complex case files'
+        },
+        sector: { es: 'Rescate arquitectónico', en: 'Architectural rescue' },
+        type: { es: 'Refactorización crítica', en: 'Critical refactoring' },
+        problem: {
+            es: 'Un pipeline documental acumulaba el texto bruto de múltiples PDFs en memoria y lo pasaba como payload excesivo a los servicios siguientes. Frágil, caro y con techo de escala.',
+            en: 'A document pipeline accumulated the raw text of multiple PDFs in memory and passed it as an oversized payload to downstream services. Fragile, expensive and capped in scale.'
+        },
+        architecture: {
+            es: 'Rediseño desacoplado: consolidación de texto por expediente, artefactos intermedios persistentes, separación entre extracción y resumido, captura de metadatos estructurados desde el origen y migración a modelos más eficientes.',
+            en: 'A decoupled redesign: text consolidated per case file, persistent intermediate artefacts, extraction split from summarisation, structured metadata captured at the source, and migration to more efficient models.'
+        },
+        impact: [
+            {
+                es: 'De arquitectura frágil a mantenible y preparada para escalar',
+                en: 'From a fragile architecture to a maintainable one, ready to scale'
+            },
+            {
+                es: 'Extracción y resumido desacoplados: cada uno falla y se reintenta por separado',
+                en: 'Extraction and summarisation decoupled: each fails and retries on its own'
+            },
+            {
+                es: 'Artefactos intermedios persistentes en vez de estado en memoria',
+                en: 'Persistent intermediate artefacts instead of in-memory state'
+            },
+            {
+                es: 'Coste por expediente reducido al migrar a modelos más eficientes',
+                en: 'Cost per case file reduced by migrating to more efficient models'
+            }
+        ],
+        stack: ['Python', 'Azure', 'Blob Storage', 'Document Processing', 'Architecture Refactor'],
+        keywords: ['architecture refactor', 'document pipeline', 'resilience', 'cost optimization', 'decoupling'],
+        featured: false
+    },
+    {
+        id: 'traceable-doc-system',
+        name: {
+            es: 'Sistema documental especializado con trazabilidad fuerte',
+            en: 'Specialised document system with strong traceability'
+        },
+        sector: { es: 'Legal-tech / Knowledge systems', en: 'Legal-tech / Knowledge systems' },
+        type: { es: 'Sistema de conocimiento documental', en: 'Document knowledge system' },
+        problem: {
+            es: 'Sobre un expediente grande y heterogéneo la dificultad no es recuperar contenido: es separar señal de ruido y sostener cada afirmación del resumen con su fuente.',
+            en: 'Over a large, heterogeneous case file the difficulty is not retrieving content: it is separating signal from noise and backing every statement in the summary with its source.'
+        },
+        architecture: {
+            es: 'Clasificación documental, selección de documentos clave, síntesis estructurada y vínculo explícito entre cada afirmación y su evidencia. Devuelve dos artefactos: índice estructurado del expediente y resumen ejecutivo trazable.',
+            en: 'Document classification, key-document selection, structured synthesis and an explicit link between every statement and its evidence. It returns two artefacts: a structured index of the case file and a traceable executive summary.'
+        },
+        impact: [
+            {
+                es: 'Índice estructurado del expediente completo',
+                en: 'Structured index of the full case file'
+            },
+            {
+                es: 'Resumen ejecutivo con trazabilidad afirmación → fuente',
+                en: 'Executive summary with statement → source traceability'
+            },
+            {
+                es: 'Filtrado de señal frente a ruido sobre corpus grandes',
+                en: 'Signal-versus-noise filtering over large corpora'
+            },
+            {
+                es: 'Ninguna afirmación sin evidencia detrás',
+                en: 'No statement without evidence behind it'
+            }
+        ],
+        stack: ['RAG', 'Azure AI Search', 'Python', 'Document Classification', 'Traceability'],
+        keywords: ['legal tech', 'document synthesis', 'traceability', 'large corpus retrieval', 'structured index'],
+        featured: false
+    }
+];
+
+// =========================================
+// Enablement / Technical Leadership
+// =========================================
+
+export const enablementTracks: EnablementTrack[] = [
+    {
+        id: 'foundry-workshops',
+        title: {
+            es: 'Workshops de Azure AI Foundry, Terraform y despliegue enterprise',
+            en: 'Azure AI Foundry, Terraform and enterprise deployment workshops'
+        },
+        description: {
+            es: 'Diseño e imparto workshops técnicos para equipos que necesitan aterrizar IA en Azure. No son sesiones teóricas: se conectan a problemas reales de adopción, infraestructura, permisos y automatización.',
+            en: 'I design and deliver technical workshops for teams that need to land AI on Azure. Not abstract theory sessions: they connect to real problems of adoption, infrastructure, permissions and automation.'
+        },
+        topics: [
+            { es: 'Azure AI Foundry', en: 'Azure AI Foundry' },
+            { es: 'Despliegue de modelos', en: 'Model deployment' },
+            { es: 'Permisos y roles', en: 'Permissions and roles' },
+            { es: 'OIDC / Workload Identity Federation', en: 'OIDC / Workload Identity Federation' },
+            { es: 'Terraform', en: 'Terraform' },
+            { es: 'Azure Pipelines', en: 'Azure Pipelines' },
+            { es: 'Despliegue reproducible', en: 'Reproducible deployment' }
+        ]
     }
 ];
 

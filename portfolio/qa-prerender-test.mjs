@@ -35,7 +35,9 @@ const SECTION_CONTENT = [
     ['hero', 'Arquitecturas multiagente, RAG y gobierno de IA'],
     ['about', 'Arquitectura, liderazgo técnico e IA en producción'],
     ['journey', 'Evolución profesional'],
-    ['projects', 'Soluciones de IA en producción real'],
+    ['enterprise', 'Arquitecturas multiagente y sistemas de IA en organizaciones grandes'],
+    ['projects', 'Productos propios con IA en producción'],
+    ['leadership', 'Workshops, transferencia y adopción técnica'],
     ['articles', 'Lo que escribo sobre IA en MSTechGeeks'],
     ['skills', 'Tecnologías y herramientas'],
     ['contact', '¿Tienes un proyecto en mente?']

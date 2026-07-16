@@ -3,8 +3,10 @@ export const en = {
   nav: {
     about: 'About',
     journey: 'Journey',
+    enterprise: 'Enterprise',
     projects: 'Projects',
     articles: 'Articles',
+    leadership: 'Leadership',
     skills: 'Skills',
     contact: 'Contact'
   },
@@ -57,10 +59,35 @@ export const en = {
     }
   },
 
+  // Enterprise
+  enterprise: {
+    title: 'Enterprise AI',
+    subtitle: 'Multi-agent architectures and AI systems in large organisations',
+    intro: 'Real client work, anonymised. Sector, problem, architecture and impact are shown; the name never is.',
+    problem: 'Problem',
+    architecture: 'Architecture',
+    impact: 'Impact',
+    stack: 'Stack',
+    moreCases: 'More cases'
+  },
+
+  // Leadership
+  leadership: {
+    title: 'Leadership & Enablement',
+    subtitle: 'Workshops, knowledge transfer and technical adoption',
+    intro: 'Designing the architecture is not enough if the team cannot sustain it. I support adoption: I review the technical detail, unblock teams and translate between business, architecture and implementation.',
+    topics: 'Topics',
+    pillarsTitle: 'How I work with teams',
+    pillar1: 'Explaining complex technology without watering it down',
+    pillar2: 'Supporting the practical adoption of enterprise AI',
+    pillar3: 'Connecting business, architecture and implementation',
+    pillar4: 'Unblocking teams in the technical detail'
+  },
+
   // Projects
   projects: {
     title: 'Projects',
-    subtitle: 'Real-world AI solutions in production',
+    subtitle: 'My own AI products in production',
     otherProjects: 'Other Projects',
     viewCode: 'View code',
     goToApp: 'Go to app',
