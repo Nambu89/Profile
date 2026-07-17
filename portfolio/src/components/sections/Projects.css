@@ -87,7 +87,7 @@
 }
 
 .project-card__status--production {
-    color: var(--color-accent-electric);
+    color: var(--color-accent-electric-text);
     background: rgba(210, 255, 0, 0.08);
     border: 1px solid rgba(210, 255, 0, 0.15);
 }
@@ -146,7 +146,7 @@
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.12em;
-    color: var(--color-accent-electric);
+    color: var(--color-accent-electric-text);
 }
 
 .case-study__text {
@@ -178,7 +178,7 @@
 .case-study__impact-item svg {
     flex-shrink: 0;
     margin-top: 2px;
-    color: var(--color-accent-electric);
+    color: var(--color-accent-electric-text);
 }
 
 .case-study__impact-item span {
@@ -222,7 +222,7 @@
 }
 
 .project-card__tech-tag:hover {
-    border-color: var(--color-accent-electric);
+    border-color: var(--color-accent-electric-text);
     color: var(--color-text-primary);
 }
 
@@ -263,7 +263,7 @@
 }
 
 .project-card--small {
-    background: rgba(255, 255, 255, 0.02);
+    background: var(--veil-02);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-brand);
     padding: var(--space-xl);
@@ -276,7 +276,7 @@
 }
 
 .project-card--small:hover {
-    border-color: var(--color-accent-electric);
+    border-color: var(--color-accent-electric-text);
     transform: translateY(-2px);
     box-shadow: var(--elevation-highlight), var(--elevation-hover-glow);
 }
@@ -320,7 +320,7 @@
 }
 
 .project-card__link:hover {
-    color: var(--color-accent-electric);
+    color: var(--color-accent-electric-text);
 }
 
 /* =========================================

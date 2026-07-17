@@ -11,10 +11,10 @@
     height: 60px;
     border-radius: 50%;
     background: var(--color-bg-elevated);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    color: var(--color-accent-electric);
+    border: 1px solid var(--veil-10);
+    color: var(--color-accent-electric-text);
     cursor: pointer;
-    box-shadow: 0 0 0 2px rgba(210, 255, 0, 0.2), 0 4px 20px rgba(0, 0, 0, 0.4);
+    box-shadow: 0 0 0 2px rgba(210, 255, 0, 0.2), 0 4px 20px var(--scrim-50);
     transition: all 0.3s ease;
     display: flex;
     align-items: center;
@@ -23,7 +23,7 @@
 
 .ferbot__button:hover {
     transform: translateY(-4px);
-    box-shadow: 0 0 0 2px rgba(210, 255, 0, 0.45), 0 6px 25px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 0 0 2px rgba(210, 255, 0, 0.45), 0 6px 25px var(--scrim-50);
 }
 
 .ferbot__button--open {
@@ -39,11 +39,11 @@
     max-width: calc(100vw - 2rem);
     height: 600px;
     max-height: calc(100vh - 140px);
-    background: rgba(17, 17, 17, 0.95);
+    background: var(--panel-solid);
     backdrop-filter: blur(20px);
     border-radius: 4px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    border: 1px solid var(--veil-10);
+    box-shadow: 0 20px 60px var(--scrim-50);
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -53,7 +53,7 @@
 .ferbot__header {
     padding: 1.25rem;
     background: var(--color-bg-elevated);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    border-bottom: 1px solid var(--veil-10);
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -75,7 +75,7 @@
     justify-content: center;
     font-weight: 700;
     font-size: 0.875rem;
-    color: var(--color-accent-electric);
+    color: var(--color-accent-electric-text);
     border: 2px solid rgba(210, 255, 0, 0.3);
 }
 
@@ -136,16 +136,16 @@
 }
 
 .ferbot__messages::-webkit-scrollbar-track {
-    background: rgba(255, 255, 255, 0.05);
+    background: var(--veil-05);
 }
 
 .ferbot__messages::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.1);
+    background: var(--veil-10);
     border-radius: 3px;
 }
 
 .ferbot__messages::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.2);
+    background: var(--veil-20);
 }
 
 .ferbot__message {
@@ -187,15 +187,15 @@
 
 .ferbot__message--user .ferbot__message-content {
     background: var(--color-accent-electric);
-    color: var(--color-bg-primary);
+    color: var(--color-on-accent-electric);
     border-bottom-right-radius: 4px;
 }
 
 .ferbot__message--assistant .ferbot__message-content {
-    background: rgba(255, 255, 255, 0.08);
+    background: var(--veil-08);
     color: var(--color-text-primary);
     border-bottom-left-radius: 4px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 1px solid var(--veil-10);
 }
 
 /* Rendered markdown inside assistant bubbles */
@@ -228,7 +228,7 @@
 }
 
 .ferbot__message-content a {
-    color: var(--color-accent-electric);
+    color: var(--color-accent-electric-text);
     text-decoration: underline;
     text-underline-offset: 2px;
 }
@@ -236,14 +236,14 @@
 .ferbot__message-content code {
     font-family: var(--font-mono, monospace);
     font-size: 0.8em;
-    background: rgba(255, 255, 255, 0.1);
+    background: var(--veil-10);
     padding: 0.1em 0.35em;
     border-radius: 4px;
 }
 
 .ferbot__message-time {
     font-size: 0.625rem;
-    color: rgba(255, 255, 255, 0.5);
+    color: var(--color-text-muted);
     padding: 0 0.5rem;
 }
 
@@ -286,8 +286,8 @@
 /* Input Container */
 .ferbot__input-container {
     padding: 1rem;
-    background: rgba(255, 255, 255, 0.03);
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    background: var(--veil-03);
+    border-top: 1px solid var(--veil-10);
     display: flex;
     gap: 0.75rem;
     align-items: flex-end;
@@ -298,8 +298,8 @@
     min-height: 40px;
     max-height: 120px;
     padding: 0.75rem;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: var(--veil-05);
+    border: 1px solid var(--veil-10);
     border-radius: 8px;
     color: var(--color-text-primary);
     font-size: 0.875rem;
@@ -310,12 +310,12 @@
 
 .ferbot__input:focus {
     outline: none;
-    border-color: var(--color-accent-electric);
-    background: rgba(255, 255, 255, 0.08);
+    border-color: var(--color-accent-electric-text);
+    background: var(--veil-08);
 }
 
 .ferbot__input::placeholder {
-    color: rgba(255, 255, 255, 0.4);
+    color: var(--color-text-muted);
 }
 
 .ferbot__input:disabled {
@@ -329,7 +329,7 @@
     border-radius: 4px;
     background: var(--color-accent-electric);
     border: none;
-    color: var(--color-bg-primary);
+    color: var(--color-on-accent-electric);
     cursor: pointer;
     transition: all 0.3s ease;
     display: flex;
@@ -351,15 +351,15 @@
 /* Footer */
 .ferbot__footer {
     padding: 0.75rem 1.25rem;
-    background: rgba(255, 255, 255, 0.03);
-    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    background: var(--veil-03);
+    border-top: 1px solid var(--veil-05);
     text-align: center;
 }
 
 .ferbot__footer p {
     margin: 0;
     font-size: 0.6875rem;
-    color: rgba(255, 255, 255, 0.5);
+    color: var(--color-text-muted);
 }
 
 /* Mobile Responsive */
@@ -389,27 +389,7 @@
     }
 }
 
-/* Light colour-scheme adjustments — the panel turns light, so text must flip
-   to the near-black surface token or it renders white-on-white. */
-@media (prefers-color-scheme: light) {
-    .ferbot__chat {
-        background: rgba(255, 255, 255, 0.95);
-    }
-
-    .ferbot__message--assistant .ferbot__message-content {
-        background: rgba(0, 0, 0, 0.05);
-        color: var(--color-bg-primary);
-        border-color: rgba(0, 0, 0, 0.1);
-    }
-
-    .ferbot__input {
-        background: rgba(0, 0, 0, 0.05);
-        color: var(--color-bg-primary);
-        border-color: rgba(0, 0, 0, 0.1);
-    }
-
-    .ferbot__input:focus {
-        border-color: rgba(210, 255, 0, 0.5);
-        background: rgba(0, 0, 0, 0.08);
-    }
-}
+/* El bloque @media (prefers-color-scheme: light) que había aquí se eliminó: leía
+   la preferencia del SISTEMA, así que ignoraba el toggle de la web. Alguien con
+   el SO en claro que eligiera modo oscuro seguía viendo el FerBot en claro.
+   Ahora el panel se pinta con tokens y el tema lo decide [data-theme] en <html>. */

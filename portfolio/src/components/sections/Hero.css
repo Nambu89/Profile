@@ -63,7 +63,7 @@
     font-family: var(--font-mono);
     font-size: var(--text-lg);
     font-weight: 400;
-    color: var(--color-accent-electric);
+    color: var(--color-accent-electric-text);
     letter-spacing: 0.05em;
     text-transform: uppercase;
     margin: 0;
@@ -124,8 +124,8 @@
 }
 
 .hero__social-link:hover {
-    color: var(--color-accent-electric);
-    border-color: var(--color-accent-electric);
+    color: var(--color-accent-electric-text);
+    border-color: var(--color-accent-electric-text);
     transform: translateY(-2px);
     box-shadow: 0 0 20px var(--color-accent-electric-glow);
 }
@@ -158,6 +158,9 @@
     background: radial-gradient(circle at 60% 40%, var(--color-accent-electric-glow), var(--color-accent-glow), transparent 70%);
     filter: blur(40px);
     animation: orbPulse 4s ease-in-out infinite alternate;
+    /* display, not opacity: orbPulse animates opacity, so a token there would
+       lose. Gone under light — a lime bloom only reads against near-black. */
+    display: var(--fx-glow-display);
 }
 
 .hero__portrait-img {
@@ -165,8 +168,10 @@
     height: 100%;
     object-fit: cover;
     object-position: center 28%;
-    /* Neutralise the warm stadium background to fit the near-black/lime palette */
-    filter: grayscale(1) contrast(1.08) brightness(0.92);
+    /* Duotone that neutralises the warm stadium background to fit the
+       near-black/lime palette. Under light the token turns it off: the wash is
+       calibrated against a dark page, and on white it just looks murky. */
+    filter: var(--fx-portrait-filter);
 }
 
 /* Duotone wash + vignette: green→lime tint, edges dissolve into the page bg */
@@ -178,6 +183,9 @@
         radial-gradient(circle at 50% 40%, transparent 40%, rgba(10, 10, 11, 0.92) 100%),
         linear-gradient(150deg, rgba(45, 138, 94, 0.45) 0%, rgba(210, 255, 0, 0.16) 100%);
     pointer-events: none;
+    /* The vignette dissolves the edges into a near-black page. On white it
+       would ring the portrait in soot. */
+    opacity: var(--fx-portrait-wash-opacity);
 }
 
 @keyframes orbPulse {
@@ -203,7 +211,7 @@
     transition: color var(--duration-normal);
 }
 
-.hero__scroll:hover { color: var(--color-accent-electric); }
+.hero__scroll:hover { color: var(--color-accent-electric-text); }
 
 .hero__scroll-text {
     font-size: var(--text-xs);

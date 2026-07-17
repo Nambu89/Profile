@@ -57,7 +57,7 @@
 
 .talk-card__link:hover,
 .talk-card__link:focus-visible {
-    color: var(--color-accent-electric);
+    color: var(--color-accent-electric-text);
 }
 
 .talk-card__excerpt {
@@ -112,7 +112,7 @@
 
 .talk-event__name a:hover,
 .talk-event__name a:focus-visible {
-    color: var(--color-accent-electric);
+    color: var(--color-accent-electric-text);
     border-bottom-color: currentColor;
 }
 

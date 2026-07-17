@@ -15,7 +15,7 @@
     line-height: 1.1;
     /* accent-electric: es el lima. --color-accent es el verde y no llega a
        4.5:1 sobre estas superficies. Aquí además interesa que grite. */
-    color: var(--color-accent-electric);
+    color: var(--color-accent-electric-text);
 }
 
 .case-metrics__label {

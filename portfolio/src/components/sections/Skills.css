@@ -15,7 +15,7 @@
 .skills__category-title {
     font-family: var(--font-mono);
     font-size: var(--text-xs);
-    color: var(--color-accent-electric);
+    color: var(--color-accent-electric-text);
     text-transform: uppercase;
     letter-spacing: 0.1em;
     margin-bottom: var(--space-lg);
@@ -59,7 +59,7 @@
 
 /* Hover glow */
 .skills__word:hover {
-    color: var(--color-accent-electric);
+    color: var(--color-accent-electric-text);
     text-shadow: 0 0 20px var(--color-accent-electric-glow);
 }
 

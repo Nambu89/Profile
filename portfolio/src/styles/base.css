@@ -17,6 +17,39 @@ html {
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    /* Tells the browser which native widgets to draw: scrollbars, form controls,
+       the tap flash. Without it a light page keeps dark scrollbars. `:root` IS
+       `html`, so the light override below lands on this same element. */
+    color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+    color-scheme: light;
+}
+
+/* Cross-fade on theme switch.
+ *
+ * Only while `.theme-switching` is on <html>, set by useTheme for ~300ms. A
+ * permanent global transition would be wrong twice: it would fire on FIRST
+ * PAINT (fading the whole page in from unstyled) and it would slow down every
+ * hover that already has its own, tighter transition.
+ *
+ * The `*` is deliberate: CSS variables don't transition, each element
+ * re-computes its own colour, so a cross-fade has to reach all of them. It is
+ * only alive during the switch.
+ */
+:root.theme-switching * {
+    transition:
+        background-color var(--duration-normal) var(--ease-out-quart),
+        border-color var(--duration-normal) var(--ease-out-quart),
+        color var(--duration-normal) var(--ease-out-quart),
+        fill var(--duration-normal) var(--ease-out-quart) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root.theme-switching * {
+        transition: none !important;
+    }
 }
 
 body {
@@ -83,7 +116,7 @@ h6 {
 
 /* Links — interactive: electric lime */
 a {
-    color: var(--color-accent-electric);
+    color: var(--color-accent-electric-text);
     text-decoration: none;
     transition: color var(--duration-fast) var(--ease-out-quart);
 }
@@ -185,7 +218,7 @@ button {
     z-index: 10001;
     padding: var(--space-sm) var(--space-lg);
     background: var(--color-accent-electric);
-    color: var(--color-bg-primary);
+    color: var(--color-on-accent-electric);
     font-weight: 600;
     font-size: var(--text-sm);
     border-radius: 0 0 4px 4px;

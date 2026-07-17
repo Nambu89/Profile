@@ -19,7 +19,8 @@ export const es = {
     closeMenu: 'Cerrar menú',
     menuOverlay: 'Menú de navegación',
     scrollDown: 'Bajar a la siguiente sección',
-    toggleLanguage: 'cambiar idioma'
+    toggleLanguage: 'cambiar idioma',
+    toggleTheme: 'Cambiar entre modo claro y oscuro'
   },
 
   // Hero

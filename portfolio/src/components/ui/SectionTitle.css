@@ -14,7 +14,7 @@
     display: inline-block;
     font-family: var(--font-mono);
     font-size: var(--text-sm);
-    color: var(--color-accent-electric);
+    color: var(--color-accent-electric-text);
     margin-bottom: var(--space-sm);
 }
 

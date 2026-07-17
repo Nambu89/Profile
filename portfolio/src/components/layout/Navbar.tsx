@@ -6,7 +6,7 @@ import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { socialLinks } from '../../data/portfolio';
 import { sections } from '../../data/sections';
-import { LanguageSelector } from '../ui';
+import { LanguageSelector, ThemeToggle } from '../ui';
 import './Navbar.css';
 
 export const Navbar: React.FC = () => {
@@ -89,6 +89,7 @@ export const Navbar: React.FC = () => {
                         ))}
                     </nav>
 
+                    <ThemeToggle />
                     <LanguageSelector />
 
                     <button
@@ -157,6 +158,7 @@ export const Navbar: React.FC = () => {
                         transitionDelay: isMenuOpen ? `${navItems.length * 0.1 + socialLinks.length * 0.05 + 0.25}s` : '0s'
                     }}
                 >
+                    <ThemeToggle />
                     <LanguageSelector />
                 </div>
 

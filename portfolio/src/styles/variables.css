@@ -1,15 +1,37 @@
 /* =========================================
    Design System - CSS Variables
    Following Single Responsibility: Only handles design tokens
+
+   THEMING
+   Dark is the brand and the default. Light lives in :root[data-theme="light"],
+   stamped on <html> before first paint by the inline script in index.html
+   (localStorage -> prefers-color-scheme -> dark). Never gate theme colours on
+   @media (prefers-color-scheme) alone: it ignores the user's manual choice, so
+   someone on a light OS who picks dark would keep getting light styles.
+
+   Two traps, both learned the hard way:
+
+   1. THE LIME IS FILL-ONLY. #D2FF00 on white is 1.16:1 — invisible. It stays
+      #D2FF00 in BOTH themes because it is only ever a background with dark text
+      on top (17:1). For lime-coloured TEXT use --color-accent-electric-text,
+      which darkens to an olive on light. `color: var(--color-accent-electric)`
+      is a bug.
+
+   2. THE `-light` SUFFIX MEANS "MORE CONTRAST", NOT "LIGHTER". On dark, more
+      contrast = lighter. On light, more contrast = darker. So
+      --color-accent-light is a DARKER green under [data-theme="light"]. The
+      name lies; the role holds.
+
+   Every value below passes WCAG AA (>=4.5:1) for text on its own surface.
    ========================================= */
 
 :root {
-  /* Colors - Forest Green Dark Theme */
+  /* Colors - Forest Green Dark Theme (default) */
   --color-bg-primary: #0a0a0b;
   --color-bg-secondary: #111113;
   --color-bg-elevated: #1a1a1f;
   --color-bg-card: #252530;
-  
+
   --color-accent: #2d8a5e;
   --color-accent-light: #3da873;
   --color-accent-glow: rgba(45, 138, 94, 0.3);
@@ -17,16 +39,49 @@
 
   /* Electric Lime Accent (Lando-style) */
   --color-accent-electric: #D2FF00;
+  --color-accent-electric-text: #D2FF00; /* 17:1 on the dark bg */
   --color-accent-electric-glow: rgba(210, 255, 0, 0.25);
   --color-accent-electric-hover: #b8e600;
-  
+
+  /* Text sitting ON a lime fill. Near-black in BOTH themes and deliberately not
+     redefined below: the fill never changes, so neither can what sits on it.
+     Using --color-bg-primary here (as 9 rules did) breaks in light — the fill
+     stays lime while the text turns near-white. 17:1 both ways. */
+  --color-on-accent-electric: #0a0a0b;
+
   --color-text-primary: #ffffff;
   --color-text-secondary: #94a3b8;
   --color-text-muted: #64748b;
-  
+
   --color-border: rgba(255, 255, 255, 0.1);
   --color-border-hover: rgba(255, 255, 255, 0.2);
-  
+
+  /* Veils — subtle surfaces and hairlines painted ON TOP of the background.
+     On dark they are white at low alpha; on light they must flip to black, or
+     they render invisible (white on white). These replace the 42 hardcoded
+     rgba(255,255,255,a) that used to be scattered across the CSS. */
+  --veil-02: rgba(255, 255, 255, 0.02);
+  --veil-03: rgba(255, 255, 255, 0.03);
+  --veil-05: rgba(255, 255, 255, 0.05);
+  --veil-08: rgba(255, 255, 255, 0.08);
+  --veil-10: rgba(255, 255, 255, 0.1);
+  --veil-20: rgba(255, 255, 255, 0.2);
+  --veil-30: rgba(255, 255, 255, 0.3);
+
+  /* Scrim — dark overlays (menu backdrops, message bubbles). Black in both
+     themes, but far softer on light, where a 0.5 black wash reads as a bruise. */
+  --scrim-05: rgba(0, 0, 0, 0.05);
+  --scrim-20: rgba(0, 0, 0, 0.2);
+  --scrim-50: rgba(0, 0, 0, 0.5);
+
+  /* Panel — the FerBot/ChatDemo surface, near-opaque over whatever is behind. */
+  --panel-solid: rgba(17, 17, 17, 0.95);
+
+  /* Navbar: translucent bar over the page, blurred. Hardcoded near-black here
+     kept the bar dark under light and swallowed its own links. */
+  --nav-bg: rgba(10, 15, 13, 0.9);
+  --nav-bg-solid: rgba(10, 15, 13, 0.98);
+
   /* Typography */
   --font-heading: 'Space Grotesk Variable', 'Inter Variable', -apple-system, sans-serif;
   --font-body: 'Inter Variable', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -96,4 +151,82 @@
   --z-sticky: 100;
   --z-overlay: 1000;
   --z-modal: 1100;
+
+  /* Brand effects that only read on a dark canvas: the lime glow behind the
+     hero portrait, the constellation particles, the duotone filter. Light mode
+     dials them to nothing rather than faking an equivalent — they don't
+     translate, and a washed-out imitation is worse than their absence. */
+  /* `display`, not `opacity`: the glow runs an orbPulse keyframe that animates
+     opacity 0.5 -> 0.8, which would win over any opacity token set on it. */
+  --fx-glow-display: block;
+  --fx-particles-display: block;
+  --fx-portrait-wash-opacity: 1;
+  --fx-portrait-filter: grayscale(1) contrast(1.08) brightness(0.92);
+  --fx-hovercard-blend: screen;
+}
+
+/* =========================================
+   LIGHT THEME
+   Set by the inline script in index.html BEFORE first paint.
+   ========================================= */
+:root[data-theme='light'] {
+  --color-bg-primary: #fafafa;
+  --color-bg-secondary: #ffffff;
+  --color-bg-elevated: #f1f1f4;
+  --color-bg-card: #e7e7ec;
+
+  /* Darker, not lighter: on a light surface contrast comes from going down. */
+  --color-accent: #1e5c3f;        /* 7.57:1 on bg */
+  --color-accent-light: #14452f;  /* 10.47:1 — the higher-contrast sibling */
+  --color-accent-glow: rgba(30, 92, 63, 0.16);
+  --color-accent-hover: #0f3623;
+
+  /* The lime FILL is untouched: it is the brand, and dark text on it is 17:1.
+     The lime TEXT becomes olive: #D2FF00 on white would be 1.16:1. */
+  --color-accent-electric: #D2FF00;
+  --color-accent-electric-text: #4d5e00; /* 6.90:1 on bg */
+  --color-accent-electric-glow: rgba(210, 255, 0, 0.35);
+  --color-accent-electric-hover: #c2eb00;
+
+  --color-text-primary: #111114;   /* 18.06:1 */
+  --color-text-secondary: #4a5568; /* 7.21:1 */
+  --color-text-muted: #5f6b7a;     /* 5.20:1 — better than the 4.16 it has on dark */
+
+  --color-border: rgba(0, 0, 0, 0.12);
+  --color-border-hover: rgba(0, 0, 0, 0.26);
+
+  /* Veils flip to black, same intent: a hairline you can barely see. */
+  --veil-02: rgba(0, 0, 0, 0.02);
+  --veil-03: rgba(0, 0, 0, 0.035);
+  --veil-05: rgba(0, 0, 0, 0.05);
+  --veil-08: rgba(0, 0, 0, 0.07);
+  --veil-10: rgba(0, 0, 0, 0.1);
+  --veil-20: rgba(0, 0, 0, 0.18);
+  --veil-30: rgba(0, 0, 0, 0.26);
+
+  --scrim-05: rgba(0, 0, 0, 0.04);
+  --scrim-20: rgba(0, 0, 0, 0.08);
+  --scrim-50: rgba(0, 0, 0, 0.28);
+
+  --panel-solid: rgba(255, 255, 255, 0.97);
+  --nav-bg: rgba(250, 250, 250, 0.85);
+  --nav-bg-solid: rgba(250, 250, 250, 0.98);
+
+  /* Shadows carry the elevation here, since there is no glow to do it. */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 4px 10px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 12px 28px rgba(0, 0, 0, 0.12);
+  --shadow-glow: 0 8px 24px rgba(0, 0, 0, 0.1);
+
+  /* An inset WHITE highlight is invisible on white: a hairline border does the
+     elevation instead. */
+  --elevation-highlight: inset 0 0 0 1px rgba(0, 0, 0, 0.05);
+  --elevation-hover-glow: 0 6px 20px rgba(0, 0, 0, 0.1);
+
+  --fx-glow-display: none;
+  --fx-particles-display: none;
+  --fx-portrait-wash-opacity: 0;
+  --fx-portrait-filter: none;
+  /* `screen` over a white page bleaches everything it touches. */
+  --fx-hovercard-blend: normal;
 }

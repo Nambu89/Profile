@@ -36,7 +36,7 @@
 .contact__email {
     font-family: var(--font-mono);
     font-size: var(--text-xl);
-    color: var(--color-accent-electric);
+    color: var(--color-accent-electric-text);
     text-decoration: none;
     border-bottom: 1px solid transparent;
     transition: all var(--duration-normal);
@@ -44,7 +44,7 @@
 }
 
 .contact__email:hover {
-    border-bottom-color: var(--color-accent-electric);
+    border-bottom-color: var(--color-accent-electric-text);
     text-shadow: 0 0 20px var(--color-accent-electric-glow);
 }
 
@@ -71,7 +71,7 @@
 }
 
 .contact__social-link:hover {
-    color: var(--color-accent-electric);
+    color: var(--color-accent-electric-text);
 }
 
 .contact__footer {

@@ -11,6 +11,26 @@
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
+    <!-- Theme, resolved BEFORE first paint. This must stay inline and stay here,
+         above the stylesheet: deferred to React it would run after the browser
+         has already painted, and a dark-mode visitor would eat a white flash on
+         every load. Order: explicit choice -> OS preference -> dark (the brand).
+         Wrapped in try/catch because localStorage throws in Safari private mode,
+         and an exception here would take the whole <head> down. -->
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var theme = stored === 'light' || stored === 'dark'
+            ? stored
+            : (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      })();
+    </script>
+
     <!-- SEO Meta Tags -->
     <title>Fernando Prada — AI Architect & Tech Lead | Multi-Agent Systems & Enterprise AI</title>
     <meta name="description" content="Fernando Prada is an AI Architect and Tech Lead at Devoteam, Spain. Multi-agent systems, RAG, Azure AI Foundry, document automation and enterprise AI governance in production. Creator of Impuestify and OpoGuardia." />

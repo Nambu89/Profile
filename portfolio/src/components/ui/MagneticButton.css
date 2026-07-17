@@ -60,7 +60,7 @@
 /* Variants */
 .magnetic-button--primary {
     background: var(--color-accent-electric);
-    color: var(--color-bg-primary);
+    color: var(--color-on-accent-electric);
 }
 
 .magnetic-button--primary:hover {
@@ -70,7 +70,7 @@
 
 .magnetic-button--secondary {
     background: var(--color-accent-electric);
-    color: var(--color-bg-primary);
+    color: var(--color-on-accent-electric);
 }
 
 .magnetic-button--secondary:hover {
@@ -85,8 +85,8 @@
 }
 
 .magnetic-button--outline:hover {
-    border-color: var(--color-accent-electric);
-    color: var(--color-accent-electric);
+    border-color: var(--color-accent-electric-text);
+    color: var(--color-accent-electric-text);
     background: rgba(210, 255, 0, 0.06);
 }
 
