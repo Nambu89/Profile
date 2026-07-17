@@ -52,7 +52,7 @@
     font-size: var(--text-display, 3rem);
     font-weight: 700;
     letter-spacing: -0.02em;
-    color: var(--color-accent-electric, var(--color-accent-light));
+    color: var(--color-accent-electric-text);
     line-height: 1;
 }
 
