@@ -5,6 +5,7 @@ export const es = {
     journey: 'Trayectoria',
     enterprise: 'Enterprise',
     projects: 'Proyectos',
+    talks: 'Charlas',
     articles: 'Artículos',
     leadership: 'Liderazgo',
     skills: 'Skills',
@@ -112,6 +113,15 @@ export const es = {
     fullVersion: 'Accede a la versión completa',
     errorProcessing: 'Error al procesar tu pregunta. Intenta de nuevo.',
     limitReached: 'Límite alcanzado. Espera 1 minuto o accede a la versión completa.'
+  },
+
+  // Talks
+  talks: {
+    title: 'Charlas',
+    subtitle: 'Lo que cuento en conferencias',
+    intro: 'Charlas técnicas sobre sistemas multiagente, agentes en local y arquitecturas de IA. El catálogo se actualiza solo desde Sessionize.',
+    eventsTitle: 'Eventos confirmados',
+    viewProfile: 'Ver perfil completo en Sessionize'
   },
 
   // Articles

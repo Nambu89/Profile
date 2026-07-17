@@ -20,8 +20,10 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
     buildArticlesJsonLd,
+    buildTalksJsonLd,
     replaceBetweenMarkers,
     buildLlmsArticlesSection,
+    buildLlmsTalksSection,
     replaceMarkdownSection,
     upsertLastUpdated,
     stampSitemapLastmod,
@@ -31,6 +33,8 @@ import {
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const START = '<!-- ARTICLES-JSONLD:START -->';
 const END = '<!-- ARTICLES-JSONLD:END -->';
+const TALKS_START = '<!-- TALKS-JSONLD:START -->';
+const TALKS_END = '<!-- TALKS-JSONLD:END -->';
 
 try {
     // ---- READ ALL ----
@@ -38,6 +42,16 @@ try {
     if (!Array.isArray(articles) || articles.length === 0) {
         throw new Error('src/data/articles.json is empty or not an array');
     }
+
+    // Talks are optional: a missing/empty snapshot must not stop the article
+    // stamping, which is the older and more load-bearing half of this script.
+    let talksData = { talks: [], events: [], profileUrl: '' };
+    try {
+        talksData = JSON.parse(readFileSync(resolve(ROOT, 'src/data/talks.json'), 'utf8'));
+    } catch {
+        console.warn('[stamp-seo] no talks snapshot — skipping the talks blocks');
+    }
+
     const today = new Date().toISOString().slice(0, 10);
 
     const indexPath = resolve(ROOT, 'index.html');
@@ -50,12 +64,18 @@ try {
     const llmsSrc = readFileSync(llmsPath, 'utf8');
 
     // ---- COMPUTE ALL ----
+    const { talks = [], events = [], profileUrl = '' } = talksData;
+
     let html = replaceBetweenMarkers(indexSrc, START, END, buildArticlesJsonLd(articles));
+    html = replaceBetweenMarkers(html, TALKS_START, TALKS_END, buildTalksJsonLd(talks, events));
     html = stampDateModified(html, today);
 
     const sitemap = stampSitemapLastmod(sitemapSrc, today);
 
     let llms = replaceMarkdownSection(llmsSrc, '## Articles', buildLlmsArticlesSection(articles));
+    if (talks.length > 0) {
+        llms = replaceMarkdownSection(llms, '## Talks', buildLlmsTalksSection(talks, events, profileUrl));
+    }
     llms = upsertLastUpdated(llms, today);
 
     // ---- WRITE ALL ----
@@ -63,7 +83,10 @@ try {
     writeFileSync(sitemapPath, sitemap);
     writeFileSync(llmsPath, llms);
 
-    console.log(`[stamp-seo] stamped index.html, sitemap.xml, llms.txt (${today}, ${articles.length} articles)`);
+    console.log(
+        `[stamp-seo] stamped index.html, sitemap.xml, llms.txt ` +
+        `(${today}, ${articles.length} articles, ${talks.length} talks, ${events.length} events)`
+    );
 } catch (err) {
     console.warn(`[stamp-seo] skipped: ${err.message}`);
     process.exit(0);

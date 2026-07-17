@@ -5,6 +5,7 @@ export const en = {
     journey: 'Journey',
     enterprise: 'Enterprise',
     projects: 'Projects',
+    talks: 'Talks',
     articles: 'Articles',
     leadership: 'Leadership',
     skills: 'Skills',
@@ -112,6 +113,15 @@ export const en = {
     fullVersion: 'Access the full version',
     errorProcessing: 'Error processing your question. Please try again.',
     limitReached: 'Limit reached. Wait 1 minute or access the full version.'
+  },
+
+  // Talks
+  talks: {
+    title: 'Talks',
+    subtitle: 'What I speak about at conferences',
+    intro: 'Technical talks on multi-agent systems, local agents and AI architecture. The catalogue updates itself from Sessionize.',
+    eventsTitle: 'Confirmed events',
+    viewProfile: 'See the full profile on Sessionize'
   },
 
   // Articles

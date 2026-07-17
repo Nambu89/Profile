@@ -3,6 +3,7 @@ export { About } from './About';
 export { Journey } from './Journey';
 export { Enterprise } from './Enterprise';
 export { Projects } from './Projects';
+export { Talks } from './Talks';
 export { Leadership } from './Leadership';
 export { Skills } from './Skills';
 export { Contact } from './Contact';

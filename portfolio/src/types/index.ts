@@ -182,6 +182,37 @@ export interface Certification {
 }
 
 // =========================================
+// Talks Types (snapshot de Sessionize, ver scripts/fetch-talks.mjs)
+// =========================================
+
+/** Una charla del catálogo. Sin fecha ni evento: la API de Sessionize no los asocia. */
+export interface Talk {
+  id: string;
+  title: string;
+  url: string;
+  /** 'ES' | 'EN' | '' — derivado del idioma que envía Sessionize. */
+  language: string;
+  excerpt: string;
+}
+
+/** Evento CONFIRMADO. Sessionize no expone las propuestas enviadas, y hace bien. */
+export interface SpeakingEvent {
+  id: string;
+  name: string;
+  /** ISO yyyy-mm-dd */
+  startDate: string;
+  endDate: string;
+  location: string;
+  website: string;
+}
+
+export interface TalksData {
+  talks: Talk[];
+  events: SpeakingEvent[];
+  profileUrl: string;
+}
+
+// =========================================
 // Articles Types
 // =========================================
 

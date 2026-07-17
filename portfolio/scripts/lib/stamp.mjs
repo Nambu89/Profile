@@ -11,8 +11,7 @@ export const PERSON_ID = `${SITE_ORIGIN}/#fernando-prada`;
 export const AUTHOR_PAGE_URL = 'https://mstechgeeks.com/author/nambu89/';
 
 /**
- * Build the <script type="application/ld+json"> ItemList block for the
- * given articles (schema.org ItemList of ListItem > Article).
+ * Serialize a JSON-LD node into a <script> block.
  *
  * Security: `<` and `>` are emitted as JSON Unicode escapes (u003c/u003e)
  * in the serialized JSON (a lossless escape — JSON.parse restores them) so
@@ -21,8 +20,19 @@ export const AUTHOR_PAGE_URL = 'https://mstechgeeks.com/author/nambu89/';
  * JSON structural characters never include angle brackets, so the global
  * replace only ever touches string values.
  */
+function toJsonLdScript(data) {
+    const json = JSON.stringify(data, null, 2)
+        .replace(/</g, '\\u003c')
+        .replace(/>/g, '\\u003e');
+    return `<script type="application/ld+json">\n${json}\n</script>`;
+}
+
+/**
+ * Build the <script type="application/ld+json"> ItemList block for the
+ * given articles (schema.org ItemList of ListItem > Article).
+ */
 export function buildArticlesJsonLd(articles) {
-    const data = {
+    return toJsonLdScript({
         '@context': 'https://schema.org',
         '@type': 'ItemList',
         name: 'Articles by Fernando Prada',
@@ -38,11 +48,82 @@ export function buildArticlesJsonLd(articles) {
                 author: { '@id': PERSON_ID }
             }
         }))
-    };
-    const json = JSON.stringify(data, null, 2)
-        .replace(/</g, '\\u003c')
-        .replace(/>/g, '\\u003e');
-    return `<script type="application/ld+json">\n${json}\n</script>`;
+    });
+}
+
+/**
+ * Build the JSON-LD block for conference talks and confirmed events.
+ *
+ * Talks are CreativeWork, not Event: Sessionize's API carries no date on a
+ * session, and an Event without startDate is invalid schema.org. They are the
+ * catalogue of what he speaks about, which is a different claim from "spoke at".
+ *
+ * Events carry `performer` — only CONFIRMED engagements reach here, because
+ * Sessionize never exposes talks merely submitted to a call for papers.
+ * Returns '' when there is nothing to stamp, so the markers collapse to empty
+ * instead of emitting an ItemList of zero items.
+ */
+export function buildTalksJsonLd(talks, events) {
+    const graph = [];
+
+    if (talks.length > 0) {
+        graph.push({
+            '@type': 'ItemList',
+            name: 'Conference talks by Fernando Prada',
+            itemListElement: talks.map((t, i) => ({
+                '@type': 'ListItem',
+                position: i + 1,
+                item: {
+                    '@type': 'CreativeWork',
+                    name: t.title,
+                    url: t.url,
+                    abstract: t.excerpt,
+                    ...(t.language ? { inLanguage: t.language.toLowerCase() } : {}),
+                    author: { '@id': PERSON_ID }
+                }
+            }))
+        });
+    }
+
+    for (const e of events) {
+        graph.push({
+            '@type': 'Event',
+            name: e.name,
+            startDate: e.startDate,
+            endDate: e.endDate,
+            ...(e.website ? { url: e.website } : {}),
+            ...(e.location ? { location: { '@type': 'Place', name: e.location } } : {}),
+            eventStatus: 'https://schema.org/EventScheduled',
+            eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+            performer: { '@id': PERSON_ID }
+        });
+    }
+
+    if (graph.length === 0) return '';
+    return toJsonLdScript({ '@context': 'https://schema.org', '@graph': graph });
+}
+
+/** Markdown "## Talks" section: the catalogue, then confirmed events. */
+export function buildLlmsTalksSection(talks, events, profileUrl) {
+    const lines = ['## Talks', ''];
+    lines.push(
+        `Conference talks. Full speaker profile: [Sessionize](${profileUrl}). ` +
+        'The catalogue is what he speaks about; the events below are confirmed engagements only.',
+        ''
+    );
+    for (const t of talks) {
+        const lang = t.language ? ` (${t.language})` : '';
+        lines.push(`- [${t.title}](${t.url})${lang}: ${t.excerpt}`);
+    }
+    if (events.length > 0) {
+        lines.push('', '### Confirmed speaking events', '');
+        for (const e of events) {
+            const where = e.location ? `, ${e.location}` : '';
+            const link = e.website ? `[${e.name}](${e.website})` : e.name;
+            lines.push(`- ${link} — ${e.startDate}${where}`);
+        }
+    }
+    return lines.join('\n');
 }
 
 /**

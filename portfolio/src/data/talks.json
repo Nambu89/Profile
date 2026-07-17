@@ -1,0 +1,43 @@
+{
+  "talks": [
+    {
+      "id": "180991",
+      "title": "OpenCode: Cuando los minions aterrizan en tu máquina local. Mas seguridad menos velocidad",
+      "url": "https://sessionize.com/s/fernando-prada/opencode-cuando-los-minions-aterrizan-en-tu-maquin/180991",
+      "language": "EN",
+      "excerpt": "Claude Code se ha convertido en una referencia de los agentes de codificación en terminal, pero tiene un precio: dependes de Anthropic, pagas por token, y cuando los servidores se saturan… te quedas sin minions. En esta sesión veremos qué…"
+    },
+    {
+      "id": "180990",
+      "title": "Los minions digitales: El ejercito silencioso que te hace mas productivo",
+      "url": "https://sessionize.com/s/fernando-prada/los-minions-digitales-el-ejercito-silencioso-que-t/180990",
+      "language": "EN",
+      "excerpt": "En esta charla exploraremos cómo la orquestación multiagente está redefiniendo la forma en la que trabajamos con inteligencia artificial. Lejos de un único modelo todopoderoso, veremos cómo pequeños agentes especializados —nuestros…"
+    },
+    {
+      "id": "162412",
+      "title": "Agent Framework, MCPs & the Magic of Model Routers: Arquitecturas multi-agente modernas",
+      "url": "https://sessionize.com/s/fernando-prada/agent-framework-mcps-the-magic-of-model-routers-ar/162412",
+      "language": "EN",
+      "excerpt": "En esta sesión exploraremos cómo construir sistemas multiagente modernos combinando Microsoft Agent Framework, el estándar MCP y el Model Router de Azure AI Foundry. Veremos cómo los agentes pueden acceder a herramientas externas vía MCP y…"
+    },
+    {
+      "id": "152039",
+      "title": "De Agentes a Inteligencia: Construyendo Sistemas Multiagente en Casos Reales",
+      "url": "https://sessionize.com/s/fernando-prada/de-agentes-a-inteligencia-construyendo-sistemas-mu/152039",
+      "language": "ES",
+      "excerpt": "En esta sesión descubrirás cómo diseñar y desplegar sistemas de Inteligencia Artificial multiagente capaces de razonar, colaborar y ejecutar tareas complejas en entornos reales. Presentaremos el Agent Framework desarrollado en Devoteam, un…"
+    }
+  ],
+  "events": [
+    {
+      "id": "21296",
+      "name": "NetCoreConf Madrid 2025",
+      "startDate": "2025-11-14",
+      "endDate": "2025-11-14",
+      "location": "Pozuelo de Alarcón, Spain",
+      "website": "https://netcoreconf.com/"
+    }
+  ],
+  "profileUrl": "https://sessionize.com/fernando-prada"
+}

@@ -1,0 +1,43 @@
+# Rebuild mensual para refrescar el snapshot de charlas de Sessionize.
+#
+# Por qué un Deploy Hook y no un cron de Vercel: los crons de Vercel invocan una
+# función serverless, NO reconstruyen el sitio. Las charlas se traen en prebuild
+# (scripts/fetch-talks.mjs), así que refrescarlas exige un build nuevo.
+#
+# Los artículos del RSS viajan en el mismo build, así que esto los refresca también.
+#
+# Requiere el secret VERCEL_DEPLOY_HOOK:
+#   Vercel → proyecto profile → Settings → Git → Deploy Hooks → crear uno para `main`
+#   GitHub → repo → Settings → Secrets and variables → Actions → New repository secret
+#
+# Si el secret no existe, el job avisa y termina OK en vez de fallar cada mes en rojo.
+name: Refresh talks
+
+on:
+  schedule:
+    # 06:00 UTC del día 1 de cada mes. GitHub encola los cron a horas en punto,
+    # así que la hora exacta puede bailar unos minutos: aquí da igual.
+    - cron: '0 6 1 * *'
+  workflow_dispatch: # para dispararlo a mano desde la pestaña Actions
+
+jobs:
+  redeploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Vercel deploy hook
+        env:
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "::warning::VERCEL_DEPLOY_HOOK no está configurado — nada que disparar."
+            echo "Créalo en Vercel → Settings → Git → Deploy Hooks y añádelo como secret del repo."
+            exit 0
+          fi
+          code=$(curl -sS -X POST -o response.txt -w "%{http_code}" "$HOOK")
+          echo "Deploy hook respondió $code"
+          cat response.txt
+          # 2xx = encolado. Cualquier otra cosa es un fallo real y debe verse en rojo.
+          case "$code" in
+            2*) echo "Build encolado en Vercel." ;;
+            *)  echo "::error::El deploy hook falló con HTTP $code"; exit 1 ;;
+          esac

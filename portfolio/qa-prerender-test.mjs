@@ -37,6 +37,7 @@ const SECTION_CONTENT = [
     ['journey', 'Evolución profesional'],
     ['enterprise', 'Arquitecturas multiagente y sistemas de IA en organizaciones grandes'],
     ['projects', 'Productos propios con IA en producción'],
+    ['talks', 'Lo que cuento en conferencias'],
     ['leadership', 'Workshops, transferencia y adopción técnica'],
     ['articles', 'Lo que escribo sobre IA en MSTechGeeks'],
     ['skills', 'Tecnologías y herramientas'],

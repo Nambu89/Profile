@@ -35,6 +35,11 @@ export const sections: SectionDef[] = [
         Component: lazy(() => import('../components/sections/Projects').then(m => ({ default: m.Projects })))
     },
     {
+        id: 'talks',
+        i18nKey: 'nav.talks',
+        Component: lazy(() => import('../components/sections/Talks').then(m => ({ default: m.Talks })))
+    },
+    {
         id: 'articles',
         i18nKey: 'nav.articles',
         Component: lazy(() => import('../components/sections/Articles').then(m => ({ default: m.Articles })))
