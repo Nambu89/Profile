@@ -1,43 +1,59 @@
-# Rebuild mensual para refrescar el snapshot de charlas de Sessionize.
+# Refresco mensual del snapshot de charlas de Sessionize.
 #
-# Por qué un Deploy Hook y no un cron de Vercel: los crons de Vercel invocan una
-# función serverless, NO reconstruyen el sitio. Las charlas se traen en prebuild
-# (scripts/fetch-talks.mjs), así que refrescarlas exige un build nuevo.
+# En vez de disparar un Deploy Hook, este workflow ejecuta el mismo fetcher que
+# el build y COMMITEA el resultado si cambió. El push dispara el deploy normal
+# de Vercel. Ventajas sobre el Deploy Hook:
+#   - cero configuración manual: no hay hook que crear ni secret que añadir
+#     (GITHUB_TOKEN es automático)
+#   - el snapshot en git queda igual al desplegado, en vez de divergir en
+#     silencio hasta el siguiente build
+#   - el diff del commit dice qué charla entró, así que el historial lo cuenta
 #
-# Los artículos del RSS viajan en el mismo build, así que esto los refresca también.
-#
-# Requiere el secret VERCEL_DEPLOY_HOOK:
-#   Vercel → proyecto profile → Settings → Git → Deploy Hooks → crear uno para `main`
-#   GitHub → repo → Settings → Secrets and variables → Actions → New repository secret
-#
-# Si el secret no existe, el job avisa y termina OK en vez de fallar cada mes en rojo.
+# Nota: los crons de vercel.json NO sirven aquí — invocan una función
+# serverless, no reconstruyen, y las charlas se traen en prebuild.
 name: Refresh talks
 
 on:
   schedule:
-    # 06:00 UTC del día 1 de cada mes. GitHub encola los cron a horas en punto,
-    # así que la hora exacta puede bailar unos minutos: aquí da igual.
+    # 06:00 UTC del día 1 de cada mes. GitHub encola los cron, así que la hora
+    # exacta puede bailar unos minutos: aquí da igual.
     - cron: '0 6 1 * *'
-  workflow_dispatch: # para dispararlo a mano desde la pestaña Actions
+  workflow_dispatch: # dispararlo a mano desde la pestaña Actions
+
+permissions:
+  contents: write # para commitear el snapshot
 
 jobs:
-  redeploy:
+  refresh:
     runs-on: ubuntu-latest
     steps:
-      - name: Trigger Vercel deploy hook
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # Sin `npm ci`: fetch-talks.mjs y su parser sólo usan APIs nativas de Node
+      # (fetch, fs, path). Instalar el árbol entero para esto sería absurdo.
+      - name: Fetch talks from Sessionize
+        working-directory: portfolio
         env:
-          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+          SESSIONIZE_URL: ${{ secrets.SESSIONIZE_URL }} # opcional; el script trae fallback
+        run: node scripts/fetch-talks.mjs
+
+      - name: Commit if the snapshot changed
         run: |
-          if [ -z "$HOOK" ]; then
-            echo "::warning::VERCEL_DEPLOY_HOOK no está configurado — nada que disparar."
-            echo "Créalo en Vercel → Settings → Git → Deploy Hooks y añádelo como secret del repo."
+          if git diff --quiet -- portfolio/src/data/talks.json; then
+            echo "Sin cambios en las charlas. Nada que desplegar."
             exit 0
           fi
-          code=$(curl -sS -X POST -o response.txt -w "%{http_code}" "$HOOK")
-          echo "Deploy hook respondió $code"
-          cat response.txt
-          # 2xx = encolado. Cualquier otra cosa es un fallo real y debe verse en rojo.
-          case "$code" in
-            2*) echo "Build encolado en Vercel." ;;
-            *)  echo "::error::El deploy hook falló con HTTP $code"; exit 1 ;;
-          esac
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add portfolio/src/data/talks.json
+          git commit -m "chore(talks): refrescar snapshot de Sessionize
+
+          Automático (.github/workflows/refresh-talks.yml). El push dispara el
+          build, que re-estampa el JSON-LD de charlas y la sección ## Talks de
+          llms.txt desde este snapshot."
+          git push
+          echo "Snapshot actualizado y pusheado — Vercel desplegará."
