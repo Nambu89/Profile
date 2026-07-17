@@ -182,7 +182,13 @@ async function main() {
             reducedMotion: 'reduce',
             // The language detector falls back to navigator.language: force es-ES
             // so the snapshot matches <html lang="es"> and the ES canonical.
-            locale: 'es-ES'
+            locale: 'es-ES',
+            // Playwright defaults to light, so the inline theme script resolved
+            // 'light' and the snapshot shipped <html data-theme="light"> — the
+            // opposite of the brand default. No flash either way (the script
+            // re-resolves before paint), but the committed artifact should say
+            // what the site actually is.
+            colorScheme: 'dark'
         });
         await context.route(BLOCKED_HOSTS, (route) => route.abort());
         const page = await context.newPage();
