@@ -184,9 +184,12 @@
   /* The lime FILL is untouched: it is the brand, and dark text on it is 17:1.
      The lime TEXT becomes olive: #D2FF00 on white would be 1.16:1. */
   --color-accent-electric: #D2FF00;
-  --color-accent-electric-text: #4d5e00; /* 6.90:1 on bg */
+  --color-accent-electric-text: #3f6212; /* 6.78:1 on bg — olive green, no yellow */
   --color-accent-electric-glow: rgba(210, 255, 0, 0.35);
-  --color-accent-electric-hover: #c2eb00;
+  /* Hover darkens the olive text (9.59:1). On dark this is the brighter lime
+     #c2eb00; here it has to go the other way, and it doubles as the scrollbar
+     thumb hover, which reads fine as a dark olive too. */
+  --color-accent-electric-hover: #2d4a0d;
 
   --color-text-primary: #111114;   /* 18.06:1 */
   --color-text-secondary: #4a5568; /* 7.21:1 */

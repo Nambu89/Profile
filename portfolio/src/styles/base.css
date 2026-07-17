@@ -174,7 +174,7 @@ button {
 
 /* Focus Styles — interactive: electric lime */
 :focus-visible {
-    outline: 2px solid var(--color-accent-electric);
+    outline: 2px solid var(--color-accent-electric-text);
     outline-offset: 2px;
 }
 
@@ -228,7 +228,9 @@ button {
 
 .skip-to-content:focus {
     top: 0;
-    color: var(--color-bg-primary);
+    /* On the lime fill, text stays near-black in both themes — not the bg token,
+       which turns near-white on light. */
+    color: var(--color-on-accent-electric);
 }
 
 /* Screen Reader Only */

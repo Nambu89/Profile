@@ -15,7 +15,7 @@
     background: linear-gradient(
         90deg,
         rgba(210, 255, 0, 0.35) 0%,
-        var(--color-accent-electric) 100%
+        var(--color-accent-electric-text) 100%
     );
     box-shadow: 0 0 10px rgba(210, 255, 0, 0.5);
     transform-origin: left;

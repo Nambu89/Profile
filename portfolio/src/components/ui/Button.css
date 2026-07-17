@@ -37,7 +37,7 @@
 .btn--primary {
     background: var(--color-accent-electric);
     color: var(--color-on-accent-electric);
-    border: 2px solid var(--color-accent-electric);
+    border: 2px solid var(--color-accent-electric-text);
 }
 
 .btn--primary:hover {
@@ -73,7 +73,7 @@
 .btn--outline {
     background: transparent;
     color: var(--color-accent-electric-text);
-    border: 2px solid var(--color-accent-electric);
+    border: 2px solid var(--color-accent-electric-text);
 }
 
 .btn--outline:hover {
