@@ -16,9 +16,14 @@ interface Props {
   lang: 'es' | 'en';
   title: string;
   description: string;
+  /** Ruta equivalente en el otro idioma, para el par hreflang. */
+  altPath: string;
 }
-const { lang, title, description } = Astro.props;
+const { lang, title, description, altPath } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const alt = new URL(altPath, Astro.site).href;
+const esHref = lang === 'es' ? canonical : alt;
+const enHref = lang === 'en' ? canonical : alt;
 ---
 <!doctype html>
 <html lang={lang}>
@@ -53,6 +58,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <meta name="author" content="Fernando Prada" />
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
     <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="es" href={esHref} />
+    <link rel="alternate" hreflang="en" href={enHref} />
+    <link rel="alternate" hreflang="x-default" href={esHref} />
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/favicon.svg" />
