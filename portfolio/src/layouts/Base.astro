@@ -37,11 +37,19 @@ const t = useTranslations(lang);
     <link rel="preload" href={spaceGrotesk} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={jetbrainsMono} as="font" type="font/woff2" crossorigin />
 
+    <!-- Debe existir en el DOM antes del script inline de más abajo: el script
+         la busca con querySelector y la actualiza in-place. Sin media
+         (prefers-color-scheme): un media así ignora la elección manual del
+         visitante, la misma trampa que ya rompió el tema de otro componente. -->
+    <meta name="theme-color" content="#0a0a0b" />
+
     <!-- Tema resuelto ANTES del primer paint. Debe seguir inline y aquí arriba:
          diferido correría después de pintar y el visitante en oscuro comería un
          flash blanco. Orden: elección explícita -> preferencia del SO -> oscuro.
          try/catch porque localStorage lanza en modo privado de Safari, y una
-         excepción aquí tumbaría el <head> entero. -->
+         excepción aquí tumbaría el <head> entero. También estampa aquí
+         theme-color: useTheme.ts solo lo sincroniza al cambiar de tema en vivo,
+         no en la carga inicial. -->
     <script is:inline>
       (function () {
         try {
@@ -50,6 +58,8 @@ const t = useTranslations(lang);
             ? stored
             : (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
           document.documentElement.setAttribute('data-theme', theme);
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', theme === 'light' ? '#fafafa' : '#0a0a0b');
         } catch (e) {
           document.documentElement.setAttribute('data-theme', 'dark');
         }
@@ -67,7 +77,6 @@ const t = useTranslations(lang);
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/favicon.svg" />
-    <meta name="theme-color" content="#0a0a0b" />
 
     <slot name="head" />
   </head>
