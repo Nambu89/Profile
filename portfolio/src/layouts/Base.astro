@@ -11,6 +11,8 @@ import '../styles/animations.css';
 // vía @font-face, el navegador las descubre tarde y el reflow costó CLS 0.159.
 import spaceGrotesk from '@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2?url';
 import jetbrainsMono from '@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2?url';
+import ThemeToggleIsland from '../components/islands/ThemeToggleIsland.tsx';
+import { useTranslations } from '../i18n/utils.ts';
 
 interface Props {
   lang: 'es' | 'en';
@@ -24,6 +26,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const alt = new URL(altPath, Astro.site).href;
 const esHref = lang === 'es' ? canonical : alt;
 const enHref = lang === 'en' ? canonical : alt;
+const t = useTranslations(lang);
 ---
 <!doctype html>
 <html lang={lang}>
@@ -69,6 +72,7 @@ const enHref = lang === 'en' ? canonical : alt;
     <slot name="head" />
   </head>
   <body>
+    <ThemeToggleIsland client:only="react" labelToLight={t('theme.toLight')} labelToDark={t('theme.toDark')} />
     <slot />
   </body>
 </html>
