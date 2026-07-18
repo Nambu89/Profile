@@ -110,7 +110,7 @@ export const About: React.FC = () => {
                                     auto, so without a known ratio the box has zero height until
                                     the image lands. The 1:1 ratio is what matters here, not the
                                     absolute numbers. */}
-                                <img src={ai102Badge} alt="Azure AI Engineer Associate" className="about__certification-badge" width={160} height={160} loading="lazy" decoding="async" />
+                                <img src={ai102Badge.src} alt="Azure AI Engineer Associate" className="about__certification-badge" width={160} height={160} loading="lazy" decoding="async" />
                                 <div className="about__certification-info">
                                     <span className="about__certification-title">{featuredCert.name}</span>
                                     <span className="about__certification-issuer">{featuredCert.issuer} &bull; {localized(featuredCert.date)}</span>

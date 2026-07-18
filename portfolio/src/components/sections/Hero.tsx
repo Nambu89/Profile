@@ -239,7 +239,7 @@ export const Hero: React.FC = () => {
                         <div className="hero__portrait">
                             <span className="hero__portrait-glow" aria-hidden="true" />
                             <img
-                                src={profileImage}
+                                src={profileImage.src}
                                 alt={personalInfo.name}
                                 className="hero__portrait-img"
                                 width={416}
