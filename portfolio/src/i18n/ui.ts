@@ -5,6 +5,8 @@ export const defaultLang: Lang = 'es';
 export const ui = {
   es: {
     "nav.about": "Sobre mí",
+    "nav.cases": "Casos",
+    "nav.profile": "Perfil",
     "nav.journey": "Trayectoria",
     "nav.enterprise": "Enterprise",
     "nav.projects": "Proyectos",
@@ -125,6 +127,8 @@ export const ui = {
   },
   en: {
     "nav.about": "About",
+    "nav.cases": "Cases",
+    "nav.profile": "Profile",
     "nav.journey": "Journey",
     "nav.enterprise": "Enterprise",
     "nav.projects": "Projects",
