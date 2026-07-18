@@ -15,7 +15,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const STALE = 'fernandoprada.com';
 
 const PUBLIC_ARTIFACTS = [
-    'index.html',
+    'astro.config.mjs',
     'public/robots.txt',
     'public/sitemap.xml',
     'public/llms.txt',
@@ -42,9 +42,9 @@ for (const rel of PUBLIC_ARTIFACTS) {
     });
 }
 
-test('index.html declara el canonical correcto', () => {
-    const html = readFileSync(join(ROOT, 'index.html'), 'utf8');
-    assert.ok(html.includes(`<link rel="canonical" href="${SITE_ORIGIN}/" />`));
+test('astro.config.mjs declara el dominio de producción real', () => {
+    const config = readFileSync(join(ROOT, 'astro.config.mjs'), 'utf8');
+    assert.ok(config.includes(`site: '${SITE_ORIGIN}'`));
 });
 
 test('sitemap.xml apunta al dominio real', () => {
