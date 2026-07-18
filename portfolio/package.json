@@ -9,7 +9,7 @@
     "build": "astro check && astro build",
     "preview": "astro preview",
     "lint": "eslint .",
-    "test": "node --test scripts/lib/*.test.mjs"
+    "test": "node --experimental-strip-types --test scripts/lib/*.test.mjs src/i18n/*.test.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^4.3.14",
