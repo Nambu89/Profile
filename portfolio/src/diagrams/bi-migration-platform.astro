@@ -1,0 +1,114 @@
+---
+/**
+ * Diagrama — Plataforma multiagente de migración analítica entre ecosistemas BI.
+ *
+ * Muestra la FORMA del sistema (fases, parser propio, validación determinista),
+ * no el plano: nada de reglas de traducción, gramática del parser ni nombres
+ * internos. Se entiende que existe un parser propio; no cómo está hecho.
+ *
+ * Estado por defecto: todo visible. Lo oculta y revela CaseLayout.
+ */
+import type { Lang } from '../i18n/ui.ts';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const es = lang === 'es';
+
+export const steps = 4;
+
+const c = {
+  titulo: es ? 'Migración analítica por fases con validación determinista' : 'Phased analytics migration with deterministic validation',
+  desc: es
+    ? 'Los activos del ecosistema BI de origen pasan por un pipeline de seis fases —descubrimiento, interpretación, traducción de lógica, generación de modelo, salidas y verificación— apoyado en un parser propio, y terminan validados de forma determinista contra el sistema destino.'
+    : 'Assets from the source BI ecosystem run through a six-phase pipeline — discovery, interpretation, logic translation, model generation, outputs and verification — backed by a custom parser, and end up deterministically validated against the target system.',
+  origen: es ? 'Ecosistema de origen' : 'Source ecosystem',
+  o1: es ? 'Modelos' : 'Models',
+  o2: es ? 'Expresiones' : 'Expressions',
+  o3: es ? 'Visualizaciones' : 'Visualisations',
+  parser: es ? 'Parser propio de formatos complejos' : 'Custom parser for complex formats',
+  fases: es ? 'Pipeline por fases' : 'Phased pipeline',
+  f: es
+    ? ['Discovery', 'Interpretación', 'Traducción', 'Modelo', 'Salidas', 'Verificación']
+    : ['Discovery', 'Interpretation', 'Translation', 'Model', 'Outputs', 'Verification'],
+  destino: es ? 'Plataforma destino' : 'Target platform',
+  cobertura: es ? '60+ dashboards · 15 tipos de visualización' : '60+ dashboards · 15 visualisation types',
+  validacion: es ? 'Validación determinista post-build' : 'Deterministic post-build validation',
+  tests: es ? '215+ tests en migración y validación' : '215+ tests across migration and validation',
+};
+---
+<svg class="diagrama" viewBox="0 0 460 620" role="img" aria-labelledby="d-t d-d" xmlns="http://www.w3.org/2000/svg">
+  <title id="d-t">{c.titulo}</title>
+  <desc id="d-d">{c.desc}</desc>
+
+  {/* 1 — el origen y el parser */}
+  <g data-step="1">
+    <text class="d-etiqueta" x="230" y="18" text-anchor="middle">{c.origen}</text>
+    {[c.o1, c.o2, c.o3].map((e, i) => (
+      <g>
+        <rect class="d-caja" x={18 + i * 148} y="30" width="136" height="40" rx="6" />
+        <text class="d-texto" x={86 + i * 148} y="55" text-anchor="middle">{e}</text>
+      </g>
+    ))}
+    <path class="d-flujo" d="M230 70 L230 96" marker-end="url(#p2)" />
+    <rect class="d-caja d-caja--parser" x="60" y="98" width="340" height="34" rx="6" />
+    <text class="d-texto d-texto--sm" x="230" y="120" text-anchor="middle">{c.parser}</text>
+    <path class="d-flujo" d="M230 132 L230 158" marker-end="url(#p2)" />
+  </g>
+
+  {/* 2 — las seis fases */}
+  <g data-step="2">
+    <text class="d-etiqueta" x="230" y="176" text-anchor="middle">{c.fases}</text>
+    {c.f.map((f, i) => (
+      <g>
+        <rect class="d-caja d-caja--fase" x="80" y={188 + i * 40} width="300" height="30" rx="6" />
+        <circle class="d-orden" cx="98" cy={203 + i * 40} r="8" />
+        <text class="d-texto d-texto--num" x="98" y={207 + i * 40} text-anchor="middle">{i + 1}</text>
+        <text class="d-texto d-texto--sm" x="120" y={207 + i * 40}>{f}</text>
+        {i < 5 && <path class="d-flujo d-flujo--corto" d={`M230 ${218 + i * 40} L230 ${228 + i * 40}`} />}
+      </g>
+    ))}
+    <path class="d-flujo" d="M230 428 L230 452" marker-end="url(#p2)" />
+  </g>
+
+  {/* 3 — la plataforma destino */}
+  <g data-step="3">
+    <rect class="d-caja" x="60" y="454" width="340" height="52" rx="6" />
+    <text class="d-etiqueta d-etiqueta--acento" x="230" y="474" text-anchor="middle">{c.destino}</text>
+    <text class="d-texto d-texto--sm d-texto--tenue" x="230" y="494" text-anchor="middle">{c.cobertura}</text>
+    <path class="d-flujo" d="M230 506 L230 530" marker-end="url(#p2)" />
+  </g>
+
+  {/* 4 — la validación que cierra el ciclo */}
+  <g data-step="4">
+    <rect class="d-caja d-caja--val" x="60" y="532" width="340" height="56" rx="6" />
+    <text class="d-etiqueta" x="230" y="552" text-anchor="middle">{c.validacion}</text>
+    <text class="d-texto d-texto--sm d-texto--tenue" x="230" y="572" text-anchor="middle">{c.tests}</text>
+  </g>
+
+  <defs>
+    <marker id="p2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="d-punta" d="M0 0 L10 5 L0 10 z" />
+    </marker>
+  </defs>
+</svg>
+
+<style>
+  .diagrama { width: 100%; height: auto; display: block; }
+  .d-caja { fill: var(--color-bg-card); stroke: var(--veil-10); stroke-width: 1; }
+  .d-caja--parser { fill: var(--color-bg-elevated); }
+  .d-caja--fase { fill: var(--color-bg-elevated); }
+  .d-caja--val { fill: none; stroke: var(--veil-10); stroke-dasharray: 4 4; }
+  .d-etiqueta {
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.06em;
+    text-transform: uppercase; fill: var(--color-text-muted);
+  }
+  .d-etiqueta--acento { fill: var(--color-accent-electric-text); }
+  .d-texto { font-size: 12px; fill: var(--color-text-primary); }
+  .d-texto--sm { font-size: 10.5px; }
+  .d-texto--tenue { fill: var(--color-text-muted); }
+  .d-texto--num { font-size: 9px; font-family: var(--font-mono); fill: var(--color-text-muted); }
+  .d-flujo { stroke: var(--color-accent); stroke-width: 1.5; fill: none; }
+  .d-flujo--corto { stroke-width: 1; opacity: 0.5; }
+  .d-punta { fill: var(--color-accent); }
+  .d-orden { fill: none; stroke: var(--color-accent); stroke-width: 1; }
+</style>

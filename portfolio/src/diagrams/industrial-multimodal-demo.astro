@@ -1,0 +1,143 @@
+---
+/**
+ * Diagrama — Demo industrial multimodal para I+D.
+ *
+ * Lo que la distingue de un chatbot es que entiende figuras y tablas, no solo
+ * texto, y que cada respuesta conserva el vínculo con su documento. El dibujo
+ * enseña eso; no el plano: nada de pipeline de extracción de figuras,
+ * estrategia de chunking ni configuración de índices.
+ *
+ * El corpus se describe por su forma (documentos técnicos con figuras y
+ * tablas), sin sector concreto ni identificación del origen.
+ *
+ * Estado por defecto: todo visible. Lo oculta y revela CaseLayout.
+ */
+import type { Lang } from '../i18n/ui.ts';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const es = lang === 'es';
+
+export const steps = 4;
+
+const c = {
+  titulo: es ? 'Corpus técnico multimodal, respuestas con origen' : 'Multimodal technical corpus, answers with a source',
+  desc: es
+    ? 'Un corpus técnico heterogéneo, con lo útil enterrado en figuras y tablas, se procesa entendiendo también lo no textual. Sobre él, agentes responden en varios idiomas manteniendo el vínculo con el documento de origen.'
+    : 'A heterogeneous technical corpus, where what matters is buried in figures and tables, is processed with non-textual content understood too. On top of it, agents answer in several languages while keeping the link to the source document.',
+  corpus: es ? 'Corpus técnico heterogéneo' : 'Heterogeneous technical corpus',
+  formatos: es ? 'Documentos y hojas de cálculo' : 'Documents and spreadsheets',
+  enterrado: es ? 'Figuras · tablas · texto' : 'Figures · tables · text',
+  proceso: es ? 'Comprensión multimodal' : 'Multimodal understanding',
+  p1: es ? 'Procesamiento documental' : 'Document processing',
+  p2: es ? 'Búsqueda avanzada' : 'Advanced search',
+  agentes: es ? 'Agentes de consulta' : 'Query agents',
+  idiomas: es ? 'Consulta multilingüe' : 'Multilingual querying',
+  actos: es ? 'Recorrido guiado en 6 actos' : 'A guided walkthrough in 6 acts',
+  respuesta: es ? 'Respuesta' : 'Answer',
+  traza: es ? 'con vínculo al documento de origen' : 'linked to its source document',
+};
+---
+<svg class="diagrama" viewBox="0 0 460 620" role="img" aria-labelledby="i-t i-d" xmlns="http://www.w3.org/2000/svg">
+  <title id="i-t">{c.titulo}</title>
+  <desc id="i-d">{c.desc}</desc>
+
+  {/* 1 — el corpus y lo que esconde */}
+  <g data-step="1">
+    <text class="d-etiqueta" x="230" y="18" text-anchor="middle">{c.corpus}</text>
+    <g>
+      {[0, 1, 2, 3].map((i) => (
+        <g>
+          <rect class="d-doc" x={62 + i * 88} y="30" width="66" height="80" rx="4" />
+          {/* Dentro de cada documento: una figura, una tabla y texto */}
+          <rect class="d-figura" x={72 + i * 88} y="40" width="46" height="20" rx="2" />
+          <g>
+            {[0, 1, 2].map((r) => (
+              <rect class="d-tabla" x={72 + i * 88} y={66 + r * 8} width="46" height="5" rx="1" />
+            ))}
+          </g>
+          <rect class="d-linea" x={72 + i * 88} y="94" width={38 - i * 4} height="4" rx="2" />
+        </g>
+      ))}
+    </g>
+    <text class="d-texto d-texto--sm d-texto--tenue" x="230" y="126" text-anchor="middle">{c.enterrado}</text>
+    <path class="d-flujo" d="M230 134 L230 158" marker-end="url(#p6)" />
+  </g>
+
+  {/* 2 — el procesamiento que sí mira las figuras */}
+  <g data-step="2">
+    <rect class="d-banda" x="18" y="160" width="424" height="106" rx="8" />
+    <text class="d-etiqueta d-etiqueta--acento" x="230" y="180" text-anchor="middle">{c.proceso}</text>
+    <rect class="d-caja d-caja--proc" x="34" y="192" width="190" height="56" rx="6" />
+    <text class="d-texto d-texto--sm" x="129" y="224" text-anchor="middle">{c.p1}</text>
+    <rect class="d-caja d-caja--proc" x="236" y="192" width="190" height="56" rx="6" />
+    <text class="d-texto d-texto--sm" x="331" y="224" text-anchor="middle">{c.p2}</text>
+    <path class="d-flujo" d="M230 266 L230 292" marker-end="url(#p6)" />
+  </g>
+
+  {/* 3 — los agentes y el recorrido */}
+  <g data-step="3">
+    <rect class="d-caja" x="50" y="294" width="360" height="96" rx="8" />
+    <text class="d-etiqueta" x="230" y="316" text-anchor="middle">{c.agentes}</text>
+    <text class="d-texto d-texto--sm d-texto--mono" x="230" y="336" text-anchor="middle">{c.idiomas}</text>
+    {/* Seis actos: el recorrido guiado de la demo */}
+    <g>
+      {[1, 2, 3, 4, 5, 6].map((n, i) => (
+        <g>
+          <circle class="d-acto" cx={102 + i * 51} cy="360" r="11" />
+          <text class="d-texto d-texto--num" x={102 + i * 51} y="364" text-anchor="middle">{n}</text>
+          {i < 5 && <line class="d-flujo d-flujo--corto" x1={113 + i * 51} y1="360" x2={140 + i * 51} y2="360" />}
+        </g>
+      ))}
+    </g>
+    <text class="d-texto d-texto--sm d-texto--tenue" x="230" y="384" text-anchor="middle">{c.actos}</text>
+    <path class="d-flujo" d="M230 390 L230 416" marker-end="url(#p6)" />
+  </g>
+
+  {/* 4 — la respuesta que no se suelta de su fuente */}
+  <g data-step="4">
+    <rect class="d-caja d-caja--resp" x="90" y="418" width="280" height="104" rx="6" />
+    <text class="d-etiqueta d-etiqueta--acento" x="230" y="440" text-anchor="middle">{c.respuesta}</text>
+    {[0, 1, 2].map((i) => (
+      <rect class="d-linea" x="114" y={454 + i * 14} width={232 - i * 40} height="6" rx="3" />
+    ))}
+    <circle class="d-cita" cx="348" cy="500" r="4" />
+    <text class="d-texto d-texto--sm d-texto--mono" x="230" y="546" text-anchor="middle">{c.traza}</text>
+    {/* De vuelta al corpus: la trazabilidad es lo que la separa de un chatbot */}
+    <path class="d-flujo d-flujo--traza" d="M370 470 C424 470 424 70 322 66" marker-end="url(#p6)" />
+  </g>
+
+  <defs>
+    <marker id="p6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="d-punta" d="M0 0 L10 5 L0 10 z" />
+    </marker>
+  </defs>
+</svg>
+
+<style>
+  .diagrama { width: 100%; height: auto; display: block; }
+  .d-caja { fill: var(--color-bg-card); stroke: var(--veil-10); stroke-width: 1; }
+  .d-caja--proc { fill: var(--color-bg-elevated); }
+  .d-caja--resp { fill: var(--color-bg-elevated); stroke: var(--color-accent); }
+  .d-banda { fill: var(--veil-02); stroke: var(--veil-10); stroke-width: 1; }
+  .d-doc { fill: var(--color-bg-card); stroke: var(--veil-10); stroke-width: 1; }
+  .d-figura { fill: var(--color-accent); opacity: 0.3; }
+  .d-tabla { fill: var(--color-text-muted); opacity: 0.3; }
+  .d-linea { fill: var(--color-text-muted); opacity: 0.35; }
+  .d-acto { fill: var(--color-bg-elevated); stroke: var(--color-accent); stroke-width: 1; }
+  .d-cita { fill: var(--color-accent); opacity: 0.8; }
+  .d-etiqueta {
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.06em;
+    text-transform: uppercase; fill: var(--color-text-muted);
+  }
+  .d-etiqueta--acento { fill: var(--color-accent-electric-text); }
+  .d-texto { font-size: 12px; fill: var(--color-text-primary); }
+  .d-texto--sm { font-size: 10.5px; }
+  .d-texto--num { font-size: 9px; font-family: var(--font-mono); fill: var(--color-text-secondary); }
+  .d-texto--mono { font-family: var(--font-mono); fill: var(--color-text-secondary); }
+  .d-texto--tenue { fill: var(--color-text-muted); }
+  .d-flujo { stroke: var(--color-accent); stroke-width: 1.5; fill: none; }
+  .d-flujo--corto { stroke-width: 1; opacity: 0.5; }
+  .d-flujo--traza { stroke-width: 1; stroke-dasharray: 4 3; opacity: 0.6; }
+  .d-punta { fill: var(--color-accent); }
+</style>

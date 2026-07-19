@@ -1,0 +1,127 @@
+---
+/**
+ * Diagrama — Pipeline documental resiliente (rescate arquitectónico).
+ *
+ * Es el único caso antes/después, así que el dibujo lo refleja: arriba la
+ * arquitectura frágil, abajo la rediseñada. Muestra el CAMBIO estructural
+ * (acumulación en memoria → artefacto persistente y etapas desacopladas), no
+ * el plano: nada de esquemas de datos, nombres de servicio ni parámetros.
+ *
+ * Estado por defecto: todo visible. Lo oculta y revela CaseLayout.
+ */
+import type { Lang } from '../i18n/ui.ts';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const es = lang === 'es';
+
+export const steps = 4;
+
+const c = {
+  titulo: es ? 'De acumular en memoria a etapas desacopladas' : 'From in-memory accumulation to decoupled stages',
+  desc: es
+    ? 'El pipeline original acumulaba en memoria el texto de expedientes de hasta 189 PDFs y lo pasaba como payload excesivo al siguiente servicio. El rediseño consolida por expediente, persiste un artefacto intermedio y separa extracción de resumido, con metadatos capturados desde el origen.'
+    : 'The original pipeline accumulated in memory the text of case files with up to 189 PDFs and passed it on as an oversized payload. The redesign consolidates per case file, persists an intermediate artefact and separates extraction from summarisation, with metadata captured at source.',
+  antes: es ? 'Antes' : 'Before',
+  despues: es ? 'Después' : 'After',
+  expediente: es ? 'Expediente · 3 a 189 PDFs' : 'Case file · 3 to 189 PDFs',
+  memoria: es ? 'Texto bruto acumulado en memoria' : 'Raw text accumulated in memory',
+  payload: es ? 'Payload excesivo al siguiente servicio' : 'Oversized payload downstream',
+  fragil: es ? 'Frágil · caro · con techo de escala' : 'Fragile · costly · hits a ceiling',
+  extraccion: es ? 'Extracción' : 'Extraction',
+  artefacto: es ? 'Artefacto intermedio persistente' : 'Persistent intermediate artefact',
+  resumido: es ? 'Resumido' : 'Summarisation',
+  metadatos: es ? 'Metadatos estructurados desde el origen' : 'Structured metadata captured at source',
+  validado: es ? 'Validado sobre 33 expedientes · 60 tests' : 'Validated across 33 case files · 60 tests',
+};
+---
+<svg class="diagrama" viewBox="0 0 460 620" role="img" aria-labelledby="r-t r-d" xmlns="http://www.w3.org/2000/svg">
+  <title id="r-t">{c.titulo}</title>
+  <desc id="r-d">{c.desc}</desc>
+
+  {/* 1 — el expediente de entrada */}
+  <g data-step="1">
+    <text class="d-etiqueta" x="230" y="18" text-anchor="middle">{c.expediente}</text>
+    <g>
+      {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
+        <rect class="d-hoja" x={116 + i * 29} y="30" width="22" height="28" rx="2" />
+      ))}
+    </g>
+    <path class="d-flujo" d="M230 60 L230 82" marker-end="url(#p3)" />
+  </g>
+
+  {/* 2 — la arquitectura frágil */}
+  <g data-step="2">
+    <rect class="d-marco d-marco--antes" x="18" y="84" width="424" height="150" rx="8" />
+    <text class="d-etiqueta d-etiqueta--antes" x="34" y="104">{c.antes}</text>
+    <rect class="d-caja d-caja--riesgo" x="40" y="114" width="380" height="34" rx="6" />
+    <text class="d-texto d-texto--sm" x="230" y="136" text-anchor="middle">{c.memoria}</text>
+    <path class="d-flujo d-flujo--riesgo" d="M230 148 L230 166" marker-end="url(#p3r)" />
+    <rect class="d-caja d-caja--riesgo" x="40" y="168" width="380" height="34" rx="6" />
+    <text class="d-texto d-texto--sm" x="230" y="190" text-anchor="middle">{c.payload}</text>
+    <text class="d-texto d-texto--sm d-texto--riesgo" x="230" y="220" text-anchor="middle">{c.fragil}</text>
+  </g>
+
+  {/* 3 — el rediseño desacoplado */}
+  <g data-step="3">
+    <path class="d-flujo" d="M230 236 L230 262" marker-end="url(#p3)" />
+    <rect class="d-marco" x="18" y="264" width="424" height="230" rx="8" />
+    <text class="d-etiqueta d-etiqueta--acento" x="34" y="284">{c.despues}</text>
+
+    <rect class="d-caja" x="40" y="294" width="380" height="34" rx="6" />
+    <text class="d-texto d-texto--sm" x="230" y="316" text-anchor="middle">{c.extraccion}</text>
+    <path class="d-flujo" d="M230 328 L230 346" marker-end="url(#p3)" />
+
+    {/* El corte: el artefacto que rompe el acoplamiento */}
+    <rect class="d-caja d-caja--artefacto" x="40" y="348" width="380" height="40" rx="6" />
+    <text class="d-texto d-texto--sm" x="230" y="373" text-anchor="middle">{c.artefacto}</text>
+    <path class="d-flujo" d="M230 388 L230 406" marker-end="url(#p3)" />
+
+    <rect class="d-caja" x="40" y="408" width="380" height="34" rx="6" />
+    <text class="d-texto d-texto--sm" x="230" y="430" text-anchor="middle">{c.resumido}</text>
+
+    <text class="d-texto d-texto--sm d-texto--tenue" x="230" y="466" text-anchor="middle">{c.metadatos}</text>
+  </g>
+
+  {/* 4 — la prueba de que aguanta */}
+  <g data-step="4">
+    <rect class="d-caja d-caja--val" x="60" y="520" width="340" height="44" rx="6" />
+    <text class="d-texto d-texto--sm" x="230" y="547" text-anchor="middle">{c.validado}</text>
+  </g>
+
+  <defs>
+    <marker id="p3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="d-punta" d="M0 0 L10 5 L0 10 z" />
+    </marker>
+    <marker id="p3r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="d-punta d-punta--riesgo" d="M0 0 L10 5 L0 10 z" />
+    </marker>
+  </defs>
+</svg>
+
+<style>
+  .diagrama { width: 100%; height: auto; display: block; }
+  .d-caja { fill: var(--color-bg-card); stroke: var(--veil-10); stroke-width: 1; }
+  /* El "antes" se dibuja apagado, no en rojo: no es un error de nadie, es una
+     arquitectura que se quedó pequeña. */
+  .d-caja--riesgo { fill: var(--veil-02); stroke: var(--veil-10); stroke-dasharray: 3 3; }
+  .d-caja--artefacto { fill: var(--color-bg-elevated); stroke: var(--color-accent); }
+  .d-caja--val { fill: none; stroke: var(--veil-10); stroke-dasharray: 4 4; }
+  .d-marco { fill: none; stroke: var(--veil-10); stroke-width: 1; }
+  .d-marco--antes { stroke-dasharray: 4 4; }
+  .d-hoja { fill: var(--color-bg-card); stroke: var(--veil-10); stroke-width: 1; }
+  .d-etiqueta {
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.06em;
+    text-transform: uppercase; fill: var(--color-text-muted);
+  }
+  .d-etiqueta--acento { fill: var(--color-accent-electric-text); }
+  .d-etiqueta--antes { fill: var(--color-text-muted); opacity: 0.7; }
+  .d-texto { font-size: 12px; fill: var(--color-text-primary); }
+  .d-texto--sm { font-size: 10.5px; }
+  .d-texto--tenue { fill: var(--color-text-muted); }
+  .d-texto--riesgo { fill: var(--color-text-muted); font-family: var(--font-mono); }
+  .d-flujo { stroke: var(--color-accent); stroke-width: 1.5; fill: none; }
+  .d-flujo--riesgo { stroke: var(--color-text-muted); opacity: 0.5; }
+  .d-punta { fill: var(--color-accent); }
+  .d-punta--riesgo { fill: var(--color-text-muted); }
+</style>

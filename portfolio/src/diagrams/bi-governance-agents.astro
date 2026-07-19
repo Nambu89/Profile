@@ -1,0 +1,141 @@
+---
+/**
+ * Diagrama — Sistema multiagente de gobierno e ingeniería sobre Power BI / Fabric.
+ *
+ * El caso más grande: no es un asistente, es un catálogo de agentes que cubre
+ * el ciclo de vida del entorno BI, desplegado por fases y priorizado por
+ * retorno visible. El dibujo enseña las capas y el orden de despliegue; no el
+ * plano: nada de reglas de validación, heurísticas de optimización ni umbrales.
+ *
+ * Se describe "una gran organización" sin sector, tamaño ni nada que permita
+ * identificarla.
+ *
+ * Estado por defecto: todo visible. Lo oculta y revela CaseLayout.
+ */
+import type { Lang } from '../i18n/ui.ts';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const es = lang === 'es';
+
+export const steps = 4;
+
+const c = {
+  titulo: es ? 'Catálogo de agentes por capa, desplegado por fases' : 'A catalogue of agents by layer, rolled out in phases',
+  desc: es
+    ? 'Un ecosistema BI con deuda técnica se aborda con un catálogo de agentes especializados que cubre el ciclo de vida completo —demanda, planificación, desarrollo, diseño, calidad y gobierno, despliegue y operación— desplegado de forma progresiva y priorizado por retorno visible.'
+    : 'A BI ecosystem carrying technical debt is addressed with a catalogue of specialised agents covering the full lifecycle — demand, planning, development, design, quality and governance, deployment and operations — rolled out progressively and prioritised by visible return.',
+  deuda: es ? 'Ecosistema con deuda técnica' : 'Ecosystem carrying technical debt',
+  d: es
+    ? ['Naming inconsistente', 'Modelos lentos', 'Documentación vieja', 'Gobierno difuso']
+    : ['Inconsistent naming', 'Slow models', 'Stale documentation', 'Blurred governance'],
+  alcance: es ? 'Validar un modelo llevaba días o semanas' : 'Validating a model took days or weeks',
+  catalogo: es ? 'Catálogo de agentes por capa' : 'Agent catalogue by layer',
+  capas: es
+    ? [
+        { n: 'Demanda', a: 2 },
+        { n: 'Planificación', a: 1 },
+        { n: 'Desarrollo', a: 4 },
+        { n: 'Diseño', a: 2 },
+        { n: 'Calidad y gobierno', a: 3 },
+        { n: 'Despliegue y operación', a: 3 },
+      ]
+    : [
+        { n: 'Demand', a: 2 },
+        { n: 'Planning', a: 1 },
+        { n: 'Development', a: 4 },
+        { n: 'Design', a: 2 },
+        { n: 'Quality & governance', a: 3 },
+        { n: 'Deployment & operations', a: 3 },
+      ],
+  despliegue: es ? 'Despliegue progresivo' : 'Progressive rollout',
+  fases: es
+    ? ['Quick wins', 'Optimización', 'Gobierno', 'Escalado']
+    : ['Quick wins', 'Optimisation', 'Governance', 'Scale-up'],
+  criterio: es ? 'Priorizado por retorno visible' : 'Prioritised by visible return',
+};
+---
+<svg class="diagrama" viewBox="0 0 460 660" role="img" aria-labelledby="g-t g-d" xmlns="http://www.w3.org/2000/svg">
+  <title id="g-t">{c.titulo}</title>
+  <desc id="g-d">{c.desc}</desc>
+
+  {/* 1 — el punto de partida */}
+  <g data-step="1">
+    <text class="d-etiqueta" x="230" y="18" text-anchor="middle">{c.deuda}</text>
+    {c.d.map((e, i) => (
+      <g>
+        <rect class="d-caja d-caja--deuda" x={18 + (i % 2) * 216} y={30 + Math.floor(i / 2) * 40} width="208" height="32" rx="6" />
+        <text class="d-texto d-texto--sm d-texto--tenue" x={122 + (i % 2) * 216} y={51 + Math.floor(i / 2) * 40} text-anchor="middle">{e}</text>
+      </g>
+    ))}
+    <text class="d-texto d-texto--sm d-texto--mono" x="230" y="128" text-anchor="middle">{c.alcance}</text>
+    <path class="d-flujo" d="M230 136 L230 160" marker-end="url(#p7)" />
+  </g>
+
+  {/* 2 — el catálogo, capa a capa */}
+  <g data-step="2">
+    <text class="d-etiqueta d-etiqueta--acento" x="230" y="178" text-anchor="middle">{c.catalogo}</text>
+    {c.capas.map((capa, i) => (
+      <g>
+        <rect class="d-caja d-caja--capa" x="18" y={190 + i * 46} width="424" height="38" rx="6" />
+        <text class="d-texto d-texto--sm" x="34" y={214 + i * 46}>{capa.n}</text>
+        {/* Un punto por agente: se ve el peso relativo de cada capa sin listarlos */}
+        {Array.from({ length: capa.a }, (_, j) => (
+          <circle class="d-agente" cx={412 - j * 16} cy={209 + i * 46} r="5" />
+        ))}
+      </g>
+    ))}
+    <path class="d-flujo" d="M230 466 L230 490" marker-end="url(#p7)" />
+  </g>
+
+  {/* 3 — el despliegue por fases */}
+  <g data-step="3">
+    <text class="d-etiqueta" x="230" y="508" text-anchor="middle">{c.despliegue}</text>
+    {c.fases.map((f, i) => (
+      <g>
+        <rect class="d-caja d-caja--fase" x={18 + i * 108} y="518" width="100" height="52" rx="6" />
+        <text class="d-texto d-texto--sm" x={68 + i * 108} y="548" text-anchor="middle">{f}</text>
+        {i < 3 && <path class="d-flujo d-flujo--corto" d={`M${118 + i * 108} 544 L${126 + i * 108} 544`} />}
+      </g>
+    ))}
+    {/* Barra creciente: cada fase asienta la siguiente */}
+    {[0, 1, 2, 3].map((i) => (
+      <rect class="d-progreso" x={18 + i * 108} y="576" width="100" height={4 + i * 2} rx="2" />
+    ))}
+  </g>
+
+  {/* 4 — el criterio que ordena todo */}
+  <g data-step="4">
+    <rect class="d-caja d-caja--criterio" x="70" y="606" width="320" height="38" rx="6" />
+    <text class="d-texto d-texto--sm d-texto--mono" x="230" y="630" text-anchor="middle">{c.criterio}</text>
+  </g>
+
+  <defs>
+    <marker id="p7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="d-punta" d="M0 0 L10 5 L0 10 z" />
+    </marker>
+  </defs>
+</svg>
+
+<style>
+  .diagrama { width: 100%; height: auto; display: block; }
+  .d-caja { fill: var(--color-bg-card); stroke: var(--veil-10); stroke-width: 1; }
+  .d-caja--deuda { fill: var(--veil-02); stroke-dasharray: 3 3; }
+  .d-caja--capa { fill: var(--color-bg-elevated); }
+  .d-caja--fase { fill: var(--color-bg-elevated); }
+  .d-caja--criterio { fill: none; stroke: var(--veil-10); stroke-dasharray: 4 4; }
+  .d-agente { fill: var(--color-accent); opacity: 0.7; }
+  .d-progreso { fill: var(--color-accent); opacity: 0.4; }
+  .d-etiqueta {
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.06em;
+    text-transform: uppercase; fill: var(--color-text-muted);
+  }
+  .d-etiqueta--acento { fill: var(--color-accent-electric-text); }
+  .d-texto { font-size: 12px; fill: var(--color-text-primary); }
+  .d-texto--sm { font-size: 10.5px; }
+  .d-texto--mono { font-family: var(--font-mono); fill: var(--color-text-secondary); }
+  .d-texto--tenue { fill: var(--color-text-muted); }
+  .d-flujo { stroke: var(--color-accent); stroke-width: 1.5; fill: none; }
+  .d-flujo--corto { stroke-width: 1; opacity: 0.5; }
+  .d-punta { fill: var(--color-accent); }
+</style>
