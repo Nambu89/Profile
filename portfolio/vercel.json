@@ -11,15 +11,11 @@
     {
       "source": "/api/v1/demo/(.*)",
       "destination": "https://proyectopicolo-production.up.railway.app/api/v1/demo/$1"
-    },
-    {
-      "source": "/((?!api/).*)",
-      "destination": "/index.html"
     }
   ],
   "headers": [
     {
-      "source": "/assets/(.*)",
+      "source": "/_astro/(.*)",
       "headers": [
         {
           "key": "Cache-Control",
