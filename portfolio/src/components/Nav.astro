@@ -1,0 +1,248 @@
+---
+// portfolio/src/components/Nav.astro
+// Cabecera común a las 22 rutas. 0 JS: el menú móvil se abre con el patrón
+// del checkbox oculto (input + label), no con un listener.
+import { personalInfo } from '../data/portfolio.ts';
+import type { Lang } from '../i18n/ui.ts';
+import { useTranslations } from '../i18n/utils.ts';
+
+interface Props {
+  lang: Lang;
+  /**
+   * Ruta equivalente en el otro idioma, ya normalizada (con barra final) por
+   * Base.astro a partir de la prop `altPath` que le pasa cada página. Se
+   * reenvía tal cual: recalcularla aquí duplicaría la lógica de casePath()
+   * (los slugs ES/EN de casos no son 1:1) y arriesgaría desincronizarla del
+   * valor real que ya usa el <link rel="alternate"> del <head>.
+   */
+  altPath: string;
+}
+
+const { lang, altPath } = Astro.props;
+const t = useTranslations(lang);
+const otherLang: Lang = lang === 'en' ? 'es' : 'en';
+const homeHref = lang === 'en' ? '/en/' : '/';
+
+// Rutas por idioma: los slugs ES/EN no son 1:1 (casos/cases, perfil/profile,
+// charlas/talks), así que localizedPath() no sirve aquí — solo sabe anteponer
+// /en, no traducir el slug. nav.articles apunta a una página que aún no
+// existe (/articulos, /en/articles): el enlace se deja puesto a propósito,
+// según el brief — se resuelve en otra tarea.
+const NAV_LINKS = lang === 'en'
+  ? [
+      { key: 'nav.cases', href: '/en/cases' },
+      { key: 'nav.profile', href: '/en/profile' },
+      { key: 'nav.talks', href: '/en/talks' },
+      { key: 'nav.articles', href: '/en/articles' },
+    ]
+  : [
+      { key: 'nav.cases', href: '/casos' },
+      { key: 'nav.profile', href: '/perfil' },
+      { key: 'nav.talks', href: '/charlas' },
+      { key: 'nav.articles', href: '/articulos' },
+    ];
+---
+<header class="nav">
+  <div class="nav__container">
+    <a href={homeHref} class="nav__brand">{personalInfo.name}</a>
+
+    <input type="checkbox" id="nav-toggle" class="nav__toggle-input" aria-label={t('a11y.openMenu')} />
+    <label for="nav-toggle" class="nav__toggle">
+      <span></span><span></span><span></span>
+    </label>
+
+    <nav class="nav__menu" aria-label={t('a11y.menuOverlay')}>
+      <ul class="nav__links">
+        {NAV_LINKS.map((link) => (
+          <li><a href={link.href}>{t(link.key)}</a></li>
+        ))}
+      </ul>
+      <a
+        href={altPath}
+        class="nav__lang"
+        lang={otherLang}
+        hreflang={otherLang}
+        aria-label={t('a11y.toggleLanguage')}
+      >
+        {otherLang.toUpperCase()}
+      </a>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .nav {
+    position: relative;
+    z-index: var(--z-sticky);
+    background: var(--nav-bg);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--veil-10);
+  }
+
+  .nav__container {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-lg);
+    max-width: var(--container-max);
+    margin: 0 auto;
+    /* El padding derecho extra reserva sitio al botón de tema, que vive fuera
+       de este árbol (Base.astro) y se ancla por CSS al final de este archivo:
+       sin este hueco el hamburguesa/selector de idioma quedarían debajo. */
+    padding: var(--space-md) calc(var(--container-padding) + 3rem) var(--space-md) var(--container-padding);
+  }
+
+  .nav__brand {
+    font-family: var(--font-heading);
+    font-size: var(--text-lg);
+    font-weight: 700;
+    color: var(--color-text-primary);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .nav__brand:hover {
+    color: var(--color-accent-electric-text);
+  }
+
+  /* Checkbox oculto pero enfocable: opacity+tamaño 1px, no display:none (eso
+     lo sacaría del orden de tabulación y el menú se volvería inoperable con
+     teclado). */
+  .nav__toggle-input {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    overflow: hidden;
+  }
+
+  .nav__toggle {
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-brand);
+    cursor: pointer;
+  }
+  .nav__toggle span {
+    display: block;
+    width: 20px;
+    height: 2px;
+    background: var(--color-text-primary);
+    border-radius: 2px;
+  }
+  .nav__toggle-input:focus-visible ~ .nav__toggle {
+    outline: 2px solid var(--color-accent-electric-text);
+    outline-offset: 2px;
+  }
+  .nav__toggle-input:checked ~ .nav__toggle span:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+  }
+  .nav__toggle-input:checked ~ .nav__toggle span:nth-child(2) {
+    opacity: 0;
+  }
+  .nav__toggle-input:checked ~ .nav__toggle span:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+
+  .nav__menu {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xl);
+  }
+
+  .nav__links {
+    display: flex;
+    align-items: center;
+    gap: var(--space-lg);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .nav__links a {
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--color-text-secondary);
+    text-decoration: none;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .nav__links a:hover {
+    color: var(--color-text-primary);
+  }
+
+  .nav__lang {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--color-accent-electric-text);
+    border: 1px solid var(--veil-20);
+    border-radius: var(--radius-brand);
+    padding: 0.2rem 0.55rem;
+    text-decoration: none;
+    letter-spacing: 0.05em;
+  }
+  .nav__lang:hover {
+    border-color: var(--color-accent-electric-text);
+  }
+
+  @media (max-width: 768px) {
+    .nav__toggle {
+      display: flex;
+    }
+
+    .nav__menu {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-lg);
+      background: var(--nav-bg-solid);
+      border-bottom: 1px solid var(--veil-10);
+      padding: var(--space-lg) var(--container-padding);
+      max-height: 0;
+      overflow: hidden;
+      opacity: 0;
+      transition: max-height var(--duration-normal) var(--ease-out-expo),
+                  opacity var(--duration-normal) var(--ease-out-expo);
+    }
+
+    .nav__links {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-md);
+    }
+
+    .nav__toggle-input:checked ~ .nav__menu {
+      max-height: 24rem;
+      opacity: 1;
+    }
+  }
+
+  /* El botón de tema es de Base.astro: botón vanilla + script inline que lo
+     resuelve antes del primer paint. No se toca ni se duplica aquí, solo se
+     ancla por posición para que viva visualmente en la cabecera. Al ser
+     `position: absolute` sin ancestro posicionado de por medio, su
+     contenedor de referencia es el bloque inicial (arranca en el mismo punto
+     que este header, el primer elemento del body), así que ambos se
+     desplazan juntos con el scroll. */
+  :global(#theme-toggle) {
+    position: absolute;
+    /* Centrado a mano contra la cabecera: al no ser descendiente suyo, su
+       bloque contenedor es el inicial y un `top: 50%` mediría la ventana, no
+       el header. Medido: cabecera 68px, botón 36px -> (68-36)/2 = 16px.
+       Si cambia el padding de .nav__container, hay que recalcular esto. */
+    top: 1rem;
+    right: var(--container-padding);
+    z-index: calc(var(--z-sticky) + 1);
+  }
+</style>

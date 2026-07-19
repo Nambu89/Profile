@@ -25,6 +25,13 @@ const breadcrumbAncestors = [
   { name: personalInfo.name, path: lang === 'en' ? '/en/' : '/' },
   { name: t('nav.cases'), path: casesIndexPath },
 ];
+
+// Enlace visible del breadcrumb: sin barra final, para ir en línea con el
+// resto de enlaces internos del sitio (Nav.astro, Footer.astro, el "Más
+// casos" de la home). casesIndexPath de arriba SÍ la lleva a propósito: lo
+// consume Schema.astro para construir una URL absoluta y ahí sí debe
+// coincidir con el canonical real de /casos.
+const casesLinkPath = lang === 'en' ? '/en/cases' : '/casos';
 ---
 <Base lang={lang} altPath={casePath(altLang, slug)} title={`${title} — Fernando Prada`} description={description}>
   <Schema
@@ -39,6 +46,12 @@ const breadcrumbAncestors = [
     }}
   />
   <main class="case">
+    <nav class="case__breadcrumb" aria-label={t('a11y.breadcrumb')}>
+      <a href={casesLinkPath}>{t('nav.cases')}</a>
+      <span aria-hidden="true"> / </span>
+      <span aria-current="page">{title}</span>
+    </nav>
+
     <header class="case__header">
       <p class="case__meta">{sector} · {type}</p>
       <h1>{title}</h1>
@@ -67,6 +80,28 @@ const breadcrumbAncestors = [
 
 <style>
   .case { max-width: 46rem; margin: 0 auto; padding: 4rem 1.5rem; }
+  .case__breadcrumb {
+    display: flex;
+    align-items: center;
+    /* El contenedor flex colapsa los espacios del separador " / " del marcado,
+       y "CASOS/PLATAFORMA…" queda ilegible. El gap los repone. */
+    gap: 0.5ch;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 1.5rem;
+  }
+  .case__breadcrumb a { color: var(--color-text-secondary); }
+  .case__breadcrumb a:hover { color: var(--color-accent-electric-text); }
+  .case__breadcrumb [aria-current="page"] {
+    color: var(--color-text-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 20rem;
+  }
   .case__meta {
     font-family: var(--font-mono);
     font-size: var(--text-xs);
