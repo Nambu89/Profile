@@ -1,0 +1,231 @@
+---
+// portfolio/src/layouts/Base.astro
+import '@fontsource-variable/inter';
+import '@fontsource-variable/space-grotesk';
+import '@fontsource/jetbrains-mono';
+import '../styles/variables.css';
+import '../styles/base.css';
+import '../styles/animations.css';
+import '../components/ui/ThemeToggle.css';
+
+// Las dos caras que pintan above the fold. Preload explícito: alcanzadas solo
+// vía @font-face, el navegador las descubre tarde y el reflow costó CLS 0.159.
+import spaceGrotesk from '@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2?url';
+import jetbrainsMono from '@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2?url';
+import { useTranslations } from '../i18n/utils.ts';
+import { FerBotIsland } from '../components/islands/FerBotIsland';
+
+interface Props {
+  lang: 'es' | 'en';
+  title: string;
+  description: string;
+  /** Ruta equivalente en el otro idioma, para el par hreflang. */
+  altPath: string;
+}
+const { lang, title, description, altPath } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+
+// El canonical sale de Astro.url.pathname, que ya viene con barra final porque el
+// build emite directorios. altPath lo escribe a mano cada página, así que hay que
+// normalizarlo aquí: si el alternate apunta a /en/cases y el canonical de esa
+// página es /en/cases/, Google las ve como URLs distintas y puede descartar el
+// clúster de idiomas entero. Normalizar en el layout y no en cada página evita
+// que el error vuelva cada vez que alguien añada una ruta.
+const altNormalized = altPath.endsWith('/') ? altPath : `${altPath}/`;
+const alt = new URL(altNormalized, Astro.site).href;
+const esHref = lang === 'es' ? canonical : alt;
+const enHref = lang === 'en' ? canonical : alt;
+const t = useTranslations(lang);
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <link rel="preload" href={spaceGrotesk} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={jetbrainsMono} as="font" type="font/woff2" crossorigin />
+
+    <!-- Debe existir en el DOM antes del script inline de más abajo: el script
+         la busca con querySelector y la actualiza in-place. Sin media
+         (prefers-color-scheme): un media así ignora la elección manual del
+         visitante, la misma trampa que ya rompió el tema de otro componente. -->
+    <meta name="theme-color" content="#0a0a0b" />
+
+    <!-- Tema resuelto ANTES del primer paint. Debe seguir inline y aquí arriba:
+         diferido correría después de pintar y el visitante en oscuro comería un
+         flash blanco. Orden: elección explícita -> preferencia del SO -> oscuro.
+         try/catch porque localStorage lanza en modo privado de Safari, y una
+         excepción aquí tumbaría el <head> entero. También estampa aquí
+         theme-color: useTheme.ts solo lo sincroniza al cambiar de tema en vivo,
+         no en la carga inicial. -->
+    <script is:inline>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var theme = stored === 'light' || stored === 'dark'
+            ? stored
+            : (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+          document.documentElement.setAttribute('data-theme', theme);
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', theme === 'light' ? '#fafafa' : '#0a0a0b');
+        } catch (e) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      })();
+    </script>
+
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content="Fernando Prada" />
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="es" href={esHref} />
+    <link rel="alternate" hreflang="en" href={enHref} />
+    <link rel="alternate" hreflang="x-default" href={esHref} />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/favicon.svg" />
+
+    <slot name="head" />
+  </head>
+  <body>
+    <!-- HTML real, presente desde el primer byte (antes vivía solo en una isla
+         React con client:only: sin JS no había botón en absoluto). El estado
+         por defecto asume oscuro (la marca, ver variables.css); el script de
+         abajo lo corrige contra data-theme, que el script del <head> ya
+         resolvió, así que no hay paint intermedio con el estado equivocado. -->
+    <button
+      type="button"
+      class="theme-toggle"
+      id="theme-toggle"
+      aria-pressed="false"
+      aria-label={t('theme.toLight')}
+      title={t('theme.toLight')}
+      data-label-to-light={t('theme.toLight')}
+      data-label-to-dark={t('theme.toDark')}
+    >
+      <span id="theme-toggle-sun">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+        </svg>
+      </span>
+      <span id="theme-toggle-moon" hidden>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+        </svg>
+      </span>
+    </button>
+
+    <!-- Vanilla, no isla: portado de useTheme.ts. Puesto justo después del
+         botón (no en el <head>) porque necesita que exista en el DOM; al
+         correr en el mismo pase síncrono de parseo, antes de que el navegador
+         pinte nada, no hay flash perceptible del icono/etiqueta -- el mismo
+         razonamiento que ya usa el script del <head> para data-theme. -->
+    <script is:inline>
+      (function () {
+        try {
+          var STORAGE_KEY = 'theme';
+          var root = document.documentElement;
+          var btn = document.getElementById('theme-toggle');
+          var sun = document.getElementById('theme-toggle-sun');
+          var moon = document.getElementById('theme-toggle-moon');
+          var meta = document.querySelector('meta[name="theme-color"]');
+
+          // True solo si el visitante ya eligió a mano.
+          function hasExplicitChoice() {
+            try {
+              var v = localStorage.getItem(STORAGE_KEY);
+              return v === 'light' || v === 'dark';
+            } catch (e) {
+              return false;
+            }
+          }
+
+          function currentTheme() {
+            return root.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+          }
+
+          function syncButton(theme) {
+            var isLight = theme === 'light';
+            btn.setAttribute('aria-pressed', String(isLight));
+            var label = isLight ? btn.dataset.labelToDark : btn.dataset.labelToLight;
+            btn.setAttribute('aria-label', label);
+            btn.setAttribute('title', label);
+            if (sun) sun.hidden = isLight;
+            if (moon) moon.hidden = !isLight;
+          }
+
+          function apply(next) {
+            // El cross-fade solo existe mientras esta clase está puesta (ver
+            // base.css): no es permanente a propósito, una transición global
+            // fija también dispararía en el primer paint y la página
+            // aparecería desde sin estilar.
+            root.classList.add('theme-switching');
+            window.setTimeout(function () {
+              root.classList.remove('theme-switching');
+            }, 320);
+
+            root.setAttribute('data-theme', next);
+            if (meta) meta.setAttribute('content', next === 'light' ? '#fafafa' : '#0a0a0b');
+            syncButton(next);
+          }
+
+          // Estado inicial correcto del botón contra lo que el script del
+          // <head> ya resolvió.
+          syncButton(currentTheme());
+
+          btn.addEventListener('click', function () {
+            var next = currentTheme() === 'light' ? 'dark' : 'light';
+            try {
+              localStorage.setItem(STORAGE_KEY, next);
+            } catch (e) {
+              /* Modo privado de Safari: la elección no sobrevive a un reload. */
+            }
+            apply(next);
+          });
+
+          // Sigue al SO solo mientras el visitante no haya elegido a mano.
+          // Elegido una vez, su decisión gana: pasar el portátil a claro al
+          // atardecer no debe deshacerla.
+          window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', function (e) {
+            if (!hasExplicitChoice()) apply(e.matches ? 'light' : 'dark');
+          });
+        } catch (e) {
+          /* localStorage lanza en modo privado de Safari; el botón sigue
+             siendo un <button> normal aunque esta inicialización falle. */
+        }
+      })();
+    </script>
+
+    <slot />
+
+    <!-- Único punto de hidratación React del sitio. client:idle: espera al
+         navegador ocioso para no competir con el primer pintado — el mismo
+         motivo por el que el conmutador de tema se rehízo en vanilla. FerBot
+         se gana la excepción porque es una app de chat real (estado,
+         streaming, historial), no un botón. client:only queda descartado
+         a propósito: dejaría el lanzador fuera del HTML servido. -->
+    <FerBotIsland
+      client:idle
+      lang={lang}
+      labels={{
+        title: t('ferbot.title'),
+        subtitle: t('ferbot.subtitle'),
+        online: t('ferbot.online'),
+        openChat: t('ferbot.openChat'),
+        closeChat: t('ferbot.closeChat'),
+        placeholder: t('ferbot.placeholder'),
+        send: t('ferbot.send'),
+        welcome: t('ferbot.welcome'),
+        poweredBy: t('ferbot.poweredBy'),
+        errors: {
+          rateLimit: t('ferbot.errors.rateLimit'),
+          serverError: t('ferbot.errors.serverError'),
+          unknown: t('ferbot.errors.unknown'),
+        },
+      }}
+    />
+  </body>
+</html>

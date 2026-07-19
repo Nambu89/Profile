@@ -1,0 +1,32 @@
+---
+// portfolio/src/pages/en/cases/index.astro
+import Base from '../../../layouts/Base.astro';
+import CaseCard from '../../../components/CaseCard.astro';
+import { getCases } from '../../../lib/cases.ts';
+import { useTranslations } from '../../../i18n/utils.ts';
+
+const lang = 'en' as const;
+const t = useTranslations(lang);
+const cases = await getCases(lang);
+---
+<Base
+  lang={lang}
+  altPath="/casos"
+  title="Enterprise cases — Fernando Prada"
+  description="Enterprise AI architectures in production: multi-agent systems, BI governance, document automation and compliance."
+>
+  <main>
+    <h1>{t('nav.cases')}</h1>
+    <div class="cases-grid">
+      {cases.map((entry) => <CaseCard entry={entry} lang={lang} />)}
+    </div>
+  </main>
+</Base>
+
+<style>
+  .cases-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+    gap: 1.5rem;
+  }
+</style>

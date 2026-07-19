@@ -1,0 +1,31 @@
+---
+title: Specialised document system with strong traceability
+sector: Legal-tech / Knowledge systems
+type: Document knowledge system
+description: A multi-agent system that synthesises case files of hundreds of documents into an executive summary where every statement links back to its source.
+metrics:
+  - { value: "200-500", label: "documents per case file" }
+  - { value: "7", label: "agents, up from 3 in the PoC" }
+impact:
+  - Case files of 200 to 500 documents routinely, and thousands in complex operations
+  - The architecture scaled from 3 agents in PoC to 7 in the advanced version
+  - Executive summary with statement → source traceability
+  - No statement without evidence behind it
+stack: [RAG, Azure AI Search, Python, Document Classification, Traceability]
+keywords: [legal tech, document synthesis, traceability, large corpus retrieval, structured index]
+featured: false
+order: 7
+updated: 2026-07-18
+---
+
+## The problem
+
+A typical case file carries 200 to 500 documents, and complex ones run into the thousands. Reading, sorting, prioritising and synthesising them took weeks.
+
+And the real difficulty is not retrieving content: it is separating signal from noise and backing every statement in the summary with its source.
+
+## The architecture
+
+A multi-agent architecture that grew from 3 agents in PoC to 5 in pilot and 7 in the advanced version, with extra validation and citation reinforcement.
+
+Document classification, key-document selection, structured synthesis and an explicit link between every statement and its evidence. It returns two artefacts: a structured index of the case file and a traceable executive summary.

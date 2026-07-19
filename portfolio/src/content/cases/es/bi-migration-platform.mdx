@@ -1,0 +1,33 @@
+---
+title: Plataforma multiagente de migración analítica entre ecosistemas BI
+sector: Analítica / Modernización BI
+type: Plataforma de migración analítica
+description: Pipeline multiagente que migra dashboards entre ecosistemas BI traduciendo su lógica analítica, no solo los datos, con validación técnica automatizada.
+metrics:
+  - { value: "2 meses", label: "de entrega, antes 6+" }
+  - { value: "60+", label: "dashboards migrados" }
+  - { value: "100/100", label: "en verificación post-build" }
+  - { value: "215+", label: "tests verdes" }
+impact:
+  - De migraciones de hasta 6 meses o más a un horizonte de 2 meses o menos
+  - Más de 60 dashboards y 15 tipos de visualización cubiertos
+  - "Validación E2E real: 2 páginas, 24 visuales fieles, score 100/100"
+  - Traduce lógica analítica entre ecosistemas, no solo datos
+stack: [Multi-Agent, Python, Power BI, Microsoft Fabric, Custom Parser, Deterministic Validation]
+keywords: [analytics migration, multi-agent pipeline, semantic model generation, deterministic validation, Power BI engineering, BI modernization]
+featured: true
+order: 2
+updated: 2026-07-18
+---
+
+## El problema
+
+Migrar activos analíticos entre ecosistemas BI no es mover datos: hay que interpretar estructuras, lógica de transformación, expresiones, modelos y visualizaciones del sistema origen.
+
+A mano no escala y se pierde lógica por el camino.
+
+## La arquitectura
+
+Pipeline multiagente por fases —discovery, interpretación del origen, traducción de lógica, generación del modelo, creación de salidas compatibles y verificación técnica final— con parser propio de formatos complejos y validación determinista post-build.
+
+Cubre más de 60 dashboards y 15 tipos de visualización, con más de 215 tests verdes en los bloques de migración y validación.

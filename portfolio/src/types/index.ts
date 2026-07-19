@@ -103,28 +103,6 @@ export interface CaseMetric {
   label: LocalizedString;
 }
 
-/**
- * Caso enterprise anonimizado. NUNCA lleva nombre de cliente:
- * sector, problema, arquitectura, stack, métricas e impacto son lo publicable.
- */
-export interface EnterpriseCase {
-  id: string;
-  name: LocalizedString;
-  /** Sector del cliente, nunca su nombre. */
-  sector: LocalizedString;
-  /** Naturaleza del trabajo: producto SaaS, plataforma, rescate arquitectónico... */
-  type: LocalizedString;
-  problem: LocalizedString;
-  architecture: LocalizedString;
-  /** Cifras confirmadas. Nada de objetivos ni de metas: solo lo medido. */
-  metrics?: CaseMetric[];
-  impact: LocalizedString[];
-  stack: string[];
-  /** Términos de búsqueda para SEO/llms.txt. No se renderizan como tags. */
-  keywords: string[];
-  featured: boolean;
-}
-
 // =========================================
 // Enablement / Leadership Types
 // =========================================

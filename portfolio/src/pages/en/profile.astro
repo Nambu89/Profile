@@ -1,0 +1,420 @@
+---
+// portfolio/src/pages/en/profile.astro
+import Base from '../../layouts/Base.astro';
+import Schema from '../../components/Schema.astro';
+import {
+  personalInfo,
+  experiences,
+  skillGroups,
+  certifications,
+  enablementTracks,
+} from '../../data/portfolio.ts';
+import { useTranslations } from '../../i18n/utils.ts';
+
+const lang = 'en' as const;
+const t = useTranslations(lang);
+
+// Experience carries no pre-formatted `period` field: only startDate/endDate
+// (Date | null). Formatted here, same as Journey.tsx did before the Astro
+// migration (Intl.DateTimeFormat + journey.present for the current role).
+function formatPeriod(exp: (typeof experiences)[number]): string {
+  const fmt = (d: Date) => {
+    const s = new Intl.DateTimeFormat(lang, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(d);
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  };
+  const end = exp.endDate ? fmt(exp.endDate) : t('journey.present');
+  return `${fmt(exp.startDate)} — ${end}`;
+}
+
+const PILLAR_KEYS = ['leadership.pillar1', 'leadership.pillar2', 'leadership.pillar3', 'leadership.pillar4'] as const;
+---
+<Base
+  lang={lang}
+  altPath="/perfil"
+  title="Profile — Fernando Prada"
+  description="Career timeline, skills, certifications and enablement workshops from Fernando Prada, AI Architect and Tech Lead specialised in multi-agent systems and enterprise AI."
+>
+  <Schema slot="head" type="profile" lang={lang} />
+  <main class="profile">
+    <header class="profile__header">
+      <p class="profile__eyebrow">{personalInfo.title}</p>
+      <h1>{t('nav.profile')}</h1>
+      <p class="profile__subtitle">{personalInfo.subtitle}</p>
+    </header>
+
+    <section class="profile__section" aria-labelledby="journey-heading">
+      <h2 id="journey-heading">{t('journey.title')}</h2>
+      <p class="profile__section-subtitle">{t('journey.subtitle')}</p>
+
+      <div class="journey-list">
+        {experiences.map((exp) => (
+          <article class="journey-card">
+            <p class="journey-card__period">{formatPeriod(exp)}</p>
+            <h3 class="journey-card__role">{exp.role[lang]}</h3>
+            <p class="journey-card__company">{exp.company}</p>
+            <p class="journey-card__description">{exp.description[lang]}</p>
+
+            {exp.technologies && exp.technologies.length > 0 && (
+              <ul class="journey-card__tech">
+                {exp.technologies.map((tech) => <li>{tech}</li>)}
+              </ul>
+            )}
+
+            {exp.interview && (
+              <div class="journey-card__interview">
+                <p class="journey-card__interview-label">
+                  {t('journey.interview.label')} · {exp.interview.source}
+                </p>
+                <blockquote>{exp.interview.quote[lang]}</blockquote>
+                <a href={exp.interview.url} target="_blank" rel="noopener noreferrer">
+                  {t('journey.interview.readFull')} ↗
+                </a>
+              </div>
+            )}
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="profile__section" aria-labelledby="skills-heading">
+      <h2 id="skills-heading">{t('skills.title')}</h2>
+      <p class="profile__section-subtitle">{t('skills.subtitle')}</p>
+
+      <div class="skills-groups">
+        {skillGroups.map((group) => (
+          <article class="skills-group">
+            <h3>{t(`skills.${group.category}`)}</h3>
+            <ul class="skills-group__list">
+              {group.skills.map((skill) => (
+                <li class={`skill skill--${skill.level}`} title={t(`skills.${skill.level}`)}>
+                  {skill.name}
+                </li>
+              ))}
+            </ul>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="profile__section" aria-labelledby="certifications-heading">
+      <h2 id="certifications-heading">{t('skills.certifications')}</h2>
+
+      <ul class="certifications-list">
+        {certifications.map((cert) => (
+          <li class="certification">
+            <span class="certification__name">
+              {cert.credentialUrl ? (
+                <a href={cert.credentialUrl} target="_blank" rel="noopener noreferrer">{cert.name}</a>
+              ) : (
+                cert.name
+              )}
+            </span>
+            <span class="certification__meta">{cert.issuer} · {cert.date[lang]}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="profile__section" aria-labelledby="leadership-heading">
+      <h2 id="leadership-heading">{t('leadership.title')}</h2>
+      <p class="profile__section-subtitle">{t('leadership.subtitle')}</p>
+      <p class="profile__intro">{t('leadership.intro')}</p>
+
+      {enablementTracks.map((track) => (
+        <article class="enablement-track">
+          <h3>{track.title[lang]}</h3>
+          <p class="enablement-track__description">{track.description[lang]}</p>
+
+          {track.metrics && track.metrics.length > 0 && (
+            <ul class="enablement-track__metrics">
+              {track.metrics.map((m) => (
+                <li><strong>{m.value}</strong><span>{m.label[lang]}</span></li>
+              ))}
+            </ul>
+          )}
+
+          <h4 class="enablement-track__label">{t('leadership.topics')}</h4>
+          <ul class="enablement-track__topics">
+            {track.topics.map((topic) => <li>{topic[lang]}</li>)}
+          </ul>
+        </article>
+      ))}
+
+      <h3 class="profile__pillars-title">{t('leadership.pillarsTitle')}</h3>
+      <ul class="profile__pillars">
+        {PILLAR_KEYS.map((key) => <li>{t(key)}</li>)}
+      </ul>
+    </section>
+  </main>
+</Base>
+
+<style>
+  .profile {
+    max-width: 60rem;
+    margin: 0 auto;
+    padding: 4rem 1.5rem 6rem;
+  }
+
+  .profile__header {
+    margin-bottom: 3.5rem;
+  }
+  .profile__eyebrow {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--color-accent-electric-text);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .profile__header h1 {
+    font-size: var(--text-3xl);
+    margin: 0.5rem 0 0.75rem;
+  }
+  .profile__subtitle {
+    color: var(--color-text-secondary);
+    font-size: var(--text-lg);
+    max-width: 45rem;
+  }
+
+  .profile__section {
+    margin: 4rem 0;
+    padding-top: 3rem;
+    border-top: 1px solid var(--veil-10);
+  }
+  .profile__section h2 {
+    font-size: var(--text-2xl);
+  }
+  .profile__section-subtitle {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    margin: 0.35rem 0 2rem;
+  }
+  .profile__intro {
+    color: var(--color-text-secondary);
+    line-height: 1.75;
+    max-width: 60ch;
+    margin-bottom: 2rem;
+  }
+
+  /* Journey */
+  .journey-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+  .journey-card {
+    padding: 1.5rem;
+    background: var(--color-bg-card);
+    border: 1px solid var(--veil-10);
+    border-radius: var(--radius-brand);
+  }
+  .journey-card__period {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--color-accent-electric-text);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.5rem;
+  }
+  .journey-card__role {
+    font-size: var(--text-lg);
+    margin-bottom: 0.15rem;
+  }
+  .journey-card__company {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    color: var(--color-text-secondary);
+    margin-bottom: 0.75rem;
+  }
+  .journey-card__description {
+    color: var(--color-text-secondary);
+    line-height: 1.7;
+  }
+  .journey-card__tech {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    list-style: none;
+    padding: 0;
+    margin: 1rem 0 0;
+  }
+  .journey-card__tech li {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--color-text-secondary);
+    border: 1px solid var(--veil-10);
+    border-radius: 999px;
+    padding: 0.15rem 0.6rem;
+  }
+  .journey-card__interview {
+    margin-top: 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--veil-10);
+  }
+  .journey-card__interview-label {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.5rem;
+  }
+  .journey-card__interview blockquote {
+    color: var(--color-text-primary);
+    font-style: italic;
+    margin: 0 0 0.5rem;
+    line-height: 1.6;
+  }
+
+  /* Skills */
+  .skills-groups {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+    gap: 2rem;
+  }
+  .skills-group h3 {
+    font-size: var(--text-base);
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-text-primary);
+    margin-bottom: 0.85rem;
+  }
+  .skills-group__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    list-style: none;
+    padding: 0;
+  }
+  .skill {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    padding: 0.3rem 0.7rem;
+    border: 1px solid var(--veil-10);
+    border-radius: var(--radius-brand);
+    color: var(--color-text-secondary);
+  }
+  .skill--expert {
+    color: var(--color-accent-electric-text);
+    border-color: var(--color-accent-electric-glow);
+    font-weight: 600;
+  }
+  .skill--advanced {
+    color: var(--color-text-primary);
+  }
+  .skill--intermediate {
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+  }
+
+  /* Certifications */
+  .certifications-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    list-style: none;
+    padding: 0;
+  }
+  .certification {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem;
+    padding: 0.85rem 1rem;
+    background: var(--color-bg-card);
+    border: 1px solid var(--veil-10);
+    border-radius: var(--radius-brand);
+  }
+  .certification__name {
+    font-weight: 600;
+    color: var(--color-text-primary);
+  }
+  .certification__meta {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+  }
+
+  /* Leadership / Enablement */
+  .enablement-track {
+    padding: 1.75rem;
+    background: var(--color-bg-card);
+    border: 1px solid var(--veil-10);
+    border-radius: var(--radius-brand);
+    margin-bottom: 1.5rem;
+  }
+  .enablement-track h3 {
+    font-size: var(--text-xl);
+    margin-bottom: 0.75rem;
+  }
+  .enablement-track__description {
+    color: var(--color-text-secondary);
+    line-height: 1.75;
+    max-width: 65ch;
+  }
+  .enablement-track__metrics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2rem;
+    list-style: none;
+    padding: 1.25rem 0;
+    margin: 1.5rem 0;
+    border-top: 1px solid var(--veil-10);
+    border-bottom: 1px solid var(--veil-10);
+  }
+  .enablement-track__metrics li {
+    display: flex;
+    flex-direction: column;
+  }
+  .enablement-track__metrics strong {
+    font-size: var(--text-2xl);
+    color: var(--color-accent-electric-text);
+  }
+  .enablement-track__metrics span {
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+  }
+  .enablement-track__label {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-text-muted);
+    margin-bottom: 0.6rem;
+  }
+  .enablement-track__topics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    list-style: none;
+    padding: 0;
+  }
+  .enablement-track__topics li {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--color-text-secondary);
+    border: 1px solid var(--veil-10);
+    border-radius: var(--radius-sm);
+    background: var(--color-bg-elevated);
+    padding: 0.3rem 0.65rem;
+  }
+
+  .profile__pillars-title {
+    font-size: var(--text-lg);
+    margin: 2.5rem 0 1rem;
+  }
+  .profile__pillars {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: 1rem;
+    list-style: none;
+    padding: 0;
+  }
+  .profile__pillars li {
+    padding: 1rem;
+    border-left: 2px solid var(--color-accent);
+    background: var(--color-bg-secondary);
+    color: var(--color-text-secondary);
+    line-height: 1.6;
+  }
+</style>

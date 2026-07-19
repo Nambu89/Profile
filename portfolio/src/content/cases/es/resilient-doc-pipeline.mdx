@@ -1,0 +1,33 @@
+---
+title: Pipeline documental resiliente para expedientes complejos
+sector: Rescate arquitectónico
+type: Refactorización crítica
+description: Rediseño de un pipeline documental frágil en memoria a un flujo desacoplado con artefactos persistentes, validado sobre 33 expedientes de hasta 189 PDFs.
+metrics:
+  - { value: "8x", label: "más barato en entrada" }
+  - { value: "4x", label: "más barato en salida" }
+  - { value: "1,18M", label: "caracteres por carga" }
+  - { value: "189", label: "PDFs en el expediente mayor" }
+impact:
+  - Coste de inferencia 8x menor en entrada y 4x menor en salida tras migrar de modelo
+  - Cargas de hasta 1,18 millones de caracteres, con contexto de hasta 400K tokens
+  - Validado sobre 33 expedientes de entre 3 y 189 PDFs cada uno
+  - "De un flujo frágil en memoria a artefactos persistentes: cada fase falla y se reintenta sola"
+stack: [Python, Azure, Blob Storage, Document Processing, Architecture Refactor]
+keywords: [architecture refactor, document pipeline, resilience, cost optimization, decoupling]
+featured: false
+order: 6
+updated: 2026-07-18
+---
+
+## El problema
+
+Un pipeline documental acumulaba en memoria el texto bruto de expedientes con entre 3 y 189 PDFs cada uno, y lo pasaba como payload excesivo a los servicios siguientes.
+
+Frágil, caro y con techo de escala en cuanto un expediente crecía.
+
+## La arquitectura
+
+Rediseño desacoplado validado sobre 33 expedientes: consolidación de texto por expediente, artefacto intermedio persistente en Markdown, separación entre extracción y resumido, captura de metadatos estructurados desde el origen y migración a un modelo más eficiente con contexto de hasta 400K tokens.
+
+60 tests cubren el flujo.

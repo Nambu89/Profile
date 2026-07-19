@@ -1,0 +1,31 @@
+---
+title: Sistema documental especializado con trazabilidad fuerte
+sector: Legal-tech / Knowledge systems
+type: Sistema de conocimiento documental
+description: Sistema multiagente que sintetiza expedientes de cientos de documentos en un resumen ejecutivo donde cada afirmación queda vinculada a su fuente.
+metrics:
+  - { value: "200-500", label: "documentos por expediente" }
+  - { value: "7", label: "agentes, desde 3 en la PoC" }
+impact:
+  - Expedientes de 200 a 500 documentos de forma habitual, y miles en operaciones complejas
+  - La arquitectura escaló de 3 agentes en PoC a 7 en la versión avanzada
+  - Resumen ejecutivo con trazabilidad afirmación → fuente
+  - Ninguna afirmación sin evidencia detrás
+stack: [RAG, Azure AI Search, Python, Document Classification, Traceability]
+keywords: [legal tech, document synthesis, traceability, large corpus retrieval, structured index]
+featured: false
+order: 7
+updated: 2026-07-18
+---
+
+## El problema
+
+Un expediente típico trae de 200 a 500 documentos, y los complejos llegan a miles. Leerlos, ordenarlos, priorizarlos y sintetizarlos llevaba semanas.
+
+Y la dificultad real no es recuperar contenido: es separar señal de ruido y sostener cada afirmación del resumen con su fuente.
+
+## La arquitectura
+
+Arquitectura multiagente que evolucionó de 3 agentes en PoC a 5 en piloto y 7 en la versión avanzada, con validación adicional y refuerzo de citas.
+
+Clasificación documental, selección de documentos clave, síntesis estructurada y vínculo explícito entre cada afirmación y su evidencia. Devuelve dos artefactos: índice estructurado del expediente y resumen ejecutivo trazable.

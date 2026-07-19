@@ -1,0 +1,184 @@
+---
+// portfolio/src/pages/en/talks.astro
+import Base from '../../layouts/Base.astro';
+import Schema from '../../components/Schema.astro';
+import talksData from '../../data/talks.json';
+import type { TalksData } from '../../types';
+import { useTranslations } from '../../i18n/utils.ts';
+
+const lang = 'en' as const;
+const t = useTranslations(lang);
+
+// talks.json is NOT an array: it's { talks, events, profileUrl } (see
+// src/types/index.ts -> TalksData). fetch-talks.mjs fails soft (warn +
+// exit 0) when Sessionize is down and keeps the previous snapshot, so
+// talks/events can legitimately be empty: each block sits behind a
+// `.length > 0` guard.
+const { talks, events, profileUrl } = talksData as TalksData;
+
+const dateFormatter = new Intl.DateTimeFormat(lang, { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+---
+<Base
+  lang={lang}
+  altPath="/charlas"
+  title="Talks — Fernando Prada"
+  description="Technical talks and conference sessions by Fernando Prada on multi-agent systems, Azure AI Foundry and enterprise AI."
+>
+  {events.length > 0 && <Schema slot="head" type="talks" lang={lang} data={{ events }} />}
+  <main class="talks-page">
+    <header class="talks-page__header">
+      <h1>{t('talks.title')}</h1>
+      <p class="talks-page__subtitle">{t('talks.subtitle')}</p>
+      <p class="talks-page__intro">{t('talks.intro')}</p>
+    </header>
+
+    {talks.length > 0 && (
+      <ul class="talks-grid">
+        {talks.map((talk) => (
+          <li class="talk-card">
+            {talk.language && <span class="talk-card__lang">{talk.language}</span>}
+            <h2 class="talk-card__title">
+              <a href={talk.url} target="_blank" rel="noopener noreferrer">{talk.title}</a>
+            </h2>
+            {talk.excerpt && <p class="talk-card__excerpt">{talk.excerpt}</p>}
+          </li>
+        ))}
+      </ul>
+    )}
+
+    {events.length > 0 && (
+      <section class="talks-events">
+        <h2>{t('talks.eventsTitle')}</h2>
+        <ul>
+          {events.map((event) => (
+            <li class="talk-event">
+              <time datetime={event.startDate}>{dateFormatter.format(new Date(event.startDate))}</time>
+              <span class="talk-event__name">
+                {event.website ? (
+                  <a href={event.website} target="_blank" rel="noopener noreferrer">{event.name}</a>
+                ) : (
+                  event.name
+                )}
+              </span>
+              {event.location && <span class="talk-event__location">{event.location}</span>}
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    {profileUrl && (
+      <a class="talks-page__profile-link" href={profileUrl} target="_blank" rel="noopener noreferrer">
+        {t('talks.viewProfile')} ↗
+      </a>
+    )}
+  </main>
+</Base>
+
+<style>
+  .talks-page {
+    max-width: 60rem;
+    margin: 0 auto;
+    padding: 4rem 1.5rem 6rem;
+  }
+  .talks-page__header {
+    margin-bottom: 3rem;
+  }
+  .talks-page__header h1 {
+    font-size: var(--text-3xl);
+    margin-bottom: 0.5rem;
+  }
+  .talks-page__subtitle {
+    color: var(--color-text-secondary);
+    font-size: var(--text-lg);
+    margin-bottom: 0.75rem;
+  }
+  .talks-page__intro {
+    color: var(--color-text-muted);
+    max-width: 60ch;
+    line-height: 1.7;
+  }
+
+  .talks-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+    gap: 1.5rem;
+    list-style: none;
+    padding: 0;
+    margin: 0 0 3.5rem;
+  }
+  .talk-card {
+    background: var(--color-bg-card);
+    border: 1px solid var(--veil-10);
+    border-radius: var(--radius-brand);
+    padding: 1.5rem;
+  }
+  .talk-card__lang {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--color-accent-electric-text);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .talk-card__title {
+    font-size: var(--text-lg);
+    margin: 0.5rem 0 0.75rem;
+  }
+  .talk-card__title a {
+    color: var(--color-text-primary);
+    text-decoration: none;
+  }
+  .talk-card__title a:hover {
+    color: var(--color-accent-light);
+  }
+  .talk-card__excerpt {
+    color: var(--color-text-secondary);
+    font-size: var(--text-sm);
+    line-height: 1.6;
+  }
+
+  .talks-events h2 {
+    font-size: var(--text-xl);
+    margin-bottom: 1.25rem;
+  }
+  .talks-events ul {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .talk-event {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.75rem;
+    padding: 0.85rem 1rem;
+    background: var(--color-bg-card);
+    border: 1px solid var(--veil-10);
+    border-radius: var(--radius-brand);
+  }
+  .talk-event time {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--color-accent-electric-text);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .talk-event__name {
+    font-weight: 600;
+    color: var(--color-text-primary);
+  }
+  .talk-event__location {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+
+  .talks-page__profile-link {
+    display: inline-block;
+    margin-top: 3rem;
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    color: var(--color-accent-electric-text);
+  }
+</style>
