@@ -13,6 +13,7 @@ import '../components/ui/ThemeToggle.css';
 import spaceGrotesk from '@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2?url';
 import jetbrainsMono from '@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2?url';
 import { useTranslations } from '../i18n/utils.ts';
+import { FerBotIsland } from '../components/islands/FerBotIsland';
 
 interface Props {
   lang: 'es' | 'en';
@@ -199,5 +200,32 @@ const t = useTranslations(lang);
     </script>
 
     <slot />
+
+    <!-- Único punto de hidratación React del sitio. client:idle: espera al
+         navegador ocioso para no competir con el primer pintado — el mismo
+         motivo por el que el conmutador de tema se rehízo en vanilla. FerBot
+         se gana la excepción porque es una app de chat real (estado,
+         streaming, historial), no un botón. client:only queda descartado
+         a propósito: dejaría el lanzador fuera del HTML servido. -->
+    <FerBotIsland
+      client:idle
+      lang={lang}
+      labels={{
+        title: t('ferbot.title'),
+        subtitle: t('ferbot.subtitle'),
+        online: t('ferbot.online'),
+        openChat: t('ferbot.openChat'),
+        closeChat: t('ferbot.closeChat'),
+        placeholder: t('ferbot.placeholder'),
+        send: t('ferbot.send'),
+        welcome: t('ferbot.welcome'),
+        poweredBy: t('ferbot.poweredBy'),
+        errors: {
+          rateLimit: t('ferbot.errors.rateLimit'),
+          serverError: t('ferbot.errors.serverError'),
+          unknown: t('ferbot.errors.unknown'),
+        },
+      }}
+    />
   </body>
 </html>

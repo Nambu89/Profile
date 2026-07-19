@@ -1,10 +1,15 @@
 /**
  * FerBot - AI-powered alter ego chat component
  * Bilingual support (ES/EN) with RAG-powered responses
+ *
+ * Deliberately does NOT import react-i18next: it is mounted as the site's
+ * only React island (Astro, client:idle), and the 120-key i18n dictionary
+ * must not travel to the browser just to fill in a handful of strings.
+ * All copy arrives pre-translated as `labels` from the wrapping island,
+ * itself fed by the `.astro` layout at render time.
  */
 
 import React, { useState, useEffect, useRef } from 'react';
-import { useTranslation } from 'react-i18next';
 import { track } from '@vercel/analytics';
 import { gsap } from '../../lib/gsap';
 import { Markdown } from './Markdown';
@@ -16,13 +21,33 @@ interface Message {
     timestamp: Date;
 }
 
+export interface FerBotLabels {
+    title: string;
+    subtitle: string;
+    online: string;
+    openChat: string;
+    closeChat: string;
+    placeholder: string;
+    send: string;
+    welcome: string;
+    poweredBy: string;
+    errors: {
+        rateLimit: string;
+        serverError: string;
+        unknown: string;
+    };
+}
+
 interface FerBotProps {
     /** Open the chat immediately on mount (lazy-launcher flow). */
     initialOpen?: boolean;
+    /** Language tag sent to the backend and used to localize message timestamps. */
+    lang: string;
+    /** Strings resolved server-side — this component never touches i18n. */
+    labels: FerBotLabels;
 }
 
-export const FerBot: React.FC<FerBotProps> = ({ initialOpen = false }) => {
-    const { t, i18n } = useTranslation();
+export const FerBot: React.FC<FerBotProps> = ({ initialOpen = false, lang, labels }) => {
     const [isOpen, setIsOpen] = useState(initialOpen);
     const [messages, setMessages] = useState<Message[]>([]);
     const [input, setInput] = useState('');
@@ -37,11 +62,11 @@ export const FerBot: React.FC<FerBotProps> = ({ initialOpen = false }) => {
         if (isOpen && messages.length === 0) {
             setMessages([{
                 role: 'assistant',
-                content: t('ferbot.welcome'),
+                content: labels.welcome,
                 timestamp: new Date()
             }]);
         }
-    }, [isOpen, messages.length, t]);
+    }, [isOpen, messages.length, labels.welcome]);
 
     // Listen for external open events (from "Hablemos" button)
     useEffect(() => {
@@ -137,23 +162,23 @@ export const FerBot: React.FC<FerBotProps> = ({ initialOpen = false }) => {
                 },
                 body: JSON.stringify({
                     question: userMessage.content,
-                    language: i18n.language,
+                    language: lang,
                     conversation_history: conversationHistory
                 })
             });
 
             if (!response.ok) {
                 if (response.status === 429) {
-                    throw new Error(t('ferbot.errors.rateLimit'));
+                    throw new Error(labels.errors.rateLimit);
                 }
                 if (response.status === 403) {
-                    throw new Error(t('ferbot.errors.serverError'));
+                    throw new Error(labels.errors.serverError);
                 }
-                throw new Error(t('ferbot.errors.serverError'));
+                throw new Error(labels.errors.serverError);
             }
 
             const data = await response.json();
-            const answerText = data.answer || t('ferbot.errors.unknown');
+            const answerText = data.answer || labels.errors.unknown;
 
             const assistantMessage: Message = {
                 role: 'assistant',
@@ -166,7 +191,7 @@ export const FerBot: React.FC<FerBotProps> = ({ initialOpen = false }) => {
             // Show error in chat
             const errorMessage: Message = {
                 role: 'assistant',
-                content: err instanceof Error ? err.message : t('ferbot.errors.unknown'),
+                content: err instanceof Error ? err.message : labels.errors.unknown,
                 timestamp: new Date()
             };
             setMessages(prev => [...prev, errorMessage]);
@@ -191,12 +216,15 @@ export const FerBot: React.FC<FerBotProps> = ({ initialOpen = false }) => {
 
     return (
         <div className="ferbot">
-            {/* Floating Button */}
+            {/* Floating Button. Fixed id: Hero's second CTA anchors to it
+                (`#ferbot-launcher`) so it can point at FerBot without shipping
+                extra client JS to actually flip the chat open. */}
             <button
                 ref={buttonRef}
+                id="ferbot-launcher"
                 className={`ferbot__button ${isOpen ? 'ferbot__button--open' : ''}`}
                 onClick={toggleChat}
-                aria-label={isOpen ? t('ferbot.closeChat') : t('ferbot.openChat')}
+                aria-label={isOpen ? labels.closeChat : labels.openChat}
             >
                 {isOpen ? (
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -220,13 +248,13 @@ export const FerBot: React.FC<FerBotProps> = ({ initialOpen = false }) => {
                                 <span>FP</span>
                             </div>
                             <div>
-                                <h3 className="ferbot__title">{t('ferbot.title')}</h3>
-                                <p className="ferbot__subtitle">{t('ferbot.subtitle')}</p>
+                                <h3 className="ferbot__title">{labels.title}</h3>
+                                <p className="ferbot__subtitle">{labels.subtitle}</p>
                             </div>
                         </div>
                         <div className="ferbot__status">
                             <span className="ferbot__status-dot"></span>
-                            <span className="ferbot__status-text">{t('ferbot.online')}</span>
+                            <span className="ferbot__status-text">{labels.online}</span>
                         </div>
                     </div>
 
@@ -243,7 +271,7 @@ export const FerBot: React.FC<FerBotProps> = ({ initialOpen = false }) => {
                                         : message.content}
                                 </div>
                                 <div className="ferbot__message-time">
-                                    {message.timestamp.toLocaleTimeString(i18n.language, {
+                                    {message.timestamp.toLocaleTimeString(lang, {
                                         hour: '2-digit',
                                         minute: '2-digit'
                                     })}
@@ -271,7 +299,7 @@ export const FerBot: React.FC<FerBotProps> = ({ initialOpen = false }) => {
                             value={input}
                             onChange={(e) => setInput(e.target.value)}
                             onKeyPress={handleKeyPress}
-                            placeholder={t('ferbot.placeholder')}
+                            placeholder={labels.placeholder}
                             rows={1}
                             maxLength={500}
                             disabled={isLoading}
@@ -280,7 +308,7 @@ export const FerBot: React.FC<FerBotProps> = ({ initialOpen = false }) => {
                             className="ferbot__send"
                             onClick={handleSendMessage}
                             disabled={!input.trim() || isLoading}
-                            aria-label={t('ferbot.send')}
+                            aria-label={labels.send}
                         >
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                                 <line x1="22" y1="2" x2="11" y2="13" />
@@ -291,7 +319,7 @@ export const FerBot: React.FC<FerBotProps> = ({ initialOpen = false }) => {
 
                     {/* Footer */}
                     <div className="ferbot__footer">
-                        <p>{t('ferbot.poweredBy')}</p>
+                        <p>{labels.poweredBy}</p>
                     </div>
                 </div>
             )}

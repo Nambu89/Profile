@@ -50,7 +50,14 @@ const t = useTranslations(lang);
               <path d="M5 12h14M12 5l7 7-7 7"></path>
             </svg>
           </a>
-          <a href={`mailto:${personalInfo.email}`} class="hero__btn hero__btn--outline">
+          <!-- Apunta al lanzador flotante de FerBot (id="ferbot-launcher" en
+               FerBot.tsx), no a mailto: -- "Hablemos" es la puerta al chat, no
+               al email. Es un ancla pura: sin JS, el navegador desplaza el
+               foco al botón (fixed, siempre visible) en vez de abrir el panel
+               -- abrirlo de verdad exigiría JS de cliente extra para disparar
+               el estado de React antes de que la isla hidrate, y no compensa
+               el coste. Ver task-16-report.md. -->
+          <a href="#ferbot-launcher" class="hero__btn hero__btn--outline">
             {t('hero.cta2')}
           </a>
         </div>
