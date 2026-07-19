@@ -1,0 +1,124 @@
+---
+/**
+ * Diagrama — Sistema multiagente multicloud para generación documental.
+ *
+ * Lo distintivo aquí es el routing entre proveedores por coste, calidad y
+ * disponibilidad. Se dibuja QUE existe ese enrutado y sobre qué criterios,
+ * nunca la política concreta: nada de umbrales, pesos, orden de preferencia
+ * ni qué modelo se elige para qué. Esa política es la IP.
+ *
+ * Estado por defecto: todo visible. Lo oculta y revela CaseLayout.
+ */
+import type { Lang } from '../i18n/ui.ts';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const es = lang === 'es';
+
+export const steps = 4;
+
+const c = {
+  titulo: es ? 'Agentes coordinados con enrutado multicloud' : 'Coordinated agents with multicloud routing',
+  desc: es
+    ? 'Las fuentes documentales se ingestan y priorizan; agentes especializados se coordinan entre sí para generar el documento, apoyándose en un enrutado que reparte el trabajo entre varios proveedores cloud y más de siete modelos según coste, calidad y disponibilidad.'
+    : 'Document sources are ingested and prioritised; specialised agents coordinate with each other to generate the document, backed by routing that spreads work across several cloud providers and seven or more models by cost, quality and availability.',
+  fuentes: es ? 'Fuentes documentales' : 'Document sources',
+  limite: es ? 'Hasta 10 archivos · 200 MB por caso' : 'Up to 10 files · 200 MB per case',
+  ingesta: es ? 'Ingesta y priorización de fuentes' : 'Ingestion and source prioritisation',
+  agentes: es ? 'Agentes coordinados A2A' : 'A2A-coordinated agents',
+  ag: es
+    ? ['Recuperación', 'Redacción', 'Cumplimiento']
+    : ['Retrieval', 'Drafting', 'Compliance'],
+  routing: es ? 'Enrutado entre proveedores' : 'Routing across providers',
+  criterios: es ? 'coste · calidad · disponibilidad' : 'cost · quality · availability',
+  modelos: es ? '7+ modelos, varias nubes' : '7+ models, several clouds',
+  salida: es ? 'Documento generado' : 'Generated document',
+  entrega: es ? 'Concurrencia y streaming en la interfaz' : 'Concurrency and streaming in the UI',
+};
+---
+<svg class="diagrama" viewBox="0 0 460 620" role="img" aria-labelledby="m-t m-d" xmlns="http://www.w3.org/2000/svg">
+  <title id="m-t">{c.titulo}</title>
+  <desc id="m-d">{c.desc}</desc>
+
+  {/* 1 — fuentes e ingesta */}
+  <g data-step="1">
+    <text class="d-etiqueta" x="230" y="18" text-anchor="middle">{c.fuentes}</text>
+    {[0, 1, 2, 3, 4].map((i) => (
+      <rect class="d-hoja" x={128 + i * 42} y="28" width="30" height="36" rx="3" />
+    ))}
+    <text class="d-texto d-texto--sm d-texto--tenue" x="230" y="80" text-anchor="middle">{c.limite}</text>
+    <path class="d-flujo" d="M230 88 L230 108" marker-end="url(#p4)" />
+    <rect class="d-caja" x="50" y="110" width="360" height="34" rx="6" />
+    <text class="d-texto d-texto--sm" x="230" y="132" text-anchor="middle">{c.ingesta}</text>
+    <path class="d-flujo" d="M230 144 L230 168" marker-end="url(#p4)" />
+  </g>
+
+  {/* 2 — los agentes que se hablan entre sí */}
+  <g data-step="2">
+    <rect class="d-banda" x="18" y="170" width="424" height="112" rx="8" />
+    <text class="d-etiqueta d-etiqueta--acento" x="230" y="190" text-anchor="middle">{c.agentes}</text>
+    {c.ag.map((a, i) => (
+      <g>
+        <rect class="d-caja d-caja--agente" x={34 + i * 134} y="202" width="124" height="46" rx="6" />
+        <text class="d-texto d-texto--sm" x={96 + i * 134} y="230" text-anchor="middle">{a}</text>
+      </g>
+    ))}
+    {/* Las flechas de ida y vuelta son la coordinación A2A */}
+    <path class="d-flujo d-flujo--a2a" d="M158 262 L302 262" marker-start="url(#p4)" marker-end="url(#p4)" />
+    <path class="d-flujo d-flujo--a2a" d="M96 252 L96 262 L364 262 L364 252" />
+    <path class="d-flujo" d="M230 282 L230 306" marker-end="url(#p4)" />
+  </g>
+
+  {/* 3 — el enrutado, sin revelar la política */}
+  <g data-step="3">
+    <rect class="d-caja d-caja--router" x="50" y="308" width="360" height="88" rx="8" />
+    <text class="d-etiqueta" x="230" y="330" text-anchor="middle">{c.routing}</text>
+    <text class="d-texto d-texto--sm d-texto--mono" x="230" y="350" text-anchor="middle">{c.criterios}</text>
+    <g>
+      {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+        <rect class="d-modelo" x={92 + i * 40} y="362" width="28" height="18" rx="3" />
+      ))}
+    </g>
+    <text class="d-texto d-texto--sm d-texto--tenue" x="230" y="392" text-anchor="middle">{c.modelos}</text>
+    <path class="d-flujo" d="M230 396 L230 424" marker-end="url(#p4)" />
+  </g>
+
+  {/* 4 — el documento */}
+  <g data-step="4">
+    <rect class="d-caja" x="130" y="426" width="200" height="120" rx="6" />
+    {[0, 1, 2, 3, 4].map((i) => (
+      <rect class="d-linea" x="152" y={452 + i * 18} width={i === 4 ? 100 : 156} height="6" rx="3" />
+    ))}
+    <text class="d-etiqueta d-etiqueta--acento" x="230" y="566" text-anchor="middle">{c.salida}</text>
+    <text class="d-texto d-texto--sm d-texto--tenue" x="230" y="586" text-anchor="middle">{c.entrega}</text>
+  </g>
+
+  <defs>
+    <marker id="p4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="d-punta" d="M0 0 L10 5 L0 10 z" />
+    </marker>
+  </defs>
+</svg>
+
+<style>
+  .diagrama { width: 100%; height: auto; display: block; }
+  .d-caja { fill: var(--color-bg-card); stroke: var(--veil-10); stroke-width: 1; }
+  .d-caja--agente { fill: var(--color-bg-elevated); }
+  .d-caja--router { fill: var(--veil-02); stroke: var(--color-accent); stroke-dasharray: 5 3; }
+  .d-banda { fill: var(--veil-02); stroke: var(--veil-10); stroke-width: 1; }
+  .d-hoja { fill: var(--color-bg-card); stroke: var(--veil-10); stroke-width: 1; }
+  .d-modelo { fill: var(--color-accent); opacity: 0.35; }
+  .d-linea { fill: var(--color-text-muted); opacity: 0.35; }
+  .d-etiqueta {
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.06em;
+    text-transform: uppercase; fill: var(--color-text-muted);
+  }
+  .d-etiqueta--acento { fill: var(--color-accent-electric-text); }
+  .d-texto { font-size: 12px; fill: var(--color-text-primary); }
+  .d-texto--sm { font-size: 10.5px; }
+  .d-texto--mono { font-family: var(--font-mono); fill: var(--color-text-secondary); }
+  .d-texto--tenue { fill: var(--color-text-muted); }
+  .d-flujo { stroke: var(--color-accent); stroke-width: 1.5; fill: none; }
+  .d-flujo--a2a { stroke-width: 1; opacity: 0.55; }
+  .d-punta { fill: var(--color-accent); }
+</style>

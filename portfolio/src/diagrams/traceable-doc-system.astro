@@ -1,0 +1,138 @@
+---
+/**
+ * Diagrama — Sistema documental especializado con trazabilidad fuerte.
+ *
+ * Lo que define este caso es que cada afirmación del resumen queda atada a su
+ * fuente. El dibujo enseña el embudo (miles de documentos → los clave → dos
+ * artefactos) y el vínculo de vuelta, no el plano: nada de criterios de
+ * clasificación, señales de ranking ni estrategia de citado.
+ *
+ * Estado por defecto: todo visible. Lo oculta y revela CaseLayout.
+ */
+import type { Lang } from '../i18n/ui.ts';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const es = lang === 'es';
+
+export const steps = 4;
+
+const c = {
+  titulo: es ? 'Del expediente masivo al resumen con fuente' : 'From a massive case file to a sourced summary',
+  desc: es
+    ? 'Un expediente de cientos o miles de documentos se clasifica y se reduce a los documentos clave; una arquitectura multiagente los sintetiza y devuelve un índice estructurado y un resumen ejecutivo donde cada afirmación conserva el vínculo con el documento que la sostiene.'
+    : 'A case file of hundreds or thousands of documents is classified and narrowed to the key documents; a multi-agent architecture synthesises them and returns a structured index and an executive summary where every statement keeps the link to the document backing it.',
+  expediente: es ? 'Expediente' : 'Case file',
+  volumen: es ? '200 a 500 documentos · los complejos, miles' : '200 to 500 documents · complex ones, thousands',
+  ruido: es ? 'Separar señal de ruido' : 'Separating signal from noise',
+  clasificacion: es ? 'Clasificación documental' : 'Document classification',
+  seleccion: es ? 'Selección de documentos clave' : 'Key document selection',
+  agentes: es ? 'Arquitectura multiagente' : 'Multi-agent architecture',
+  evolucion: es ? 'PoC 3 → piloto 5 → avanzada 7 agentes' : 'PoC 3 → pilot 5 → advanced 7 agents',
+  sintesis: es ? 'Síntesis estructurada' : 'Structured synthesis',
+  art1: es ? 'Índice del expediente' : 'Case file index',
+  art2: es ? 'Resumen ejecutivo' : 'Executive summary',
+  vinculo: es ? 'Cada afirmación, atada a su fuente' : 'Every statement tied to its source',
+};
+---
+<svg class="diagrama" viewBox="0 0 460 620" role="img" aria-labelledby="t-t t-d" xmlns="http://www.w3.org/2000/svg">
+  <title id="t-t">{c.titulo}</title>
+  <desc id="t-d">{c.desc}</desc>
+
+  {/* 1 — el volumen de entrada */}
+  <g data-step="1">
+    <text class="d-etiqueta" x="230" y="18" text-anchor="middle">{c.expediente}</text>
+    <g>
+      {Array.from({ length: 3 }, (_, fila) =>
+        Array.from({ length: 14 }, (_, col) => (
+          <rect class="d-doc" x={44 + col * 27} y={30 + fila * 18} width="19" height="13" rx="2" />
+        ))
+      )}
+    </g>
+    <text class="d-texto d-texto--sm d-texto--tenue" x="230" y="100" text-anchor="middle">{c.volumen}</text>
+    <path class="d-flujo" d="M230 108 L230 130" marker-end="url(#p5)" />
+  </g>
+
+  {/* 2 — el embudo: clasificar y quedarse con lo que importa */}
+  <g data-step="2">
+    <text class="d-etiqueta" x="230" y="126" text-anchor="middle">{c.ruido}</text>
+    <rect class="d-caja" x="50" y="134" width="360" height="32" rx="6" />
+    <text class="d-texto d-texto--sm" x="230" y="155" text-anchor="middle">{c.clasificacion}</text>
+    {/* El estrechamiento dibuja el embudo */}
+    <path class="d-embudo" d="M50 172 L410 172 L300 208 L160 208 Z" />
+    <rect class="d-caja d-caja--clave" x="160" y="212" width="140" height="32" rx="6" />
+    <text class="d-texto d-texto--sm" x="230" y="233" text-anchor="middle">{c.seleccion}</text>
+    <path class="d-flujo" d="M230 244 L230 268" marker-end="url(#p5)" />
+  </g>
+
+  {/* 3 — los agentes y su evolución */}
+  <g data-step="3">
+    <rect class="d-banda" x="18" y="270" width="424" height="118" rx="8" />
+    <text class="d-etiqueta d-etiqueta--acento" x="230" y="290" text-anchor="middle">{c.agentes}</text>
+    {/* Tres grupos crecientes: la arquitectura fue ganando agentes por fase */}
+    {[3, 5, 7].map((n, g) => (
+      <g>
+        <rect class="d-caja d-caja--fase" x={30 + g * 138} y="300" width="124" height="46" rx="6" />
+        {Array.from({ length: n }, (_, i) => (
+          <circle class="d-agente" cx={46 + g * 138 + i * 15} cy="323" r="4.5" />
+        ))}
+      </g>
+    ))}
+    <text class="d-texto d-texto--sm d-texto--tenue" x="230" y="366" text-anchor="middle">{c.evolucion}</text>
+    <path class="d-flujo" d="M230 388 L230 412" marker-end="url(#p5)" />
+    <text class="d-texto d-texto--sm" x="230" y="406" text-anchor="middle">{c.sintesis}</text>
+  </g>
+
+  {/* 4 — los dos artefactos y el vínculo de vuelta */}
+  <g data-step="4">
+    <rect class="d-caja" x="40" y="416" width="170" height="86" rx="6" />
+    <text class="d-texto d-texto--sm" x="125" y="446" text-anchor="middle">{c.art1}</text>
+    {[0, 1, 2].map((i) => (
+      <rect class="d-linea" x="62" y={458 + i * 12} width={126 - i * 22} height="5" rx="2" />
+    ))}
+
+    <rect class="d-caja d-caja--clave" x="250" y="416" width="170" height="86" rx="6" />
+    <text class="d-texto d-texto--sm" x="335" y="446" text-anchor="middle">{c.art2}</text>
+    {[0, 1, 2].map((i) => (
+      <g>
+        <rect class="d-linea" x="272" y={458 + i * 12} width={110 - i * 18} height="5" rx="2" />
+        <circle class="d-cita" cx={392 - i * 4} cy={460 + i * 12} r="3" />
+      </g>
+    ))}
+
+    {/* La vuelta al origen es el corazón del caso: trazabilidad */}
+    <path class="d-flujo d-flujo--traza" d="M420 460 C446 460 446 60 236 56" marker-end="url(#p5)" />
+    <text class="d-texto d-texto--sm d-texto--mono" x="230" y="536" text-anchor="middle">{c.vinculo}</text>
+  </g>
+
+  <defs>
+    <marker id="p5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="d-punta" d="M0 0 L10 5 L0 10 z" />
+    </marker>
+  </defs>
+</svg>
+
+<style>
+  .diagrama { width: 100%; height: auto; display: block; }
+  .d-caja { fill: var(--color-bg-card); stroke: var(--veil-10); stroke-width: 1; }
+  .d-caja--clave { fill: var(--color-bg-elevated); stroke: var(--color-accent); }
+  .d-caja--fase { fill: var(--color-bg-elevated); }
+  .d-banda { fill: var(--veil-02); stroke: var(--veil-10); stroke-width: 1; }
+  .d-doc { fill: var(--color-text-muted); opacity: 0.28; }
+  .d-embudo { fill: var(--veil-02); stroke: var(--veil-10); stroke-width: 1; }
+  .d-agente { fill: var(--color-accent); opacity: 0.7; }
+  .d-linea { fill: var(--color-text-muted); opacity: 0.35; }
+  .d-cita { fill: var(--color-accent); opacity: 0.8; }
+  .d-etiqueta {
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.06em;
+    text-transform: uppercase; fill: var(--color-text-muted);
+  }
+  .d-etiqueta--acento { fill: var(--color-accent-electric-text); }
+  .d-texto { font-size: 12px; fill: var(--color-text-primary); }
+  .d-texto--sm { font-size: 10.5px; }
+  .d-texto--mono { font-family: var(--font-mono); fill: var(--color-text-secondary); }
+  .d-texto--tenue { fill: var(--color-text-muted); }
+  .d-flujo { stroke: var(--color-accent); stroke-width: 1.5; fill: none; }
+  .d-flujo--traza { stroke-width: 1; stroke-dasharray: 4 3; opacity: 0.6; }
+  .d-punta { fill: var(--color-accent); }
+</style>
