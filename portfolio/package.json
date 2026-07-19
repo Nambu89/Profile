@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "prebuild": "node scripts/fetch-articles.mjs && node scripts/fetch-talks.mjs",
+    "prebuild": "node scripts/fetch-articles.mjs && node scripts/fetch-talks.mjs && node scripts/guard-i18n.mjs",
     "build": "astro check && astro build",
     "preview": "astro preview",
     "lint": "eslint .",
