@@ -1,0 +1,61 @@
+---
+// portfolio/src/pages/en/articles.astro
+import Base from '../../layouts/Base.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import articles from '../../data/articles.json';
+import { useTranslations } from '../../i18n/utils.ts';
+
+const lang = 'en' as const;
+const t = useTranslations(lang);
+
+// fetch-articles.mjs fails soft on purpose: a dead RSS keeps the build green
+// and may leave this file empty. The page has to survive that.
+const lista = Array.isArray(articles) ? articles : [];
+const ordenados = [...lista].sort((a, b) => b.date.localeCompare(a.date));
+---
+<Base
+    lang={lang}
+    altPath="/articulos"
+    title="Articles — Fernando Prada"
+    description="Articles on applied AI, multi-agent systems and Azure AI Foundry, published on MSTechGeeks."
+>
+    <main class="articles">
+        <h1>{t('articles.title')}</h1>
+        <p class="articles__subtitle">{t('articles.subtitle')}</p>
+
+        {ordenados.length > 0 ? (
+            <div class="articles__grid">
+                {ordenados.map((article) => (
+                    <ArticleCard article={article} lang={lang} readLabel={t('articles.readArticle')} />
+                ))}
+            </div>
+        ) : (
+            <p class="articles__empty">{t('articles.viewAll')}</p>
+        )}
+
+        <p class="articles__all">
+            <a href="https://mstechgeeks.com/author/fernando-prada/" target="_blank" rel="noopener noreferrer">
+                {t('articles.viewAll')} <span aria-hidden="true">↗</span>
+            </a>
+        </p>
+    </main>
+</Base>
+
+<style>
+    .articles { max-width: 64rem; margin: 0 auto; padding: 4rem 1.5rem; }
+    .articles__subtitle { color: var(--color-text-secondary); margin-bottom: 2.5rem; }
+    .articles__grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+        gap: 1.5rem;
+    }
+    .articles__empty { color: var(--color-text-muted); }
+    .articles__all { margin-top: 2.5rem; }
+    .articles__all a {
+        font-family: var(--font-mono);
+        font-size: var(--text-sm);
+        color: var(--color-accent-electric-text);
+        text-decoration: none;
+    }
+    .articles__all a:hover { text-decoration: underline; }
+</style>
