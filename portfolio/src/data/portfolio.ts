@@ -20,7 +20,6 @@ import type {
 export const personalInfo: PersonalInfo = {
     name: 'Fernando Prada',
     title: 'AI Architect & Tech Lead',
-    subtitle: 'Multi-agent systems, RAG and enterprise AI in production',
     location: 'Zaragoza, España',
     email: 'fernandopradagorge@gmail.com'
 };

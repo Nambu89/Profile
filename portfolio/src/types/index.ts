@@ -16,11 +16,15 @@ export type LocalizedString = { es: string; en: string };
 
 export interface PersonalInfo {
   name: string;
+  /** Título profesional, igual en ambos idiomas a propósito. */
   title: string;
-  subtitle: string;
   location: string;
   email: string;
 }
+// `subtitle` se eliminó: era una cadena plana en inglés que se colaba en las
+// páginas españolas. Los textos visibles van por t() (src/i18n/ui.ts), donde
+// la simetría ES/EN la vigila un test. Un campo de dato sin idioma es un
+// footgun: quitarlo del tipo impide que vuelva.
 
 export interface SocialLink {
   id: string;

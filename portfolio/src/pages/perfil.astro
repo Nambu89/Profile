@@ -39,7 +39,9 @@ const PILLAR_KEYS = ['leadership.pillar1', 'leadership.pillar2', 'leadership.pil
     <header class="profile__header">
       <p class="profile__eyebrow">{personalInfo.title}</p>
       <h1>{t('nav.profile')}</h1>
-      <p class="profile__subtitle">{personalInfo.subtitle}</p>
+      {/* personalInfo.subtitle es una cadena plana en inglés: se colaba en la
+          versión española. Toda cadena visible va por t(), como manda CLAUDE.md. */}
+      <p class="profile__subtitle">{t('about.subtitle')}</p>
     </header>
 
     <section class="profile__section" aria-labelledby="journey-heading">
