@@ -237,7 +237,11 @@ const NAV_LINKS = lang === 'en'
      desplazan juntos con el scroll. */
   :global(#theme-toggle) {
     position: absolute;
-    top: 0.65rem;
+    /* Centrado a mano contra la cabecera: al no ser descendiente suyo, su
+       bloque contenedor es el inicial y un `top: 50%` mediría la ventana, no
+       el header. Medido: cabecera 68px, botón 36px -> (68-36)/2 = 16px.
+       Si cambia el padding de .nav__container, hay que recalcular esto. */
+    top: 1rem;
     right: var(--container-padding);
     z-index: calc(var(--z-sticky) + 1);
   }

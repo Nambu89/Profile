@@ -83,6 +83,9 @@ const casesLinkPath = lang === 'en' ? '/en/cases' : '/casos';
   .case__breadcrumb {
     display: flex;
     align-items: center;
+    /* El contenedor flex colapsa los espacios del separador " / " del marcado,
+       y "CASOS/PLATAFORMA…" queda ilegible. El gap los repone. */
+    gap: 0.5ch;
     font-family: var(--font-mono);
     font-size: var(--text-xs);
     color: var(--color-text-muted);
