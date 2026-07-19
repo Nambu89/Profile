@@ -1,6 +1,7 @@
 ---
 // portfolio/src/pages/en/index.astro
 import Base from '../../layouts/Base.astro';
+import Hero from '../../components/Hero.astro';
 import { useTranslations } from '../../i18n/utils.ts';
 const t = useTranslations('en');
 ---
@@ -11,9 +12,8 @@ const t = useTranslations('en');
   description="AI Architect and Tech Lead. Multi-agent systems, RAG, Azure AI Foundry and enterprise AI governance in production."
 >
   <main>
-    <h1>Fernando Prada</h1>
-    <p>AI Architect &amp; Tech Lead</p>
-    <nav>
+    <Hero lang="en" />
+    <nav id="after-hero">
       <a href="/en/cases">{t('nav.cases')}</a>
       <a href="/en/profile">{t('nav.profile')}</a>
       <a href="/en/talks">{t('nav.talks')}</a>
