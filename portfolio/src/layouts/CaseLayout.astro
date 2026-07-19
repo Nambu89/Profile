@@ -32,6 +32,23 @@ const breadcrumbAncestors = [
 // consume Schema.astro para construir una URL absoluta y ahí sí debe
 // coincidir con el canonical real de /casos.
 const casesLinkPath = lang === 'en' ? '/en/cases' : '/casos';
+
+// Acoplamiento cero con las fichas: si existe src/diagrams/<slug>.astro se
+// monta, y si no, la página se sirve igual. Así los 7 diagramas pueden ir
+// cayendo uno a uno sin tocar nada más. Cada diagrama exporta cuántos pasos
+// tiene, y con eso se generan los centinelas de scroll de más abajo.
+type ModuloDiagrama = {
+  default: (props: { lang: Lang }) => unknown;
+  steps?: number;
+};
+// El índice devuelve undefined para los casos que aún no tienen diagrama, pero
+// TypeScript no lo sabe sin este tipo explícito: sin él, `Diagrama &&` se
+// considera siempre cierto y el build falla con ts(2774).
+const modulosDiagrama: Record<string, ModuloDiagrama | undefined> =
+  import.meta.glob<ModuloDiagrama>('../diagrams/*.astro', { eager: true });
+const moduloDiagrama = modulosDiagrama[`../diagrams/${slug}.astro`];
+const Diagrama = moduloDiagrama?.default;
+const pasosDiagrama = moduloDiagrama?.steps ?? 0;
 ---
 <Base lang={lang} altPath={casePath(altLang, slug)} title={`${title} — Fernando Prada`} description={description}>
   <Schema
@@ -62,20 +79,96 @@ const casesLinkPath = lang === 'en' ? '/en/cases' : '/casos';
       </ul>
     </header>
 
-    <div class="case__narrative">
-      <slot />
+    <div class:list={['case__body', Diagrama && 'case__body--con-diagrama']}>
+      <div class="case__narrative-col" style={Diagrama ? `--pasos-diagrama: ${pasosDiagrama}` : undefined}>
+        <div class="case__narrative">
+          <slot />
+        </div>
+
+        {/* Impacto y stack viven dentro de la columna narrativa: el diagrama
+            fijo acompaña al caso entero, no solo a la arquitectura. Y de paso
+            dan recorrido de scroll — con solo dos párrafos de narrativa los
+            centinelas se cruzaban todos a la vez y el diagrama saltaba del
+            primer paso al último sin construirse. */}
+        <section class="case__impact">
+          <h2>{t('enterprise.impact')}</h2>
+          <ul>{impact.map((i) => <li>{i}</li>)}</ul>
+        </section>
+
+        <section class="case__stack">
+          <h2>{t('enterprise.stack')}</h2>
+          <ul>{stack.map((s) => <li>{s}</li>)}</ul>
+        </section>
+        {/* Centinelas invisibles repartidos por la altura de la narrativa: uno
+            por paso del diagrama. El observador los usa para saber por dónde va
+            el lector sin hacer cuentas de scroll ni tocar el contenido MDX. */}
+        {Diagrama && Array.from({ length: pasosDiagrama }, (_, i) => (
+          <span
+            class="case__centinela"
+            aria-hidden="true"
+            data-paso={i + 1}
+            style={`top: ${(i / pasosDiagrama) * 100}%`}
+          />
+        ))}
+      </div>
+
+      {Diagrama && (
+        <aside class="case__diagrama" data-diagrama>
+          <Diagrama lang={lang} />
+        </aside>
+      )}
     </div>
 
-    <section class="case__impact">
-      <h2>{t('enterprise.impact')}</h2>
-      <ul>{impact.map((i) => <li>{i}</li>)}</ul>
-    </section>
-
-    <section class="case__stack">
-      <h2>{t('enterprise.stack')}</h2>
-      <ul>{stack.map((s) => <li>{s}</li>)}</ul>
-    </section>
   </main>
+
+  {Diagrama && (
+    <script is:inline>
+      /* Revelado del diagrama al scrollear. Inline y vanilla (~1 KB): el sitio
+         sirve 0 KB de JS salvo FerBot y no se va a traer una librería de
+         animación para esto.
+
+         El estado por defecto del SVG es TODO VISIBLE. Este script añade
+         `js-pasos`, que es lo único que activa el ocultado — así, sin JS, con
+         JS roto o siendo un crawler, el diagrama se ve entero. */
+      (function () {
+        var contenedor = document.querySelector('[data-diagrama]');
+        var col = document.querySelector('.case__narrative-col');
+        if (!contenedor || !col) return;
+
+        var pasos = contenedor.querySelectorAll('[data-step]');
+        if (!pasos.length) return;
+
+        // Sin movimiento o en pantalla estrecha: se muestra todo de una vez.
+        // En móvil el diagrama va arriba y encadenarlo al scroll no aporta.
+        var quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var estrecho = window.matchMedia('(max-width: 59.99rem)').matches;
+        if (quieto || estrecho || !('IntersectionObserver' in window)) return;
+
+        contenedor.classList.add('js-pasos');
+        var activo = 0;
+        function pintar(n) {
+          if (n === activo) return;
+          activo = n;
+          for (var i = 0; i < pasos.length; i++) {
+            var idx = i + 1;
+            pasos[i].classList.toggle('esta-revelado', idx <= n);
+            pasos[i].classList.toggle('es-actual', idx === n);
+          }
+        }
+        pintar(1);
+
+        var obs = new IntersectionObserver(function (entradas) {
+          for (var i = 0; i < entradas.length; i++) {
+            if (entradas[i].isIntersecting) {
+              pintar(Number(entradas[i].target.getAttribute('data-paso')));
+            }
+          }
+        }, { rootMargin: '-45% 0px -45% 0px' });
+
+        col.querySelectorAll('.case__centinela').forEach(function (s) { obs.observe(s); });
+      })();
+    </script>
+  )}
 </Base>
 
 <style>
@@ -114,9 +207,78 @@ const casesLinkPath = lang === 'en' ? '/en/cases' : '/casos';
   .case__metrics li { display: flex; flex-direction: column; }
   .case__metrics strong { font-size: var(--text-2xl); color: var(--color-accent-electric-text); }
   .case__metrics span { font-size: var(--text-xs); color: var(--color-text-muted); }
+  /* Una columna por defecto. Solo cuando hay diagrama se abre a dos, y solo
+     en pantallas anchas: en móvil el diagrama va encima, sin pin, porque
+     anclarlo ahí es una pelea que nunca se gana. */
+  .case__body { display: block; }
+  .case__narrative-col { position: relative; }
+  .case__centinela {
+    position: absolute;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+  }
+  .case__diagrama { margin: 2rem 0 0; }
+
+  /* Estado por defecto: todos los pasos visibles. `js-pasos` solo la pone el
+     script, así que sin JS el diagrama se ve entero. Es la lección directa de
+     prerender.mjs: nada visible puede depender de que un script funcione. */
+  .case__diagrama :global([data-step]) {
+    transition: opacity 0.5s ease, transform 0.5s ease;
+  }
+  .case__diagrama.js-pasos :global([data-step]) {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  .case__diagrama.js-pasos :global([data-step].esta-revelado) {
+    opacity: 1;
+    transform: none;
+  }
+  /* Un único punto de lima por paso: su etiqueta. Rellenar de lima todas las
+     formas del paso activo (72 celdas en la matriz de compliance) convertía el
+     acento en ruido — el lima marca dónde mirar, y si está en todas partes no
+     marca nada. Las formas se enfatizan subiendo opacidad, no cambiando color. */
+  .case__diagrama.js-pasos :global([data-step].es-actual .d-etiqueta) {
+    fill: var(--color-accent-electric-text);
+  }
+  .case__diagrama.js-pasos :global([data-step].es-actual .d-celda) { opacity: 0.55; }
+  .case__diagrama.js-pasos :global([data-step].es-actual .d-punto) { opacity: 0.9; }
+  .case__diagrama.js-pasos :global([data-step].es-actual .d-caja) {
+    stroke: var(--color-accent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .case__diagrama :global([data-step]) { transition: none; }
+  }
+
+  @media (min-width: 60rem) {
+    .case__body--con-diagrama {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
+      gap: 3rem;
+      align-items: start;
+    }
+    .case__body--con-diagrama .case__diagrama {
+      position: sticky;
+      top: 6rem;
+      margin: 3rem 0 0;
+    }
+    /* Recorrido mínimo de scroll: sin él, en un caso de narrativa corta los
+       centinelas se cruzan todos en la misma pantalla y el diagrama pasa del
+       primer paso al último sin construirse. Media pantalla por paso. */
+    .case__body--con-diagrama .case__narrative-col {
+      min-height: calc(var(--pasos-diagrama, 4) * 55vh);
+    }
+  }
+
   .case__narrative { margin: 3rem 0; }
   .case__narrative :global(h2) { font-size: var(--text-xl); margin: 2.5rem 0 1rem; }
   .case__narrative :global(p) { color: var(--color-text-secondary); line-height: 1.75; }
+  /* Al mudarse dentro de la columna narrativa, estos h2 heredaban el tamaño
+     por defecto y quedaban enormes junto a los de la narrativa. */
+  .case__impact h2,
+  .case__stack h2 { font-size: var(--text-xl); margin: 2.5rem 0 1rem; }
   .case__impact ul { padding-left: 1.25rem; }
   .case__impact li { color: var(--color-text-secondary); margin-bottom: 0.5rem; }
   .case__stack ul { display: flex; flex-wrap: wrap; gap: 0.5rem; list-style: none; padding: 0; }
