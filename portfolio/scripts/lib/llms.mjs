@@ -1,0 +1,306 @@
+/**
+ * Pure helpers for building the two LLM-facing surfaces of the site:
+ *   1. the markdown twin of a single case page (`/casos/<slug>.md`,
+ *      `/en/cases/<slug>.md`) — consumed by the Astro endpoints
+ *      `src/pages/casos/[slug].md.ts` and `src/pages/en/cases/[slug].md.ts`,
+ *      which already hold real, Zod-validated `entry.data` + raw `entry.body`
+ *      via astro:content, so they never need `parseCaseFrontmatter` below.
+ *   2. `public/llms.txt` — consumed by scripts/build-llms.mjs, a plain Node
+ *      script that runs OUTSIDE the Astro/Vite pipeline and therefore has no
+ *      access to astro:content. It reads the .mdx files itself and hands
+ *      them to `parseCaseFrontmatter` to get the same shape of `data`.
+ *
+ * No I/O anywhere in this file — everything is unit-tested with
+ * `node --test scripts/lib/llms.test.mjs` using inline fixtures, no disk
+ * reads required.
+ */
+import { SITE_ORIGIN, buildLlmsArticlesSection, buildLlmsTalksSection, upsertLastUpdated } from './stamp.mjs';
+
+/**
+ * Mirrors `casePath()` in `src/lib/cases.ts`. Duplicated instead of imported
+ * because that file is TypeScript compiled by Vite/Astro, and this module is
+ * plain Node ESM run directly by `node` in `prebuild` — importing a .ts file
+ * without Astro's runtime would need `--experimental-strip-types` wired into
+ * every caller. Keep the two in sync if the URL scheme ever changes.
+ */
+export function caseUrl(lang, slug) {
+  return lang === 'en' ? `${SITE_ORIGIN}/en/cases/${slug}` : `${SITE_ORIGIN}/casos/${slug}`;
+}
+
+// ---------------------------------------------------------------------------
+// Frontmatter parsing (build-llms.mjs only — see file header)
+// ---------------------------------------------------------------------------
+
+const FRONTMATTER_RE = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/;
+const BLOCK_ITEM_RE = /^\s{2}-\s?/;
+const METRIC_RE = /^\{\s*value:\s*"([^"]*)",\s*label:\s*"([^"]*)"\s*\}$/;
+
+function dequote(raw) {
+  const s = raw.trim();
+  if (s.length >= 2) {
+    const first = s[0];
+    const last = s[s.length - 1];
+    if ((first === '"' && last === '"') || (first === "'" && last === "'")) {
+      return s.slice(1, -1);
+    }
+  }
+  return s;
+}
+
+function parseBlockItem(raw) {
+  const m = METRIC_RE.exec(raw.trim());
+  if (m) return { value: m[1], label: m[2] };
+  return dequote(raw);
+}
+
+function parseScalar(value) {
+  if (/^\[[\s\S]*\]$/.test(value)) {
+    const inner = value.slice(1, -1).trim();
+    if (inner === '') return [];
+    return inner.split(',').map((s) => dequote(s));
+  }
+  if (value === 'true') return true;
+  if (value === 'false') return false;
+  if (/^-?\d+(\.\d+)?$/.test(value)) return Number(value);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return new Date(value);
+  return dequote(value);
+}
+
+/**
+ * Parses one raw .mdx file (frontmatter + body) into `{ data, body }`.
+ * Scoped to the exact YAML subset used under src/content/cases/**: scalar
+ * strings, booleans, numbers, ISO dates, inline arrays (`[a, b, c]`) and
+ * block sequences (`- item` / `- { value: "...", label: "..." }`). Not a
+ * general YAML parser — it only needs to survive the schema declared in
+ * src/content.config.ts.
+ */
+export function parseCaseFrontmatter(raw) {
+  const match = FRONTMATTER_RE.exec(raw);
+  if (!match) return { data: {}, body: raw };
+  const [, frontmatter, rest] = match;
+  const lines = frontmatter.split(/\r?\n/);
+  const data = {};
+  let i = 0;
+  while (i < lines.length) {
+    const keyMatch = /^([A-Za-z_][\w-]*):[ \t]?(.*)$/.exec(lines[i]);
+    if (!keyMatch) {
+      i++;
+      continue;
+    }
+    const [, key, tail] = keyMatch;
+    const value = tail.trim();
+    if (value === '') {
+      const items = [];
+      let j = i + 1;
+      while (j < lines.length && BLOCK_ITEM_RE.test(lines[j])) {
+        items.push(lines[j].replace(BLOCK_ITEM_RE, ''));
+        j++;
+      }
+      data[key] = items.map(parseBlockItem);
+      i = j;
+      continue;
+    }
+    data[key] = parseScalar(value);
+    i++;
+  }
+  return { data, body: rest.replace(/^\r?\n/, '') };
+}
+
+// ---------------------------------------------------------------------------
+// Per-case markdown twin
+// ---------------------------------------------------------------------------
+
+const TWIN_LABELS = {
+  es: { metrics: 'Métricas', impact: 'Impacto', stack: 'Stack', caseStudy: 'Ficha completa', updated: 'Actualizado' },
+  en: { metrics: 'Metrics', impact: 'Impact', stack: 'Stack', caseStudy: 'Full case study', updated: 'Updated' },
+};
+
+function toIsoDate(value) {
+  if (value instanceof Date) return value.toISOString().slice(0, 10);
+  const s = String(value ?? '').trim();
+  const m = /^\d{4}-\d{2}-\d{2}/.exec(s);
+  return m ? m[0] : s;
+}
+
+/**
+ * Builds the full markdown twin of a case page: title, sector/type,
+ * description, metrics, the complete narrative body, impact and stack —
+ * every part of the ficha that carries information a language model can
+ * cite, none of it locked behind a DOM.
+ *
+ * @param {{title:string, sector:string, type:string, description:string,
+ *   metrics:{value:string,label:string}[], impact:string[], stack:string[],
+ *   updated:Date|string}} data  Matches CaseEntry['data'] (src/lib/cases.ts).
+ * @param {string} body  Raw MDX body (CaseEntry['body']), prose only.
+ * @param {{lang:'es'|'en', slug:string}} meta
+ */
+export function formatCaseTwin(data, body, { lang, slug }) {
+  const labels = TWIN_LABELS[lang] ?? TWIN_LABELS.en;
+  const url = caseUrl(lang, slug);
+  const metricsList = data.metrics.map((m) => `- **${m.value}** — ${m.label}`).join('\n');
+  const impactList = data.impact.map((line) => `- ${line}`).join('\n');
+  const stackList = data.stack.join(', ');
+
+  return [
+    `# ${data.title}`,
+    '',
+    `${data.sector} · ${data.type}`,
+    '',
+    `> ${data.description}`,
+    '',
+    `## ${labels.metrics}`,
+    '',
+    metricsList,
+    '',
+    body.trim(),
+    '',
+    `## ${labels.impact}`,
+    '',
+    impactList,
+    '',
+    `## ${labels.stack}`,
+    '',
+    stackList,
+    '',
+    '---',
+    '',
+    `${labels.caseStudy}: ${url}`,
+    `${labels.updated}: ${toIsoDate(data.updated)}`,
+    '',
+  ].join('\n');
+}
+
+// ---------------------------------------------------------------------------
+// llms.txt assembly
+// ---------------------------------------------------------------------------
+
+/**
+ * "## Case Studies" section: intro + one bullet per case, sorted by `order`.
+ * @param {{slug:string, order:number, title:string, sector:string, description:string}[]} cases
+ *   English copy (title/sector/description) — llms.txt is written in English
+ *   throughout, same as the identity blocks around it.
+ */
+export function buildCasesIndexSection(cases) {
+  const sorted = [...cases].sort((a, b) => a.order - b.order);
+  const lines = sorted.map((c) => {
+    const esUrl = caseUrl('es', c.slug);
+    const enUrl = caseUrl('en', c.slug);
+    return (
+      `- **${c.title}** (${c.sector}): ${c.description} ` +
+      `Case study: ${esUrl} · Markdown: ${esUrl}.md · English: ${enUrl}`
+    );
+  });
+  return [
+    '## Case Studies',
+    '',
+    'Client names are withheld; sector, problem, architecture, metrics and impact are public. ' +
+      'Every case study — Spanish or English — has a markdown twin: append `.md` to its URL for a ' +
+      'clean, DOM-free version built for language models (e.g. `/casos/<slug>.md`, `/en/cases/<slug>.md`).',
+    '',
+    ...lines,
+  ].join('\n');
+}
+
+const HEADER = `# Fernando Prada
+
+> AI Architect & Tech Lead at Devoteam (Spain). Specialist in multi-agent systems, RAG, Azure AI Foundry, technical governance, document automation and enterprise AI solutions in production. Over 8 years of professional experience.
+
+## About
+
+Fernando Prada is an AI Architect and Tech Lead based in Zaragoza, Spain, currently working at Devoteam. Over 8 years of professional experience. His career path is unique: from the Spanish Armed Forces, via a Master's in Data Science & AI (Nuclio Digital School, September 2023 to April 2024), to enterprise AI architecture. He designs enterprise AI architectures — multi-agent systems, retrieval-augmented generation (RAG) pipelines, document automation and AI governance platforms — and leads them into production, with a focus on traceability, security and industrialisation. His technical stack spans Azure AI Foundry, Azure OpenAI, Microsoft Agent Framework, LangChain, LangGraph, Semantic Kernel, FastAPI, React, TypeScript and Terraform. He holds the Microsoft Azure AI Engineer Associate certification.
+
+## Key Links
+
+- [Portfolio](${SITE_ORIGIN}): Personal portfolio — architecture, career and enterprise AI case studies
+- [Case Studies](${SITE_ORIGIN}/casos): 7 anonymized enterprise AI case studies, each with a markdown twin
+- [Enterprise AI](${SITE_ORIGIN}/#enterprise): Featured case studies on the homepage
+- [Projects](${SITE_ORIGIN}/#projects): Own AI SaaS products in production
+- [Profile](${SITE_ORIGIN}/perfil): Career journey, skills, certifications and leadership/enablement work
+- [Talks](${SITE_ORIGIN}/charlas): Conference talks and confirmed speaking engagements
+- [Contact](${SITE_ORIGIN}/#contact): Get in touch or schedule a call
+
+## Products
+
+- [Impuestify](https://impuestify.com): AI-powered tax assistant that helps users navigate Spanish tax obligations using RAG, multi-agent systems (CoordinatorAgent, TaxAgent, PayslipAgent), and GPT-5-mini. Compliant with EU AI Act and GDPR. 95%+ accuracy on verified tax queries.
+- [OpoGuardia](https://opoguardia.com): Intelligent exam preparation platform for Spanish civil service exams (oposiciones de Guardia Civil) with AI-generated adaptive practice tests, RAG-powered tutoring, and multi-tenant support for academies. 60% reported reduction in preparation time.`;
+
+const WORKSHOPS = `## Workshops & Enablement
+
+- **Azure AI Foundry, Terraform and enterprise deployment workshops**: Design and delivery of technical workshops for teams landing AI on Azure. To date: **100 hours of training delivered**, workshops of up to **60 attendees**, and around **20 technical components deployed**. Covers Azure AI Foundry, model deployment, permissions and roles, OIDC / Workload Identity Federation, Terraform, Azure Pipelines and reproducible deployment. Not abstract theory: the goal is not that teams understand the technology, but that they can deploy and run it to enterprise standards. Keywords: Azure AI Foundry workshops, Terraform enablement, enterprise AI training, OIDC Azure workshops, technical enablement AI.`;
+
+const EXPERIENCE = `## Professional Experience
+
+- **Tech Lead & AI Architect** at Devoteam Drago SAU (May 2025 – Present): Leading AI projects and enterprise solution architecture. Multi-agent systems, RAG with Azure OpenAI, technical team leadership.
+- **IT Department Manager** at Grupo SVAN (Jul 2024 – May 2025): Led digital transformation, built AmazonIA (e-commerce sync bot) and AI Technical Support Assistant.
+- **Professional Soldier** in Spanish Army (Oct 2016 – Feb 2024): 7+ years of service developing leadership, discipline, strategic planning, and high-pressure decision making.
+
+## Professional Links
+
+- [LinkedIn](https://www.linkedin.com/in/fernandopradagorge/): Professional profile and network
+- [GitHub](https://github.com/Nambu89): Open-source contributions and repositories
+- [Schedule a Call](https://cal.com/fernando-prada-s6nq1v/30min): Book a 30-minute meeting
+
+## Expertise
+
+- Multi-agent systems (Microsoft Agent Framework, LangGraph, LangChain, Semantic Kernel, custom orchestration)
+- Retrieval-Augmented Generation (RAG) with traceable sources
+- Azure AI Foundry and Azure OpenAI
+- Enterprise AI governance, compliance and traceability
+- Document automation and complex document pipelines
+- AI compliance assessment (EU AI Act, GDPR)
+- Power BI / Microsoft Fabric engineering and governance (XMLA, TOM, DAX)
+- Production AI security (prompt injection protection, PII detection, content moderation)
+- FastAPI and Python backend development
+- React + TypeScript frontend
+- Cloud architecture and IaC (Azure, Terraform, OIDC / Workload Identity Federation, Azure Pipelines)
+- Technical workshops, enablement and team leadership`;
+
+const PRESS_AND_CONTACT = `## Press
+
+- [Interview: Fernando Prada, AI Tech Lead & Architect at Devoteam](https://www.devoteam.com/es/equipo/fernando-prada-lider-tecnico-ia-devoteam/) — People Stories feature by Devoteam on his role, working approach, and enterprise AI projects.
+
+## Certifications
+
+- Azure AI Engineer Associate (Microsoft, Dec 2025)
+- Generative AI with Azure OpenAI & Semantic Kernel (Microsoft Applied Skills, Jan 2026)
+- NLP with Azure AI Language (Microsoft Applied Skills, Jan 2026)
+- Azure AI Fundamentals (Microsoft, Jul 2025)
+- AI Engineer Level 3 (Devoteam, Dec 2025)
+
+## Contact
+
+- Email: fernandopradagorge@gmail.com
+- Location: Zaragoza, Spain
+- Booking: https://cal.com/fernando-prada-s6nq1v/30min`;
+
+/**
+ * Assembles the full llms.txt body (everything except the trailing
+ * "# Last updated:" line, added last so it always wins re-running the build).
+ *
+ * Tolerates empty `articles`/`talks`/`events`: a dead RSS or Sessionize
+ * fetch (fetch-articles.mjs / fetch-talks.mjs both fail soft) must not
+ * remove the rest of the file — it just omits that one section instead of
+ * rendering a heading with an empty list under it.
+ *
+ * @param {{cases: object[], articles: object[], talks: object[], events: object[], profileUrl: string, updatedIso: string}} input
+ */
+export function buildLlmsTxt({ cases, articles = [], talks = [], events = [], profileUrl = '', updatedIso }) {
+  const sections = [
+    HEADER,
+    buildCasesIndexSection(cases),
+    WORKSHOPS,
+    EXPERIENCE,
+  ];
+
+  if (talks.length > 0 || events.length > 0) {
+    sections.push(buildLlmsTalksSection(talks, events, profileUrl));
+  }
+  if (articles.length > 0) {
+    sections.push(buildLlmsArticlesSection(articles));
+  }
+
+  sections.push(PRESS_AND_CONTACT);
+
+  const body = sections.join('\n\n') + '\n';
+  return upsertLastUpdated(body, updatedIso);
+}
