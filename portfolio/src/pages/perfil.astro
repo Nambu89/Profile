@@ -1,6 +1,7 @@
 ---
 // portfolio/src/pages/perfil.astro
 import Base from '../layouts/Base.astro';
+import Schema from '../components/Schema.astro';
 import {
   personalInfo,
   experiences,
@@ -33,6 +34,7 @@ const PILLAR_KEYS = ['leadership.pillar1', 'leadership.pillar2', 'leadership.pil
   title="Perfil — Fernando Prada"
   description="Trayectoria, experiencia, skills, certificaciones y workshops de enablement de Fernando Prada, AI Architect y Tech Lead especializado en sistemas multiagente e IA enterprise."
 >
+  <Schema slot="head" type="profile" lang={lang} />
   <main class="profile">
     <header class="profile__header">
       <p class="profile__eyebrow">{personalInfo.title}</p>

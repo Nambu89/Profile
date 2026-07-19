@@ -1,6 +1,7 @@
 ---
 // portfolio/src/pages/charlas.astro
 import Base from '../layouts/Base.astro';
+import Schema from '../components/Schema.astro';
 import talksData from '../data/talks.json';
 import type { TalksData } from '../types';
 import { useTranslations } from '../i18n/utils.ts';
@@ -23,6 +24,7 @@ const dateFormatter = new Intl.DateTimeFormat(lang, { year: 'numeric', month: 'l
   title="Charlas — Fernando Prada"
   description="Charlas y sesiones técnicas de Fernando Prada sobre sistemas multiagente, Azure AI Foundry e IA enterprise."
 >
+  {events.length > 0 && <Schema slot="head" type="talks" lang={lang} data={{ events }} />}
   <main class="talks-page">
     <header class="talks-page__header">
       <h1>{t('talks.title')}</h1>

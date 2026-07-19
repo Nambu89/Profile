@@ -1,6 +1,8 @@
 ---
 // portfolio/src/layouts/CaseLayout.astro
 import Base from './Base.astro';
+import Schema from '../components/Schema.astro';
+import { personalInfo } from '../data/portfolio.ts';
 import type { CaseEntry } from '../lib/cases.ts';
 import { slugOf, casePath } from '../lib/cases.ts';
 import type { Lang } from '../i18n/ui.ts';
@@ -8,12 +10,34 @@ import { useTranslations } from '../i18n/utils.ts';
 
 interface Props { entry: CaseEntry; lang: Lang }
 const { entry, lang } = Astro.props;
-const { title, sector, type, description, metrics, impact, stack } = entry.data;
+const { title, sector, type, description, metrics, impact, stack, updated } = entry.data;
 const slug = slugOf(entry);
 const altLang: Lang = lang === 'es' ? 'en' : 'es';
 const t = useTranslations(lang);
+
+// Ancestros del breadcrumb: Home > Casos. Schema.astro añade el propio caso
+// como último eslabón (title + canonical), no hace falta repetirlo aquí.
+// Barra final obligatoria: el build emite directorios, así que el canonical
+// real de /casos es ".../casos/" (ver hreflang.test.mjs) — sin ella el
+// BreadcrumbList apuntaría a una URL que ninguna página declara como suya.
+const casesIndexPath = lang === 'en' ? '/en/cases/' : '/casos/';
+const breadcrumbAncestors = [
+  { name: personalInfo.name, path: lang === 'en' ? '/en/' : '/' },
+  { name: t('nav.cases'), path: casesIndexPath },
+];
 ---
 <Base lang={lang} altPath={casePath(altLang, slug)} title={`${title} — Fernando Prada`} description={description}>
+  <Schema
+    slot="head"
+    type="article"
+    lang={lang}
+    data={{
+      title,
+      description,
+      dateModified: updated.toISOString().slice(0, 10),
+      breadcrumbAncestors,
+    }}
+  />
   <main class="case">
     <header class="case__header">
       <p class="case__meta">{sector} · {type}</p>

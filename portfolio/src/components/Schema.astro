@@ -1,0 +1,157 @@
+---
+// portfolio/src/components/Schema.astro
+// Emite `<script type="application/ld+json">` para cuatro tipos de página.
+// Pensado para insertarse en el slot "head" de Base.astro (o de CaseLayout,
+// que ya lo reenvía): `<Schema slot="head" type="..." lang={lang} ... />`.
+//
+// Escapado obligatorio: si un dato (excerpt de charla, título de caso...)
+// contuviera literalmente `</script>`, rompería el documento entero al
+// cerrar el bloque antes de tiempo. < es indistinguible para
+// JSON.parse, así que el escapado es inocuo para quien consuma el JSON-LD.
+import type { Lang } from '../i18n/ui.ts';
+import { useTranslations } from '../i18n/utils.ts';
+import { personalInfo, socialLinks } from '../data/portfolio.ts';
+import type { SpeakingEvent } from '../types';
+
+export interface SchemaArticleData {
+  title: string;
+  description: string;
+  /** ISO date (yyyy-mm-dd) — sale del campo `updated` del frontmatter del caso. */
+  dateModified: string;
+  /**
+   * Ancestros del breadcrumb (Home, Casos...), como rutas relativas a la
+   * raíz del sitio. La página actual (title + canonical) se añade sola como
+   * último eslabón: quien llama no necesita repetir esa URL.
+   */
+  breadcrumbAncestors: Array<{ name: string; path: string }>;
+}
+
+export interface SchemaTalksData {
+  events: SpeakingEvent[];
+}
+
+type Props =
+  | { type: 'person'; lang: Lang }
+  | { type: 'profile'; lang: Lang }
+  | { type: 'article'; lang: Lang; data: SchemaArticleData }
+  | { type: 'talks'; lang: Lang; data: SchemaTalksData };
+
+// Astro tipa Astro.props automáticamente a partir de Props, pero solo cuando
+// es un `interface`; con un type alias en unión discriminada el checker lo
+// deja como Record<string, any> — hay que afirmar el tipo a mano o no
+// estrecha `props.data` por `props.type`. Vía `unknown`: Record<string, any>
+// no solapa lo bastante con la unión para una aserción directa.
+const props = Astro.props as unknown as Props;
+const { lang } = props;
+const t = useTranslations(lang);
+
+// El canonical replica exactamente el cálculo de Base.astro (misma barra
+// final de directorio) para que los @id coincidan con el <link rel="canonical">
+// real de la página. El origin sale de ahí, nunca hardcodeado, así que sigue
+// a astro.config.mjs (site) — la única fuente de verdad del dominio.
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const origin = new URL(canonical).origin;
+const personId = `${origin}/#fernando-prada`;
+const homeUrl = new URL(lang === 'en' ? '/en/' : '/', Astro.site).href;
+
+/** Nodo Person completo, reutilizado en 'person' (grafo de la home) y 'profile' (mainEntity). */
+function personNode() {
+  return {
+    '@type': 'Person',
+    '@id': personId,
+    name: personalInfo.name,
+    jobTitle: personalInfo.title,
+    description: t('hero.subtitle'),
+    email: `mailto:${personalInfo.email}`,
+    url: homeUrl,
+    sameAs: socialLinks.filter((link) => link.id !== 'email').map((link) => link.url),
+  };
+}
+
+let node: Record<string, unknown>;
+
+if (props.type === 'person') {
+  node = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      personNode(),
+      {
+        '@type': 'WebSite',
+        '@id': `${origin}/#website`,
+        name: personalInfo.name,
+        url: origin,
+        inLanguage: lang,
+        author: { '@id': personId },
+        publisher: { '@id': personId },
+      },
+    ],
+  };
+} else if (props.type === 'profile') {
+  node = {
+    '@context': 'https://schema.org',
+    '@type': 'ProfilePage',
+    '@id': `${canonical}#profilepage`,
+    url: canonical,
+    inLanguage: lang,
+    mainEntity: personNode(),
+  };
+} else if (props.type === 'article') {
+  const { title, description, dateModified, breadcrumbAncestors } = props.data;
+  const breadcrumbItems = [
+    ...breadcrumbAncestors.map((a) => ({ name: a.name, url: new URL(a.path, Astro.site).href })),
+    { name: title, url: canonical },
+  ];
+  node = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Article',
+        '@id': `${canonical}#article`,
+        headline: title,
+        description,
+        dateModified,
+        inLanguage: lang,
+        url: canonical,
+        author: { '@id': personId },
+        publisher: { '@id': personId },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${canonical}#breadcrumb`,
+        itemListElement: breadcrumbItems.map((item, i) => ({
+          '@type': 'ListItem',
+          position: i + 1,
+          name: item.name,
+          item: item.url,
+        })),
+      },
+    ],
+  };
+} else {
+  const { events } = props.data;
+  node = {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    '@id': `${canonical}#events`,
+    name: t('talks.title'),
+    itemListElement: events.map((event, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      item: {
+        '@type': 'Event',
+        name: event.name,
+        startDate: event.startDate,
+        endDate: event.endDate,
+        ...(event.website ? { url: event.website } : {}),
+        ...(event.location ? { location: { '@type': 'Place', name: event.location } } : {}),
+        eventStatus: 'https://schema.org/EventScheduled',
+        eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+        performer: { '@id': personId },
+      },
+    })),
+  };
+}
+
+const json = JSON.stringify(node).replace(/</g, '\\u003c');
+---
+<script type="application/ld+json" set:html={json} is:inline />
