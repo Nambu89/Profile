@@ -71,7 +71,7 @@ traducción de rutas.
 | Ruta | Contenido | Canal principal |
 |---|---|---|
 | `/` | Hero + casos destacados + productos propios + prueba + CTA calendario | LinkedIn, referencia |
-| `/casos` | Índice de los 8 casos, filtrable por sector y stack | Búsqueda, IA |
+| `/casos` | Índice de los 7 casos, filtrable por sector y stack | Búsqueda, IA |
 | `/casos/<slug>` | Ficha completa: narrativa + diagrama | Búsqueda, IA, peers |
 | `/perfil` | About + Journey + Leadership + Skills + certificaciones | Referencia, recruiters |
 | `/charlas` | Talks desde Sessionize | Comunidad |
@@ -80,9 +80,9 @@ traducción de rutas.
 muda a `/perfil` y `/casos/*`, donde la busca quien ya está interesado. El tráfico frío de LinkedIn
 no scrollea nueve secciones.
 
-**Las 8 fichas se publican desde el principio**, con o sin diagrama.
+**Las 7 fichas se publican desde el principio**, con o sin diagrama.
 
-**Inventario real (verificado 2026-07-18):** `enterpriseCases` tiene 8 entradas, de las cuales 4
+**Inventario real (verificado 2026-07-18):** `enterpriseCases` tiene 7 entradas, de las cuales 4
 llevan `featured: true` (`ai-compliance-saas`, `bi-migration-platform`, `multicloud-doc-platform`,
 `bi-governance-agents`). La home muestra los `featured`. Si 4 resultan demasiados para cerrar en
 pantalla y media, se baja el flag de uno — es una decisión de dato, no de código.
@@ -112,14 +112,14 @@ arquitectónico, un peer ve artesanía, y en LinkedIn se comparte solo.
 
 ### El principio: dibujo autoral, animación compartida
 
-Un motor que genera diagramas a partir de datos produciría ocho diagramas iguales. La separación:
+Un motor que genera diagramas a partir de datos produciría siete diagramas iguales. La separación:
 
 - **El dibujo es autoral.** Un SVG escrito a mano por caso en `src/diagrams/<slug>.astro`. Nodos,
   formas, agrupaciones y flujos según lo que ese sistema realmente es.
 - **La animación es infraestructura compartida.** Los elementos llevan `data-step="1"`,
   `data-step="2"`… y un script común de GSAP ScrollTrigger los revela conforme avanza la narrativa.
 
-El diagrama número 8 se escribe sin tocar la maquinaria, y ninguno se parece a otro.
+El diagrama número 7 se escribe sin tocar la maquinaria, y ninguno se parece a otro.
 
 ### Layout
 
@@ -234,7 +234,7 @@ postbuild  → guard-invariants.mjs
 
 Dos entregables:
 
-1. **`/llms.txt` como índice** que enlaza los 8 casos con su resumen.
+1. **`/llms.txt` como índice** que enlaza los 7 casos con su resumen.
 2. **Un gemelo markdown por página**: `/casos/ai-compliance-saas.md` junto a su HTML.
 
 El gemelo `.md` es el patrón que está cuajando para que los modelos consuman contenido sin pelearse
@@ -298,7 +298,7 @@ Trabajo en rama, verificación en preview de Vercel por fase.
 | Fase | Entrega | Verificación |
 |---|---|---|
 | 1. Andamiaje | Astro + routing i18n + layout + tokens CSS + tema claro/oscuro + home mínima | `/` y `/en/` renderizan; `theme.test.mjs` verde |
-| 2. Contenido | Content Collections, 8 fichas MDX ES+EN, `/casos`, `/casos/<slug>` sin diagrama, `/perfil`, `/charlas` | 8 URLs con contenido real; guardia i18n verde |
+| 2. Contenido | Content Collections, 7 fichas MDX ES+EN, `/casos`, `/casos/<slug>` sin diagrama, `/perfil`, `/charlas` | 7 URLs con contenido real; guardia i18n verde |
 | 3. Home | Hero nuevo, 3 destacados, CTA. Islas React: FerBot, ChatDemo, toggles | FerBot responde en preview |
 | 4. SEO/GEO | sitemap, JSON-LD, hreflang, llms.txt + gemelos `.md`, guardia de invariantes | Guardia verde sobre `dist/` |
 | 5. Corte | Quitar rewrite SPA, borrar `prerender.mjs` + Playwright + chromium, merge | Producción: rutas reales, FerBot vivo, 404 de verdad |
