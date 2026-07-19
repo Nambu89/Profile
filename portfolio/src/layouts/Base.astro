@@ -23,7 +23,15 @@ interface Props {
 }
 const { lang, title, description, altPath } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
-const alt = new URL(altPath, Astro.site).href;
+
+// El canonical sale de Astro.url.pathname, que ya viene con barra final porque el
+// build emite directorios. altPath lo escribe a mano cada página, así que hay que
+// normalizarlo aquí: si el alternate apunta a /en/cases y el canonical de esa
+// página es /en/cases/, Google las ve como URLs distintas y puede descartar el
+// clúster de idiomas entero. Normalizar en el layout y no en cada página evita
+// que el error vuelva cada vez que alguien añada una ruta.
+const altNormalized = altPath.endsWith('/') ? altPath : `${altPath}/`;
+const alt = new URL(altNormalized, Astro.site).href;
 const esHref = lang === 'es' ? canonical : alt;
 const enHref = lang === 'en' ? canonical : alt;
 const t = useTranslations(lang);
