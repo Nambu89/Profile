@@ -11,7 +11,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { track } from '@vercel/analytics';
-import { gsap } from '../../lib/gsap';
+
 import { Markdown } from './Markdown';
 import './FerBot.css';
 
@@ -78,61 +78,16 @@ export const FerBot: React.FC<FerBotProps> = ({ initialOpen = false, lang, label
         return () => window.removeEventListener('openFerBot', handleOpenEvent);
     }, []);
 
-    // Animate chat open/close — motion only. Under `reduce` the panel simply
-    // appears at its final state instead of ramping up from opacity 0.
-    useEffect(() => {
-        const chat = chatRef.current;
-        if (!chat || !isOpen) return;
-
-        const mm = gsap.matchMedia();
-
-        mm.add('(prefers-reduced-motion: no-preference)', () => {
-            gsap.fromTo(chat,
-                {
-                    scale: 0.8,
-                    opacity: 0,
-                    y: 20
-                },
-                {
-                    scale: 1,
-                    opacity: 1,
-                    y: 0,
-                    duration: 0.3,
-                    ease: 'back.out(1.7)'
-                }
-            );
-        });
-
-        return () => mm.revert();
-    }, [isOpen]);
+    // La entrada del panel y el pulso del botón viven ahora en FerBot.css.
+    // Eran las dos únicas cosas que este componente usaba de GSAP, y arrastraban
+    // la librería entera al chunk de la isla — ~35 KB gzip pagados en todas las
+    // páginas por dos animaciones que CSS hace de fábrica. Ambas siguen apagadas
+    // bajo `prefers-reduced-motion: reduce`, ahora vía @media.
 
     // Auto-scroll to bottom on new messages
     useEffect(() => {
         messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     }, [messages]);
-
-    // Floating button pulse — perpetual tween, so it must be gated AND cleaned up:
-    // under `reduce` it never starts (the prerender snapshot would otherwise bake a
-    // mid-frame inline scale into the launcher), and it is reverted when the chat
-    // opens or the widget unmounts.
-    useEffect(() => {
-        const button = buttonRef.current;
-        if (!button || isOpen) return;
-
-        const mm = gsap.matchMedia();
-
-        mm.add('(prefers-reduced-motion: no-preference)', () => {
-            gsap.to(button, {
-                scale: 1.1,
-                duration: 1.5,
-                repeat: -1,
-                yoyo: true,
-                ease: 'sine.inOut'
-            });
-        });
-
-        return () => mm.revert();
-    }, [isOpen]);
 
     const handleSendMessage = async () => {
         if (!input.trim() || isLoading) return;

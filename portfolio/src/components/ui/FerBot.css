@@ -30,6 +30,56 @@
     background: var(--color-bg-card);
 }
 
+/* Pulso del lanzador y entrada del panel. Antes los movía GSAP desde
+   FerBot.tsx, lo que arrastraba la librería entera al chunk de la isla:
+   ~35 KB gzip en todas las páginas por dos animaciones que CSS hace de
+   fábrica. El pulso solo corre con el chat cerrado — de ahí el :not(). */
+/* El pulso late en un anillo, no en el botón. Escalar el botón mismo —como
+   hacía GSAP— lo deja en movimiento perpetuo: un objetivo que nunca se está
+   quieto es más difícil de acertar, y Playwright directamente se niega a
+   pulsarlo ("element is not stable"). El anillo llama igual la atención y
+   deja el botón inmóvil. */
+@keyframes ferbot-pulse {
+    from { transform: scale(1);   opacity: 0.5; }
+    to   { transform: scale(1.35); opacity: 0; }
+}
+
+.ferbot__button::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 2px solid var(--color-accent-electric);
+    pointer-events: none;
+    opacity: 0;
+}
+
+.ferbot__button:not(.ferbot__button--open)::after {
+    animation: ferbot-pulse 1.8s ease-out infinite;
+}
+
+.ferbot__button {
+    position: relative;
+}
+
+@keyframes ferbot-chat-in {
+    from { opacity: 0; transform: translateY(20px) scale(0.8); }
+    to   { opacity: 1; transform: none; }
+}
+
+.ferbot__chat {
+    /* Aproxima el back.out(1.7) de GSAP: sobrepasa y vuelve. */
+    animation: ferbot-chat-in 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* Sin movimiento: el panel aparece ya colocado y el botón no late. */
+@media (prefers-reduced-motion: reduce) {
+    .ferbot__button:not(.ferbot__button--open)::after,
+    .ferbot__chat {
+        animation: none;
+    }
+}
+
 /* Chat Container */
 .ferbot__chat {
     position: absolute;
