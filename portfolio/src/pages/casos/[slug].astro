@@ -1,0 +1,17 @@
+---
+// portfolio/src/pages/casos/[slug].astro
+import CaseLayout from '../../layouts/CaseLayout.astro';
+import { getCases, slugOf } from '../../lib/cases.ts';
+import { render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const cases = await getCases('es');
+  return cases.map((entry) => ({ params: { slug: slugOf(entry) }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+---
+<CaseLayout entry={entry} lang="es">
+  <Content />
+</CaseLayout>

@@ -1,0 +1,72 @@
+---
+// portfolio/src/layouts/CaseLayout.astro
+import Base from './Base.astro';
+import type { CaseEntry } from '../lib/cases.ts';
+import { slugOf, casePath } from '../lib/cases.ts';
+import type { Lang } from '../i18n/ui.ts';
+import { useTranslations } from '../i18n/utils.ts';
+
+interface Props { entry: CaseEntry; lang: Lang }
+const { entry, lang } = Astro.props;
+const { title, sector, type, description, metrics, impact, stack } = entry.data;
+const slug = slugOf(entry);
+const altLang: Lang = lang === 'es' ? 'en' : 'es';
+const t = useTranslations(lang);
+---
+<Base lang={lang} altPath={casePath(altLang, slug)} title={`${title} — Fernando Prada`} description={description}>
+  <main class="case">
+    <header class="case__header">
+      <p class="case__meta">{sector} · {type}</p>
+      <h1>{title}</h1>
+      <ul class="case__metrics">
+        {metrics.map((m) => (
+          <li><strong>{m.value}</strong><span>{m.label}</span></li>
+        ))}
+      </ul>
+    </header>
+
+    <div class="case__narrative">
+      <slot />
+    </div>
+
+    <section class="case__impact">
+      <h2>{t('enterprise.impact')}</h2>
+      <ul>{impact.map((i) => <li>{i}</li>)}</ul>
+    </section>
+
+    <section class="case__stack">
+      <h2>{t('enterprise.stack')}</h2>
+      <ul>{stack.map((s) => <li>{s}</li>)}</ul>
+    </section>
+  </main>
+</Base>
+
+<style>
+  .case { max-width: 46rem; margin: 0 auto; padding: 4rem 1.5rem; }
+  .case__meta {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--color-accent-electric-text);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .case__header h1 { font-size: var(--text-3xl); margin: 0.5rem 0 2rem; }
+  .case__metrics { display: flex; flex-wrap: wrap; gap: 2rem; list-style: none; padding: 0; }
+  .case__metrics li { display: flex; flex-direction: column; }
+  .case__metrics strong { font-size: var(--text-2xl); color: var(--color-accent-electric-text); }
+  .case__metrics span { font-size: var(--text-xs); color: var(--color-text-muted); }
+  .case__narrative { margin: 3rem 0; }
+  .case__narrative :global(h2) { font-size: var(--text-xl); margin: 2.5rem 0 1rem; }
+  .case__narrative :global(p) { color: var(--color-text-secondary); line-height: 1.75; }
+  .case__impact ul { padding-left: 1.25rem; }
+  .case__impact li { color: var(--color-text-secondary); margin-bottom: 0.5rem; }
+  .case__stack ul { display: flex; flex-wrap: wrap; gap: 0.5rem; list-style: none; padding: 0; }
+  .case__stack li {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--color-text-secondary);
+    border: 1px solid var(--veil-10);
+    border-radius: 999px;
+    padding: 0.2rem 0.7rem;
+  }
+</style>
