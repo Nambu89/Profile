@@ -1,0 +1,177 @@
+---
+// portfolio/src/components/Footer.astro
+// Pie común a las 22 rutas: quien llega al final de una ficha de caso (hoy
+// un callejón sin salida) encuentra aquí una salida real.
+import { personalInfo, socialLinks } from '../data/portfolio.ts';
+import type { Lang } from '../i18n/ui.ts';
+import { useTranslations } from '../i18n/utils.ts';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+const homeHref = lang === 'en' ? '/en/' : '/';
+
+// Misma tabla de rutas que Nav.astro (los slugs ES/EN no son 1:1, no hay
+// forma de derivarlos con localizedPath()). Duplicada a propósito en vez de
+// extraerla a src/lib/: esa carpeta está fuera de alcance en esta tarea.
+const NAV_LINKS = lang === 'en'
+  ? [
+      { key: 'nav.cases', href: '/en/cases' },
+      { key: 'nav.profile', href: '/en/profile' },
+      { key: 'nav.talks', href: '/en/talks' },
+      { key: 'nav.articles', href: '/en/articles' },
+    ]
+  : [
+      { key: 'nav.cases', href: '/casos' },
+      { key: 'nav.profile', href: '/perfil' },
+      { key: 'nav.talks', href: '/charlas' },
+      { key: 'nav.articles', href: '/articulos' },
+    ];
+
+// Verificada: misma URL que ya usan index.astro y en/index.astro (ver sus
+// comentarios — no vive en personalInfo/socialLinks, portfolio.ts no tiene
+// campo para ella y es de solo lectura en esta tarea).
+const CAL_URL = 'https://cal.com/fernando-prada-s6nq1v/30min';
+const year = new Date().getFullYear();
+---
+<footer class="footer">
+  <div class="footer__container">
+    <div class="footer__brand">
+      <a href={homeHref} class="footer__name">{personalInfo.name}</a>
+      <p class="footer__title">{personalInfo.title}</p>
+    </div>
+
+    <nav class="footer__nav" aria-label={t('a11y.menuOverlay')}>
+      <ul>
+        {NAV_LINKS.map((link) => (
+          <li><a href={link.href}>{t(link.key)}</a></li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="footer__contact">
+      <a class="footer__cal" href={CAL_URL} target="_blank" rel="noopener noreferrer">
+        {t('contact.button')}
+      </a>
+      <ul class="footer__social">
+        {socialLinks.map((link) => (
+          <li>
+            <a
+              href={link.url}
+              target={link.id === 'email' ? undefined : '_blank'}
+              rel={link.id === 'email' ? undefined : 'noopener noreferrer'}
+            >
+              {link.name}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer__bottom">
+    <p>&copy; {year} {personalInfo.name}. {t('contact.rights')}</p>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    border-top: 1px solid var(--veil-10);
+    background: var(--color-bg-secondary);
+    margin-top: var(--space-4xl);
+  }
+
+  .footer__container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: var(--space-2xl);
+    max-width: var(--container-max);
+    margin: 0 auto;
+    padding: var(--space-3xl) var(--container-padding);
+  }
+
+  .footer__name {
+    font-family: var(--font-heading);
+    font-size: var(--text-lg);
+    font-weight: 700;
+    color: var(--color-text-primary);
+    text-decoration: none;
+  }
+  .footer__name:hover {
+    color: var(--color-accent-electric-text);
+  }
+  .footer__title {
+    margin-top: 0.35rem;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+
+  .footer__nav ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .footer__nav a {
+    color: var(--color-text-secondary);
+    font-size: var(--text-sm);
+    text-decoration: none;
+  }
+  .footer__nav a:hover {
+    color: var(--color-text-primary);
+  }
+
+  .footer__contact {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-lg);
+  }
+  .footer__cal {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.6rem 1.1rem;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--color-on-accent-electric);
+    background: var(--color-accent-electric);
+    border-radius: var(--radius-brand);
+    text-decoration: none;
+  }
+  .footer__cal:hover {
+    background: var(--color-accent-electric-hover);
+  }
+
+  .footer__social {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-lg);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .footer__social a {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--color-text-secondary);
+    text-decoration: none;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .footer__social a:hover {
+    color: var(--color-accent-electric-text);
+  }
+
+  .footer__bottom {
+    border-top: 1px solid var(--veil-10);
+    padding: var(--space-lg) var(--container-padding);
+    text-align: center;
+  }
+  .footer__bottom p {
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+  }
+</style>
