@@ -81,6 +81,7 @@ Conference talks. Full speaker profile: [Sessionize](https://sessionize.com/fern
 
 Technical articles in Spanish published on [MSTechGeeks](https://mstechgeeks.com/author/nambu89/):
 
+- [Agent Control Plane: el Kubernetes que tus agentes ya necesitan](https://mstechgeeks.com/agent-control-plane/) (2026-07-22): Foundry Control Plane, Agent 365 y Entra Agent ID no compiten, se reparten el trabajo. Agent Control Plane: el Kubernetes que tus agentes ya necesitan Crear un agente es fácil. Llevas dos años viéndolo: cualquiera con acceso a Copilot Studio...
 - [TurboQuant y Microsoft Foundry: cuando la eficiencia deja de ser opcional](https://mstechgeeks.com/turboquant-azure-ai-foundry-eficiencia-inferencia/) (2026-07-15): Google acaba de publicar TurboQuant y, y tiene implicaciones directas para quienes trabajamos con Azure AI Foundry. A primera vista parece una optimización más, pero no lo es, o al menos no del tipo que puedes ignorar. El paper ataca...
 - [Project Glasswing: Anthropic acaba de soltar una IA que encuentra bugs mejor que los humanos (y no piensa hacerla pública)](https://mstechgeeks.com/project-glasswing-claude-mythos-ciberseguridad-ia/) (2026-04-08): Ha pasado algo que no debería pasar desapercibido. Anthropic ha reunido a Amazon, Apple, Google, Microsoft, NVIDIA, CrowdStrike, Palo Alto Networks, Cisco, Broadcom, JPMorganChase y la Linux Foundation en una iniciativa conjunta de ciberseguridad. El nombre: Project Glasswing. El motivo:...
 - [De los sistemas multiagente al protocolo Agent2Agent (A2A)](https://mstechgeeks.com/sistemas-multiagente-protocolo-agent2agent/) (2025-12-01): Cómo A2A redefine la interoperabilidad entre agentes y acelera la próxima generación de ecosistemas de IA. En los últimos meses hemos visto una explosión de frameworks de agentes: desde AutoGen o LangChain hasta el nuevo y recién estrenado Microsoft Agent...
@@ -105,4 +106,4 @@ Technical articles in Spanish published on [MSTechGeeks](https://mstechgeeks.com
 - Location: Zaragoza, Spain
 - Booking: https://cal.com/fernando-prada-s6nq1v/30min
 
-# Last updated: 2026-07-19
+# Last updated: 2026-07-22

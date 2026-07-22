@@ -1,5 +1,20 @@
 [
   {
+    "id": "agent-control-plane",
+    "title": "Agent Control Plane: el Kubernetes que tus agentes ya necesitan",
+    "url": "https://mstechgeeks.com/agent-control-plane/",
+    "date": "2026-07-22",
+    "tags": [
+      "AI",
+      "Arquitectura",
+      "Azure",
+      "Copilot",
+      "Agents",
+      "Microsoft Foundry"
+    ],
+    "excerpt": "Foundry Control Plane, Agent 365 y Entra Agent ID no compiten, se reparten el trabajo. Agent Control Plane: el Kubernetes que tus agentes ya necesitan Crear un agente es fácil. Llevas dos años viéndolo: cualquiera con acceso a Copilot Studio..."
+  },
+  {
     "id": "turboquant-azure-ai-foundry-eficiencia-inferencia",
     "title": "TurboQuant y Microsoft Foundry: cuando la eficiencia deja de ser opcional",
     "url": "https://mstechgeeks.com/turboquant-azure-ai-foundry-eficiencia-inferencia/",
