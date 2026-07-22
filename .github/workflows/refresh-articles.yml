@@ -1,0 +1,61 @@
+# Refresco diario del snapshot de artículos de MSTechGeeks.
+#
+# Mismo patrón que refresh-talks.yml: en vez de un Deploy Hook, ejecuta el mismo
+# fetcher que el build y COMMITEA el resultado si cambió. El push dispara el
+# deploy normal de Vercel. Ventajas sobre el Deploy Hook:
+#   - cero configuración manual: no hay hook que crear ni secret que añadir
+#     (GITHUB_TOKEN es automático)
+#   - el snapshot en git queda igual al desplegado, en vez de divergir en
+#     silencio hasta el siguiente build
+#   - el diff del commit dice qué artículo entró, así que el historial lo cuenta
+#
+# Diario (no mensual como las charlas) porque los posts salen sin calendario:
+# fetch-articles.mjs es baratísimo (fetch nativo, sin instalar el árbol) y si no
+# hay artículo nuevo escribe un JSON idéntico -> `git diff --quiet` no commitea.
+#
+# Nota: los crons de vercel.json NO sirven aquí — invocan una función
+# serverless, no reconstruyen, y los artículos se traen en prebuild.
+name: Refresh articles
+
+on:
+  schedule:
+    # 06:00 UTC cada día. GitHub encola los cron, así que la hora exacta puede
+    # bailar unos minutos: aquí da igual.
+    - cron: '0 6 * * *'
+  workflow_dispatch: # dispararlo a mano desde la pestaña Actions
+
+permissions:
+  contents: write # para commitear el snapshot
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # Sin `npm ci`: fetch-articles.mjs y su parser sólo usan APIs nativas de
+      # Node (fetch, fs, path). Instalar el árbol entero para esto sería absurdo.
+      - name: Fetch articles from MSTechGeeks RSS
+        working-directory: portfolio
+        run: node scripts/fetch-articles.mjs
+
+      - name: Commit if the snapshot changed
+        run: |
+          if git diff --quiet -- portfolio/src/data/articles.json; then
+            echo "Sin cambios en los artículos. Nada que desplegar."
+            exit 0
+          fi
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add portfolio/src/data/articles.json
+          git commit -m "chore(articles): refrescar snapshot de MSTechGeeks
+
+          Automático (.github/workflows/refresh-articles.yml). El push dispara el
+          build, que re-estampa la sección ## Articles de llms.txt desde este
+          snapshot."
+          git push
+          echo "Snapshot actualizado y pusheado — Vercel desplegará."
