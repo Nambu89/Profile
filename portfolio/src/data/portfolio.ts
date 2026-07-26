@@ -297,8 +297,7 @@ export const projects: Project[] = [
         highlighted: true,
         category: 'ai',
         demo: {
-            // Use relative path to leverage Vite proxy (avoids CORS)
-            apiUrl: '/api/demo/chat',
+            apiUrl: 'https://taxia-production.up.railway.app/api/demo/chat',
             icon: '🧾',
             welcome: {
                 es: '👋 ¡Hola! Soy el asistente fiscal de **Impuestify**.\n\nPregúntame sobre IVA, IRPF, impuestos de sociedades, plazos fiscales, o cualquier duda tributaria.\n\n💡 Esta es una versión demo limitada.',
@@ -384,8 +383,7 @@ export const projects: Project[] = [
         highlighted: true,
         category: 'ai',
         demo: {
-            // Use relative path to leverage Vite proxy (avoids CORS)
-            apiUrl: '/api/v1/demo/chat',
+            apiUrl: 'https://proyectopicolo-production.up.railway.app/api/v1/demo/chat',
             icon: '🦅',
             welcome: {
                 es: '👋 ¡Hola! Soy el tutor IA de **OpoGuardia**.\n\nPregúntame sobre el temario de Guardia Civil, funciones, organización, legislación, o cualquier duda sobre las oposiciones.\n\n💡 Esta es una versión demo limitada.',
