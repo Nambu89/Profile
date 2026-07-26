@@ -29,9 +29,10 @@ test('la 404 trae ambos bloques de idioma', () => {
   assert.match(html, /data-lang-block="en"/);
 });
 
-test('la 404 trae el script que alterna por prefijo /en/', () => {
-  assert.ok(html.includes("/en/"), 'el script debe comprobar el prefijo /en/');
-  assert.match(html, /data-lang-block/);
+test('la 404 trae el script inline que alterna por prefijo /en/', () => {
+  const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join('\n');
+  assert.match(scripts, /pathname[\s\S]*?\/en\//, 'el script debe comprobar el prefijo /en/ sobre location.pathname');
+  assert.match(scripts, /data-lang-block/, 'el script debe manipular los bloques data-lang-block');
 });
 
 test('la 404 enlaza de vuelta al inicio en ambos idiomas', () => {
