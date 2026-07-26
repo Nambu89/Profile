@@ -1,0 +1,85 @@
+---
+import Base from '../layouts/Base.astro';
+import { useTranslations } from '../i18n/utils.ts';
+
+const es = useTranslations('es');
+const en = useTranslations('en');
+---
+<Base lang="es" title="404" description="404" altPath="/" noindex>
+  <main class="notfound">
+    <p class="notfound__code" aria-hidden="true">404</p>
+
+    <div data-lang-block="es">
+      <h1 class="notfound__title">{es('notFound.title')}</h1>
+      <p class="notfound__lead">{es('notFound.lead')}</p>
+      <nav class="notfound__links" aria-label="404 ES">
+        <a href="/">{es('notFound.backHome')}</a>
+        <a href="/casos">{es('notFound.backCases')}</a>
+        <a href="/perfil">{es('notFound.backProfile')}</a>
+        <a href="/articulos">{es('notFound.backArticles')}</a>
+      </nav>
+      <p class="notfound__bot">{es('notFound.askBot')}</p>
+    </div>
+
+    <div data-lang-block="en" hidden>
+      <h1 class="notfound__title">{en('notFound.title')}</h1>
+      <p class="notfound__lead">{en('notFound.lead')}</p>
+      <nav class="notfound__links" aria-label="404 EN">
+        <a href="/en/">{en('notFound.backHome')}</a>
+        <a href="/en/cases">{en('notFound.backCases')}</a>
+        <a href="/en/profile">{en('notFound.backProfile')}</a>
+        <a href="/en/articles">{en('notFound.backArticles')}</a>
+      </nav>
+      <p class="notfound__bot">{en('notFound.askBot')}</p>
+    </div>
+  </main>
+
+  <script is:inline>
+    // Hosting estático sirve un único 404.html. Si la ruta rota empieza por
+    // /en/, mostramos el bloque inglés; si no, el español (default sin JS).
+    (function () {
+      if (location.pathname.startsWith('/en/')) {
+        var es = document.querySelector('[data-lang-block="es"]');
+        var en = document.querySelector('[data-lang-block="en"]');
+        if (es) es.hidden = true;
+        if (en) en.hidden = false;
+      }
+    })();
+  </script>
+</Base>
+
+<style>
+  .notfound {
+    max-width: 40rem;
+    margin: 0 auto;
+    padding: 6rem 1.5rem 8rem;
+    text-align: center;
+  }
+  .notfound__code {
+    font-family: var(--font-mono);
+    font-size: var(--text-3xl);
+    color: var(--color-accent-electric-text);
+    letter-spacing: 0.1em;
+    margin: 0 0 1rem;
+  }
+  .notfound__title { font-size: var(--text-2xl); margin: 0 0 0.75rem; }
+  .notfound__lead { color: var(--color-text-secondary); margin: 0 0 2rem; }
+  .notfound__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    justify-content: center;
+    margin-bottom: 2rem;
+  }
+  .notfound__links a {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    color: var(--color-accent-electric-text);
+    text-decoration: none;
+    border: 1px solid var(--veil-10);
+    border-radius: 999px;
+    padding: 0.35rem 0.9rem;
+  }
+  .notfound__links a:hover { border-color: var(--color-accent-light); }
+  .notfound__bot { color: var(--color-text-muted); font-size: var(--text-sm); }
+</style>
