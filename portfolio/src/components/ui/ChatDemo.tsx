@@ -5,6 +5,7 @@
  * (CORS resuelto en el backend); sin credentials.
  */
 import React, { useState, useRef, useEffect } from 'react';
+import { Markdown } from './Markdown';
 import './ChatDemo.css';
 
 export interface ChatDemoLabels {
@@ -140,9 +141,11 @@ export const ChatDemo: React.FC<ChatDemoProps> = ({
                         <div className="chat-demo__message-avatar">{message.type === 'user' ? '👤' : '🤖'}</div>
                         <div className="chat-demo__message-content">
                             <div className="chat-demo__message-text">
-                                {message.content.split('\n').map((line, i) => (
-                                    <p key={i}>{line}</p>
-                                ))}
+                                {message.type === 'assistant'
+                                    ? <Markdown text={message.content} />
+                                    : message.content.split('\n').map((line, i) => (
+                                        <p key={i}>{line}</p>
+                                    ))}
                             </div>
                             {Array.isArray(message.sources) && message.sources.length > 0 && (
                                 <div className="chat-demo__sources">
