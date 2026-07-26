@@ -23,8 +23,10 @@ interface Props {
   description: string;
   /** Ruta equivalente en el otro idioma, para el par hreflang. */
   altPath: string;
+  /** true en páginas que no deben indexarse (p. ej. la 404). */
+  noindex?: boolean;
 }
-const { lang, title, description, altPath } = Astro.props;
+const { lang, title, description, altPath, noindex = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 
 // El canonical sale de Astro.url.pathname, que ya viene con barra final porque el
@@ -80,7 +82,7 @@ const t = useTranslations(lang);
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="author" content="Fernando Prada" />
-    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
+    <meta name="robots" content={noindex ? "noindex, nofollow" : "index, follow, max-snippet:-1, max-image-preview:large"} />
     <link rel="canonical" href={canonical} />
     <link rel="alternate" hreflang="es" href={esHref} />
     <link rel="alternate" hreflang="en" href={enHref} />

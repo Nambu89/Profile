@@ -21,10 +21,8 @@
     "@vercel/analytics": "^1.6.1",
     "@vercel/speed-insights": "^2.0.0",
     "astro": "^5.18.2",
-    "i18next": "^25.8.0",
     "react": "^19.2.0",
-    "react-dom": "^19.2.0",
-    "react-i18next": "^16.5.4"
+    "react-dom": "^19.2.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.9",
