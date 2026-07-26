@@ -187,4 +187,6 @@ test('la home EN también emite los triggers de demo', () => {
     assert.ok(home, `no se encontró dist/en/index.html — ${BUILD_HINT}`);
     const openers = (home.html.match(/data-demo-open="/g) || []).length;
     assert.ok(openers >= 2, `EN: esperados >=2 data-demo-open, hay ${openers}`);
+    const dialogs = (home.html.match(/<dialog\b/g) || []).length;
+    assert.ok(dialogs >= 2, `EN: esperados >=2 <dialog>, hay ${dialogs}`);
 });

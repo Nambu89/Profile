@@ -81,11 +81,15 @@ export const ChatDemo: React.FC<ChatDemoProps> = ({
         setInput('');
         setIsLoading(true);
 
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 40000);
+
         try {
             const response = await fetch(apiUrl, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ question: userMessage.content }),
+                signal: controller.signal,
             });
 
             if (!response.ok) {
@@ -101,9 +105,11 @@ export const ChatDemo: React.FC<ChatDemoProps> = ({
                 setRemainingRequests(data.remaining_requests);
             }
         } catch (err) {
-            const msg = err instanceof Error ? err.message : labels.errorGeneric;
+            const isKnown = err instanceof Error && (err.message === labels.errorRateLimit || err.message === labels.errorGeneric);
+            const msg = isKnown ? err.message : labels.errorGeneric;
             setMessages((prev) => [...prev, { id: `${Date.now()}-e`, type: 'assistant', content: `❌ ${msg}` }]);
         } finally {
+            clearTimeout(timeout);
             setIsLoading(false);
             inputRef.current?.focus();
         }
@@ -138,7 +144,7 @@ export const ChatDemo: React.FC<ChatDemoProps> = ({
                                     <p key={i}>{line}</p>
                                 ))}
                             </div>
-                            {message.sources && message.sources.length > 0 && (
+                            {Array.isArray(message.sources) && message.sources.length > 0 && (
                                 <div className="chat-demo__sources">
                                     <strong>📚 {labels.sources}:</strong>
                                     <ul>
