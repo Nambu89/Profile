@@ -110,13 +110,13 @@ interface ChatDemoProps {
 - Mensajes de error salen de `labels`, no hardcodeados en español.
 
 ### B2. `portfolio.ts` — datos
-- Impuestify `demo.apiUrl`: `https://taxia-production.up.railway.app/api/demo/chat`.
-- Añadir bloque `demo` a **OpoGuardia**:
-  - `apiUrl`: `https://proyectopicolo-production.up.railway.app/api/v1/demo/chat`
-  - `icon`: `🎓`
-  - `welcome`: LocalizedString (ES/EN) — tono tutor oposiciones.
-  - `exampleQuestions`: 3 LocalizedString sobre temario Guardia Civil.
-- Quitar el comentario obsoleto "Use relative path to leverage Vite proxy".
+**Ambos proyectos ya tienen bloque `demo` completo** (Impuestify icon `🧾`,
+OpoGuardia icon `🦅`, ambos con `welcome`/`exampleQuestions` ES/EN). El único
+cambio es el `apiUrl` relativo → absoluto:
+- Impuestify: `/api/demo/chat` → `https://taxia-production.up.railway.app/api/demo/chat`
+- OpoGuardia: `/api/v1/demo/chat` → `https://proyectopicolo-production.up.railway.app/api/v1/demo/chat`
+- Quitar los comentarios obsoletos "Use relative path to leverage Vite proxy".
+- `ProjectDemo` (`{ apiUrl, icon, welcome, exampleQuestions }`) **no cambia**.
 
 ### B3. `ProjectCard.astro` — botón + modal
 - Si `project.demo` existe: renderizar botón "Probar demo" junto a "Ver app".
