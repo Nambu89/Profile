@@ -1,78 +1,72 @@
 /**
- * ChatDemo - Interactive chat interface for demo apps
+ * ChatDemo — isla de chat en vivo para las demos de proyectos.
+ * Prop-driven: NO usa react-i18next (los textos llegan ya localizados como
+ * props desde el .astro que la monta). Hace fetch directo al backend Railway
+ * (CORS resuelto en el backend); sin credentials.
  */
-
 import React, { useState, useRef, useEffect } from 'react';
-import { useTranslation } from 'react-i18next';
 import './ChatDemo.css';
+
+export interface ChatDemoLabels {
+    placeholder: string;
+    send: string;
+    tryAsking: string;
+    fullVersion: string;
+    remaining: string;
+    latencyNote: string;
+    errorGeneric: string;
+    errorRateLimit: string;
+    sources: string;
+    page: string;
+}
+
+export interface ChatDemoProps {
+    appName: string;
+    icon: string;
+    apiUrl: string;
+    appUrl: string;
+    welcome: string;
+    exampleQuestions: string[];
+    labels: ChatDemoLabels;
+}
 
 interface Message {
     id: string;
     type: 'user' | 'assistant';
     content: string;
     sources?: Array<{ title: string; page?: number }>;
-    timestamp: Date;
 }
 
 interface ChatResponse {
     response: string;
     sources?: Array<{ title: string; page?: number }>;
-    demo: boolean;
-    remaining_requests: number;
-    processing_time: number;
-}
-
-interface ChatDemoProps {
-    appId: string;
-    appName: string;
-    appIcon: string;
-    appTagline: string;
-    appUrl: string;
-    apiUrl: string;
-    exampleQuestions: string[];
-    welcomeMessage: string;
+    remaining_requests?: number;
 }
 
 export const ChatDemo: React.FC<ChatDemoProps> = ({
-    appId,
     appName,
-    appIcon,
-    appTagline,
-    appUrl,
+    icon,
     apiUrl,
+    appUrl,
+    welcome,
     exampleQuestions,
-    welcomeMessage,
+    labels,
 }) => {
-    const { t } = useTranslation();
-    const [messages, setMessages] = useState<Message[]>([]);
+    const [messages, setMessages] = useState<Message[]>([
+        { id: 'welcome', type: 'assistant', content: welcome },
+    ]);
     const [input, setInput] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const [remainingRequests, setRemainingRequests] = useState<number | null>(null);
     const messagesContainerRef = useRef<HTMLDivElement>(null);
     const inputRef = useRef<HTMLInputElement>(null);
 
-    // Scroll only the inner message list to the bottom — never the document.
-    // scrollIntoView() walks up every scrollable ancestor and would yank the
-    // whole page down to this below-fold demo the moment the welcome message
-    // mounts. Setting scrollTop on the container is confined to the chat list.
-    const scrollToBottom = () => {
+    // Solo la lista interna hace scroll, nunca el documento (scrollIntoView
+    // arrastraría toda la página hacia este widget bajo el fold).
+    useEffect(() => {
         const container = messagesContainerRef.current;
         if (container) container.scrollTop = container.scrollHeight;
-    };
-
-    useEffect(() => {
-        scrollToBottom();
     }, [messages]);
-
-    // Mensaje inicial de bienvenida
-    useEffect(() => {
-        setMessages([{
-            id: 'welcome',
-            type: 'assistant',
-            content: welcomeMessage,
-            timestamp: new Date(),
-        }]);
-    }, [welcomeMessage]);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -82,92 +76,62 @@ export const ChatDemo: React.FC<ChatDemoProps> = ({
             id: Date.now().toString(),
             type: 'user',
             content: input.trim(),
-            timestamp: new Date(),
         };
-
-        setMessages(prev => [...prev, userMessage]);
+        setMessages((prev) => [...prev, userMessage]);
         setInput('');
         setIsLoading(true);
 
         try {
             const response = await fetch(apiUrl, {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    question: userMessage.content,
-                }),
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ question: userMessage.content }),
             });
 
             if (!response.ok) {
-                if (response.status === 429) {
-                    throw new Error('⏱️ Límite alcanzado. Espera 1 minuto o accede a la versión completa.');
-                }
-                throw new Error('Error al procesar tu pregunta. Intenta de nuevo.');
+                throw new Error(response.status === 429 ? labels.errorRateLimit : labels.errorGeneric);
             }
 
             const data: ChatResponse = await response.json();
-
-            const assistantMessage: Message = {
-                id: (Date.now() + 1).toString(),
-                type: 'assistant',
-                content: data.response,
-                sources: data.sources,
-                timestamp: new Date(),
-            };
-
-            setMessages(prev => [...prev, assistantMessage]);
-            setRemainingRequests(data.remaining_requests);
+            setMessages((prev) => [
+                ...prev,
+                { id: `${Date.now()}-a`, type: 'assistant', content: data.response, sources: data.sources },
+            ]);
+            if (typeof data.remaining_requests === 'number') {
+                setRemainingRequests(data.remaining_requests);
+            }
         } catch (err) {
-            const errorMessage: Message = {
-                id: (Date.now() + 1).toString(),
-                type: 'assistant',
-                content: `❌ ${err instanceof Error ? err.message : 'Error desconocido'}`,
-                timestamp: new Date(),
-            };
-            setMessages(prev => [...prev, errorMessage]);
+            const msg = err instanceof Error ? err.message : labels.errorGeneric;
+            setMessages((prev) => [...prev, { id: `${Date.now()}-e`, type: 'assistant', content: `❌ ${msg}` }]);
         } finally {
             setIsLoading(false);
             inputRef.current?.focus();
         }
     };
 
-    const handleExampleClick = (question: string) => {
-        setInput(question);
-        inputRef.current?.focus();
-    };
-
     return (
         <div className="chat-demo">
-            {/* Header */}
             <div className="chat-demo__header">
                 <div className="chat-demo__header-content">
-                    <div className="chat-demo__icon">{appIcon}</div>
+                    <div className="chat-demo__icon">{icon}</div>
                     <div>
                         <h3 className="chat-demo__title">{appName}</h3>
-                        <p className="chat-demo__subtitle">{appTagline}</p>
+                        <p className="chat-demo__subtitle">{labels.latencyNote}</p>
                     </div>
                 </div>
                 {remainingRequests !== null && (
                     <div className="chat-demo__counter">
                         <span className="chat-demo__counter-badge">
-                            {remainingRequests} preguntas restantes
+                            {remainingRequests} {labels.remaining}
                         </span>
                     </div>
                 )}
             </div>
 
-            {/* Messages Container */}
             <div className="chat-demo__messages" ref={messagesContainerRef}>
                 {messages.map((message) => (
-                    <div
-                        key={message.id}
-                        className={`chat-demo__message chat-demo__message--${message.type}`}
-                    >
-                        <div className="chat-demo__message-avatar">
-                            {message.type === 'user' ? '👤' : '🤖'}
-                        </div>
+                    <div key={message.id} className={`chat-demo__message chat-demo__message--${message.type}`}>
+                        <div className="chat-demo__message-avatar">{message.type === 'user' ? '👤' : '🤖'}</div>
                         <div className="chat-demo__message-content">
                             <div className="chat-demo__message-text">
                                 {message.content.split('\n').map((line, i) => (
@@ -176,12 +140,12 @@ export const ChatDemo: React.FC<ChatDemoProps> = ({
                             </div>
                             {message.sources && message.sources.length > 0 && (
                                 <div className="chat-demo__sources">
-                                    <strong>📚 Fuentes:</strong>
+                                    <strong>📚 {labels.sources}:</strong>
                                     <ul>
                                         {message.sources.map((source, idx) => (
                                             <li key={idx}>
                                                 {source.title}
-                                                {source.page && ` (pág. ${source.page})`}
+                                                {source.page && ` (${labels.page} ${source.page})`}
                                             </li>
                                         ))}
                                     </ul>
@@ -191,32 +155,22 @@ export const ChatDemo: React.FC<ChatDemoProps> = ({
                     </div>
                 ))}
 
-                {/* Loading indicator */}
                 {isLoading && (
                     <div className="chat-demo__message chat-demo__message--assistant">
                         <div className="chat-demo__message-avatar">🤖</div>
                         <div className="chat-demo__message-content">
-                            <div className="chat-demo__typing">
-                                <span></span>
-                                <span></span>
-                                <span></span>
-                            </div>
+                            <div className="chat-demo__typing"><span></span><span></span><span></span></div>
                         </div>
                     </div>
                 )}
             </div>
 
-            {/* Example Questions */}
             {messages.length === 1 && !isLoading && exampleQuestions.length > 0 && (
                 <div className="chat-demo__examples">
-                    <p className="chat-demo__examples-label">💡 Prueba preguntando:</p>
+                    <p className="chat-demo__examples-label">💡 {labels.tryAsking}</p>
                     <div className="chat-demo__examples-buttons">
                         {exampleQuestions.map((question, idx) => (
-                            <button
-                                key={idx}
-                                onClick={() => handleExampleClick(question)}
-                                className="chat-demo__example-button"
-                            >
+                            <button key={idx} onClick={() => { setInput(question); inputRef.current?.focus(); }} className="chat-demo__example-button">
                                 {question}
                             </button>
                         ))}
@@ -224,24 +178,18 @@ export const ChatDemo: React.FC<ChatDemoProps> = ({
                 </div>
             )}
 
-            {/* Input Form */}
             <form onSubmit={handleSubmit} className="chat-demo__input-form">
                 <input
                     ref={inputRef}
                     type="text"
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
-                    placeholder={t(appId === 'opoguardia' ? 'projects.typeQuestionOpo' : 'projects.typeQuestion')}
+                    placeholder={labels.placeholder}
                     className="chat-demo__input"
                     maxLength={500}
                     disabled={isLoading}
                 />
-                <button
-                    type="submit"
-                    disabled={!input.trim() || isLoading}
-                    className="chat-demo__send-button"
-                    aria-label={t('projects.send')}
-                >
+                <button type="submit" disabled={!input.trim() || isLoading} className="chat-demo__send-button" aria-label={labels.send}>
                     {isLoading ? (
                         <span className="chat-demo__send-loading">⏳</span>
                     ) : (
@@ -252,15 +200,9 @@ export const ChatDemo: React.FC<ChatDemoProps> = ({
                 </button>
             </form>
 
-            {/* Footer */}
             <div className="chat-demo__footer">
-                <a
-                    href={appUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="chat-demo__footer-link"
-                >
-                    🚀 Accede a la versión completa →
+                <a href={appUrl} target="_blank" rel="noopener noreferrer" className="chat-demo__footer-link">
+                    🚀 {labels.fullVersion}
                 </a>
             </div>
         </div>
