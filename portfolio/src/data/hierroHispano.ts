@@ -16,7 +16,8 @@
 import type { LocalizedString } from '../types';
 
 export interface HierroPillar {
-  icon: string;
+  /** Clave semántica del icono; el SVG lo dibuja HierroIcon.astro. */
+  icon: 'research' | 'music' | 'outreach';
   title: LocalizedString;
   description: LocalizedString;
 }
@@ -95,8 +96,8 @@ export const hierroHispano: HierroContent = {
 
   hero: {
     description: {
-      es: 'Un proyecto de Fernando Prada Gorge que une investigación histórica, heavy metal e inteligencia artificial para transformar crónicas, personajes y batallas en canciones.',
-      en: 'A project by Fernando Prada Gorge that brings together historical research, heavy metal and artificial intelligence to turn chronicles, figures and battles into songs.',
+      es: 'Combino investigación histórica, heavy metal e inteligencia artificial para transformar crónicas, personajes y batallas en canciones.',
+      en: 'I bring together historical research, heavy metal and artificial intelligence to turn chronicles, figures and battles into songs.',
     },
     ctaPrimary: { es: 'Descubrir el primer tema', en: 'Discover the first track' },
     ctaSecondary: { es: 'Conocer el proyecto', en: 'About the project' },
@@ -115,7 +116,7 @@ export const hierroHispano: HierroContent = {
 
   pillars: [
     {
-      icon: '📜',
+      icon: 'research',
       title: { es: 'Investigación histórica', en: 'Historical research' },
       description: {
         es: 'Crónicas, manuscritos, estudios académicos y fuentes documentales contrastadas.',
@@ -123,7 +124,7 @@ export const hierroHispano: HierroContent = {
       },
     },
     {
-      icon: '🎸',
+      icon: 'music',
       title: { es: 'Producción musical', en: 'Music production' },
       description: {
         es: 'Letras originales, dirección artística y generación musical mediante herramientas de IA.',
@@ -131,7 +132,7 @@ export const hierroHispano: HierroContent = {
       },
     },
     {
-      icon: '🔎',
+      icon: 'outreach',
       title: { es: 'Divulgación', en: 'Outreach' },
       description: {
         es: 'Cada canción irá acompañada de contexto histórico, fuentes, cronología y explicación de los elementos legendarios.',

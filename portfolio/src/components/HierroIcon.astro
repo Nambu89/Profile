@@ -1,0 +1,48 @@
+---
+// portfolio/src/components/HierroIcon.astro
+// Iconos de línea (SVG inline, sin dependencias) para la sección Hierro
+// Hispano. Mismo estilo que el resto del sitio: fill:none, stroke:currentColor.
+// El color lo hereda del contenedor (currentColor) y el tamaño lo fija el
+// contenedor (el SVG ocupa el 100%). aria-hidden: son decorativos, el texto
+// del pilar/tema ya nombra el contenido.
+interface Props {
+  name: 'research' | 'music' | 'outreach' | 'disc';
+}
+const { name } = Astro.props;
+---
+{name === 'research' && (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M5 4a1 1 0 0 1 1-1h8l6 6v9a2 2 0 0 1-2 2H6a1 1 0 0 1-1-1z" />
+    <path d="M14 3v6h6" />
+    <path d="M8.5 13h7M8.5 16.5h7" />
+  </svg>
+)}
+{name === 'music' && (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M9 17V5l11-2v12" />
+    <circle cx="6" cy="17" r="3" />
+    <circle cx="17" cy="15" r="3" />
+  </svg>
+)}
+{name === 'outreach' && (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M3 10v4a1 1 0 0 0 1 1h3l5 4V5L7 9H4a1 1 0 0 0-1 1z" />
+    <path d="M16 9a4 4 0 0 1 0 6" />
+    <path d="M19 6.5a8 8 0 0 1 0 11" />
+  </svg>
+)}
+{name === 'disc' && (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="9" />
+    <circle cx="12" cy="12" r="2.25" />
+    <path d="M12 3a9 9 0 0 1 8.5 6.1" opacity="0.45" />
+  </svg>
+)}
+
+<style>
+  svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+</style>
