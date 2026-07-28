@@ -7,6 +7,7 @@ import ProjectCard from '../../components/ProjectCard.astro';
 import Schema from '../../components/Schema.astro';
 import { getFeaturedCases } from '../../lib/cases.ts';
 import { projects } from '../../data/portfolio.ts';
+import { hierroHispano } from '../../data/hierroHispano.ts';
 import { useTranslations } from '../../i18n/utils.ts';
 
 const lang = 'en' as const;
@@ -54,6 +55,12 @@ const CAL_URL = 'https://cal.com/fernando-prada-s6nq1v/30min';
         <div class="projects-grid">
           {projects.map((project) => <ProjectCard project={project} lang={lang} />)}
         </div>
+        <a class="hierro-teaser" href="/en/hierro-hispano">
+          <span class="hierro-teaser__eyebrow">{hierroHispano.homeTeaser.eyebrow[lang]}</span>
+          <span class="hierro-teaser__title">{hierroHispano.homeTeaser.title}</span>
+          <span class="hierro-teaser__text">{hierroHispano.homeTeaser.text[lang]}</span>
+          <span class="hierro-teaser__cta">{hierroHispano.homeTeaser.cta[lang]} →</span>
+        </a>
       </div>
     </section>
 
@@ -102,6 +109,59 @@ const CAL_URL = 'https://cal.com/fernando-prada-s6nq1v/30min';
     font-family: var(--font-mono);
     font-size: var(--text-sm);
     color: var(--color-accent-electric-text);
+  }
+
+  /* Acceso a Hierro Hispano: tarjeta distinta, separada del grid de productos
+     IA. El hairline dorado es un guiño local a la identidad del proyecto; no
+     usa tokens globales nuevos. */
+  .hierro-teaser {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin-top: 1.75rem;
+    padding: 1.5rem;
+    background: var(--color-bg-card);
+    border: 1px solid var(--veil-10);
+    border-left: 3px solid #c8a44d;
+    border-radius: var(--radius-brand);
+    text-decoration: none;
+    transition: border-color var(--duration-fast) var(--ease-out-expo);
+  }
+  .hierro-teaser:hover {
+    border-color: #c8a44d;
+  }
+  .hierro-teaser__eyebrow {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: #c8a44d;
+  }
+  .hierro-teaser__title {
+    font-family: var(--font-heading);
+    font-size: var(--text-xl);
+    color: var(--color-text-primary);
+  }
+  .hierro-teaser__text {
+    color: var(--color-text-secondary);
+    font-size: var(--text-sm);
+    line-height: 1.6;
+    max-width: 60ch;
+  }
+  .hierro-teaser__cta {
+    margin-top: 0.35rem;
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    color: var(--color-accent-electric-text);
+  }
+  :root[data-theme='light'] .hierro-teaser {
+    border-left-color: #8a6a1f;
+  }
+  :root[data-theme='light'] .hierro-teaser:hover {
+    border-color: #8a6a1f;
+  }
+  :root[data-theme='light'] .hierro-teaser__eyebrow {
+    color: #8a6a1f;
   }
 
   .cta {
