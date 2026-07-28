@@ -1,0 +1,489 @@
+---
+// portfolio/src/components/HierroHispano.astro
+// Cuerpo de la sección «Hierro Hispano». Se monta desde las dos rutas finas
+// (hierro-hispano.astro y en/hierro-hispano.astro) dentro de Base.astro.
+//
+// Todo el texto sale del módulo de datos hierroHispano.ts por `[lang]`. Los
+// colores propios de HH (hierro, oro viejo, brasa) viven SCOPED en el <style>
+// de este componente sobre `.hierro`: no tocan variables.css ni afectan a
+// ninguna otra página. El cuerpo del texto usa los tokens de tema del sitio
+// (theme-adaptivos) para mantener contraste AA en claro y oscuro.
+import type { Lang } from '../i18n/ui.ts';
+import { hierroHispano as hh } from '../data/hierroHispano.ts';
+import { socialLinks } from '../data/portfolio.ts';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+
+const profileHref = lang === 'en' ? '/en/profile' : '/perfil';
+// Enlace real del repositorio (portfolio.ts). Si no hubiera LinkedIn, el CTA
+// cae al ancla de contacto de la home en vez de inventar una URL.
+const linkedin = socialLinks.find((l) => l.id === 'linkedin')?.url;
+const followHref = linkedin ?? (lang === 'en' ? '/en/#contact' : '/#contact');
+const followExternal = Boolean(linkedin);
+
+const lyricLines = hh.firstSong.featuredLyrics.split('\n');
+---
+<div class="hierro">
+  <!-- 1 · HERO -->
+  <header class="hh-hero" aria-labelledby="hh-title">
+    <p class="hh-eyebrow">{hh.homeTeaser.eyebrow[lang]}</p>
+    <h1 id="hh-title" class="hh-hero__title">{hh.name}</h1>
+    <p class="hh-hero__descriptor">{hh.descriptor[lang]}</p>
+    <p class="hh-hero__desc">{hh.hero.description[lang]}</p>
+    <p class="hh-tagline">{hh.tagline[lang]}</p>
+    <div class="hh-hero__ctas">
+      <a class="hh-btn hh-btn--primary" href="#primer-tema">{hh.hero.ctaPrimary[lang]}</a>
+      <a class="hh-btn hh-btn--ghost" href="#sobre-el-proyecto">{hh.hero.ctaSecondary[lang]}</a>
+    </div>
+  </header>
+
+  <!-- 2 · SOBRE EL PROYECTO -->
+  <section class="hh-section" id="sobre-el-proyecto" aria-labelledby="hh-about-title">
+    <h2 id="hh-about-title" class="hh-section__title">
+      {lang === 'en' ? 'About the project' : 'Sobre el proyecto'}
+    </h2>
+    {hh.about.map((p) => <p class="hh-prose">{p[lang]}</p>)}
+  </section>
+
+  <!-- 3 · LOS TRES PILARES -->
+  <section class="hh-section" aria-labelledby="hh-pillars-title">
+    <h2 id="hh-pillars-title" class="hh-section__title">
+      {lang === 'en' ? 'The three pillars' : 'Los tres pilares'}
+    </h2>
+    <ul class="hh-pillars">
+      {hh.pillars.map((pillar) => (
+        <li class="hh-card">
+          <span class="hh-card__icon" aria-hidden="true">{pillar.icon}</span>
+          <h3 class="hh-card__title">{pillar.title[lang]}</h3>
+          <p class="hh-card__text">{pillar.description[lang]}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <!-- 4 · PRIMER LANZAMIENTO -->
+  <section class="hh-section" id="primer-tema" aria-labelledby="hh-first-title">
+    <h2 id="hh-first-title" class="hh-section__title">
+      {lang === 'en' ? 'First release' : 'Primer lanzamiento'}
+    </h2>
+    <article class="hh-track">
+      <div class="hh-track__cover" aria-hidden="true"><span>⚔️</span></div>
+      <div class="hh-track__body">
+        <p class="hh-track__event">{hh.firstSong.historicalEvent[lang]}</p>
+        <h3 class="hh-track__title">{hh.firstSong.title}</h3>
+        <p class="hh-badge hh-badge--status">{hh.firstSong.status[lang]}</p>
+        <p class="hh-prose">{hh.firstSong.description[lang]}</p>
+        <blockquote class="hh-lyrics">
+          {lyricLines.map((line) => <span class="hh-lyrics__line">{line}</span>)}
+        </blockquote>
+        <div class="hh-track__links" role="group" aria-label={lang === 'en' ? 'Listening options (coming soon)' : 'Opciones de escucha (próximamente)'}>
+          {['Spotify', 'YouTube', lang === 'en' ? 'Audio' : 'Audio'].map((platform) => (
+            <span class="hh-chip hh-chip--soon" aria-disabled="true">
+              {platform} · {lang === 'en' ? 'soon' : 'próximamente'}
+            </span>
+          ))}
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- 5 · ÁLBUM EN DESARROLLO -->
+  <section class="hh-section" aria-labelledby="hh-album-title">
+    <h2 id="hh-album-title" class="hh-section__title">
+      {lang === 'en' ? 'Album in development' : 'Álbum en desarrollo'}
+    </h2>
+    <div class="hh-album">
+      <div class="hh-album__head">
+        <h3 class="hh-album__name">{hh.album.title}</h3>
+        <p class="hh-badge hh-badge--dev">{hh.album.status[lang]}</p>
+      </div>
+      <p class="hh-prose">{hh.album.description[lang]}</p>
+      <ol class="hh-tracklist">
+        {hh.album.tracklist.map((track) => <li>{track}</li>)}
+      </ol>
+      <p class="hh-note">
+        {lang === 'en'
+          ? 'Provisional tracklist — subject to change during production.'
+          : 'Lista provisional — puede cambiar durante la producción.'}
+      </p>
+    </div>
+  </section>
+
+  <!-- 6 · PROCESO CREATIVO -->
+  <section class="hh-section" aria-labelledby="hh-process-title">
+    <h2 id="hh-process-title" class="hh-section__title">
+      {lang === 'en' ? 'Creative process' : 'Proceso creativo'}
+    </h2>
+    <ol class="hh-process">
+      {hh.process.map((step, i) => (
+        <li class="hh-process__step">
+          <span class="hh-process__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <span class="hh-process__label">{step[lang]}</span>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <!-- 7 · TRANSPARENCIA SOBRE IA -->
+  <section class="hh-section" aria-labelledby="hh-ai-title">
+    <h2 id="hh-ai-title" class="hh-section__title">{hh.ai.title[lang]}</h2>
+    {hh.ai.body.map((p) => <p class="hh-prose">{p[lang]}</p>)}
+    <p class="hh-note">{hh.ai.note[lang]}</p>
+  </section>
+
+  <!-- 8 · PRÓXIMAMENTE -->
+  <section class="hh-section" aria-labelledby="hh-soon-title">
+    <h2 id="hh-soon-title" class="hh-section__title">
+      {lang === 'en' ? 'Coming soon' : 'Próximamente'}
+    </h2>
+    <ul class="hh-soon">
+      {hh.comingSoon.map((item) => (
+        <li class="hh-chip hh-chip--soon" aria-disabled="true">{item[lang]}</li>
+      ))}
+    </ul>
+  </section>
+
+  <!-- 9 · AUTOR -->
+  <section class="hh-section" aria-labelledby="hh-author-title">
+    <h2 id="hh-author-title" class="hh-section__title">{lang === 'en' ? 'Author' : 'Autor'}</h2>
+    <p class="hh-prose">{hh.author[lang]}</p>
+    <a class="hh-link" href={profileHref}>
+      {lang === 'en' ? 'About Fernando Prada' : 'Sobre Fernando Prada'} →
+    </a>
+  </section>
+
+  <!-- 10 · CTA FINAL -->
+  <section class="hh-section hh-final" aria-labelledby="hh-cta-title">
+    <h2 id="hh-cta-title" class="hh-section__title">{hh.cta.title[lang]}</h2>
+    <p class="hh-prose">{hh.cta.text[lang]}</p>
+    <a
+      class="hh-btn hh-btn--primary"
+      href={followHref}
+      {...(followExternal ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+    >
+      {hh.cta.button[lang]}{followExternal ? ' ↗' : ''}
+    </a>
+  </section>
+</div>
+
+<style>
+  /* Colores propios de Hierro Hispano, SCOPED a .hierro. No tocan variables.css
+     ni el tema global. Se usan en decoración (etiquetas, hairlines, insignias),
+     nunca en cuerpo de texto largo, para no comprometer el contraste. */
+  .hierro {
+    --hh-iron: #9aa0a8;   /* acero, decorativo */
+    --hh-gold: #c8a44d;   /* oro viejo, etiquetas y hairlines */
+    --hh-ember: #a83a3a;  /* brasa, muy puntual (insignia de estado) */
+    max-width: 62rem;
+    margin: 0 auto;
+    padding: 3rem 1.5rem 6rem;
+  }
+  /* En claro, oro/brasa se oscurecen para mantener contraste sobre fondo claro. */
+  :root[data-theme='light'] .hierro {
+    --hh-gold: #8a6a1f;
+    --hh-ember: #8a2b2b;
+  }
+
+  .hh-eyebrow {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--hh-gold);
+    margin: 0 0 0.75rem;
+  }
+
+  /* HERO */
+  .hh-hero {
+    padding: 1rem 0 2.5rem;
+    border-bottom: 1px solid var(--veil-10);
+  }
+  .hh-hero__title {
+    font-family: var(--font-heading);
+    font-size: clamp(2.5rem, 8vw, 4.5rem);
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    margin: 0 0 0.5rem;
+  }
+  .hh-hero__descriptor {
+    font-size: var(--text-xl);
+    color: var(--color-text-secondary);
+    margin: 0 0 1.25rem;
+  }
+  .hh-hero__desc {
+    max-width: 46ch;
+    color: var(--color-text-muted);
+    line-height: 1.7;
+    margin: 0 0 1.5rem;
+  }
+  .hh-tagline {
+    font-family: var(--font-heading);
+    font-style: italic;
+    font-size: var(--text-lg);
+    color: var(--hh-gold);
+    border-left: 2px solid var(--hh-gold);
+    padding-left: 1rem;
+    margin: 0 0 2rem;
+  }
+  .hh-hero__ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+  }
+
+  /* Botones */
+  .hh-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: 0.7rem 1.4rem;
+    font-family: var(--font-body);
+    font-size: var(--text-base);
+    font-weight: 500;
+    text-decoration: none;
+    border-radius: var(--radius-brand);
+    transition: transform var(--duration-fast) var(--ease-out-expo),
+                box-shadow var(--duration-fast) var(--ease-out-expo),
+                background var(--duration-fast) var(--ease-out-expo);
+  }
+  .hh-btn--primary {
+    background: var(--color-accent-electric);
+    color: var(--color-on-accent-electric);
+    border: 2px solid var(--color-accent-electric-text);
+  }
+  .hh-btn--primary:hover {
+    background: var(--color-accent-electric-hover);
+    transform: translateY(-2px);
+  }
+  .hh-btn--ghost {
+    background: transparent;
+    color: var(--color-text-primary);
+    border: 1px solid var(--veil-20);
+  }
+  .hh-btn--ghost:hover {
+    border-color: var(--hh-gold);
+    color: var(--hh-gold);
+  }
+
+  /* Secciones */
+  .hh-section {
+    padding: 2.75rem 0;
+    border-bottom: 1px solid var(--veil-10);
+  }
+  .hh-section__title {
+    font-size: var(--text-2xl);
+    margin: 0 0 1.25rem;
+    position: relative;
+    padding-top: 0.75rem;
+  }
+  .hh-section__title::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 2.5rem;
+    height: 2px;
+    background: var(--hh-gold);
+  }
+  .hh-prose {
+    color: var(--color-text-secondary);
+    line-height: 1.75;
+    max-width: 62ch;
+    margin: 0 0 1rem;
+  }
+  .hh-note {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    line-height: 1.6;
+    max-width: 62ch;
+    margin: 0.75rem 0 0;
+  }
+
+  /* Pilares */
+  .hh-pillars {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+    gap: 1.25rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .hh-card {
+    background: var(--color-bg-card);
+    border: 1px solid var(--veil-10);
+    border-top: 2px solid var(--hh-gold);
+    border-radius: var(--radius-brand);
+    padding: 1.5rem;
+  }
+  .hh-card__icon { font-size: 1.75rem; }
+  .hh-card__title { font-size: var(--text-lg); margin: 0.75rem 0 0.5rem; }
+  .hh-card__text { color: var(--color-text-secondary); font-size: var(--text-sm); line-height: 1.6; margin: 0; }
+
+  /* Insignias */
+  .hh-badge {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    margin: 0 0 1rem;
+  }
+  .hh-badge--status {
+    color: var(--hh-ember);
+    border: 1px solid var(--hh-ember);
+  }
+  .hh-badge--dev {
+    color: var(--hh-gold);
+    border: 1px solid var(--hh-gold);
+    margin: 0;
+  }
+
+  /* Primer tema */
+  .hh-track {
+    display: grid;
+    grid-template-columns: minmax(0, 12rem) 1fr;
+    gap: 1.75rem;
+    align-items: start;
+  }
+  .hh-track__cover {
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    background: linear-gradient(145deg, var(--color-bg-elevated), var(--color-bg-card));
+    border: 1px solid var(--veil-10);
+    border-radius: var(--radius-brand);
+  }
+  .hh-track__event {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--hh-iron);
+    margin: 0 0 0.35rem;
+  }
+  .hh-track__title { font-size: var(--text-xl); margin: 0 0 0.75rem; }
+  .hh-lyrics {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    margin: 1.25rem 0;
+    padding: 0.85rem 1.15rem;
+    border-left: 2px solid var(--hh-gold);
+    background: var(--veil-03);
+    font-family: var(--font-heading);
+    font-style: italic;
+    color: var(--color-text-primary);
+  }
+  .hh-track__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+
+  /* Chips «próximamente» — no interactivas, sin enlace a ninguna parte */
+  .hh-chip {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: 0.04em;
+    padding: 0.3rem 0.7rem;
+    border-radius: 999px;
+    border: 1px dashed var(--veil-20);
+    color: var(--color-text-muted);
+  }
+  .hh-chip--soon { list-style: none; }
+
+  /* Álbum */
+  .hh-album__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.85rem;
+    margin-bottom: 1rem;
+  }
+  .hh-album__name { font-size: var(--text-xl); margin: 0; }
+  .hh-tracklist {
+    margin: 1rem 0 0;
+    padding-left: 1.5rem;
+    columns: 2;
+    column-gap: 2rem;
+    color: var(--color-text-secondary);
+  }
+  .hh-tracklist li { margin-bottom: 0.4rem; break-inside: avoid; }
+
+  /* Proceso */
+  .hh-process {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    counter-reset: none;
+  }
+  .hh-process__step {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.55rem 0.9rem;
+    background: var(--color-bg-card);
+    border: 1px solid var(--veil-10);
+    border-radius: var(--radius-brand);
+  }
+  .hh-process__num {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--hh-gold);
+  }
+  .hh-process__label {
+    font-size: var(--text-sm);
+    color: var(--color-text-primary);
+  }
+
+  /* Próximamente + soon list */
+  .hh-soon {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .hh-link {
+    display: inline-block;
+    margin-top: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    color: var(--color-accent-electric-text);
+    text-decoration: none;
+  }
+  .hh-link:hover { text-decoration: underline; }
+
+  .hh-final { border-bottom: none; }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    .hh-track {
+      grid-template-columns: 1fr;
+    }
+    .hh-track__cover {
+      max-width: 10rem;
+    }
+    .hh-tracklist {
+      columns: 1;
+    }
+  }
+
+  /* La única transición es el lift de los botones; se anula bajo reduce.
+     (base.css ya cubre el caso global, esto es defensa local explícita.) */
+  @media (prefers-reduced-motion: reduce) {
+    .hh-btn { transition: none; }
+    .hh-btn--primary:hover { transform: none; }
+  }
+</style>
