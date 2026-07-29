@@ -32,15 +32,25 @@ const soon = lang === 'en' ? 'soon' : 'próximamente';
 <div class="hierro">
   <!-- 1 · HERO -->
   <header class="hh-hero" aria-labelledby="hh-title">
-    <p class="hh-eyebrow">{hh.homeTeaser.eyebrow[lang]}</p>
-    <h1 id="hh-title" class="hh-hero__title">{hh.name}</h1>
-    <p class="hh-hero__descriptor">{hh.descriptor[lang]}</p>
-    <p class="hh-hero__desc">{hh.hero.description[lang]}</p>
-    <p class="hh-tagline">{hh.tagline[lang]}</p>
-    <div class="hh-hero__ctas">
-      <a class="hh-btn hh-btn--primary" href="#album">{hh.hero.ctaPrimary[lang]}</a>
-      <a class="hh-btn hh-btn--ghost" href="#sobre-el-proyecto">{hh.hero.ctaSecondary[lang]}</a>
+    <div class="hh-hero__text">
+      <p class="hh-eyebrow">{hh.homeTeaser.eyebrow[lang]}</p>
+      <h1 id="hh-title" class="hh-hero__title">{hh.name}</h1>
+      <p class="hh-hero__descriptor">{hh.descriptor[lang]}</p>
+      <p class="hh-hero__desc">{hh.hero.description[lang]}</p>
+      <p class="hh-tagline">{hh.tagline[lang]}</p>
+      <div class="hh-hero__ctas">
+        <a class="hh-btn hh-btn--primary" href="#album">{hh.hero.ctaPrimary[lang]}</a>
+        <a class="hh-btn hh-btn--ghost" href="#sobre-el-proyecto">{hh.hero.ctaSecondary[lang]}</a>
+      </div>
     </div>
+    <Image
+      class="hh-hero__art"
+      src={hh.album.cover}
+      alt={lang === 'en' ? `Cover art for the album ${hh.album.title}` : `Portada del álbum ${hh.album.title}`}
+      width={400}
+      densities={[1, 2]}
+      loading="eager"
+    />
   </header>
 
   <!-- 2 · SOBRE EL PROYECTO -->
@@ -236,8 +246,32 @@ const soon = lang === 'en' ? 'soon' : 'próximamente';
 
   /* HERO */
   .hh-hero {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 2.5rem;
     padding: 1rem 0 2.5rem;
     border-bottom: 1px solid var(--veil-10);
+  }
+  .hh-hero__text { min-width: 0; }
+  .hh-hero__art {
+    width: 100%;
+    max-width: 20rem;
+    height: auto;
+    border-radius: var(--radius-brand);
+    border: 1px solid var(--veil-10);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+  }
+  @media (max-width: 760px) {
+    .hh-hero {
+      grid-template-columns: 1fr;
+      gap: 1.75rem;
+    }
+    .hh-hero__art {
+      order: -1;
+      max-width: 14rem;
+      justify-self: start;
+    }
   }
   .hh-hero__title {
     font-family: var(--font-heading);

@@ -94,12 +94,12 @@ export const hierroHispano: HierroContent = {
 
   about: [
     {
-      es: 'Hierro Hispano nace con el propósito de convertir la Historia de España en una experiencia musical, visual y documental. Cada canción parte de fuentes históricas, separa los hechos contrastados de la tradición legendaria y transforma el relato en una composición de heavy metal, power metal o hard rock.',
-      en: 'Hierro Hispano was born to turn the History of Spain into a musical, visual and documentary experience. Each song starts from historical sources, separates verified facts from legendary tradition, and turns the account into a heavy metal, power metal or hard rock composition.',
+      es: 'Creé Hierro Hispano para convertir la Historia de España en una experiencia musical, visual y documental. Cada canción parte de fuentes históricas, separa los hechos contrastados de la tradición legendaria y transforma el relato en una composición de heavy metal, power metal o hard rock.',
+      en: 'I created Hierro Hispano to turn the History of Spain into a musical, visual and documentary experience. Each song starts from historical sources, separates verified facts from legendary tradition, and turns the account into a heavy metal, power metal or hard rock composition.',
     },
     {
-      es: 'La inteligencia artificial se utiliza como herramienta dentro de un proceso creativo dirigido, documentado y revisado. El objetivo no es generar canciones en serie, sino construir una obra coherente, rigurosa y reconocible.',
-      en: 'Artificial intelligence is used as a tool within a directed, documented and reviewed creative process. The goal is not to mass-produce songs, but to build a coherent, rigorous and recognisable body of work.',
+      es: 'Uso la inteligencia artificial como herramienta dentro de un proceso creativo que dirijo, documento y reviso. Mi objetivo no es generar canciones en serie, sino construir una obra coherente, rigurosa y reconocible.',
+      en: 'I use artificial intelligence as a tool within a creative process that I direct, document and review. My goal is not to mass-produce songs, but to build a coherent, rigorous and recognisable body of work.',
     },
   ],
 
@@ -124,8 +124,8 @@ export const hierroHispano: HierroContent = {
       icon: 'outreach',
       title: { es: 'Divulgación', en: 'Outreach' },
       description: {
-        es: 'Cada canción irá acompañada de contexto histórico, fuentes, cronología y explicación de los elementos legendarios.',
-        en: 'Each song will come with historical context, sources, a timeline and an explanation of its legendary elements.',
+        es: 'Acompaño cada canción con contexto histórico, fuentes, cronología y una explicación de sus elementos legendarios.',
+        en: 'I pair each song with historical context, sources, a timeline and an explanation of its legendary elements.',
       },
     },
   ],
@@ -174,23 +174,23 @@ export const hierroHispano: HierroContent = {
     },
     body: [
       {
-        es: 'La inteligencia artificial forma parte del proceso de producción, pero no sustituye la dirección creativa ni la investigación. Las fuentes se seleccionan y contrastan, las letras se escriben y revisan de forma dirigida, y cada generación musical se evalúa antes de formar parte del proyecto.',
-        en: 'Artificial intelligence is part of the production process, but it does not replace creative direction or research. Sources are selected and cross-checked, lyrics are written and revised in a directed way, and every musical generation is evaluated before it becomes part of the project.',
+        es: 'La inteligencia artificial forma parte de mi proceso de producción, pero no sustituye mi dirección creativa ni la investigación. Selecciono y contrasto las fuentes, escribo y reviso las letras de forma dirigida, y evalúo cada generación musical antes de que forme parte del proyecto.',
+        en: 'Artificial intelligence is part of my production process, but it does not replace my creative direction or research. I select and cross-check the sources, I write and revise the lyrics in a directed way, and I evaluate every musical generation before it becomes part of the project.',
       },
     ],
     creation: [
       {
-        es: 'Las letras de La Reconquista fueron desarrolladas mediante un proceso de investigación, selección narrativa, escritura asistida por inteligencia artificial y revisión humana. La música, las voces y la instrumentación fueron generadas con Suno bajo una licencia comercial activa. Las portadas se crearon mediante herramientas de generación de imágenes y fueron dirigidas para mantener una identidad visual coherente.',
-        en: 'The lyrics of La Reconquista were developed through a process of research, narrative selection, AI-assisted writing and human revision. The music, vocals and instrumentation were generated with Suno under an active commercial licence. The cover art was created with image-generation tools and art-directed to keep a coherent visual identity.',
+        es: 'Desarrollé las letras de La Reconquista mediante investigación, selección narrativa, escritura asistida por inteligencia artificial y revisión. Generé la música, las voces y la instrumentación con Suno bajo una licencia comercial activa. Creé las portadas con herramientas de generación de imágenes, dirigidas para mantener una identidad visual coherente.',
+        en: 'I developed the lyrics of La Reconquista through research, narrative selection, AI-assisted writing and revision. I generated the music, vocals and instrumentation with Suno under an active commercial licence. I created the cover art with image-generation tools, art-directed to keep a coherent visual identity.',
       },
       {
-        es: 'La inteligencia artificial se utiliza como herramienta de producción. La selección de temas, el enfoque histórico, la dirección artística, la revisión de las letras y la decisión final sobre cada canción corresponden a Fernando Prada Gorge.',
-        en: 'Artificial intelligence is used as a production tool. The choice of themes, the historical approach, the artistic direction, the review of the lyrics and the final decision on each song belong to Fernando Prada Gorge.',
+        es: 'Uso la inteligencia artificial como herramienta de producción. La selección de temas, el enfoque histórico, la dirección artística, la revisión de las letras y la decisión final sobre cada canción son mías.',
+        en: 'I use artificial intelligence as a production tool. The choice of themes, the historical approach, the artistic direction, the review of the lyrics and the final decision on each song are mine.',
       },
     ],
     note: {
-      es: 'Las herramientas empleadas pueden variar según las necesidades de cada canción. El proyecto documentará progresivamente su metodología, decisiones creativas y fuentes.',
-      en: 'The tools used may vary depending on the needs of each song. The project will progressively document its methodology, creative decisions and sources.',
+      es: 'Las herramientas que empleo pueden variar según las necesidades de cada canción. Documentaré progresivamente mi metodología, mis decisiones creativas y las fuentes.',
+      en: 'The tools I use may vary depending on the needs of each song. I will progressively document my methodology, my creative decisions and the sources.',
     },
   },
 
@@ -202,8 +202,8 @@ export const hierroHispano: HierroContent = {
   ],
 
   author: {
-    es: 'Hierro Hispano es un proyecto creado y dirigido por Fernando Prada Gorge, AI Architect especializado en sistemas de IA generativa, agentes, RAG y soluciones sobre Microsoft Azure.',
-    en: 'Hierro Hispano is a project created and directed by Fernando Prada Gorge, an AI Architect specialising in generative AI systems, agents, RAG and solutions on Microsoft Azure.',
+    es: 'Creé y dirijo Hierro Hispano. Soy Fernando Prada Gorge, AI Architect especializado en sistemas de IA generativa, agentes, RAG y soluciones sobre Microsoft Azure.',
+    en: "I created and direct Hierro Hispano. I'm Fernando Prada Gorge, an AI Architect specialising in generative AI systems, agents, RAG and solutions on Microsoft Azure.",
   },
 
   cta: {
@@ -212,8 +212,8 @@ export const hierroHispano: HierroContent = {
       en: 'History, music and artificial intelligence',
     },
     text: {
-      es: 'Hierro Hispano es un laboratorio creativo para explorar cómo la tecnología puede ayudar a divulgar el pasado sin sustituir el rigor, la autoría ni la mirada humana.',
-      en: 'Hierro Hispano is a creative lab to explore how technology can help share the past without replacing rigour, authorship or the human eye.',
+      es: 'Hierro Hispano es mi laboratorio creativo para explorar cómo la tecnología puede ayudar a divulgar el pasado sin sustituir el rigor, la autoría ni la mirada humana.',
+      en: 'Hierro Hispano is my creative lab to explore how technology can help share the past without replacing rigour, authorship or the human eye.',
     },
     button: { es: 'Seguir la evolución del proyecto', en: 'Follow the project' },
   },
