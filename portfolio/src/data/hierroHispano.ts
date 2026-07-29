@@ -141,16 +141,16 @@ export const hierroHispano: HierroContent = {
         en: 'La Reconquista is a concept album that travels through some of the most significant episodes, figures and transformations in the Iberian Peninsula between the 8th and 15th centuries.',
       },
       {
-        es: 'El título utiliza una denominación historiográfica ampliamente reconocible, pero el disco no presenta aquellos ocho siglos como una guerra continua, inevitable ni protagonizada por dos bloques inmóviles. Durante ese largo periodo coexistieron y compitieron reinos cristianos, emiratos, califatos, taifas, órdenes militares, ciudades, linajes y comunidades con intereses cambiantes. Hubo conquistas y derrotas, pero también pactos, vasallajes, alianzas entre personas de distinta religión, intercambios culturales y conflictos dentro de cada uno de los bandos.',
-        en: 'The title uses a widely recognisable historiographical label, but the record does not present those eight centuries as a continuous, inevitable war fought by two immovable blocks. Throughout that long period, Christian kingdoms, emirates, caliphates, taifas, military orders, cities, lineages and communities coexisted and competed with shifting interests. There were conquests and defeats, but also pacts, vassalages, alliances between people of different faiths, cultural exchange and conflict within each side.',
+        es: 'El título recoge una denominación historiográfica muy conocida. El periodo que abarca —entre los siglos VIII y XV— fue largo y cambiante: coexistieron y se enfrentaron reinos cristianos, emiratos, califatos, taifas, órdenes militares, ciudades y linajes con intereses propios. Hubo conquistas y derrotas, y también pactos, vasallajes y alianzas que no siempre siguieron líneas religiosas.',
+        en: 'The title takes a well-known historiographical label. The period it covers —between the 8th and 15th centuries— was long and shifting: Christian kingdoms, emirates, caliphates, taifas, military orders, cities and lineages coexisted and clashed, each with its own interests. There were conquests and defeats, and also pacts, vassalages and alliances that did not always follow religious lines.',
       },
       {
         es: 'Cada canción adopta una perspectiva narrativa propia. Algunas se apoyan en acontecimientos bien documentados; otras parten de crónicas redactadas mucho después de los hechos; y varias dialogan deliberadamente con leyendas que han condicionado nuestra memoria colectiva. Por ello, las páginas del álbum distinguen entre lo históricamente documentado, la tradición cronística o legendaria y la libertad poética empleada en la letra.',
         en: 'Each song takes its own narrative perspective. Some rest on well-documented events; others draw on chronicles written long after the fact; and several deliberately engage with legends that have shaped our collective memory. That is why the album distinguishes between what is historically documented, the chronicle or legendary tradition, and the poetic licence used in the lyrics.',
       },
       {
-        es: 'La intención no es convertir la música en un manual académico, sino utilizar el heavy metal como puerta de entrada a una historia compleja. La épica está presente, pero también la duda, las consecuencias de la guerra y la voz de quienes quedaron fuera de los relatos de los vencedores.',
-        en: 'The aim is not to turn the music into an academic manual, but to use heavy metal as a gateway into a complex history. The epic is here, but so are doubt, the consequences of war, and the voices of those left out of the victors’ accounts.',
+        es: 'La intención no es hacer un manual académico, sino utilizar el heavy metal como puerta de entrada a un periodo complejo, con su épica pero también con sus matices, sus dudas y sus consecuencias.',
+        en: 'The aim is not to make an academic manual, but to use heavy metal as a gateway into a complex period —with its epic side, but also its nuances, its uncertainties and its consequences.',
       },
     ],
     songs: hierroSongs,
