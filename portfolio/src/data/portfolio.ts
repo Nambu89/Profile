@@ -517,8 +517,8 @@ export const enablementTracks: EnablementTrack[] = [
     {
         id: 'foundry-workshops',
         title: {
-            es: 'Workshops de Azure AI Foundry, Terraform y despliegue enterprise',
-            en: 'Azure AI Foundry, Terraform and enterprise deployment workshops'
+            es: 'Workshops de Microsoft Foundry, Terraform y despliegue enterprise',
+            en: 'Microsoft Foundry, Terraform and enterprise deployment workshops'
         },
         description: {
             es: 'Diseño e imparto workshops técnicos para equipos que necesitan aterrizar IA en Azure. Hasta la fecha, 100 horas impartidas, workshops de hasta 60 asistentes y alrededor de 20 componentes desplegados. No son sesiones teóricas: el objetivo no es que entiendan la tecnología, sino que puedan desplegarla y operarla con criterios enterprise.',
@@ -530,7 +530,7 @@ export const enablementTracks: EnablementTrack[] = [
             { value: '~20', label: { es: 'componentes desplegados', en: 'components deployed' } }
         ],
         topics: [
-            { es: 'Azure AI Foundry', en: 'Azure AI Foundry' },
+            { es: 'Microsoft Foundry', en: 'Microsoft Foundry' },
             { es: 'Despliegue de modelos', en: 'Model deployment' },
             { es: 'Permisos y roles', en: 'Permissions and roles' },
             { es: 'OIDC / Workload Identity Federation', en: 'OIDC / Workload Identity Federation' },
@@ -589,7 +589,7 @@ export const skillGroups: SkillGroup[] = [
         title: 'Cloud & Azure',
         skills: [
             { id: 'azure', name: 'Microsoft Azure', category: 'cloud', level: 'advanced' },
-            { id: 'azure-ai', name: 'Azure AI Foundry', category: 'cloud', level: 'advanced' },
+            { id: 'azure-ai', name: 'Microsoft Foundry', category: 'cloud', level: 'advanced' },
             { id: 'railway', name: 'Railway', category: 'cloud', level: 'advanced' },
             { id: 'cloudflare', name: 'Cloudflare', category: 'cloud', level: 'advanced' },
             { id: 'docker', name: 'Docker', category: 'cloud', level: 'intermediate' }

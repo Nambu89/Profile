@@ -203,11 +203,11 @@ export function buildCasesIndexSection(cases) {
 
 const HEADER = `# Fernando Prada
 
-> AI Architect & Tech Lead at Devoteam (Spain). Specialist in multi-agent systems, RAG, Azure AI Foundry, technical governance, document automation and enterprise AI solutions in production. Over 8 years of professional experience.
+> AI Architect & Tech Lead at Devoteam (Spain). Specialist in multi-agent systems, RAG, Microsoft Foundry, technical governance, document automation and enterprise AI solutions in production. Over 8 years of professional experience.
 
 ## About
 
-Fernando Prada is an AI Architect and Tech Lead based in Zaragoza, Spain, currently working at Devoteam. Over 8 years of professional experience. His career path is unique: from the Spanish Armed Forces, via a Master's in Data Science & AI (Nuclio Digital School, September 2023 to April 2024), to enterprise AI architecture. He designs enterprise AI architectures — multi-agent systems, retrieval-augmented generation (RAG) pipelines, document automation and AI governance platforms — and leads them into production, with a focus on traceability, security and industrialisation. His technical stack spans Azure AI Foundry, Azure OpenAI, Microsoft Agent Framework, LangChain, LangGraph, Semantic Kernel, FastAPI, React, TypeScript and Terraform. He holds the Microsoft Azure AI Engineer Associate certification.
+Fernando Prada is an AI Architect and Tech Lead based in Zaragoza, Spain, currently working at Devoteam. Over 8 years of professional experience. His career path is unique: from the Spanish Armed Forces, via a Master's in Data Science & AI (Nuclio Digital School, September 2023 to April 2024), to enterprise AI architecture. He designs enterprise AI architectures — multi-agent systems, retrieval-augmented generation (RAG) pipelines, document automation and AI governance platforms — and leads them into production, with a focus on traceability, security and industrialisation. His technical stack spans Microsoft Foundry, Azure OpenAI, Microsoft Agent Framework, LangChain, LangGraph, Semantic Kernel, FastAPI, React, TypeScript and Terraform. He holds the Microsoft Azure AI Engineer Associate certification.
 
 ## Key Links
 
@@ -226,7 +226,7 @@ Fernando Prada is an AI Architect and Tech Lead based in Zaragoza, Spain, curren
 
 const WORKSHOPS = `## Workshops & Enablement
 
-- **Azure AI Foundry, Terraform and enterprise deployment workshops**: Design and delivery of technical workshops for teams landing AI on Azure. To date: **100 hours of training delivered**, workshops of up to **60 attendees**, and around **20 technical components deployed**. Covers Azure AI Foundry, model deployment, permissions and roles, OIDC / Workload Identity Federation, Terraform, Azure Pipelines and reproducible deployment. Not abstract theory: the goal is not that teams understand the technology, but that they can deploy and run it to enterprise standards. Keywords: Azure AI Foundry workshops, Terraform enablement, enterprise AI training, OIDC Azure workshops, technical enablement AI.`;
+- **Microsoft Foundry, Terraform and enterprise deployment workshops**: Design and delivery of technical workshops for teams landing AI on Azure. To date: **100 hours of training delivered**, workshops of up to **60 attendees**, and around **20 technical components deployed**. Covers Microsoft Foundry, model deployment, permissions and roles, OIDC / Workload Identity Federation, Terraform, Azure Pipelines and reproducible deployment. Not abstract theory: the goal is not that teams understand the technology, but that they can deploy and run it to enterprise standards. Keywords: Microsoft Foundry workshops, Terraform enablement, enterprise AI training, OIDC Azure workshops, technical enablement AI.`;
 
 const EXPERIENCE = `## Professional Experience
 
@@ -244,7 +244,7 @@ const EXPERIENCE = `## Professional Experience
 
 - Multi-agent systems (Microsoft Agent Framework, LangGraph, LangChain, Semantic Kernel, custom orchestration)
 - Retrieval-Augmented Generation (RAG) with traceable sources
-- Azure AI Foundry and Azure OpenAI
+- Microsoft Foundry and Azure OpenAI
 - Enterprise AI governance, compliance and traceability
 - Document automation and complex document pipelines
 - AI compliance assessment (EU AI Act, GDPR)
