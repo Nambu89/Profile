@@ -24,10 +24,13 @@ const linkedin = socialLinks.find((l) => l.id === 'linkedin')?.url;
 const followHref = linkedin ?? (lang === 'en' ? '/en/#contact' : '/#contact');
 const followExternal = Boolean(linkedin);
 
-// Plataformas de streaming: aún sin enlaces reales (el álbum no está publicado).
-// Se muestran como "próximamente"; se activarán cuando existan las URLs.
-const platforms = ['Spotify', 'Apple Music', 'YouTube Music'];
-const soon = lang === 'en' ? 'soon' : 'próximamente';
+// Embed de Spotify derivado del enlace del álbum (/album/ -> /embed/album/).
+// El <iframe> exige que open.spotify.com esté en el frame-src de la CSP
+// (vercel.json). loading="lazy": está bajo el fold.
+const spotifyEmbed = hh.album.spotifyUrl?.replace(
+  'open.spotify.com/album/',
+  'open.spotify.com/embed/album/'
+);
 ---
 <div class="hierro">
   <!-- 1 · HERO -->
@@ -97,13 +100,21 @@ const soon = lang === 'en' ? 'soon' : 'próximamente';
         <h3 class="hh-album__name">{hh.album.title}</h3>
         <p class="hh-badge hh-badge--dev">{hh.album.status[lang]}</p>
         {hh.album.editorial.map((p) => <p class="hh-prose">{p[lang]}</p>)}
-        <div class="hh-track__links" role="group" aria-label={lang === 'en' ? 'Streaming (coming soon)' : 'Streaming (próximamente)'}>
-          {platforms.map((platform) => (
-            <span class="hh-chip hh-chip--soon" aria-disabled="true">{platform} · {soon}</span>
-          ))}
-        </div>
       </div>
     </div>
+
+    {spotifyEmbed && (
+      <iframe
+        class="hh-spotify"
+        src={spotifyEmbed}
+        width="100%"
+        height="352"
+        loading="lazy"
+        title={lang === 'en' ? `${hh.album.title} on Spotify` : `${hh.album.title} en Spotify`}
+        allow="encrypted-media; clipboard-write; fullscreen; picture-in-picture"
+        allowfullscreen
+      ></iframe>
+    )}
 
     <h3 class="hh-tracks-title">{lang === 'en' ? 'The 13 tracks' : 'Los 13 temas'}</h3>
     <p class="hh-note">
@@ -436,6 +447,14 @@ const soon = lang === 'en' ? 'soon' : 'próximamente';
   }
   .hh-album__meta { min-width: 0; }
   .hh-album__name { font-size: var(--text-2xl); margin: 0.35rem 0 0.75rem; }
+
+  .hh-spotify {
+    display: block;
+    width: 100%;
+    border: 0;
+    border-radius: 12px;
+    margin: 0 0 0.5rem;
+  }
 
   .hh-tracks-title { font-size: var(--text-xl); margin: 2.25rem 0 0.5rem; }
   .hh-tracks {

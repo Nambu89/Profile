@@ -31,6 +31,8 @@ export interface HierroAlbum {
   title: string;
   cover: ImageMetadata;
   status: LocalizedString;
+  /** URL del álbum en Spotify. El embed se deriva sustituyendo /album/ por /embed/album/. */
+  spotifyUrl?: string;
   /** Texto editorial del álbum (párrafos). Marco: traducido ES/EN. */
   editorial: LocalizedString[];
   songs: HierroSong[];
@@ -134,7 +136,8 @@ export const hierroHispano: HierroContent = {
     slug: 'la-reconquista',
     title: 'La Reconquista',
     cover: albumCover,
-    status: { es: 'En proceso de distribución', en: 'In distribution' },
+    status: { es: 'Ya disponible', en: 'Out now' },
+    spotifyUrl: 'https://open.spotify.com/album/3FbCS28I8pGjLxllByCjLM',
     editorial: [
       {
         es: 'La Reconquista es un álbum conceptual que recorre algunos de los episodios, personajes y transformaciones más significativos ocurridos en la península ibérica entre los siglos VIII y XV.',
@@ -195,7 +198,7 @@ export const hierroHispano: HierroContent = {
   },
 
   comingSoon: [
-    { es: 'Streaming (Spotify · Apple Music · YouTube Music)', en: 'Streaming (Spotify · Apple Music · YouTube Music)' },
+    { es: 'Apple Music y YouTube Music', en: 'Apple Music and YouTube Music' },
     { es: 'Letras completas', en: 'Full lyrics' },
     { es: 'Videoclips', en: 'Music videos' },
     { es: 'Página propia por canción', en: 'A page for each song' },
