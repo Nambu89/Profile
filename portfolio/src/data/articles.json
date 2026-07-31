@@ -1,5 +1,18 @@
 [
   {
+    "id": "gpt-5-6-benchmark-roto",
+    "title": "GPT-5.6 es el mejor programando, según un benchmark que OpenAI acaba de reconocer que estaba roto",
+    "url": "https://mstechgeeks.com/gpt-5-6-benchmark-roto/",
+    "date": "2026-07-29",
+    "tags": [
+      "AI",
+      "Agentes",
+      "Evaluación",
+      "OpenAI"
+    ],
+    "excerpt": "El 9 de julio de 2026 OpenAI lanzó GPT-5.6 con la batería habitual de gráficas ascendentes: mejor en programación, más barato por token, más rápido que la generación anterior y que casi todo lo demás. Lo raro es lo que..."
+  },
+  {
     "id": "agent-control-plane",
     "title": "Agent Control Plane: el Kubernetes que tus agentes ya necesitan",
     "url": "https://mstechgeeks.com/agent-control-plane/",
