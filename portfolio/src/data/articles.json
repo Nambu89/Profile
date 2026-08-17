@@ -1,5 +1,22 @@
 [
   {
+    "id": "rayfin-microsoft-fabric-backend",
+    "title": "Microsoft quiere que el vibe coding no muera al llegar a producción",
+    "url": "https://mstechgeeks.com/rayfin-microsoft-fabric-backend/",
+    "date": "2026-08-12",
+    "tags": [
+      "AI",
+      "Data",
+      "Microsoft Azure",
+      "Microsoft Foundry",
+      "Agents",
+      "Azure",
+      "Azure AI Foundry",
+      "Fabric"
+    ],
+    "excerpt": "Rayfin: Microsoft quiere que el vibe coding no muera al llegar a producción La IA ya puede montar un frontend de aplicación en segundos. El backend, los datos, la identidad, las políticas de acceso, sigue exigiendo coser a mano varios..."
+  },
+  {
     "id": "foundry-iq-content-understanding",
     "title": "Foundry IQ + Content Understanding: el fin del RAG artesanal",
     "url": "https://mstechgeeks.com/foundry-iq-content-understanding/",
