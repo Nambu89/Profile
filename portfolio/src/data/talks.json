@@ -31,6 +31,30 @@
   ],
   "events": [
     {
+      "id": "24218",
+      "name": "Tenerife Summer Sessions 2026",
+      "startDate": "2026-07-04",
+      "endDate": "2026-07-04",
+      "location": "",
+      "website": "https://www.youtube.com/@GuarandingaTECH"
+    },
+    {
+      "id": "22946",
+      "name": "Global Azure 2026",
+      "startDate": "2026-04-16",
+      "endDate": "2026-04-16",
+      "location": "",
+      "website": "https://www.meetup.com/virtualdevshow/events/312478870/"
+    },
+    {
+      "id": "21928",
+      "name": "Tenerife Winter Sessions 2026",
+      "startDate": "2026-02-07",
+      "endDate": "2026-02-07",
+      "location": "",
+      "website": "https://www.youtube.com/@GuarandingaTECH"
+    },
+    {
       "id": "21296",
       "name": "NetCoreConf Madrid 2025",
       "startDate": "2025-11-14",
