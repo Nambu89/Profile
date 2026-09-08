@@ -1,5 +1,46 @@
 [
   {
+    "id": "frontier-tuning",
+    "title": "Frontier Tuning: la trampa del mejor modelo del leaderboard",
+    "url": "https://mstechgeeks.com/frontier-tuning/",
+    "date": "2026-09-02",
+    "tags": [
+      "AI",
+      "Azure AI Foundry"
+    ],
+    "excerpt": "Frontier Tuning: la trampa del mejor modelo del leaderboard Ayer, mientras escribía esto, Kimi K3 se puso primero en el Frontend Code Arena, ganando por delante de Claude Fable 5 con un 76% de victorias por parejas. Los pesos abiertos..."
+  },
+  {
+    "id": "evaluacion-agentes-microsoft-foundry",
+    "title": "Evaluación de agentes en Microsoft Foundry: la pirámide de EDD, en código",
+    "url": "https://mstechgeeks.com/evaluacion-agentes-microsoft-foundry/",
+    "date": "2026-08-26",
+    "tags": [
+      "AI",
+      "Azure",
+      "Microsoft Foundry",
+      "Agent Framework",
+      "Agents",
+      "Azure AI Foundry"
+    ],
+    "excerpt": "Hace unas unos días planteaba la pirámide de Evaluation-Driven Development: tests deterministas, trayectorias y tools, calidad semántica con LLM judges, evaluación humana, métricas de producción. Quedó claro el porqué. Lo que falta es el cómo, y resulta que Microsoft Foundry..."
+  },
+  {
+    "id": "harness-engineering-microsoft-agent-framework",
+    "title": "Harness Engineering: un agente potente sin harness es solo una demo con buena prensa",
+    "url": "https://mstechgeeks.com/harness-engineering-microsoft-agent-framework/",
+    "date": "2026-08-19",
+    "tags": [
+      "AI",
+      "Azure",
+      "Microsoft Foundry",
+      "Agent Framework",
+      "Agents",
+      "Azure AI Foundry"
+    ],
+    "excerpt": "Harness Engineering: un agente potente sin harness es solo una demo con buena prensa Todos hemos visto el mismo vídeo de demo: un agente resuelve una tarea compleja en treinta segundos, la sala aplaude, y alguien publica un post diciendo..."
+  },
+  {
     "id": "rayfin-microsoft-fabric-backend",
     "title": "Microsoft quiere que el vibe coding no muera al llegar a producción",
     "url": "https://mstechgeeks.com/rayfin-microsoft-fabric-backend/",
