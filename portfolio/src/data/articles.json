@@ -1,5 +1,19 @@
 [
   {
+    "id": "aesia-ai-developer-espana",
+    "title": "AESIA: lo que deberías saber para sobrevivir como AI Developer en España",
+    "url": "https://mstechgeeks.com/aesia-ai-developer-espana/",
+    "date": "2026-09-15",
+    "tags": [
+      "AI",
+      "Cloud",
+      "Legislación",
+      "AESIA",
+      "Agentes"
+    ],
+    "excerpt": "La regulación antes de la innovación Durante años, ser desarrollador de IA significaba dominar modelos, datos y despliegues. En 2026, eso ya no es suficiente. Ahora necesitas entender algo mucho más incómodo: tu sistema no solo tiene que funcionar, tiene..."
+  },
+  {
     "id": "frontier-tuning",
     "title": "Frontier Tuning: la trampa del mejor modelo del leaderboard",
     "url": "https://mstechgeeks.com/frontier-tuning/",
