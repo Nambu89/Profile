@@ -1,5 +1,16 @@
 [
   {
+    "id": "cve-2026-85889-microsoft-foundry",
+    "title": "CVE-2026-85889: el CVSS 10.0 que no rompiste tú, pero sigue siendo tu problema",
+    "url": "https://mstechgeeks.com/cve-2026-85889-microsoft-foundry/",
+    "date": "2026-09-24",
+    "tags": [
+      "AI",
+      "Microsoft Foundry"
+    ],
+    "excerpt": "El 17 de septiembre de 2026, Microsoft parcheó en Azure AI Foundry una vulnerabilidad con la puntuación más alta que existe en el sistema CVSS: 10.0 sobre 10.0. No hiciste nada mal. No hay ningún parche que tuvieras que aplicar..."
+  },
+  {
     "id": "aesia-ai-developer-espana",
     "title": "AESIA: lo que deberías saber para sobrevivir como AI Developer en España",
     "url": "https://mstechgeeks.com/aesia-ai-developer-espana/",
