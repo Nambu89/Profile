@@ -1,6 +1,6 @@
 ---
 // portfolio/src/components/Schema.astro
-// Emite `<script type="application/ld+json">` para cinco tipos de página.
+// Emite `<script type="application/ld+json">` para seis tipos de página.
 // Pensado para insertarse en el slot "head" de Base.astro (o de CaseLayout,
 // que ya lo reenvía): `<Schema slot="head" type="..." lang={lang} ... />`.
 //
@@ -30,6 +30,17 @@ export interface SchemaTalksData {
   events: SpeakingEvent[];
 }
 
+export interface SchemaGuideData {
+  title: string;
+  description: string;
+  /** Rutas relativas a la raíz del sitio. */
+  pdf: string;
+  cover: string;
+  pages: number;
+  /** ISO yyyy-mm-dd */
+  datePublished: string;
+}
+
 export interface SchemaVideosData {
   /** Solo los ya publicados: un VideoObject de un vídeo privado no se indexa. */
   shorts: Short[];
@@ -40,7 +51,8 @@ type Props =
   | { type: 'profile'; lang: Lang }
   | { type: 'article'; lang: Lang; data: SchemaArticleData }
   | { type: 'talks'; lang: Lang; data: SchemaTalksData }
-  | { type: 'videos'; lang: Lang; data: SchemaVideosData };
+  | { type: 'videos'; lang: Lang; data: SchemaVideosData }
+  | { type: 'guide'; lang: Lang; data: SchemaGuideData };
 
 // Astro tipa Astro.props automáticamente a partir de Props, pero solo cuando
 // es un `interface`; con un type alias en unión discriminada el checker lo
@@ -142,6 +154,26 @@ if (props.type === 'person') {
         })),
       },
     ],
+  };
+} else if (props.type === 'guide') {
+  const g = props.data;
+  node = {
+    '@context': 'https://schema.org',
+    '@type': 'DigitalDocument',
+    '@id': `${canonical}#guide`,
+    name: g.title,
+    description: g.description,
+    url: canonical,
+    // La guía está escrita en castellano aunque la ficha sea /en.
+    inLanguage: 'es',
+    encodingFormat: 'application/pdf',
+    numberOfPages: g.pages,
+    datePublished: g.datePublished,
+    isAccessibleForFree: true,
+    contentUrl: new URL(g.pdf, Astro.site).href,
+    image: new URL(g.cover, Astro.site).href,
+    author: { '@id': personId },
+    publisher: { '@id': personId },
   };
 } else if (props.type === 'videos') {
   const { shorts } = props.data;

@@ -1,0 +1,24 @@
+---
+// portfolio/src/pages/guias/donde-construyo-mi-agente.astro
+import Base from '../../layouts/Base.astro';
+import GuidePage from '../../components/GuidePage.astro';
+import Schema from '../../components/Schema.astro';
+
+const lang = 'es' as const;
+const guide = {
+  title: "¿Dónde construyo mi agente?",
+  description: "Guía gratis en PDF: Agent Builder, Copilot Studio, Microsoft Foundry o GPU con contenedores. Cuándo elegir cada camino para construir un agente de IA, según Microsoft.",
+  lead: "Agent Builder, Copilot Studio, Microsoft Foundry o tu propia infraestructura con GPU y contenedores. Cuándo elegir cada camino, las dos preguntas que propone Microsoft antes de construir y cómo validar la decisión.",
+  pdf: '/guias/guia-donde-construyo-mi-agente.pdf',
+  cover: '/guias/donde-construyo-mi-agente.webp',
+  pages: 9,
+  sizeKb: 275,
+  datePublished: '2026-11-10',
+  contents: ["Las dos preguntas antes de construir", "El mapa de los cuatro caminos", "Cuándo usar Agent Builder", "Cuándo usar Copilot Studio", "Cuándo usar Microsoft Foundry", "Cuándo usar GPU y contenedores", "Cómo combinarlos y validar la decisión", "La chuleta para guardar"],
+  sources: [{"name": "Cloud Adoption Framework: technology plan for AI agents", "url": "https://learn.microsoft.com/azure/cloud-adoption-framework/ai-agents/technology-solutions-plan-strategy"}, {"name": "Microsoft Learn: Agent Builder vs Copilot Studio", "url": "https://learn.microsoft.com/microsoft-365/copilot/extensibility/copilot-studio-experience"}],
+};
+---
+<Base lang={lang} altPath="/en/guides/where-to-build-my-agent" title={`${guide.title} — Fernando Prada`} description={guide.description}>
+  <Schema slot="head" type="guide" lang={lang} data={guide} />
+  <GuidePage lang={lang} {...guide} />
+</Base>

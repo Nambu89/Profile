@@ -13,6 +13,13 @@
       "destination": "https://proyectopicolo-production.up.railway.app/api/v1/demo/$1"
     }
   ],
+  "redirects": [
+    {
+      "source": "/guia",
+      "destination": "/guias/donde-construyo-mi-agente/",
+      "permanent": false
+    }
+  ],
   "headers": [
     {
       "source": "/_astro/(.*)",
