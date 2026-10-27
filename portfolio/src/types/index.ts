@@ -30,7 +30,7 @@ export interface SocialLink {
   id: string;
   name: string;
   url: string;
-  icon: 'linkedin' | 'github' | 'mail';
+  icon: 'linkedin' | 'github' | 'mail' | 'youtube';
 }
 
 // =========================================
@@ -192,6 +192,26 @@ export interface TalksData {
   talks: Talk[];
   events: SpeakingEvent[];
   profileUrl: string;
+}
+
+// =========================================
+// Shorts Types (vídeos verticales de YouTube, ver src/data/shorts.ts)
+// =========================================
+
+export interface Short {
+  /** Id del vídeo en YouTube: lo que va detrás de /shorts/ en la URL. */
+  youtubeId: string;
+  title: LocalizedString;
+  topic: LocalizedString;
+  /** Una o dos frases: van al JSON-LD VideoObject (SEO) y al aria-label del reproductor. */
+  description: LocalizedString;
+  /**
+   * Fecha y hora de publicación en YouTube (ISO con zona). Un Short con fecha
+   * futura está programado y es privado: la página lo oculta hasta que se
+   * publica, para no enlazar a un vídeo que aún da error.
+   */
+  publishAt: string;
+  durationSeconds: number;
 }
 
 // =========================================

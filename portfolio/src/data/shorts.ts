@@ -1,0 +1,48 @@
+// portfolio/src/data/shorts.ts
+// Shorts de YouTube (@Nambu89). Para añadir uno: copiar una entrada, poner el
+// id que aparece en la URL (youtube.com/shorts/<id>), su fecha de publicación
+// y su portada en public/shorts/<id>.webp (un fotograma vertical, 540 px de ancho).
+// Los programados (publishAt futuro) no se pintan hasta el primer build
+// posterior a esa fecha: un push cualquiera, un redeploy manual en Vercel o el
+// workflow diario refresh-articles cuando hay artículo nuevo en MSTechGeeks.
+import type { Short } from '../types';
+
+export const YOUTUBE_CHANNEL_URL = 'https://www.youtube.com/@Nambu89';
+
+export const shorts: Short[] = [
+    {
+        youtubeId: 'maqsG_P9ekw',
+        title: {
+            es: 'Agentes de Foundry con APIs propias: la guía en 5 pasos',
+            en: 'Foundry agents with your own APIs: the 5-step guide',
+        },
+        topic: { es: 'Microsoft Foundry · OpenAPI', en: 'Microsoft Foundry · OpenAPI' },
+        description: {
+            es: 'Cómo usar en un agente de Microsoft Foundry una herramienta que no viene de serie, como Content Understanding, con la herramienta OpenAPI: contrato, operationId, conexión de proyecto y la trampa del 202 asíncrono.',
+            en: 'How to give a Microsoft Foundry agent a tool it does not ship with, such as Content Understanding, through the OpenAPI tool: contract, operationId, project connection and the async 202 trap.',
+        },
+        publishAt: '2026-10-28T10:00:00+01:00',
+        durationSeconds: 64,
+    },
+    {
+        youtubeId: 'ckjNTomIo9E',
+        title: {
+            es: 'OCR en Azure en 2026: el servicio que recomienda Microsoft',
+            en: 'OCR on Azure in 2026: the service Microsoft now recommends',
+        },
+        topic: { es: 'Content Understanding · Document Intelligence', en: 'Content Understanding · Document Intelligence' },
+        description: {
+            es: 'Para leer texto y estructura en proyectos nuevos, Microsoft ahora recomienda Content Understanding. Cuándo sigue siendo mejor Document Intelligence y la regla para elegir.',
+            en: 'For reading text and layout in new projects, Microsoft now recommends Content Understanding. When Document Intelligence is still the better pick, and the rule to choose.',
+        },
+        publishAt: '2026-11-03T11:00:00+01:00',
+        durationSeconds: 52,
+    },
+];
+
+/** Shorts ya publicados en el momento del build, del más reciente al más antiguo. */
+export function publishedShorts(now: Date = new Date()): Short[] {
+    return shorts
+        .filter((s) => new Date(s.publishAt).getTime() <= now.getTime())
+        .sort((a, b) => new Date(b.publishAt).getTime() - new Date(a.publishAt).getTime());
+}

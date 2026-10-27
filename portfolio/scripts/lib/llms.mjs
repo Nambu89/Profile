@@ -207,7 +207,7 @@ const HEADER = `# Fernando Prada
 
 ## About
 
-Fernando Prada is an AI Architect and Tech Lead based in Zaragoza, Spain, currently working at Devoteam. Over 8 years of professional experience. His career path is unique: from the Spanish Armed Forces, via a Master's in Data Science & AI (Nuclio Digital School, September 2023 to April 2024), to enterprise AI architecture. He designs enterprise AI architectures — multi-agent systems, retrieval-augmented generation (RAG) pipelines, document automation and AI governance platforms — and leads them into production, with a focus on traceability, security and industrialisation. His technical stack spans Microsoft Foundry, Azure OpenAI, Microsoft Agent Framework, LangChain, LangGraph, Semantic Kernel, FastAPI, React, TypeScript and Terraform. He holds the Microsoft Azure AI Engineer Associate certification.
+Fernando Prada is an AI Architect and Tech Lead based in Zaragoza, Spain, currently working at Devoteam. Over 8 years of professional experience. His career path is unique: from the Spanish Armed Forces, via a Master's in Data Science & AI (Nuclio Digital School, September 2023 to April 2024), to enterprise AI architecture. He designs enterprise AI architectures — multi-agent systems, retrieval-augmented generation (RAG) pipelines, document automation and AI governance platforms — and leads them into production, with a focus on traceability, security and industrialisation. His technical stack spans Microsoft Foundry, Azure OpenAI, Microsoft Agent Framework, LangChain, LangGraph, Semantic Kernel, FastAPI, React, TypeScript and Terraform. He holds the Microsoft Azure AI Engineer Associate and the Anthropic Claude Certified Architect – Foundations certifications.
 
 ## Key Links
 
@@ -217,6 +217,7 @@ Fernando Prada is an AI Architect and Tech Lead based in Zaragoza, Spain, curren
 - [Projects](${SITE_ORIGIN}/#projects): Own AI SaaS products in production
 - [Profile](${SITE_ORIGIN}/perfil): Career journey, skills, certifications and leadership/enablement work
 - [Talks](${SITE_ORIGIN}/charlas): Conference talks and confirmed speaking engagements
+- [Videos](${SITE_ORIGIN}/videos): Short vertical videos (YouTube Shorts) on Microsoft Foundry, Copilot and AI agents
 - [Contact](${SITE_ORIGIN}/#contact): Get in touch or schedule a call
 
 ## Products

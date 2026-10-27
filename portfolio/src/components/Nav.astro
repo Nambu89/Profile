@@ -24,7 +24,7 @@ const otherLang: Lang = lang === 'en' ? 'es' : 'en';
 const homeHref = lang === 'en' ? '/en/' : '/';
 
 // Rutas por idioma: los slugs ES/EN no son 1:1 (casos/cases, perfil/profile,
-// charlas/talks), así que localizedPath() no sirve aquí — solo sabe anteponer
+// charlas/talks; videos coincide), así que localizedPath() no sirve aquí — solo sabe anteponer
 // /en, no traducir el slug. nav.articles apunta a una página que aún no
 // existe (/articulos, /en/articles): el enlace se deja puesto a propósito,
 // según el brief — se resuelve en otra tarea.
@@ -33,6 +33,7 @@ const NAV_LINKS = lang === 'en'
       { key: 'nav.cases', href: '/en/cases' },
       { key: 'nav.profile', href: '/en/profile' },
       { key: 'nav.talks', href: '/en/talks' },
+      { key: 'nav.videos', href: '/en/videos' },
       { key: 'nav.articles', href: '/en/articles' },
       { key: 'nav.culture', href: '/en/hierro-hispano' },
     ]
@@ -40,6 +41,7 @@ const NAV_LINKS = lang === 'en'
       { key: 'nav.cases', href: '/casos' },
       { key: 'nav.profile', href: '/perfil' },
       { key: 'nav.talks', href: '/charlas' },
+      { key: 'nav.videos', href: '/videos' },
       { key: 'nav.articles', href: '/articulos' },
       { key: 'nav.culture', href: '/hierro-hispano' },
     ];
