@@ -613,6 +613,14 @@ export const skillGroups: SkillGroup[] = [
 
 export const certifications: Certification[] = [
     {
+        id: 'claude-architect-foundations',
+        name: 'Claude Certified Architect – Foundations',
+        issuer: 'Anthropic',
+        date: { es: 'Septiembre 2026', en: 'September 2026' },
+        badgeUrl: '/badges/claude-certified-architect-foundations.webp',
+        featured: true
+    },
+    {
         id: 'ai-102',
         name: 'Azure AI Engineer Associate',
         issuer: 'Microsoft',

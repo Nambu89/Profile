@@ -195,6 +195,24 @@ export interface TalksData {
 }
 
 // =========================================
+// Shorts Types (vídeos verticales de YouTube, ver src/data/shorts.ts)
+// =========================================
+
+export interface Short {
+  /** Id del vídeo en YouTube: lo que va detrás de /shorts/ en la URL. */
+  youtubeId: string;
+  title: LocalizedString;
+  topic: LocalizedString;
+  /**
+   * Fecha y hora de publicación en YouTube (ISO con zona). Un Short con fecha
+   * futura está programado y es privado: la página lo oculta hasta que se
+   * publica, para no enlazar a un vídeo que aún da error.
+   */
+  publishAt: string;
+  durationSeconds: number;
+}
+
+// =========================================
 // Articles Types
 // =========================================
 

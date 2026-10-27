@@ -1,0 +1,49 @@
+---
+// portfolio/src/pages/en/videos.astro
+import Base from '../../layouts/Base.astro';
+import ShortsGrid from '../../components/ShortsGrid.astro';
+import { useTranslations } from '../../i18n/utils.ts';
+
+const lang = 'en' as const;
+const t = useTranslations(lang);
+---
+<Base
+  lang={lang}
+  altPath="/videos"
+  title="Videos — Fernando Prada"
+  description="Shorts by Fernando Prada on Microsoft Foundry, Copilot and AI agents: one idea per video, explained with diagrams."
+>
+  <main class="videos-page">
+    <header class="videos-page__header">
+      <h1>{t('videos.title')}</h1>
+      <p class="videos-page__subtitle">{t('videos.subtitle')}</p>
+      <p class="videos-page__intro">{t('videos.intro')}</p>
+    </header>
+    <ShortsGrid lang={lang} />
+  </main>
+</Base>
+
+<style>
+  .videos-page {
+    max-width: 60rem;
+    margin: 0 auto;
+    padding: 4rem 1.5rem 6rem;
+  }
+  .videos-page__header {
+    margin-bottom: 3rem;
+  }
+  .videos-page__header h1 {
+    font-size: var(--text-3xl);
+    margin-bottom: 0.5rem;
+  }
+  .videos-page__subtitle {
+    color: var(--color-text-secondary);
+    font-size: var(--text-lg);
+    margin-bottom: 0.75rem;
+  }
+  .videos-page__intro {
+    color: var(--color-text-muted);
+    max-width: 60ch;
+    line-height: 1.7;
+  }
+</style>

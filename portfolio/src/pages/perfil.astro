@@ -104,6 +104,9 @@ const PILLAR_KEYS = ['leadership.pillar1', 'leadership.pillar2', 'leadership.pil
       <ul class="certifications-list">
         {certifications.map((cert) => (
           <li class="certification">
+            {cert.badgeUrl && (
+              <img class="certification__badge" src={cert.badgeUrl} alt="" width="40" height="40" loading="lazy" decoding="async" />
+            )}
             <span class="certification__name">
               {cert.credentialUrl ? (
                 <a href={cert.credentialUrl} target="_blank" rel="noopener noreferrer">{cert.name}</a>
@@ -326,6 +329,12 @@ const PILLAR_KEYS = ['leadership.pillar1', 'leadership.pillar2', 'leadership.pil
     background: var(--color-bg-card);
     border: 1px solid var(--veil-10);
     border-radius: var(--radius-brand);
+  }
+  .certification__badge {
+    width: 2.5rem;
+    height: 2.5rem;
+    flex-shrink: 0;
+    align-self: center;
   }
   .certification__name {
     font-weight: 600;
