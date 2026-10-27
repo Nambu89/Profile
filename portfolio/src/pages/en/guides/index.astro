@@ -1,0 +1,15 @@
+---
+// portfolio/src/pages/en/guides/index.astro
+import Base from '../../../layouts/Base.astro';
+import GuidesIndex from '../../../components/GuidesIndex.astro';
+
+const lang = 'en' as const;
+---
+<Base
+  lang={lang}
+  altPath="/guias"
+  title="Free PDF guides — Fernando Prada"
+  description="Free PDF guides on AI agents in Microsoft: where to build them and when to use one or many. No sign-up, official sources."
+>
+  <GuidesIndex lang={lang} />
+</Base>

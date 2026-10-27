@@ -1,0 +1,24 @@
+---
+// portfolio/src/pages/en/guides/one-agent-or-many.astro
+import Base from '../../../layouts/Base.astro';
+import GuidePage from '../../../components/GuidePage.astro';
+import Schema from '../../../components/Schema.astro';
+
+const lang = 'en' as const;
+const guide = {
+  title: "One agent or many?",
+  description: "Free PDF guide: when to split an AI agent into several, according to Microsoft's Cloud Adoption Framework. The cost of every extra agent, the three cases and the roles trap.",
+  lead: "One agent that does everything, or several specialists with an orchestrator. What every extra agent costs, the three cases where Microsoft recommends starting with many, why three roles are not three agents and how to orchestrate them when you need to. The guide itself is in Spanish.",
+  pdf: '/guias/guia-un-agente-o-varios.pdf',
+  cover: '/guias/un-agente-o-varios.webp',
+  pages: 8,
+  sizeKb: 200,
+  datePublished: '2026-11-17',
+  contents: ["The two options: one agent or several specialists", "The cost of every extra agent", "The three cases to start with many", "Test with one first", "The trap: three roles are not three agents", "If you go multi-agent: orchestrate with workflows", "The cheat sheet to decide"],
+  sources: [{"name": "Cloud Adoption Framework: single agent or multiple agents", "url": "https://learn.microsoft.com/azure/cloud-adoption-framework/ai-agents/single-agent-multiple-agents"}, {"name": "Azure Architecture Center: AI agent orchestration patterns", "url": "https://learn.microsoft.com/azure/architecture/ai-ml/guide/ai-agent-design-patterns"}],
+};
+---
+<Base lang={lang} altPath="/guias/un-agente-o-varios" title={`${guide.title} — Fernando Prada`} description={guide.description}>
+  <Schema slot="head" type="guide" lang={lang} data={guide} />
+  <GuidePage lang={lang} {...guide} />
+</Base>
