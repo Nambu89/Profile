@@ -1,0 +1,117 @@
+---
+// portfolio/src/components/GuidesIndex.astro
+// Índice de guías en PDF para /guias y /en/guides. 0 JS. Es la dirección que
+// se dice en los Shorts («fernandopradagorge.dev/guias»): sirve para todas las
+// guías, así que un vídeo antiguo nunca apunta a una guía que no es la suya.
+import { sortedGuides } from '../data/guides.ts';
+import type { Lang } from '../i18n/ui.ts';
+import { useTranslations } from '../i18n/utils.ts';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const items = sortedGuides();
+---
+<main class="guides">
+  <header class="guides__header">
+    <h1>{t('guides.title')}</h1>
+    <p class="guides__intro">{t('guides.intro')}</p>
+  </header>
+  <ul class="guides__list">
+    {items.map((g) => (
+      <li class="guide-card">
+        <a class="guide-card__link" href={`${g.path[lang]}/`}>
+          <img src={g.cover} alt="" width="720" height="900" loading="lazy" decoding="async" />
+          <div class="guide-card__body">
+            <h2>{g.title[lang]}</h2>
+            <p>{g.summary[lang]}</p>
+            <span class="guide-card__meta">PDF · {g.pages} {t('guide.pages')} · {t('guides.free')}</span>
+          </div>
+        </a>
+      </li>
+    ))}
+  </ul>
+</main>
+
+<style>
+  .guides {
+    max-width: 60rem;
+    margin: 0 auto;
+    padding: 4rem 1.5rem 6rem;
+  }
+  .guides__header {
+    margin-bottom: 2.5rem;
+  }
+  .guides__header h1 {
+    font-size: var(--text-3xl);
+    margin-bottom: 0.75rem;
+  }
+  .guides__intro {
+    color: var(--color-text-secondary);
+    font-size: var(--text-lg);
+    max-width: 60ch;
+    line-height: 1.6;
+  }
+  .guides__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+    gap: 1.5rem;
+  }
+  .guide-card {
+    background: var(--color-bg-card);
+    border: 1px solid var(--veil-10);
+    border-radius: var(--radius-brand);
+    overflow: hidden;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+  .guide-card:hover {
+    border-color: var(--color-accent-electric-glow);
+    transform: translateY(-2px);
+  }
+  .guide-card__link {
+    display: grid;
+    grid-template-columns: 9rem minmax(0, 1fr);
+    gap: 1.25rem;
+    padding: 1.25rem;
+    color: inherit;
+    text-decoration: none;
+  }
+  .guide-card__link:focus-visible {
+    outline: 2px solid var(--color-accent-electric);
+    outline-offset: -2px;
+  }
+  .guide-card img {
+    width: 100%;
+    height: auto;
+    border-radius: 0.5rem;
+  }
+  .guide-card h2 {
+    font-size: var(--text-lg);
+    margin: 0 0 0.5rem;
+    color: var(--color-text-primary);
+  }
+  .guide-card p {
+    margin: 0 0 0.75rem;
+    color: var(--color-text-secondary);
+    font-size: var(--text-sm);
+    line-height: 1.6;
+  }
+  @media (max-width: 30rem) {
+    .guide-card__link {
+      grid-template-columns: 6.5rem minmax(0, 1fr);
+      gap: 1rem;
+      padding: 1rem;
+    }
+  }
+  .guide-card__meta {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--color-accent-electric-text);
+  }
+</style>
