@@ -30,7 +30,7 @@ export interface SocialLink {
   id: string;
   name: string;
   url: string;
-  icon: 'linkedin' | 'github' | 'mail';
+  icon: 'linkedin' | 'github' | 'mail' | 'youtube';
 }
 
 // =========================================
@@ -203,6 +203,8 @@ export interface Short {
   youtubeId: string;
   title: LocalizedString;
   topic: LocalizedString;
+  /** Una o dos frases: van al JSON-LD VideoObject (SEO) y al aria-label del reproductor. */
+  description: LocalizedString;
   /**
    * Fecha y hora de publicación en YouTube (ISO con zona). Un Short con fecha
    * futura está programado y es privado: la página lo oculta hasta que se

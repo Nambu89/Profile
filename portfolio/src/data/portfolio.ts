@@ -42,6 +42,12 @@ export const socialLinks: SocialLink[] = [
         icon: 'github'
     },
     {
+        id: 'youtube',
+        name: 'YouTube',
+        url: 'https://www.youtube.com/@Nambu89',
+        icon: 'youtube'
+    },
+    {
         id: 'email',
         name: 'Email',
         url: 'mailto:fernandopradagorge@gmail.com',
@@ -617,6 +623,7 @@ export const certifications: Certification[] = [
         name: 'Claude Certified Architect – Foundations',
         issuer: 'Anthropic',
         date: { es: 'Septiembre 2026', en: 'September 2026' },
+        credentialUrl: 'https://www.credly.com/badges/b7211b72-943c-4bf2-a5c7-02ee05f59000/public_url',
         badgeUrl: '/badges/claude-certified-architect-foundations.webp',
         featured: true
     },

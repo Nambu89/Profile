@@ -2,10 +2,13 @@
 // portfolio/src/pages/videos.astro
 import Base from '../layouts/Base.astro';
 import ShortsGrid from '../components/ShortsGrid.astro';
+import Schema from '../components/Schema.astro';
+import { publishedShorts } from '../data/shorts.ts';
 import { useTranslations } from '../i18n/utils.ts';
 
 const lang = 'es' as const;
 const t = useTranslations(lang);
+const shorts = publishedShorts();
 ---
 <Base
   lang={lang}
@@ -13,6 +16,7 @@ const t = useTranslations(lang);
   title="Vídeos — Fernando Prada"
   description="Shorts de Fernando Prada sobre Microsoft Foundry, Copilot y agentes de IA: una idea por vídeo, explicada con diagramas."
 >
+  {shorts.length > 0 && <Schema slot="head" type="videos" lang={lang} data={{ shorts }} />}
   <main class="videos-page">
     <header class="videos-page__header">
       <h1>{t('videos.title')}</h1>
