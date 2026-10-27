@@ -1,10 +1,10 @@
 # Fernando Prada
 
-> AI Architect & Tech Lead at Devoteam (Spain). Specialist in multi-agent systems, RAG, Azure AI Foundry, technical governance, document automation and enterprise AI solutions in production. Over 8 years of professional experience.
+> AI Architect & Tech Lead at Devoteam (Spain). Specialist in multi-agent systems, RAG, Microsoft Foundry, technical governance, document automation and enterprise AI solutions in production. Over 8 years of professional experience.
 
 ## About
 
-Fernando Prada is an AI Architect and Tech Lead based in Zaragoza, Spain, currently working at Devoteam. Over 8 years of professional experience. His career path is unique: from the Spanish Armed Forces, via a Master's in Data Science & AI (Nuclio Digital School, September 2023 to April 2024), to enterprise AI architecture. He designs enterprise AI architectures — multi-agent systems, retrieval-augmented generation (RAG) pipelines, document automation and AI governance platforms — and leads them into production, with a focus on traceability, security and industrialisation. His technical stack spans Azure AI Foundry, Azure OpenAI, Microsoft Agent Framework, LangChain, LangGraph, Semantic Kernel, FastAPI, React, TypeScript and Terraform. He holds the Microsoft Azure AI Engineer Associate certification.
+Fernando Prada is an AI Architect and Tech Lead based in Zaragoza, Spain, currently working at Devoteam. Over 8 years of professional experience. His career path is unique: from the Spanish Armed Forces, via a Master's in Data Science & AI (Nuclio Digital School, September 2023 to April 2024), to enterprise AI architecture. He designs enterprise AI architectures — multi-agent systems, retrieval-augmented generation (RAG) pipelines, document automation and AI governance platforms — and leads them into production, with a focus on traceability, security and industrialisation. His technical stack spans Microsoft Foundry, Azure OpenAI, Microsoft Agent Framework, LangChain, LangGraph, Semantic Kernel, FastAPI, React, TypeScript and Terraform. He holds the Microsoft Azure AI Engineer Associate and the Anthropic Claude Certified Architect – Foundations certifications.
 
 ## Key Links
 
@@ -14,6 +14,8 @@ Fernando Prada is an AI Architect and Tech Lead based in Zaragoza, Spain, curren
 - [Projects](https://fernandopradagorge.dev/#projects): Own AI SaaS products in production
 - [Profile](https://fernandopradagorge.dev/perfil): Career journey, skills, certifications and leadership/enablement work
 - [Talks](https://fernandopradagorge.dev/charlas): Conference talks and confirmed speaking engagements
+- [Videos](https://fernandopradagorge.dev/videos): Short vertical videos (YouTube Shorts) on Microsoft Foundry, Copilot and AI agents
+- [Guide: Where should I build my agent?](https://fernandopradagorge.dev/guias/donde-construyo-mi-agente): Free PDF (Spanish) comparing Agent Builder, Copilot Studio, Microsoft Foundry and GPUs/containers
 - [Contact](https://fernandopradagorge.dev/#contact): Get in touch or schedule a call
 
 ## Products
@@ -35,7 +37,7 @@ Client names are withheld; sector, problem, architecture, metrics and impact are
 
 ## Workshops & Enablement
 
-- **Azure AI Foundry, Terraform and enterprise deployment workshops**: Design and delivery of technical workshops for teams landing AI on Azure. To date: **100 hours of training delivered**, workshops of up to **60 attendees**, and around **20 technical components deployed**. Covers Azure AI Foundry, model deployment, permissions and roles, OIDC / Workload Identity Federation, Terraform, Azure Pipelines and reproducible deployment. Not abstract theory: the goal is not that teams understand the technology, but that they can deploy and run it to enterprise standards. Keywords: Azure AI Foundry workshops, Terraform enablement, enterprise AI training, OIDC Azure workshops, technical enablement AI.
+- **Microsoft Foundry, Terraform and enterprise deployment workshops**: Design and delivery of technical workshops for teams landing AI on Azure. To date: **100 hours of training delivered**, workshops of up to **60 attendees**, and around **20 technical components deployed**. Covers Microsoft Foundry, model deployment, permissions and roles, OIDC / Workload Identity Federation, Terraform, Azure Pipelines and reproducible deployment. Not abstract theory: the goal is not that teams understand the technology, but that they can deploy and run it to enterprise standards. Keywords: Microsoft Foundry workshops, Terraform enablement, enterprise AI training, OIDC Azure workshops, technical enablement AI.
 
 ## Professional Experience
 
@@ -53,7 +55,7 @@ Client names are withheld; sector, problem, architecture, metrics and impact are
 
 - Multi-agent systems (Microsoft Agent Framework, LangGraph, LangChain, Semantic Kernel, custom orchestration)
 - Retrieval-Augmented Generation (RAG) with traceable sources
-- Azure AI Foundry and Azure OpenAI
+- Microsoft Foundry and Azure OpenAI
 - Enterprise AI governance, compliance and traceability
 - Document automation and complex document pipelines
 - AI compliance assessment (EU AI Act, GDPR)
@@ -75,12 +77,23 @@ Conference talks. Full speaker profile: [Sessionize](https://sessionize.com/fern
 
 ### Confirmed speaking events
 
+- [Tenerife Summer Sessions 2026](https://www.youtube.com/@GuarandingaTECH) — 2026-07-04
+- [Global Azure 2026](https://www.meetup.com/virtualdevshow/events/312478870/) — 2026-04-16
+- [Tenerife Winter Sessions 2026](https://www.youtube.com/@GuarandingaTECH) — 2026-02-07
 - [NetCoreConf Madrid 2025](https://netcoreconf.com/) — 2025-11-14, Pozuelo de Alarcón, Spain
 
 ## Articles
 
 Technical articles in Spanish published on [MSTechGeeks](https://mstechgeeks.com/author/nambu89/):
 
+- [CVE-2026-85889: el CVSS 10.0 que no rompiste tú, pero sigue siendo tu problema](https://mstechgeeks.com/cve-2026-85889-microsoft-foundry/) (2026-09-24): El 17 de septiembre de 2026, Microsoft parcheó en Azure AI Foundry una vulnerabilidad con la puntuación más alta que existe en el sistema CVSS: 10.0 sobre 10.0. No hiciste nada mal. No hay ningún parche que tuvieras que aplicar...
+- [AESIA: lo que deberías saber para sobrevivir como AI Developer en España](https://mstechgeeks.com/aesia-ai-developer-espana/) (2026-09-15): La regulación antes de la innovación Durante años, ser desarrollador de IA significaba dominar modelos, datos y despliegues. En 2026, eso ya no es suficiente. Ahora necesitas entender algo mucho más incómodo: tu sistema no solo tiene que funcionar, tiene...
+- [Frontier Tuning: la trampa del mejor modelo del leaderboard](https://mstechgeeks.com/frontier-tuning/) (2026-09-02): Frontier Tuning: la trampa del mejor modelo del leaderboard Ayer, mientras escribía esto, Kimi K3 se puso primero en el Frontend Code Arena, ganando por delante de Claude Fable 5 con un 76% de victorias por parejas. Los pesos abiertos...
+- [Evaluación de agentes en Microsoft Foundry: la pirámide de EDD, en código](https://mstechgeeks.com/evaluacion-agentes-microsoft-foundry/) (2026-08-26): Hace unas unos días planteaba la pirámide de Evaluation-Driven Development: tests deterministas, trayectorias y tools, calidad semántica con LLM judges, evaluación humana, métricas de producción. Quedó claro el porqué. Lo que falta es el cómo, y resulta que Microsoft Foundry...
+- [Harness Engineering: un agente potente sin harness es solo una demo con buena prensa](https://mstechgeeks.com/harness-engineering-microsoft-agent-framework/) (2026-08-19): Harness Engineering: un agente potente sin harness es solo una demo con buena prensa Todos hemos visto el mismo vídeo de demo: un agente resuelve una tarea compleja en treinta segundos, la sala aplaude, y alguien publica un post diciendo...
+- [Microsoft quiere que el vibe coding no muera al llegar a producción](https://mstechgeeks.com/rayfin-microsoft-fabric-backend/) (2026-08-12): Rayfin: Microsoft quiere que el vibe coding no muera al llegar a producción La IA ya puede montar un frontend de aplicación en segundos. El backend, los datos, la identidad, las políticas de acceso, sigue exigiendo coser a mano varios...
+- [Foundry IQ + Content Understanding: el fin del RAG artesanal](https://mstechgeeks.com/foundry-iq-content-understanding/) (2026-08-05): La pelea con los RAGs artesanales, poco a poco, va llegando a su fin gracias a las automatizaciones, paquetes y evoluciones de la tecnología. Hoy, para quienes no lo sepan todavía, hablamos de Foundry IQ y Content Understanding, la nueva...
+- [GPT-5.6 es el mejor programando, según un benchmark que OpenAI acaba de reconocer que estaba roto](https://mstechgeeks.com/gpt-5-6-benchmark-roto/) (2026-07-29): El 9 de julio de 2026 OpenAI lanzó GPT-5.6 con la batería habitual de gráficas ascendentes: mejor en programación, más barato por token, más rápido que la generación anterior y que casi todo lo demás. Lo raro es lo que...
 - [Agent Control Plane: el Kubernetes que tus agentes ya necesitan](https://mstechgeeks.com/agent-control-plane/) (2026-07-22): Foundry Control Plane, Agent 365 y Entra Agent ID no compiten, se reparten el trabajo. Agent Control Plane: el Kubernetes que tus agentes ya necesitan Crear un agente es fácil. Llevas dos años viéndolo: cualquiera con acceso a Copilot Studio...
 - [TurboQuant y Microsoft Foundry: cuando la eficiencia deja de ser opcional](https://mstechgeeks.com/turboquant-azure-ai-foundry-eficiencia-inferencia/) (2026-07-15): Google acaba de publicar TurboQuant y, y tiene implicaciones directas para quienes trabajamos con Azure AI Foundry. A primera vista parece una optimización más, pero no lo es, o al menos no del tipo que puedes ignorar. El paper ataca...
 - [Project Glasswing: Anthropic acaba de soltar una IA que encuentra bugs mejor que los humanos (y no piensa hacerla pública)](https://mstechgeeks.com/project-glasswing-claude-mythos-ciberseguridad-ia/) (2026-04-08): Ha pasado algo que no debería pasar desapercibido. Anthropic ha reunido a Amazon, Apple, Google, Microsoft, NVIDIA, CrowdStrike, Palo Alto Networks, Cisco, Broadcom, JPMorganChase y la Linux Foundation en una iniciativa conjunta de ciberseguridad. El nombre: Project Glasswing. El motivo:...
@@ -106,4 +119,4 @@ Technical articles in Spanish published on [MSTechGeeks](https://mstechgeeks.com
 - Location: Zaragoza, Spain
 - Booking: https://cal.com/fernando-prada-s6nq1v/30min
 
-# Last updated: 2026-07-22
+# Last updated: 2026-10-27
