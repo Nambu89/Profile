@@ -16,8 +16,8 @@
   "redirects": [
     {
       "source": "/guia",
-      "destination": "/guias/donde-construyo-mi-agente/",
-      "permanent": false
+      "destination": "/guias/",
+      "permanent": true
     }
   ],
   "headers": [
