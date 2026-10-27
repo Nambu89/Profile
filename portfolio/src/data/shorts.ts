@@ -11,6 +11,34 @@ export const YOUTUBE_CHANNEL_URL = 'https://www.youtube.com/@Nambu89';
 
 export const shorts: Short[] = [
     {
+        youtubeId: 'brP0nNAs0mI',
+        title: {
+            es: 'Un agente o varios: los 3 casos de Microsoft',
+            en: 'One agent or many: Microsoft\'s 3 cases',
+        },
+        topic: { es: 'Agentes de IA · Orquestación', en: 'AI agents · Orchestration' },
+        description: {
+            es: 'Cuándo partir un agente de IA en varios, según el Cloud Adoption Framework de Microsoft: los tres casos para empezar con varios, el precio de cada agente de más y la trampa de los roles.',
+            en: 'When to split an AI agent into several, according to Microsoft\'s Cloud Adoption Framework: the three cases to start with many, the cost of every extra agent and the roles trap.',
+        },
+        publishAt: '2026-11-17T11:00:00+01:00',
+        durationSeconds: 54,
+    },
+    {
+        youtubeId: 'erjt7zj8Hhs',
+        title: {
+            es: '¿Dónde construyo mi agente? 4 caminos en Microsoft',
+            en: 'Where should I build my agent? 4 paths in Microsoft',
+        },
+        topic: { es: 'Agent Builder · Copilot Studio · Foundry', en: 'Agent Builder · Copilot Studio · Foundry' },
+        description: {
+            es: 'Agent Builder, Copilot Studio, Microsoft Foundry o GPU con contenedores: cuándo elegir cada camino para construir un agente de IA, según el Cloud Adoption Framework de Microsoft.',
+            en: 'Agent Builder, Copilot Studio, Microsoft Foundry or GPUs and containers: when to pick each path to build an AI agent, according to Microsoft\'s Cloud Adoption Framework.',
+        },
+        publishAt: '2026-11-10T11:45:00+01:00',
+        durationSeconds: 56,
+    },
+    {
         youtubeId: 'maqsG_P9ekw',
         title: {
             es: 'Agentes de Foundry con APIs propias: la guía en 5 pasos',

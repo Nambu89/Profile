@@ -1,0 +1,36 @@
+// portfolio/src/data/guides.ts
+// Guías en PDF (/guias y /en/guides). Cada guía tiene su ficha en
+// src/pages/guias/<slug>.astro y src/pages/en/guides/<slug>.astro; esta lista
+// solo alimenta el índice. Para añadir una: PDF y portada en public/guias/,
+// las dos fichas y una entrada aquí.
+import type { Guide } from '../types';
+
+export const guides: Guide[] = [
+    {
+        path: { es: '/guias/un-agente-o-varios', en: '/en/guides/one-agent-or-many' },
+        title: { es: '¿Un agente o varios?', en: 'One agent or many?' },
+        summary: {
+            es: 'Cuándo partir tu agente en varios: el precio de cada agente de más, los tres casos en los que Microsoft recomienda empezar con varios y la trampa de los roles.',
+            en: 'When to split your agent: the cost of every extra agent, the three cases where Microsoft recommends starting with many, and the roles trap.',
+        },
+        cover: '/guias/un-agente-o-varios.webp',
+        pages: 8,
+        datePublished: '2026-11-17',
+    },
+    {
+        path: { es: '/guias/donde-construyo-mi-agente', en: '/en/guides/where-to-build-my-agent' },
+        title: { es: '¿Dónde construyo mi agente?', en: 'Where should I build my agent?' },
+        summary: {
+            es: 'Agent Builder, Copilot Studio, Microsoft Foundry o GPU con contenedores: cuándo elegir cada camino y cómo validar la decisión.',
+            en: 'Agent Builder, Copilot Studio, Microsoft Foundry or GPUs and containers: when to pick each path and how to validate the choice.',
+        },
+        cover: '/guias/donde-construyo-mi-agente.webp',
+        pages: 9,
+        datePublished: '2026-11-10',
+    },
+];
+
+/** Del más reciente al más antiguo. */
+export function sortedGuides(): Guide[] {
+    return [...guides].sort((a, b) => b.datePublished.localeCompare(a.datePublished));
+}
