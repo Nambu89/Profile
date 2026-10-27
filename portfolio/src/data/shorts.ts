@@ -25,6 +25,20 @@ export const shorts: Short[] = [
         durationSeconds: 54,
     },
     {
+        youtubeId: 'erjt7zj8Hhs',
+        title: {
+            es: '¿Dónde construyo mi agente? 4 caminos en Microsoft',
+            en: 'Where should I build my agent? 4 paths in Microsoft',
+        },
+        topic: { es: 'Agent Builder · Copilot Studio · Foundry', en: 'Agent Builder · Copilot Studio · Foundry' },
+        description: {
+            es: 'Agent Builder, Copilot Studio, Microsoft Foundry o GPU con contenedores: cuándo elegir cada camino para construir un agente de IA, según el Cloud Adoption Framework de Microsoft.',
+            en: 'Agent Builder, Copilot Studio, Microsoft Foundry or GPUs and containers: when to pick each path to build an AI agent, according to Microsoft\'s Cloud Adoption Framework.',
+        },
+        publishAt: '2026-11-10T11:45:00+01:00',
+        durationSeconds: 56,
+    },
+    {
         youtubeId: 'maqsG_P9ekw',
         title: {
             es: 'Agentes de Foundry con APIs propias: la guía en 5 pasos',
