@@ -7,6 +7,17 @@ import type { Guide } from '../types';
 
 export const guides: Guide[] = [
     {
+        path: { es: '/guias/browser-automation-o-computer-use', en: '/en/guides/browser-automation-or-computer-use' },
+        title: { es: '¿Browser Automation o Computer Use?', en: 'Browser Automation or Computer Use?' },
+        summary: {
+            es: 'Las dos herramientas de Microsoft Foundry para que un agente use una web o una aplicación sin API: cómo funciona cada una, sus límites y los riesgos que avisa Microsoft.',
+            en: 'The two Microsoft Foundry tools that let an agent use a website or an app without an API: how each one works, its limits and the risks Microsoft warns about.',
+        },
+        cover: '/guias/browser-automation-o-computer-use.webp',
+        pages: 8,
+        datePublished: '2026-11-24',
+    },
+    {
         path: { es: '/guias/un-agente-o-varios', en: '/en/guides/one-agent-or-many' },
         title: { es: '¿Un agente o varios?', en: 'One agent or many?' },
         summary: {
