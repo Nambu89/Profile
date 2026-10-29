@@ -14,6 +14,20 @@ export const YOUTUBE_CHANNEL_URL = 'https://www.youtube.com/@Nambu89';
 
 export const shorts: Short[] = [
     {
+        youtubeId: 'Vw1tGECS-jc',
+        title: {
+            es: 'Prompt Agent o Hosted Agent: 2 tipos de agente en Foundry',
+            en: 'Prompt Agent or Hosted Agent: 2 agent types in Foundry',
+        },
+        topic: { es: 'Microsoft Foundry · Agent Service', en: 'Microsoft Foundry · Agent Service' },
+        description: {
+            es: 'Los dos tipos de agente de Microsoft Foundry: un Prompt Agent es pura configuración y un Hosted Agent es tu propio código en un contenedor. Los dos admiten las mismas herramientas; cambia quién escribe y opera la lógica.',
+            en: 'The two agent types in Microsoft Foundry: a Prompt Agent is pure configuration and a Hosted Agent is your own code in a container. Both support the same tools; what changes is who writes and runs the logic.',
+        },
+        publishAt: '2026-12-01T11:00:00+01:00',
+        durationSeconds: 60,
+    },
+    {
         youtubeId: '4dZku3hipMU',
         title: {
             es: 'Browser Automation o Computer Use en 50 segundos',
