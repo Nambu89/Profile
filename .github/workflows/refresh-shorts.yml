@@ -1,0 +1,62 @@
+# Publicación automática de los Shorts en /videos.
+#
+# Mismo patrón que refresh-articles.yml: ejecuta el mismo script que el
+# prebuild y COMMITEA el resultado si cambió. El push dispara el deploy normal
+# de Vercel. Así, cuando YouTube publica un Short programado, la web lo enseña
+# como mucho una hora después sin redesplegar a mano.
+#
+# fetch-shorts-status.mjs pregunta a oEmbed de YouTube (sin clave de API) si
+# cada vídeo de src/data/shorts.ts es ya público y escribe
+# src/data/shorts-live.json solo si algún estado cambia, así que casi todas las
+# ejecuciones terminan sin commit.
+#
+# Coste: el repo es privado y cada ejecución cuenta como 1 minuto de Actions.
+# Cada hora son ~720 min/mes, dentro de los 2.000 gratuitos junto con
+# refresh-articles (diario) y refresh-talks (mensual).
+name: Refresh shorts
+
+on:
+  schedule:
+    # Cada hora en el minuto 17 (evita el pico de las en punto, cuando GitHub
+    # encola más trabajos y los cron se retrasan).
+    - cron: '17 * * * *'
+  workflow_dispatch: # dispararlo a mano desde la pestaña Actions
+
+permissions:
+  contents: write # para commitear shorts-live.json
+
+concurrency:
+  group: refresh-shorts
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # Sin `npm ci`: el script solo usa APIs nativas de Node (fetch, fs, path).
+      - name: Check which Shorts are public on YouTube
+        working-directory: portfolio
+        run: node scripts/fetch-shorts-status.mjs
+
+      - name: Commit if a Short changed status
+        run: |
+          if git diff --quiet -- portfolio/src/data/shorts-live.json; then
+            echo "Ningún Short ha cambiado de estado. Nada que desplegar."
+            exit 0
+          fi
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add portfolio/src/data/shorts-live.json
+          git commit -m "chore(shorts): actualizar los Shorts publicados en YouTube
+
+          Automático (.github/workflows/refresh-shorts.yml). El push dispara el
+          build, que pinta en /videos los Shorts que ya son públicos."
+          git push
+          echo "Estado actualizado y pusheado — Vercel desplegará."
