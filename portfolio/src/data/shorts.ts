@@ -2,10 +2,13 @@
 // Shorts de YouTube (@Nambu89). Para añadir uno: copiar una entrada, poner el
 // id que aparece en la URL (youtube.com/shorts/<id>), su fecha de publicación
 // y su portada en public/shorts/<id>.webp (un fotograma vertical, 540 px de ancho).
-// Los programados (publishAt futuro) no se pintan hasta el primer build
-// posterior a esa fecha: un push cualquiera, un redeploy manual en Vercel o el
-// workflow diario refresh-articles cuando hay artículo nuevo en MSTechGeeks.
+// Qué se pinta lo decide YouTube: el workflow refresh-shorts.yml comprueba cada
+// hora (y el prebuild en cada build) qué vídeos son ya públicos y lo guarda en
+// shorts-live.json. Cuando uno se publica, el workflow commitea y Vercel
+// despliega solo. Si un id aún no se ha comprobado, manda publishAt.
 import type { Short } from '../types';
+import liveStatus from './shorts-live.json';
+import { isLive } from '../../scripts/lib/shorts-status.mjs';
 
 export const YOUTUBE_CHANNEL_URL = 'https://www.youtube.com/@Nambu89';
 
@@ -68,9 +71,9 @@ export const shorts: Short[] = [
     },
 ];
 
-/** Shorts ya publicados en el momento del build, del más reciente al más antiguo. */
-export function publishedShorts(now: Date = new Date()): Short[] {
+/** Shorts ya públicos en YouTube en el momento del build, del más reciente al más antiguo. */
+export function publishedShorts(now: Date = new Date(), status: Record<string, string> = liveStatus): Short[] {
     return shorts
-        .filter((s) => new Date(s.publishAt).getTime() <= now.getTime())
+        .filter((s) => isLive(s, status, now))
         .sort((a, b) => new Date(b.publishAt).getTime() - new Date(a.publishAt).getTime());
 }
