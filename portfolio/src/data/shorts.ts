@@ -11,6 +11,20 @@ export const YOUTUBE_CHANNEL_URL = 'https://www.youtube.com/@Nambu89';
 
 export const shorts: Short[] = [
     {
+        youtubeId: '4dZku3hipMU',
+        title: {
+            es: 'Browser Automation o Computer Use en 50 segundos',
+            en: 'Browser Automation or Computer Use in 50 seconds',
+        },
+        topic: { es: 'Microsoft Foundry · Herramientas', en: 'Microsoft Foundry · Tools' },
+        description: {
+            es: 'Las dos herramientas de Microsoft Foundry para que un agente use una web o una aplicación sin API: Browser Automation (GA, sobre Playwright Workspaces) y Computer Use (preview, en una máquina aislada).',
+            en: 'The two Microsoft Foundry tools that let an agent use a website or an app without an API: Browser Automation (GA, on Playwright Workspaces) and Computer Use (preview, in an isolated machine).',
+        },
+        publishAt: '2026-11-24T11:00:00+01:00',
+        durationSeconds: 51,
+    },
+    {
         youtubeId: 'brP0nNAs0mI',
         title: {
             es: 'Un agente o varios: los 3 casos de Microsoft',
