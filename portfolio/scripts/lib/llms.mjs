@@ -222,6 +222,7 @@ Fernando Prada is an AI Architect and Tech Lead based in Zaragoza, Spain, curren
 - [Guide: Where should I build my agent?](${SITE_ORIGIN}/guias/donde-construyo-mi-agente): Free PDF (Spanish) comparing Agent Builder, Copilot Studio, Microsoft Foundry and GPUs/containers
 - [Guide: One agent or many?](${SITE_ORIGIN}/guias/un-agente-o-varios): Free PDF (Spanish) on when to split an AI agent into several, per Microsoft's Cloud Adoption Framework
 - [Guide: Browser Automation or Computer Use?](${SITE_ORIGIN}/guias/browser-automation-o-computer-use): Free PDF (Spanish) comparing the two Microsoft Foundry tools for agents that operate websites and apps without an API
+- [Guide: Prompt Agent or Hosted Agent?](${SITE_ORIGIN}/guias/prompt-agent-o-hosted-agent): Free PDF (Spanish) comparing the two agent types in Microsoft Foundry Agent Service
 - [Contact](${SITE_ORIGIN}/#contact): Get in touch or schedule a call
 
 ## Products

@@ -7,6 +7,17 @@ import type { Guide } from '../types';
 
 export const guides: Guide[] = [
     {
+        path: { es: '/guias/prompt-agent-o-hosted-agent', en: '/en/guides/prompt-agent-or-hosted-agent' },
+        title: { es: '¿Prompt Agent o Hosted Agent?', en: 'Prompt Agent or Hosted Agent?' },
+        summary: {
+            es: 'Los dos tipos de agente de Microsoft Foundry: configurar o traer tu propio código. Qué te da cada uno, cuánto cuesta, cómo afecta a tu red y cuándo dar el salto.',
+            en: 'The two agent types in Microsoft Foundry: configure or bring your own code. What each gives you, what it costs, how it affects your network and when to make the jump.',
+        },
+        cover: '/guias/prompt-agent-o-hosted-agent.webp',
+        pages: 8,
+        datePublished: '2026-12-01',
+    },
+    {
         path: { es: '/guias/browser-automation-o-computer-use', en: '/en/guides/browser-automation-or-computer-use' },
         title: { es: '¿Browser Automation o Computer Use?', en: 'Browser Automation or Computer Use?' },
         summary: {
