@@ -626,6 +626,7 @@ export const awards: Award[] = [
         category: { es: 'Python', en: 'Python' },
         date: { es: '2026-2027', en: '2026-2027' },
         year: 2026,
+        url: 'https://www.credly.com/badges/63f663f6-f3dd-42c7-afa9-4ca4451f9e2f/public_url',
         badgeUrl: '/badges/microsoft-mvp-2026-2027.webp',
     },
 ];
