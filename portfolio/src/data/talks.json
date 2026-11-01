@@ -1,6 +1,13 @@
 {
   "talks": [
     {
+      "id": "192088",
+      "title": "Agentes bajo control: las 4 capas de gobernanza que debemos exigir a nuestros agentes.",
+      "url": "https://sessionize.com/s/fernando-prada/agentes-bajo-control-las-4-capas-de-gobernanza-que/192088",
+      "language": "EN",
+      "excerpt": "En septiembre de 2026, Azure AI Foundry recibió un parche de urgencia para un CVSS 10.0. En mayo, Purview activó la observabilidad de agentes con DSPM for AI. En abril, Microsoft liberó el Agent Governance Toolkit. Y en junio, en el Build,…"
+    },
+    {
       "id": "180991",
       "title": "OpenCode: Cuando los minions aterrizan en tu máquina local. Mas seguridad menos velocidad",
       "url": "https://sessionize.com/s/fernando-prada/opencode-cuando-los-minions-aterrizan-en-tu-maquin/180991",
@@ -30,6 +37,14 @@
     }
   ],
   "events": [
+    {
+      "id": "25222",
+      "name": "Azure Tour 2026 - Zaragoza",
+      "startDate": "2026-10-17",
+      "endDate": "2026-10-17",
+      "location": "Zaragoza, Spain",
+      "website": "https://globalazure.es"
+    },
     {
       "id": "24218",
       "name": "Tenerife Summer Sessions 2026",
