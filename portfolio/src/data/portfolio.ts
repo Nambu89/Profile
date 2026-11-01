@@ -10,7 +10,8 @@ import type {
     Project,
     SkillGroup,
     Certification,
-    EnablementTrack
+    EnablementTrack,
+    Award
 } from '../types';
 
 // =========================================
@@ -611,6 +612,22 @@ export const skillGroups: SkillGroup[] = [
             { id: 'architecture', name: 'Solution Architecture', category: 'tools', level: 'expert' }
         ]
     }
+];
+
+// =========================================
+// Awards
+// =========================================
+
+export const awards: Award[] = [
+    {
+        id: 'microsoft-mvp',
+        name: 'Microsoft Most Valuable Professional (MVP)',
+        issuer: 'Microsoft',
+        category: { es: 'Python', en: 'Python' },
+        date: { es: '2026-2027', en: '2026-2027' },
+        year: 2026,
+        badgeUrl: '/badges/microsoft-mvp-2026-2027.webp',
+    },
 ];
 
 // =========================================

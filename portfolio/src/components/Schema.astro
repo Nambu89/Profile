@@ -10,7 +10,7 @@
 // JSON.parse, así que el escapado es inocuo para quien consuma el JSON-LD.
 import type { Lang } from '../i18n/ui.ts';
 import { useTranslations } from '../i18n/utils.ts';
-import { personalInfo, socialLinks, certifications } from '../data/portfolio.ts';
+import { personalInfo, socialLinks, certifications, awards } from '../data/portfolio.ts';
 import type { Short, SpeakingEvent } from '../types';
 
 export interface SchemaArticleData {
@@ -93,6 +93,8 @@ function personNode() {
         recognizedBy: { '@type': 'Organization', name: cert.issuer },
         url: cert.credentialUrl,
       })),
+    // Reconocimientos (Microsoft MVP…): schema.org Person.award es texto.
+    award: awards.map((a) => `${a.name} – ${a.category.en} (${a.year})`),
   };
 }
 
