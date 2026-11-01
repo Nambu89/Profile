@@ -4,7 +4,7 @@
 
 ## About
 
-Fernando Prada is an AI Architect and Tech Lead based in Zaragoza, Spain, currently working at Devoteam. Over 8 years of professional experience. His career path is unique: from the Spanish Armed Forces, via a Master's in Data Science & AI (Nuclio Digital School, September 2023 to April 2024), to enterprise AI architecture. He designs enterprise AI architectures — multi-agent systems, retrieval-augmented generation (RAG) pipelines, document automation and AI governance platforms — and leads them into production, with a focus on traceability, security and industrialisation. His technical stack spans Microsoft Foundry, Azure OpenAI, Microsoft Agent Framework, LangChain, LangGraph, Semantic Kernel, FastAPI, React, TypeScript and Terraform. He holds the Microsoft Azure AI Engineer Associate and the Anthropic Claude Certified Architect – Foundations certifications.
+Fernando Prada is an AI Architect and Tech Lead based in Zaragoza, Spain, currently working at Devoteam. Over 8 years of professional experience. His career path is unique: from the Spanish Armed Forces, via a Master's in Data Science & AI (Nuclio Digital School, September 2023 to April 2024), to enterprise AI architecture. He designs enterprise AI architectures — multi-agent systems, retrieval-augmented generation (RAG) pipelines, document automation and AI governance platforms — and leads them into production, with a focus on traceability, security and industrialisation. His technical stack spans Microsoft Foundry, Azure OpenAI, Microsoft Agent Framework, LangChain, LangGraph, Semantic Kernel, FastAPI, React, TypeScript and Terraform. He has been a Microsoft Most Valuable Professional (MVP) in the Python category since November 2026, and holds the Microsoft Azure AI Engineer Associate and the Anthropic Claude Certified Architect – Foundations certifications.
 
 ## Key Links
 
@@ -12,13 +12,14 @@ Fernando Prada is an AI Architect and Tech Lead based in Zaragoza, Spain, curren
 - [Case Studies](https://fernandopradagorge.dev/casos): 7 anonymized enterprise AI case studies, each with a markdown twin
 - [Enterprise AI](https://fernandopradagorge.dev/#enterprise): Featured case studies on the homepage
 - [Projects](https://fernandopradagorge.dev/#projects): Own AI SaaS products in production
-- [Profile](https://fernandopradagorge.dev/perfil): Career journey, skills, certifications and leadership/enablement work
+- [Profile](https://fernandopradagorge.dev/perfil): Career journey, skills, awards (Microsoft MVP), certifications and leadership/enablement work
 - [Talks](https://fernandopradagorge.dev/charlas): Conference talks and confirmed speaking engagements
 - [Videos](https://fernandopradagorge.dev/videos): Short vertical videos (YouTube Shorts) on Microsoft Foundry, Copilot and AI agents
 - [Guides](https://fernandopradagorge.dev/guias): Free PDF guides (Spanish) on AI agents in Microsoft
 - [Guide: Where should I build my agent?](https://fernandopradagorge.dev/guias/donde-construyo-mi-agente): Free PDF (Spanish) comparing Agent Builder, Copilot Studio, Microsoft Foundry and GPUs/containers
 - [Guide: One agent or many?](https://fernandopradagorge.dev/guias/un-agente-o-varios): Free PDF (Spanish) on when to split an AI agent into several, per Microsoft's Cloud Adoption Framework
 - [Guide: Browser Automation or Computer Use?](https://fernandopradagorge.dev/guias/browser-automation-o-computer-use): Free PDF (Spanish) comparing the two Microsoft Foundry tools for agents that operate websites and apps without an API
+- [Guide: Prompt Agent or Hosted Agent?](https://fernandopradagorge.dev/guias/prompt-agent-o-hosted-agent): Free PDF (Spanish) comparing the two agent types in Microsoft Foundry Agent Service
 - [Contact](https://fernandopradagorge.dev/#contact): Get in touch or schedule a call
 
 ## Products
@@ -122,4 +123,4 @@ Technical articles in Spanish published on [MSTechGeeks](https://mstechgeeks.com
 - Location: Zaragoza, Spain
 - Booking: https://cal.com/fernando-prada-s6nq1v/30min
 
-# Last updated: 2026-10-28
+# Last updated: 2026-11-01

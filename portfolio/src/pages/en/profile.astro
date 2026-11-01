@@ -7,6 +7,7 @@ import {
   experiences,
   skillGroups,
   certifications,
+  awards,
   enablementTracks,
 } from '../../data/portfolio.ts';
 import { useTranslations } from '../../i18n/utils.ts';
@@ -96,6 +97,24 @@ const PILLAR_KEYS = ['leadership.pillar1', 'leadership.pillar2', 'leadership.pil
           </article>
         ))}
       </div>
+    </section>
+
+    <section class="profile__section" aria-labelledby="awards-heading">
+      <h2 id="awards-heading">{t('awards.title')}</h2>
+      <ul class="certifications-list">
+        {awards.map((award) => (
+          <li class="certification certification--award">
+            <span class="certification__name">
+              {award.url ? (
+                <a href={award.url} target="_blank" rel="noopener noreferrer">{award.name}</a>
+              ) : (
+                award.name
+              )}
+            </span>
+            <span class="certification__meta">{award.issuer} · {award.category[lang]} · {award.date[lang]}</span>
+          </li>
+        ))}
+      </ul>
     </section>
 
     <section class="profile__section" aria-labelledby="certifications-heading">
@@ -313,6 +332,9 @@ const PILLAR_KEYS = ['leadership.pillar1', 'leadership.pillar2', 'leadership.pil
   }
 
   /* Certifications */
+  .certification--award .certification__name {
+    font-weight: 700;
+  }
   .certifications-list {
     display: flex;
     flex-direction: column;
