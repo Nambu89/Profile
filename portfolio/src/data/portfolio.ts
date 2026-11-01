@@ -624,8 +624,9 @@ export const awards: Award[] = [
         name: 'Microsoft Most Valuable Professional (MVP)',
         issuer: 'Microsoft',
         category: { es: 'Python', en: 'Python' },
-        date: { es: 'Noviembre 2026', en: 'November 2026' },
+        date: { es: '2026-2027', en: '2026-2027' },
         year: 2026,
+        badgeUrl: '/badges/microsoft-mvp-2026-2027.webp',
     },
 ];
 
