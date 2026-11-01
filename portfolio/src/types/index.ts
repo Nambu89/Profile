@@ -175,6 +175,8 @@ export interface Award {
   year: number;
   /** Perfil público que lo acredita, si existe. */
   url?: string;
+  /** Insignia en public/badges/. */
+  badgeUrl?: string;
 }
 
 // =========================================

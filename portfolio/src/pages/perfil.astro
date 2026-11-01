@@ -104,6 +104,9 @@ const PILLAR_KEYS = ['leadership.pillar1', 'leadership.pillar2', 'leadership.pil
       <ul class="certifications-list">
         {awards.map((award) => (
           <li class="certification certification--award">
+            {award.badgeUrl && (
+              <img class="certification__badge certification__badge--award" src={award.badgeUrl} alt="" width="64" height="64" loading="lazy" decoding="async" />
+            )}
             <span class="certification__name">
               {award.url ? (
                 <a href={award.url} target="_blank" rel="noopener noreferrer">{award.name}</a>
@@ -334,6 +337,13 @@ const PILLAR_KEYS = ['leadership.pillar1', 'leadership.pillar2', 'leadership.pil
   /* Certifications */
   .certification--award .certification__name {
     font-weight: 700;
+  }
+  .certification--award {
+    align-items: center;
+  }
+  .certification--award .certification__badge {
+    width: 64px;
+    height: 64px;
   }
   .certifications-list {
     display: flex;
