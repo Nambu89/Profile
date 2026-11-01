@@ -163,6 +163,20 @@ export interface Certification {
   featured: boolean;
 }
 
+/** Reconocimiento (no es una certificación): p. ej. Microsoft MVP. */
+export interface Award {
+  id: string;
+  name: string;
+  issuer: string;
+  /** Categoría o área del reconocimiento (en el MVP, la área técnica). */
+  category: LocalizedString;
+  date: LocalizedString;
+  /** Año del reconocimiento, para el JSON-LD. */
+  year: number;
+  /** Perfil público que lo acredita, si existe. */
+  url?: string;
+}
+
 // =========================================
 // Talks Types (snapshot de Sessionize, ver scripts/fetch-talks.mjs)
 // =========================================
