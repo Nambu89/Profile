@@ -132,6 +132,28 @@ test('publicación: detecta pendientes, trocea el guion y marca el episodio', as
 	assert.equal(isPendingEpisode(published), false);
 	assert.equal(narrationText(published), narrationText(md), 'el cuerpo no cambia');
 	assert.throws(() => markPublished(published, { url: 'https://x', bytes: 1, duration: 1 }, '2026-11-27'), /borrador/);
+
+	assert.match(published, /"music":false\}$/m, 'sin música por defecto');
+	const withMusic = markPublished(md, { url: 'https://x.public.blob.vercel-storage.com/podcast/ep-001.mp3', bytes: 480000, duration: 60, music: true }, '2026-11-27');
+	assert.match(withMusic, /^audio: \{.*"music":true\}$/m);
+});
+
+test('mixArgs: intro, voz y cierre en un MP3 mono, con los retrasos bien calculados', async () => {
+	const { MIX, mixArgs } = await import('./podcast.mjs');
+	const args = mixArgs({ intro: 'i.mp3', voice: 'v.mp3', outro: 'o.mp3', output: 'out.mp3', voiceSeconds: 600, introSeconds: 19.7 });
+	assert.deepEqual(args.filter((_, i) => args[i - 1] === '-i'), ['i.mp3', 'v.mp3', 'o.mp3'], 'entradas en orden');
+	assert.equal(args.at(-1), 'out.mp3');
+	assert.equal(args[args.indexOf('-b:a') + 1], `${MIX.kbps}k`);
+	const filter = args[args.indexOf('-filter_complex') + 1];
+	assert.match(filter, /\[1:a\]loudnorm=I=-16[^;]*adelay=8000:all=1\[voz\]/, 'la voz entra a los 8 s, normalizada');
+	assert.match(filter, /adelay=608600:all=1\[cierre\]/, 'el cierre entra 0,6 s después de la voz');
+	assert.match(filter, /afade=t=out:st=15\.7:d=4\[intro\]/, 'la intro se apaga en sus últimos 4 s');
+	assert.match(filter, /amix=inputs=3:normalize=0/);
+	// Una intro corta no se apaga antes de bajar a fondo.
+	const short = mixArgs({ intro: 'i', voice: 'v', outro: 'o', output: 'x', voiceSeconds: 10, introSeconds: 5 });
+	assert.match(short[short.indexOf('-filter_complex') + 1], /afade=t=out:st=7\.8:/);
+	assert.throws(() => mixArgs({ intro: 'i', voice: 'v', outro: 'o', output: 'x', voiceSeconds: 0, introSeconds: 19 }), /Duraciones/);
+	assert.throws(() => mixArgs({ intro: 'i', voice: 'v', outro: 'o', output: 'x', voiceSeconds: 10, introSeconds: Number.NaN }), /Duraciones/);
 });
 
 test('transcriptBlocks: subtítulos y párrafos en texto plano, sin comentarios', async () => {
@@ -169,6 +191,14 @@ test('buildPodcastFeed: RSS con iTunes, enclosure y texto escapado', async () =>
 	assert.ok(!feed.includes('<b>'));
 	assert.ok(feed.includes(AI_DISCLOSURE), 'el aviso de IA va en cada episodio');
 	assert.ok(!/itunes:email/.test(feed), 'sin email de propietario');
+	assert.ok(!feed.includes('Sascha Ende'), 'sin música, sin crédito');
+
+	const { MUSIC_CREDIT } = await import('./podcast.mjs');
+	const withMusic = buildPodcastFeed({
+		site: 'https://x.dev', title: 'T', description: 'D', author: 'A', cover: 'https://x.dev/c.jpg',
+		episodes: [{ slug: 'ep-003', number: 3, title: 'Con música', date: '2026-12-04', headlines: ['B'], audio: { url: 'https://x.dev/a.mp3', bytes: 1, duration: 1, music: true } }],
+	});
+	assert.ok(withMusic.includes(MUSIC_CREDIT), 'el crédito de la música va en la descripción');
 
 	const empty = buildPodcastFeed({ site: 'https://x.dev', title: 'T', description: 'D', author: 'A', cover: 'https://x.dev/c.jpg', episodes: [] });
 	assert.ok(!empty.includes('<item>') && !empty.includes('lastBuildDate'));

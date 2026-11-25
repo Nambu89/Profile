@@ -320,18 +320,67 @@ export function mp3Duration(bytes, kbps = AUDIO_KBPS) {
 }
 
 /** Marca el episodio como publicado y apunta su audio. Solo toca el frontmatter. */
-export function markPublished(markdown, { url, bytes, duration }, publishedAt) {
+export function markPublished(markdown, { url, bytes, duration, music = false }, publishedAt) {
 	const md = String(markdown);
 	const match = md.match(/^---\n([\s\S]*?)\n---\n/);
 	if (!match) throw new Error('El episodio no tiene frontmatter.');
 	if (!/^status: "draft"$/m.test(match[1])) throw new Error('El episodio no está en borrador.');
 	const front = match[1]
 		.replace(/^status: "draft"$/m, 'status: "published"')
-		.replace(/^sources:$/m, `publishedAt: ${JSON.stringify(publishedAt)}\naudio: ${JSON.stringify({ url, bytes, duration })}\nsources:`);
+		.replace(/^sources:$/m, `publishedAt: ${JSON.stringify(publishedAt)}\naudio: ${JSON.stringify({ url, bytes, duration, music })}\nsources:`);
 	return `---\n${front}\n---\n${md.slice(match[0].length)}`;
 }
 
+/* ---------- Música de intro y cierre ---------- */
+
+/**
+ * Tiempos de la mezcla, en segundos. La intro suena sola, baja a fondo justo antes de
+ * que entre la voz y se va del todo con un fundido; el cierre entra tras la última frase.
+ */
+export const MIX = {
+	voiceStart: 8,
+	duckFrom: 6.5,
+	duckTo: 7.8,
+	bed: 0.2, // -14 dB bajo la voz
+	introFadeOut: 4,
+	outroGap: 0.6,
+	outroFadeIn: 0.8,
+	kbps: 96,
+};
+
+/**
+ * Argumentos de ffmpeg para mezclar intro + voz + cierre en un MP3 mono.
+ * La voz se normaliza a -16 LUFS (lo habitual en podcast); la música ya viene
+ * nivelada a -17 LUFS en podcast-assets/. Se pasan sin shell (execFile).
+ */
+export function mixArgs({ intro, voice, outro, output, voiceSeconds, introSeconds }) {
+	if (!(voiceSeconds > 0) || !(introSeconds > 0)) throw new Error('Duraciones de la mezcla no válidas.');
+	const voiceDelay = Math.round(MIX.voiceStart * 1000);
+	const outroDelay = Math.round((MIX.voiceStart + voiceSeconds + MIX.outroGap) * 1000);
+	const fadeStart = Math.max(MIX.duckTo, introSeconds - MIX.introFadeOut);
+	const drop = (1 - MIX.bed).toFixed(3);
+	const ramp = (MIX.duckTo - MIX.duckFrom).toFixed(3);
+	const mono = 'aformat=sample_rates=44100:channel_layouts=mono';
+	const filter = [
+		`[0:a]${mono},volume='if(lt(t,${MIX.duckFrom}),1,if(lt(t,${MIX.duckTo}),1-${drop}*(t-${MIX.duckFrom})/${ramp},${MIX.bed}))':eval=frame,afade=t=out:st=${fadeStart}:d=${MIX.introFadeOut}[intro]`,
+		`[1:a]loudnorm=I=-16:TP=-2:LRA=11,aresample=44100,${mono},adelay=${voiceDelay}:all=1[voz]`,
+		`[2:a]${mono},afade=t=in:st=0:d=${MIX.outroFadeIn},adelay=${outroDelay}:all=1[cierre]`,
+		'[intro][voz][cierre]amix=inputs=3:normalize=0:duration=longest,alimiter=limit=0.9:level=0[out]',
+	].join(';');
+	return [
+		'-v', 'error', '-y',
+		'-i', intro, '-i', voice, '-i', outro,
+		'-filter_complex', filter,
+		'-map', '[out]', '-map_metadata', '-1',
+		'-ac', '1', '-ar', '44100', '-c:a', 'libmp3lame', '-b:a', `${MIX.kbps}k`,
+		output,
+	];
+}
+
 /* ---------- Feed RSS del podcast ---------- */
+
+/** Crédito de la música (CC BY 4.0; el autor lo hace opcional, pero se pone igual). */
+export const MUSIC_CREDIT = 'Música: «Podcast Music Vol. 15 [Futuristic Intro]» de Sascha Ende (ende.app), licencia CC BY 4.0.';
 
 /** Escapa texto para XML y quita los caracteres de control que XML 1.0 no admite. */
 function xml(value) {
@@ -348,14 +397,21 @@ function rfc822(day) {
 /**
  * Feed RSS 2.0 con las etiquetas de iTunes que leen Apple Podcasts, Spotify y el resto.
  * Sin email de propietario: el de Fernando es privado.
- * Cada episodio: { slug, number, title, date, publishedAt?, headlines: string[], audio: { url, bytes, duration } }.
+ * Cada episodio: { slug, number, title, date, publishedAt?, headlines: string[], audio: { url, bytes, duration, music? } }.
  */
 export function buildPodcastFeed({ site, title, description, author, cover, episodes }) {
 	const base = String(site).replace(/\/+$/, '');
 	const page = `${base}/podcast/`;
 	const items = episodes.map((ep) => {
 		const link = `${base}/podcast/${ep.slug}/`;
-		const summary = [AI_DISCLOSURE, '', ...ep.headlines.map((h) => `· ${h}`), '', `Fuentes de todas las noticias: ${link}`].join('\n');
+		const summary = [
+			AI_DISCLOSURE,
+			'',
+			...ep.headlines.map((h) => `· ${h}`),
+			'',
+			`Fuentes de todas las noticias: ${link}`,
+			...(ep.audio.music ? [MUSIC_CREDIT] : []),
+		].join('\n');
 		return [
 			'<item>',
 			`<title>${xml(ep.title)}</title>`,

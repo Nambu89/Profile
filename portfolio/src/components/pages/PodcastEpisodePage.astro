@@ -9,6 +9,7 @@ import type { Lang } from '../../i18n/ui.ts';
 import { useTranslations } from '../../i18n/utils.ts';
 import {
 	PODCAST_COVER,
+	PODCAST_MUSIC,
 	PODCAST_NAME,
 	episodeSlug,
 	formatDay,
@@ -63,6 +64,11 @@ const eventLabel = data.event ? t('podcast.eventBadge').replace('{event}', data.
 
 		{data.audio && <PodcastPlayer lang={lang} url={data.audio.url} duration={data.audio.duration} />}
 		<p class="episode__lang">{t('podcast.languageNote')}</p>
+		{data.audio?.music && (
+			<p class="episode__lang">
+				{t('podcast.musicCredit')} <cite lang="en"><a href={PODCAST_MUSIC.url} target="_blank" rel="noopener noreferrer">{PODCAST_MUSIC.track}</a></cite> {t('podcast.musicBy')} {PODCAST_MUSIC.author}, {t('podcast.musicLicense')} <a href={PODCAST_MUSIC.licenseUrl} target="_blank" rel="noopener noreferrer license" class="episode__nowrap">{PODCAST_MUSIC.license}</a>.
+			</p>
+		)}
 
 		<section class="episode__section" aria-labelledby="episode-highlights">
 			<h2 id="episode-highlights">{t('podcast.highlights')}</h2>
@@ -150,6 +156,7 @@ const eventLabel = data.event ? t('podcast.eventBadge').replace('{event}', data.
 	}
 	.episode__title { margin: 0; font-size: var(--text-3xl); line-height: 1.2; }
 	.episode__lang { margin: 0.75rem 0 0; font-size: var(--text-sm); color: var(--color-text-muted); }
+	.episode__nowrap { white-space: nowrap; }
 
 	.episode__section { margin-top: 3rem; }
 	.episode__section > h2 { font-size: var(--text-xl); margin: 0 0 1rem; }

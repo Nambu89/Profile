@@ -8,6 +8,15 @@ export type EpisodeSource = EpisodeEntry['data']['sources'][number];
 export const PODCAST_NAME = 'La semana en IA';
 export const PODCAST_COVER = '/podcast/cover.jpg';
 
+/** Música de intro y cierre (portfolio/podcast-assets/README.md). Nombres propios: no se traducen. */
+export const PODCAST_MUSIC = {
+	track: 'Podcast Music Vol. 15 [Futuristic Intro]',
+	author: 'Sascha Ende',
+	url: 'https://ende.app/en/song/13179-podcast-music-vol-15-futuristic-intro',
+	license: 'CC BY 4.0',
+	licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+} as const;
+
 /**
  * Solo los episodios aprobados y con audio. Un borrador mergeado sin audio todavía
  * (la narración tarda unos minutos tras el merge) no aparece hasta que se publica.

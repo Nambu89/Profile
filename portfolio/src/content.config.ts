@@ -40,6 +40,8 @@ const podcast = defineCollection({
       url: z.url({ protocol: /^https$/ }),
       bytes: z.number().int().positive(),
       duration: z.number().int().positive(),
+      // true si lleva la música de intro y cierre (podcast-assets/). Activa el crédito.
+      music: z.boolean().optional(),
     }).optional(),
     sources: z.array(z.object({
       title: z.string(),

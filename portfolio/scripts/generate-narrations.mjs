@@ -34,7 +34,9 @@ const MANIFEST = join(ROOT, 'src', 'data', 'narrations.json');
 // Voz clonada de Fernando y modelo. Cambiar cualquiera de los dos cambia el
 // hash, así que la siguiente tirada lo regenera todo.
 const VOICE_ID = process.env.ELEVENLABS_VOICE_ID || 'pdXclqxoPqDE6368v24z';
-const MODEL_ID = process.env.ELEVENLABS_TTS_MODEL || 'eleven_multilingual_v2';
+// Fernando quiere siempre Eleven v4 para su voz.
+const MODEL_ID = process.env.ELEVENLABS_TTS_MODEL || 'eleven_v4';
+const IS_V4 = MODEL_ID.startsWith('eleven_v4');
 const OUTPUT_FORMAT = 'mp3_44100_64';
 
 const args = Object.fromEntries(process.argv.slice(2).map((a) => {
@@ -94,8 +96,11 @@ for (const item of plan.todo) {
 		body: JSON.stringify({
 			text: item.script,
 			model_id: MODEL_ID,
-			language_code: 'es',
-			voice_settings: { stability: 0.5, similarity_boost: 0.8, style: 0, use_speaker_boost: true },
+			// language_code no vale en Multilingual v2 (lo dice la referencia de la API);
+			// en v4 fija el castellano también al normalizar el texto.
+			...(IS_V4 ? { language_code: 'es' } : {}),
+			// style y use_speaker_boost son de Multilingual v2: v4 solo usa estabilidad y similitud.
+			voice_settings: { stability: 0.5, similarity_boost: 0.8 },
 		}),
 	});
 	if (!res.ok) {

@@ -1,8 +1,9 @@
 # Publicación del podcast «La semana en IA».
 #
 # Al mergear el PR del borrador (merge = aprobación), narra el guion con la voz
-# de Fernando en ElevenLabs, sube el MP3 a Vercel Blob y commitea el episodio
-# marcado como publicado. Ese push dispara el deploy normal de Vercel.
+# de Fernando en ElevenLabs (Eleven v4), le pone la música de intro y cierre con
+# ffmpeg, sube el MP3 a Vercel Blob y commitea el episodio marcado como publicado.
+# Ese push dispara el deploy normal de Vercel.
 # Narra como mucho un episodio por ejecución.
 #
 # Secrets del repo (Settings → Secrets and variables → Actions):
@@ -58,6 +59,14 @@ jobs:
           mkdir -p "$RUNNER_TEMP/blob-deps" && cd "$RUNNER_TEMP/blob-deps"
           npm init -y >/dev/null
           npm install --no-save --no-audit --no-fund --ignore-scripts @vercel/blob@2.8.2 >/dev/null
+
+      # El runner no trae ffmpeg. Va antes de narrar: si la instalación falla, el job
+      # para sin haber gastado créditos de voz.
+      - name: Instalar ffmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends ffmpeg >/dev/null
+          ffmpeg -version | head -n1
 
       - name: Narrar y subir el audio
         working-directory: portfolio
