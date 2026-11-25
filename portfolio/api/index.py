@@ -19,7 +19,6 @@ from datetime import datetime, timedelta
 from collections import defaultdict
 
 # Third-party imports
-import httpx
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
@@ -779,16 +778,13 @@ app.add_middleware(
     allow_headers=["Content-Type"],
 )
 
-# Rate limiting. Uses Upstash Redis (REST) when configured so the limit is
-# shared across serverless instances; otherwise falls back to a best-effort
-# in-memory counter (per-instance only, not reliable on serverless).
-UPSTASH_URL = os.getenv("UPSTASH_REDIS_REST_URL")
-UPSTASH_TOKEN = os.getenv("UPSTASH_REDIS_REST_TOKEN")
+# Rate limiting. El límite real lo pone una regla del Vercel Firewall
+# (15 peticiones / 5 min por IP en /api/ferbot/chat), antes de que la petición
+# llegue aquí y sin coste. Esto es solo una segunda capa en memoria, por
+# instancia serverless: frena ráfagas contra una misma instancia y poco más.
 RATE_LIMIT = 15
 RATE_WINDOW = timedelta(minutes=5)
-RATE_WINDOW_SECONDS = int(RATE_WINDOW.total_seconds())
-rate_limit_store = defaultdict(list)  # in-memory fallback
-DAILY_LIMIT = int(os.getenv("FERBOT_DAILY_LIMIT", "1000"))  # tope global, solo con Upstash
+rate_limit_store = defaultdict(list)
 
 
 # Shown when output moderation blocks an answer, in the user's language.
@@ -830,8 +826,7 @@ def get_client_ip(req: Request) -> str:
 
     Preferimos x-real-ip (la pone la plataforma) y si no, el primer valor de
     X-Forwarded-For. Validamos con ipaddress porque la IP acaba en la clave
-    del rate limit: un valor arbitrario ("x/../flushall") no debe llegar a
-    Upstash ni crear claves sin fin en memoria.
+    del rate limit: un valor arbitrario no debe crear claves sin fin en memoria.
     """
     candidates = [
         req.headers.get("x-real-ip", ""),
@@ -846,52 +841,19 @@ def get_client_ip(req: Request) -> str:
     return "unknown"
 
 
-async def _upstash(client: httpx.AsyncClient, *command) -> Optional[int]:
-    """Un comando Redis como cuerpo JSON (["INCR", key]), nunca en la ruta:
-    así ningún carácter de la clave puede cambiar el comando."""
-    resp = await client.post(
-        UPSTASH_URL,
-        headers={"Authorization": f"Bearer {UPSTASH_TOKEN}"},
-        json=[str(part) for part in command],
-    )
-    resp.raise_for_status()
-    return resp.json().get("result")
-
-
-async def _upstash_counter(client: httpx.AsyncClient, key: str, ttl: int) -> int:
-    count = int(await _upstash(client, "INCR", key) or 0)
-    if count == 1:
-        await _upstash(client, "EXPIRE", key, ttl)
-    return count
-
-
 async def check_rate_limit(client_ip: str) -> bool:
-    """True if the request is allowed. Distributed via Upstash Redis when
-    configured, else best-effort in-memory (per serverless instance).
-
-    Con Upstash hay además un tope global diario (FERBOT_DAILY_LIMIT): aunque
-    alguien consiga rotar de IP, no puede gastar sin límite en OpenAI/Groq."""
-    if UPSTASH_URL and UPSTASH_TOKEN:
-        try:
-            async with httpx.AsyncClient(timeout=5.0) as client:
-                day = datetime.utcnow().strftime("%Y%m%d")
-                total = await _upstash_counter(client, f"ferbot:rl:global:{day}", 86400)
-                if total > DAILY_LIMIT:
-                    logger.warning("[rate-limit] Global daily cap reached")
-                    return False
-                count = await _upstash_counter(client, f"ferbot:rl:{client_ip}", RATE_WINDOW_SECONDS)
-                return count <= RATE_LIMIT
-        except Exception as e:
-            logger.warning(f"[rate-limit] Upstash failed, using in-memory fallback: {e}")
-
-    # In-memory fallback (best-effort; per-instance only)
+    """True si la petición entra en el límite de esta instancia."""
     now = datetime.now()
-    rate_limit_store[client_ip] = [
-        ts for ts in rate_limit_store[client_ip] if now - ts < RATE_WINDOW
-    ]
-    if len(rate_limit_store[client_ip]) >= RATE_LIMIT:
+    recent = [ts for ts in rate_limit_store[client_ip] if now - ts < RATE_WINDOW]
+    if len(recent) >= RATE_LIMIT:
+        rate_limit_store[client_ip] = recent
         return False
-    rate_limit_store[client_ip].append(now)
+    recent.append(now)
+    rate_limit_store[client_ip] = recent
+    # Que el diccionario no crezca sin fin con IPs que ya no vuelven.
+    if len(rate_limit_store) > 5000:
+        for ip in [k for k, v in rate_limit_store.items() if not v or now - v[-1] >= RATE_WINDOW]:
+            del rate_limit_store[ip]
     return True
 
 
@@ -902,7 +864,7 @@ async def chat(request: ChatRequest, req: Request):
     Chat endpoint for FerBot with comprehensive security
 
     Security measures:
-    - Rate limiting (15 req/5min, distributed via Upstash when configured)
+    - Rate limiting (Vercel Firewall rule, plus a per-instance in-memory layer)
     - Input validation (length, format)
     - Prompt injection detection (regex hard gate + Prompt Guard 2 ML layer)
     - PII detection (warning only)

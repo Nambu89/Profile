@@ -14,16 +14,6 @@ export default defineConfig({
   vite: {
     server: {
       proxy: {
-        '/api/demo': {
-          target: 'https://taxia-production.up.railway.app',
-          changeOrigin: true,
-          secure: true,
-        },
-        '/api/v1/demo': {
-          target: 'https://proyectopicolo-production.up.railway.app',
-          changeOrigin: true,
-          secure: true,
-        },
         // Local dev only — en producción lo sirve la función serverless api/index.py
         '/api/ferbot': {
           target: 'http://localhost:8000',
