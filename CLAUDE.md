@@ -6,7 +6,7 @@ Web en producción: https://fernandopradagorge.dev (Vercel, raíz del proyecto `
 
 ```
 Profile/
-├── portfolio/                 # La web (Astro 5 + una isla React) y la función FerBot
+├── portfolio/                 # La web (Astro 7 + una isla React) y la función FerBot
 │   ├── src/
 │   │   ├── pages/             # Rutas. ES sin prefijo, EN bajo /en/. Las páginas
 │   │   │                      #   grandes son envoltorios de components/pages/*
@@ -28,17 +28,20 @@ Profile/
 │   ├── public/                # Estáticos: og-image.jpg, badges/, guias/, .well-known/
 │   └── vercel.json            # Headers de seguridad (CSP), rewrite de FerBot, redirects
 ├── .github/workflows/         # Refrescos automáticos: artículos (diario), Shorts (cada hora), charlas (mensual)
+├── README Proyectos/          # READMEs de los proyectos propios (fuente para las fichas)
+├── docs/                      # Planes y notas de trabajo anteriores (histórico)
 └── CV/                        # Recursos del CV
 ```
 
 ## Stack
 
-- **Web**: Astro 5 (estático, sin adapter SSR), TypeScript 5.9, React 19 solo para FerBot
+- **Web**: Astro 7 (estático, sin adapter SSR, Vite 8), TypeScript 5.9, React 19 solo para FerBot. Node ≥ 22.23.4 (lo exige Astro 7)
+- **Content collections**: `src/content.config.ts` con el loader `glob`; `z` se importa de `astro/zod` (el de `astro:content` está obsoleto)
 - **Estilo**: CSS propio con tokens en `src/styles/variables.css`; tema claro/oscuro sin parpadeo (script inline en Base.astro)
 - **Animación**: solo CSS. Entrada del hero con keyframes, secciones `.reveal` con `animation-timeline: view()` y View Transitions entre páginas. Todo respeta `prefers-reduced-motion`. No hay GSAP ni Three.js
 - **Tipografía**: self-hosted con @fontsource (Inter, Space Grotesk, JetBrains Mono)
 - **i18n**: rutas paralelas ES/EN; textos de interfaz en `src/i18n/ui.ts`; datos bilingües con `LocalizedString` (`{ es, en }`)
-- **FerBot**: FastAPI + RAG; LLM y embeddings en Microsoft Foundry (respaldo: OpenAI directo, GPT-5.4 mini); defensas: regex anti-inyección, Prompt Guard y moderación (Groq), rate limit (Upstash si está configurado), CORS cerrado al dominio
+- **FerBot**: FastAPI + RAG; LLM y embeddings en Microsoft Foundry (respaldo: OpenAI directo, GPT-5.4 mini); defensas: regex anti-inyección, Prompt Guard y moderación (Groq), rate limit con una regla del Vercel Firewall (15 peticiones / 5 min por IP) más un contador en memoria, CORS cerrado al dominio. El tope de gasto está en la cuota de Foundry
 - **Reserva de reuniones**: enlace a Cal.com (no hay embed)
 - **Analytics**: Vercel Analytics y Speed Insights
 
@@ -80,21 +83,15 @@ Los scripts de prebuild **no rompen el build** si una fuente externa falla: cons
 - Siempre `npm run build` después de cambiar algo, para pasar `astro check` y el guardián i18n
 - **Archivos que reescriben los workflows**: `src/data/articles.json`, `src/data/talks.json` y `src/data/shorts-live.json` se actualizan solos desde GitHub Actions. Que aparezcan modificados tras un build es normal
 
-## Agentes disponibles
+## Seguridad
 
-| Comando | Agente | Rol |
-|---------|--------|-----|
-| `/frontend` | frontend-dev | Astro, React, TypeScript, CSS, UX/UI |
-| `/pm` | pm-coordinator | Gestión, delegación, research |
-| `/qa` | qa-tester | E2E testing con Playwright |
-| `/verify` | verifier | Verificación post-implementación |
-| `/check-plan` | plan-checker | Revisión pre-ejecución |
-| `/docs` | doc-auditor | Auditoría de documentación |
+Antes de abrir **cualquier PR con cambios de código**, pasa la skill de seguridad de Fernando (`security-audit-fernando`, que sigue https://github.com/Nambu89/security-audit-skill) en modo revisión del diff. Arregla lo confirmado y lista en el PR lo que quede pendiente de validar. Para una auditoría completa, usa el flujo entero de la skill (perfil `quick` por defecto).
 
-## Workflow obligatorio (RPI)
+## Flujo de trabajo
 
-1. **Research** → investigar antes de actuar
-2. **Plan** → escribir pasos concretos
-3. `/check-plan` → PASS obligatorio antes de implementar
-4. **Implement**
-5. `/verify` → VERIFIED obligatorio antes de declarar "hecho"
+1. **Investiga** antes de tocar nada: lee el código real, no te fíes de documentación vieja
+2. **Planifica** los pasos concretos y los archivos afectados
+3. **Implementa** en una rama, nunca en `main`
+4. **Verifica**: `npm run build` (incluye `astro check` y el guardián i18n), `npm test` y, si cambia la interfaz, capturas con Playwright en escritorio y móvil, en ES y EN y en los dos temas
+5. **Seguridad**: la skill de seguridad sobre el diff (ver arriba)
+6. **PR** con lo que cambia, cómo se ha probado y lo que necesita decisión de Fernando

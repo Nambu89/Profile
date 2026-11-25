@@ -37,10 +37,12 @@ El sitemap lo genera `@astrojs/sitemap` en `dist/sitemap-index.xml`.
 | `FOUNDRY_CHAT_DEPLOYMENT` / `FOUNDRY_EMBEDDING_DEPLOYMENT` | Con Foundry | Nombres de los deployments de chat y de embeddings |
 | `OPENAI_API_KEY` | Si no hay Foundry | Respaldo: si faltan `FOUNDRY_OPENAI_ENDPOINT` o `FOUNDRY_API_KEY`, FerBot usa OpenAI directo (`gpt-5.4-mini` + `text-embedding-3-small`) |
 | `GROQ_API_KEY` | Sí | Prompt Guard y moderación |
-| `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | Muy recomendable | Rate limit compartido entre instancias. Sin ellas, el límite es solo en memoria por instancia y casi no frena nada en serverless |
-| `FERBOT_DAILY_LIMIT` | No | Tope global de preguntas a FerBot por día (UTC), por defecto 1000. Solo funciona con Upstash. Frena el gasto en OpenAI/Groq aunque alguien rote de IP |
 | `FERBOT_PREVIEW_ORIGIN_REGEX` | No | Permite llamar a FerBot desde los previews de Vercel. Acótalo a este proyecto, p. ej. `^https://<proyecto>-[a-z0-9-]+-<equipo>\.vercel\.app$` |
 | `ENABLE_CONTENT_MODERATION` / `ENABLE_PROMPT_GUARD` | No | `true` por defecto |
+
+## Rate limit de FerBot (Vercel Firewall)
+
+El límite lo pone una regla del Firewall de Vercel, no el código: Firewall → Configure → Rate Limit sobre `Request Path` igual a `/api/ferbot/chat`, clave IP, ventana fija de 5 minutos y 15 peticiones, acción 429. El plan Hobby incluye una regla de este tipo. FerBot guarda además un contador en memoria por instancia, que solo frena ráfagas. El tope de gasto está en la cuota del deployment de Microsoft Foundry.
 
 ## Configuración en Vercel
 

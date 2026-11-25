@@ -161,7 +161,7 @@ export const FerBot: React.FC<FerBotProps> = ({ initialOpen = false, lang, label
     };
 
     const handleKeyPress = (e: React.KeyboardEvent) => {
-        if (e.key === 'Enter' && !e.shiftKey) {
+        if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
             e.preventDefault();
             handleSendMessage();
         }
@@ -258,7 +258,7 @@ export const FerBot: React.FC<FerBotProps> = ({ initialOpen = false, lang, label
                             className="ferbot__input"
                             value={input}
                             onChange={(e) => setInput(e.target.value)}
-                            onKeyPress={handleKeyPress}
+                            onKeyDown={handleKeyPress}
                             placeholder={labels.placeholder}
                             rows={1}
                             maxLength={500}
