@@ -60,13 +60,6 @@ export interface Experience {
 // Project Types
 // =========================================
 
-export interface ProjectDemo {
-  apiUrl: string;
-  icon: string;
-  welcome: LocalizedString;
-  exampleQuestions: LocalizedString[];
-}
-
 export interface Project {
   id: string;
   name: string;
@@ -81,7 +74,6 @@ export interface Project {
   status: 'production' | 'development' | 'archived';
   highlighted: boolean;
   category: 'ai' | 'web' | 'automation' | 'other';
-  demo?: ProjectDemo;
 
   // Case Study Fields (for highlighted projects)
   problem?: LocalizedString;

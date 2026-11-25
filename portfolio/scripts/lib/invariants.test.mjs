@@ -172,21 +172,14 @@ test('dist/llms.txt existe y menciona todos los casos', () => {
     }
 });
 
-// --- ChatDemo: los proyectos con demo emiten trigger + dialog en la home ---
-test('la home ES emite botón "probar demo" y un <dialog> para los demos', () => {
-    const home = pages.find((p) => p.rel === '/index.html');
-    assert.ok(home, `no se encontró dist/index.html — ${BUILD_HINT}`);
-    const openers = (home.html.match(/data-demo-open="/g) || []).length;
-    const dialogs = (home.html.match(/<dialog\b/g) || []).length;
-    assert.ok(openers >= 2, `esperados >=2 data-demo-open (Impuestify + OpoGuardia), hay ${openers}`);
-    assert.ok(dialogs >= 2, `esperados >=2 <dialog>, hay ${dialogs}`);
-});
-
-test('la home EN también emite los triggers de demo', () => {
-    const home = pages.find((p) => p.rel === '/en/index.html');
-    assert.ok(home, `no se encontró dist/en/index.html — ${BUILD_HINT}`);
-    const openers = (home.html.match(/data-demo-open="/g) || []).length;
-    assert.ok(openers >= 2, `EN: esperados >=2 data-demo-open, hay ${openers}`);
-    const dialogs = (home.html.match(/<dialog\b/g) || []).length;
-    assert.ok(dialogs >= 2, `EN: esperados >=2 <dialog>, hay ${dialogs}`);
-});
+// --- Demos en vivo retiradas (nov 2026): las cards de proyecto ya no emiten
+// botón de demo ni <dialog>. Las APIs de demo ya no existen.
+for (const rel of ['/index.html', '/en/index.html']) {
+    test(`${rel} no emite demos en vivo de proyectos`, () => {
+        const home = pages.find((p) => p.rel === rel);
+        assert.ok(home, `no se encontró dist${rel} — ${BUILD_HINT}`);
+        const openers = (home.html.match(/data-demo-open="/g) || []).length;
+        assert.equal(openers, 0, `${rel}: quedan ${openers} data-demo-open`);
+        assert.ok(!home.html.includes('/api/demo/'), `${rel}: queda una llamada a /api/demo/`);
+    });
+}
