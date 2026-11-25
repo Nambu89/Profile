@@ -313,10 +313,19 @@ p, li { text-wrap: pretty; }
     .footer__name,
     .footer__social a,
     .footer__nav a,
-    .talks-page__profile-link {
+    .talks-page__profile-link,
+    .shorts-channel,
+    .talk-event__name a {
         display: inline-flex;
         align-items: center;
         min-height: 44px;
+    }
+
+    /* Con <em> dentro y títulos que parten de línea, un flex se comería los
+       espacios entre trozos: aquí basta con relleno vertical (~44 px). */
+    .hh-song__sources a {
+        display: inline-block;
+        padding-block: 0.7rem;
     }
 }
 

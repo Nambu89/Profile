@@ -235,8 +235,13 @@ const NAV_LINKS = lang === 'en'
       gap: var(--space-md);
     }
 
+    /* El alto abierto sale del contenido real (ocho enlaces de 44 px más el
+       idioma, ~33rem) con margen. Si la pantalla es más baja, el menú hace
+       scroll en vez de cortar enlaces (4.5rem = alto de la cabecera). */
     .nav__toggle-input:checked ~ .nav__menu {
-      max-height: 24rem;
+      max-height: min(40rem, calc(100dvh - 4.5rem));
+      overflow-y: auto;
+      overscroll-behavior: contain;
       opacity: 1;
     }
   }

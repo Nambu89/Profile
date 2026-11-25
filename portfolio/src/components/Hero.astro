@@ -527,6 +527,12 @@ const badges = certifications
     animation: float 2s ease-in-out infinite;
   }
 
+  /* En móvil el contenido del hero llena la pantalla y el indicador, que va
+     en absoluto, pisaba los iconos sociales. Ahí no aporta: se desliza solo. */
+  @media (max-width: 767px) {
+    .hero__scroll { display: none; }
+  }
+
   /* ---- RESPONSIVE: Tablet ---- */
   @media (min-width: 768px) {
     .hero__name {
