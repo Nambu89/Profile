@@ -21,6 +21,16 @@ if (!file) {
 	process.exit(1);
 }
 
+// Diagnóstico del token SIN imprimirlo: formato y store al que apunta. El id del
+// store no es secreto (va en el host de cada URL pública del store).
+const token = process.env.BLOB_READ_WRITE_TOKEN ?? '';
+const parts = token.split('_');
+console.log(
+	`Token: ${token.length} caracteres, prefijo vercel_blob_rw_: ${token.startsWith('vercel_blob_rw_') ? 'sí' : 'NO'}, ` +
+	`espacios o saltos: ${/\s/.test(token) ? 'SÍ' : 'no'}, comillas: ${/["']/.test(token) ? 'SÍ' : 'no'}, ` +
+	`store: ${parts.length >= 5 ? parts[3] : '(no se puede leer)'}`,
+);
+
 const blob = await put('podcast/probe/probe.mp3', readFileSync(file), {
 	access: 'public',
 	contentType: 'audio/mpeg',

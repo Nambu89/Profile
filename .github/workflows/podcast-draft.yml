@@ -30,6 +30,7 @@ on:
     paths:
       - '.github/workflows/podcast-draft.yml'
       - 'portfolio/scripts/podcast-draft.mjs'
+      - 'portfolio/scripts/podcast-blob-probe.mjs'
       - 'portfolio/scripts/lib/feeds.mjs'
       - 'portfolio/scripts/lib/podcast.mjs'
       - 'portfolio/src/data/podcast-sources.json'
