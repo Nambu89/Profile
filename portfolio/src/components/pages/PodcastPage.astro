@@ -1,0 +1,241 @@
+---
+// portfolio/src/components/pages/PodcastPage.astro
+// Portada del podcast, una sola plantilla para /podcast y /en/podcast. Solo pinta
+// episodios publicados (aprobados y con audio); sin ellos, un estado vacío con el feed.
+import Base from '../../layouts/Base.astro';
+import PodcastPlayer from '../PodcastPlayer.astro';
+import type { Lang } from '../../i18n/ui.ts';
+import { useTranslations } from '../../i18n/utils.ts';
+import {
+	PODCAST_COVER,
+	PODCAST_NAME,
+	episodeSlug,
+	formatDay,
+	formatDuration,
+	getPublishedEpisodes,
+	highlightsOf,
+	podcastPath,
+	type EpisodeEntry,
+} from '../../lib/podcast.ts';
+
+interface Props {
+	lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const episodes = await getPublishedEpisodes();
+const [latest, ...older] = episodes;
+const feedUrl = new URL('/podcast/feed.xml', Astro.site).href;
+
+const meta = (entry: EpisodeEntry) =>
+	`${t('podcast.episode')} ${entry.data.number} · ${formatDay(entry.data.weekFrom, lang)} – ${formatDay(entry.data.weekTo, lang)}`;
+const eventLabel = (entry: EpisodeEntry) =>
+	entry.data.event ? t('podcast.eventBadge').replace('{event}', entry.data.event) : null;
+---
+<Base
+	lang={lang}
+	altPath={podcastPath(lang === 'en' ? 'es' : 'en')}
+	title={`${PODCAST_NAME} — Fernando Prada`}
+	description={t('podcast.metaDescription')}
+>
+	<link slot="head" rel="alternate" type="application/rss+xml" title={PODCAST_NAME} href={feedUrl} />
+
+	<main id="main" class="podcast">
+		<header class="podcast__header">
+			<img class="podcast__cover" src={PODCAST_COVER} width="160" height="160" alt="" />
+			<div>
+				<p class="podcast__kicker">{t('podcast.kicker')}</p>
+				<h1 class="podcast__title" lang="es">{PODCAST_NAME}</h1>
+				<p class="podcast__subtitle">{t('podcast.subtitle')}</p>
+				<p class="podcast__lang">{t('podcast.languageNote')}</p>
+			</div>
+		</header>
+
+		<section class="podcast__subscribe" aria-label={t('podcast.subscribe')}>
+			<a class="podcast__rss" href="/podcast/feed.xml">{t('podcast.subscribe')}</a>
+			<p class="podcast__subscribe-hint">
+				{t('podcast.subscribeHint')} <code>{feedUrl}</code>
+			</p>
+		</section>
+
+		{latest ? (
+			<section class="podcast__section" aria-labelledby="podcast-latest">
+				<h2 id="podcast-latest">{t('podcast.latest')}</h2>
+				<article class="podcast-latest">
+					<p class="podcast__meta">
+						{meta(latest)}
+						{eventLabel(latest) && <span class="podcast__badge">{eventLabel(latest)}</span>}
+					</p>
+					<h3 class="podcast-latest__title" lang="es">
+						<a href={podcastPath(lang, episodeSlug(latest))}>{latest.data.title}</a>
+					</h3>
+					{latest.data.audio && <PodcastPlayer lang={lang} url={latest.data.audio.url} duration={latest.data.audio.duration} />}
+					<ol class="podcast-latest__headlines" lang="es">
+						{highlightsOf(latest).map((s) => <li>{s.headline ?? s.title}</li>)}
+					</ol>
+					<a class="podcast__more" href={podcastPath(lang, episodeSlug(latest))}>
+						{t('podcast.open')} <span aria-hidden="true">→</span>
+					</a>
+				</article>
+			</section>
+		) : (
+			<div class="podcast__empty">
+				<p>{t('podcast.empty')}</p>
+				<p class="podcast__note">{t('podcast.aiNotice')}</p>
+			</div>
+		)}
+
+		{older.length > 0 && (
+			<section class="podcast__section" aria-labelledby="podcast-archive">
+				<h2 id="podcast-archive">{t('podcast.archive')}</h2>
+				<ol class="podcast__archive">
+					{older.map((entry) => (
+						<li class="podcast-card">
+							<p class="podcast__meta">
+								{meta(entry)}
+								{entry.data.audio && <> · {formatDuration(entry.data.audio.duration)}</>}
+								{eventLabel(entry) && <span class="podcast__badge">{eventLabel(entry)}</span>}
+							</p>
+							<h3 class="podcast-card__title" lang="es">
+								<a href={podcastPath(lang, episodeSlug(entry))}>{entry.data.title}</a>
+							</h3>
+							<p class="podcast-card__count">
+								{t('podcast.newsCount').replace('{n}', String(entry.data.sources.length))}
+							</p>
+						</li>
+					))}
+				</ol>
+			</section>
+		)}
+	</main>
+</Base>
+
+<style>
+	.podcast { max-width: 52rem; margin: 0 auto; padding: 4rem 1.5rem; }
+	.podcast__header {
+		display: flex;
+		gap: 1.5rem;
+		align-items: flex-start;
+		margin-bottom: 2rem;
+	}
+	.podcast__cover {
+		flex: none;
+		width: 8rem;
+		height: 8rem;
+		border-radius: var(--radius-brand);
+		border: 1px solid var(--veil-10);
+	}
+	.podcast__kicker,
+	.podcast__meta {
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--color-accent-electric-text);
+		margin: 0 0 0.5rem;
+	}
+	.podcast__header > div { flex: 1; min-width: 0; }
+	.podcast__title { margin: 0 0 0.75rem; font-size: var(--text-4xl); line-height: 1.05; }
+	.podcast__subtitle { color: var(--color-text-secondary); margin: 0 0 0.5rem; }
+	.podcast__lang { color: var(--color-text-muted); font-size: var(--text-sm); margin: 0; }
+
+	.podcast__subscribe {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.75rem 1.25rem;
+		padding: 1rem 1.25rem;
+		border: 1px solid var(--veil-10);
+		border-radius: var(--radius-brand);
+		margin-bottom: 3rem;
+	}
+	.podcast__rss {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+		padding: 0 1rem;
+		border-radius: var(--radius-brand);
+		background: var(--color-accent-electric);
+		color: var(--color-on-accent-electric);
+		font-family: var(--font-mono);
+		font-size: var(--text-sm);
+		font-weight: 600;
+		text-decoration: none;
+	}
+	.podcast__rss:hover { background: var(--color-accent-electric-hover); }
+	.podcast__rss:focus-visible { outline: 2px solid var(--color-accent-electric-text); outline-offset: 2px; }
+	.podcast__subscribe-hint {
+		margin: 0;
+		font-size: var(--text-sm);
+		color: var(--color-text-secondary);
+		min-width: 0;
+		overflow-wrap: anywhere;
+	}
+	.podcast__subscribe-hint code { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--color-text-primary); }
+
+	.podcast__section { margin-bottom: 3rem; }
+	.podcast__section > h2 { font-size: var(--text-xl); margin: 0 0 1rem; }
+	.podcast__badge {
+		display: inline-block;
+		margin-left: 0.5rem;
+		padding: 0.05rem 0.5rem;
+		border: 1px solid var(--color-accent-electric-text);
+		border-radius: 999px;
+	}
+
+	.podcast-latest {
+		padding: 1.5rem;
+		background: var(--color-bg-card);
+		border: 1px solid var(--veil-10);
+		border-radius: var(--radius-brand);
+	}
+	.podcast-latest__title { font-size: var(--text-2xl); margin: 0 0 1.25rem; }
+	.podcast-latest__title a,
+	.podcast-card__title a { color: var(--color-text-primary); text-decoration: none; }
+	.podcast-latest__title a:hover,
+	.podcast-card__title a:hover { color: var(--color-accent-light); }
+	.podcast-latest__headlines {
+		margin: 1.25rem 0 1rem;
+		padding-left: 1.25rem;
+		list-style: decimal;
+		color: var(--color-text-secondary);
+		font-size: var(--text-sm);
+		line-height: 1.7;
+	}
+	.podcast__more {
+		display: inline-block;
+		padding-block: 0.6rem;
+		font-family: var(--font-mono);
+		font-size: var(--text-sm);
+		color: var(--color-accent-electric-text);
+		text-decoration: none;
+	}
+	.podcast__more:hover { text-decoration: underline; }
+
+	.podcast__empty {
+		padding: 1.5rem;
+		border: 1px dashed var(--veil-20);
+		border-radius: var(--radius-brand);
+		color: var(--color-text-secondary);
+	}
+	.podcast__empty p { margin: 0; }
+	.podcast__empty .podcast__note { margin-top: 0.75rem; font-size: var(--text-xs); color: var(--color-text-muted); }
+
+	.podcast__archive { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
+	.podcast-card {
+		padding: 1.25rem 1.5rem;
+		border: 1px solid var(--veil-10);
+		border-radius: var(--radius-brand);
+	}
+	.podcast-card__title { font-size: var(--text-lg); margin: 0 0 0.25rem; }
+	.podcast-card__count { margin: 0; font-size: var(--text-sm); color: var(--color-text-muted); }
+
+	@media (max-width: 600px) {
+		.podcast { padding: 2.5rem 1rem; }
+		.podcast__header { flex-direction: column; gap: 1rem; }
+		.podcast__cover { width: 6rem; height: 6rem; }
+		.podcast-latest { padding: 1.25rem 1rem; }
+		.podcast-latest__title { font-size: var(--text-xl); }
+	}
+</style>

@@ -92,7 +92,8 @@ export function parseFeed(xml) {
 			summary: cleanText(body),
 			categories,
 		};
-	}).filter((item) => item.title && item.url && item.date);
+	// Solo https: las fuentes acaban enlazadas en la web y en el feed del podcast.
+	}).filter((item) => item.title && item.url.startsWith('https://') && item.date);
 }
 
 /** ¿Habla de IA? Se mira título, categorías y resumen. */

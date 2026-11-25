@@ -1,0 +1,220 @@
+---
+// portfolio/src/components/pages/PodcastEpisodePage.astro
+// Un episodio: audio, lo que se cuenta con su fuente, el resto de noticias de la
+// semana y la transcripción. El guion y los titulares están en castellano también
+// en la versión EN (lang="es"); los títulos de las fuentes son los originales.
+import Base from '../../layouts/Base.astro';
+import PodcastPlayer from '../PodcastPlayer.astro';
+import type { Lang } from '../../i18n/ui.ts';
+import { useTranslations } from '../../i18n/utils.ts';
+import {
+	PODCAST_COVER,
+	PODCAST_NAME,
+	episodeSlug,
+	formatDay,
+	highlightsOf,
+	othersOf,
+	podcastPath,
+	type EpisodeEntry,
+	type EpisodeSource,
+} from '../../lib/podcast.ts';
+import { transcriptBlocks } from '../../../scripts/lib/podcast.mjs';
+
+interface Props {
+	lang: Lang;
+	entry: EpisodeEntry;
+}
+
+const { lang, entry } = Astro.props;
+const t = useTranslations(lang);
+const { data } = entry;
+const slug = episodeSlug(entry);
+const highlights = highlightsOf(entry);
+const groups: Array<{ key: EpisodeSource['group']; label: string; items: EpisodeSource[] }> = [
+	{ key: 'microsoft', label: t('podcast.groupMicrosoft'), items: othersOf(entry).filter((s) => s.group === 'microsoft') },
+	{ key: 'sector', label: t('podcast.groupSector'), items: othersOf(entry).filter((s) => s.group === 'sector') },
+];
+const blocks = transcriptBlocks(entry.body ?? '');
+const feedUrl = new URL('/podcast/feed.xml', Astro.site).href;
+const eventLabel = data.event ? t('podcast.eventBadge').replace('{event}', data.event) : null;
+---
+<Base
+	lang={lang}
+	altPath={podcastPath(lang === 'en' ? 'es' : 'en', slug)}
+	title={`${data.title} · ${PODCAST_NAME} #${data.number}`}
+	description={t('podcast.metaDescription')}
+	ogType="article"
+>
+	<link slot="head" rel="alternate" type="application/rss+xml" title={PODCAST_NAME} href={feedUrl} />
+
+	<main id="main" class="episode">
+		<a class="episode__back" href={podcastPath(lang)}><span aria-hidden="true">←</span> {t('podcast.back')}</a>
+
+		<header class="episode__header">
+			<img class="episode__cover" src={PODCAST_COVER} width="96" height="96" alt="" />
+			<div>
+				<p class="episode__meta">
+					<span lang="es">{PODCAST_NAME}</span> · {t('podcast.episode')} {data.number} · {formatDay(data.weekFrom, lang)} – {formatDay(data.weekTo, lang)}
+					{eventLabel && <span class="episode__badge">{eventLabel}</span>}
+				</p>
+				<h1 class="episode__title" lang="es">{data.title}</h1>
+			</div>
+		</header>
+
+		{data.audio && <PodcastPlayer lang={lang} url={data.audio.url} duration={data.audio.duration} />}
+		<p class="episode__lang">{t('podcast.languageNote')}</p>
+
+		<section class="episode__section" aria-labelledby="episode-highlights">
+			<h2 id="episode-highlights">{t('podcast.highlights')}</h2>
+			<ol class="episode__highlights">
+				{highlights.map((s) => (
+					<li>
+						<p class="episode__headline" lang="es">{s.headline ?? s.title}</p>
+						<p class="episode__source">
+							<a href={s.url} target="_blank" rel="noopener noreferrer">{s.title} <span aria-hidden="true">↗</span></a>
+							<span class="episode__source-meta">{s.source} · {formatDay(s.date, lang)}</span>
+						</p>
+					</li>
+				))}
+			</ol>
+		</section>
+
+		{groups.some((g) => g.items.length > 0) && (
+			<section class="episode__section" aria-labelledby="episode-more">
+				<h2 id="episode-more">{t('podcast.allNews')}</h2>
+				<p class="episode__hint">{t('podcast.allNewsHint')}</p>
+				{groups.filter((g) => g.items.length > 0).map((g) => (
+					<>
+						<h3 class="episode__group">{g.label}</h3>
+						<ul class="episode__news">
+							{g.items.map((s) => (
+								<li>
+									<a href={s.url} target="_blank" rel="noopener noreferrer">{s.title} <span aria-hidden="true">↗</span></a>
+									<span class="episode__source-meta">{s.source} · {formatDay(s.date, lang)}</span>
+									{s.line && <p class="episode__line" lang="es">{s.line}</p>}
+								</li>
+							))}
+						</ul>
+					</>
+				))}
+			</section>
+		)}
+
+		{blocks.length > 0 && (
+			<details class="episode__transcript">
+				<summary>{t('podcast.transcript')}</summary>
+				<div class="episode__transcript-body" lang="es">
+					{blocks.map((b) => (b.type === 'heading' ? <h3>{b.text}</h3> : <p>{b.text}</p>))}
+				</div>
+			</details>
+		)}
+	</main>
+</Base>
+
+<style>
+	.episode { max-width: 48rem; margin: 0 auto; padding: 3rem 1.5rem 4rem; }
+	.episode__back {
+		display: inline-block;
+		padding-block: 0.6rem;
+		margin-bottom: 1.5rem;
+		font-family: var(--font-mono);
+		font-size: var(--text-sm);
+		color: var(--color-text-secondary);
+		text-decoration: none;
+	}
+	.episode__back:hover { color: var(--color-accent-electric-text); }
+
+	.episode__header { display: flex; gap: 1.25rem; align-items: flex-start; margin-bottom: 1.75rem; }
+	.episode__header > div { flex: 1; min-width: 0; }
+	.episode__cover {
+		flex: none;
+		width: 6rem;
+		height: 6rem;
+		border-radius: var(--radius-brand);
+		border: 1px solid var(--veil-10);
+	}
+	.episode__meta {
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--color-accent-electric-text);
+		margin: 0 0 0.5rem;
+	}
+	.episode__badge {
+		display: inline-block;
+		margin-left: 0.5rem;
+		padding: 0.05rem 0.5rem;
+		border: 1px solid var(--color-accent-electric-text);
+		border-radius: 999px;
+	}
+	.episode__title { margin: 0; font-size: var(--text-3xl); line-height: 1.2; }
+	.episode__lang { margin: 0.75rem 0 0; font-size: var(--text-sm); color: var(--color-text-muted); }
+
+	.episode__section { margin-top: 3rem; }
+	.episode__section > h2 { font-size: var(--text-xl); margin: 0 0 1rem; }
+	.episode__hint { margin: -0.5rem 0 1rem; font-size: var(--text-sm); color: var(--color-text-muted); }
+
+	.episode__highlights { margin: 0; padding-left: 1.5rem; list-style: decimal; display: grid; gap: 1.25rem; }
+	.episode__highlights li::marker { color: var(--color-accent-electric-text); font-family: var(--font-mono); }
+	.episode__headline { margin: 0 0 0.25rem; font-weight: 600; color: var(--color-text-primary); }
+	.episode__source { margin: 0; font-size: var(--text-sm); }
+	.episode__source a,
+	.episode__news a { color: var(--color-text-secondary); overflow-wrap: anywhere; }
+	.episode__source a:hover,
+	.episode__news a:hover { color: var(--color-accent-electric-text); }
+	.episode__source-meta {
+		display: block;
+		margin-top: 0.15rem;
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+		color: var(--color-text-muted);
+	}
+
+	.episode__group {
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--color-text-muted);
+		margin: 1.5rem 0 0.75rem;
+	}
+	.episode__news { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
+	.episode__news li { padding-left: 1rem; border-left: 2px solid var(--veil-10); font-size: var(--text-sm); }
+	.episode__line { margin: 0.35rem 0 0; color: var(--color-text-secondary); }
+
+	.episode__transcript {
+		margin-top: 3rem;
+		border: 1px solid var(--veil-10);
+		border-radius: var(--radius-brand);
+	}
+	.episode__transcript summary {
+		cursor: pointer;
+		min-height: 44px;
+		display: flex;
+		align-items: center;
+		gap: 1rem;
+		padding: 0.5rem 1.25rem;
+		font-weight: 600;
+		list-style: none;
+	}
+	.episode__transcript summary::-webkit-details-marker { display: none; }
+	.episode__transcript summary::after {
+		content: '+';
+		margin-left: auto;
+		font-family: var(--font-mono);
+		color: var(--color-accent-electric-text);
+	}
+	.episode__transcript[open] summary::after { content: '−'; }
+	.episode__transcript summary:focus-visible { outline: 2px solid var(--color-accent-electric-text); outline-offset: 2px; }
+	.episode__transcript-body { padding: 0 1.25rem 1.25rem; color: var(--color-text-secondary); line-height: 1.7; }
+	.episode__transcript-body h3 { font-size: var(--text-base); color: var(--color-text-primary); margin: 1.5rem 0 0.5rem; }
+	.episode__transcript-body p { margin: 0 0 1rem; }
+
+	@media (max-width: 600px) {
+		.episode { padding: 2rem 1rem 3rem; }
+		.episode__header { flex-direction: column; gap: 1rem; }
+		.episode__cover { width: 4.5rem; height: 4.5rem; }
+		.episode__title { font-size: var(--text-2xl); }
+	}
+</style>

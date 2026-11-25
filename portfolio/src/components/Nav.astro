@@ -36,6 +36,7 @@ const NAV_LINKS = lang === 'en'
       { key: 'nav.videos', href: '/en/videos' },
       { key: 'nav.guide', href: '/en/guides' },
       { key: 'nav.articles', href: '/en/articles' },
+      { key: 'nav.podcast', href: '/en/podcast' },
       { key: 'nav.culture', href: '/en/hierro-hispano' },
     ]
   : [
@@ -45,6 +46,7 @@ const NAV_LINKS = lang === 'en'
       { key: 'nav.videos', href: '/videos' },
       { key: 'nav.guide', href: '/guias' },
       { key: 'nav.articles', href: '/articulos' },
+      { key: 'nav.podcast', href: '/podcast' },
       { key: 'nav.culture', href: '/hierro-hispano' },
     ];
 ---
@@ -203,10 +205,11 @@ const NAV_LINKS = lang === 'en'
     border-color: var(--color-accent-electric-text);
   }
 
-  /* Corte en 1080px y no en 768px: siete enlaces + marca + idioma necesitan
-     ~1.000px. Por debajo, el menú horizontal desbordaba su hueco y el enlace
-     de idioma acababa debajo del botón de tema (medido a 1024px). */
-  @media (max-width: 1080px) {
+  /* Corte en 1320px: ocho enlaces + marca + idioma + botón de tema necesitan
+     ~1.310px en castellano (medido con Playwright al añadir Podcast). Por
+     debajo, el enlace de idioma se metía debajo del botón de tema; con siete
+     enlaces ya pasaba entre 1.081 y ~1.190px. */
+  @media (max-width: 1320px) {
     .nav__toggle {
       display: flex;
     }

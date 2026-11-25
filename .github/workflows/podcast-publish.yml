@@ -1,0 +1,94 @@
+# Publicación del podcast «La semana en IA».
+#
+# Al mergear el PR del borrador (merge = aprobación), narra el guion con la voz
+# de Fernando en ElevenLabs, sube el MP3 a Vercel Blob y commitea el episodio
+# marcado como publicado. Ese push dispara el deploy normal de Vercel.
+# Narra como mucho un episodio por ejecución.
+#
+# Secrets del repo (Settings → Secrets and variables → Actions):
+#   ELEVENLABS_API_KEY, BLOB_READ_WRITE_TOKEN
+#   ELEVENLABS_VOICE_ID (opcional, por defecto la voz clonada de Fernando)
+#
+# El push que hace este workflow con GITHUB_TOKEN no vuelve a lanzar workflows,
+# así que no hay bucle.
+name: Podcast publish
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'portfolio/src/content/podcast/ep-*.md'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: podcast-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    # Solo desde main: merge = aprobación. Lanzarlo a mano desde otra rama narraría un guion sin revisar.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          # El token de escritura no se queda en .git/config: en este job corre código
+          # de terceros (@vercel/blob). Solo se usa en el último paso, para el push.
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+
+      # Sin secrets: valida el guion y dice qué narraría sin gastar nada.
+      - name: Comprobar el episodio
+        working-directory: portfolio
+        run: node scripts/podcast-publish.mjs --dry-run
+
+      # @vercel/blob no es dependencia de la web: se instala aparte, sin scripts de
+      # instalación y en un paso sin secrets, así que ningún paquete puede leerlos.
+      - name: Instalar @vercel/blob
+        run: |
+          mkdir -p "$RUNNER_TEMP/blob-deps" && cd "$RUNNER_TEMP/blob-deps"
+          npm init -y >/dev/null
+          npm install --no-save --no-audit --no-fund --ignore-scripts @vercel/blob@2.8.2 >/dev/null
+
+      - name: Narrar y subir el audio
+        working-directory: portfolio
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ELEVENLABS_VOICE_ID: ${{ secrets.ELEVENLABS_VOICE_ID }}
+          BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}
+          BLOB_DEPS_DIR: ${{ runner.temp }}/blob-deps
+        run: node scripts/podcast-publish.mjs
+
+      - name: Commitear el episodio publicado
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if git diff --quiet -- portfolio/src/content/podcast; then
+            echo "No se ha publicado nada."
+            exit 0
+          fi
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add portfolio/src/content/podcast
+          git commit -m "feat(podcast): publicar episodio con audio
+
+          Automático (.github/workflows/podcast-publish.yml)."
+          # Otro workflow puede haber pusheado a main mientras se narraba. Si el push
+          # fallara, el audio ya está en Blob y repetir la ejecución volvería a gastar voz.
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          for i in 1 2 3; do
+            git -c http.https://github.com/.extraheader="$auth" pull --rebase origin main \
+              && git -c http.https://github.com/.extraheader="$auth" push origin HEAD:main && exit 0
+            sleep $((i * 5))
+          done
+          echo "No se pudo pushear el episodio publicado. El audio ya está en Blob: revisa el log antes de relanzar." >&2
+          exit 1

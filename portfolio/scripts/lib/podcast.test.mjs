@@ -111,3 +111,65 @@ test('foundryBaseUrl normaliza el endpoint a la API v1', () => {
 	assert.equal(foundryBaseUrl('https://r.openai.azure.com/openai'), 'https://r.openai.azure.com/openai/v1');
 	assert.throws(() => foundryBaseUrl('http://r.openai.azure.com'), /https/);
 });
+
+test('publicación: detecta pendientes, trocea el guion y marca el episodio', async () => {
+	const { isPendingEpisode, chunkText, mp3Duration, markPublished } = await import('./podcast.mjs');
+	const draft = validateDraft(ANSWER, ITEMS);
+	const md = renderEpisode({ number: 1, date: '2026-11-25', from: '2026-11-18', to: '2026-11-25', draft, items: ITEMS });
+	assert.equal(isPendingEpisode(md), true);
+
+	const text = `${'a'.repeat(50)}.\n\n${'b'.repeat(50)}.\n\n${'Frase uno. '.repeat(20)}`;
+	const chunks = chunkText(text, 120);
+	assert.ok(chunks.every((c) => c.length <= 120), 'ningún trozo pasa del tope');
+	assert.equal(chunks.join(' ').replace(/\s+/g, ' ').trim(), text.replace(/\s+/g, ' ').trim(), 'no se pierde texto');
+
+	assert.equal(mp3Duration(480000), 60);
+
+	const published = markPublished(md, { url: 'https://x.public.blob.vercel-storage.com/podcast/ep-001.mp3', bytes: 480000, duration: 60 }, '2026-11-27');
+	assert.match(published, /^status: "published"$/m);
+	assert.match(published, /^audio: \{"url":"https:\/\/x\.public/m);
+	assert.match(published, /^publishedAt: "2026-11-27"$/m);
+	assert.equal(isPendingEpisode(published), false);
+	assert.equal(narrationText(published), narrationText(md), 'el cuerpo no cambia');
+	assert.throws(() => markPublished(published, { url: 'https://x', bytes: 1, duration: 1 }, '2026-11-27'), /borrador/);
+});
+
+test('transcriptBlocks: subtítulos y párrafos en texto plano, sin comentarios', async () => {
+	const { transcriptBlocks } = await import('./podcast.mjs');
+	const draft = validateDraft(ANSWER, ITEMS);
+	const md = renderEpisode({ number: 1, date: '2026-11-25', from: '2026-11-18', to: '2026-11-25', draft, items: ITEMS });
+	const blocks = transcriptBlocks(md);
+	assert.equal(blocks[0].type, 'paragraph');
+	assert.equal(blocks[0].text, AI_DISCLOSURE);
+	assert.deepEqual(blocks.filter((b) => b.type === 'heading').map((b) => b.text), ['Llega el modelo A', 'OpenAI mueve ficha', 'NVIDIA', 'Despedida']);
+	assert.ok(blocks.every((b) => !b.text.includes('<!--')));
+	// Un encabezado pegado al texto (sin línea en blanco) también se separa.
+	assert.deepEqual(transcriptBlocks('## Hola\nuna\nfrase'), [{ type: 'heading', text: 'Hola' }, { type: 'paragraph', text: 'una frase' }]);
+});
+
+test('buildPodcastFeed: RSS con iTunes, enclosure y texto escapado', async () => {
+	const { buildPodcastFeed } = await import('./podcast.mjs');
+	const feed = buildPodcastFeed({
+		site: 'https://fernandopradagorge.dev/',
+		title: 'La semana en IA',
+		description: 'Noticias & más',
+		author: 'Fernando Prada',
+		cover: 'https://fernandopradagorge.dev/podcast/cover.jpg',
+		episodes: [{
+			slug: 'ep-002', number: 2, title: 'Semana <b>loca</b> & "rara"', date: '2026-11-27', publishedAt: '2026-11-28',
+			headlines: ['Llega A'], audio: { url: 'https://x.public.blob.vercel-storage.com/podcast/ep-002-abc.mp3', bytes: 480000, duration: 60 },
+		}],
+	});
+	assert.ok(feed.startsWith('<?xml version="1.0" encoding="UTF-8"?>'));
+	assert.match(feed, /<itunes:image href="https:\/\/fernandopradagorge\.dev\/podcast\/cover\.jpg"\/>/);
+	assert.match(feed, /<enclosure url="https:\/\/x\.public\.blob\.vercel-storage\.com\/podcast\/ep-002-abc\.mp3" length="480000" type="audio\/mpeg"\/>/);
+	assert.match(feed, /<guid isPermaLink="true">https:\/\/fernandopradagorge\.dev\/podcast\/ep-002\/<\/guid>/);
+	assert.match(feed, /<pubDate>Sat, 28 Nov 2026 06:00:00 GMT<\/pubDate>/);
+	assert.ok(feed.includes('Semana &lt;b&gt;loca&lt;/b&gt; &amp; &quot;rara&quot;'));
+	assert.ok(!feed.includes('<b>'));
+	assert.ok(feed.includes(AI_DISCLOSURE), 'el aviso de IA va en cada episodio');
+	assert.ok(!/itunes:email/.test(feed), 'sin email de propietario');
+
+	const empty = buildPodcastFeed({ site: 'https://x.dev', title: 'T', description: 'D', author: 'A', cover: 'https://x.dev/c.jpg', episodes: [] });
+	assert.ok(!empty.includes('<item>') && !empty.includes('lastBuildDate'));
+});

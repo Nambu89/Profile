@@ -232,3 +232,169 @@ export function narrationText(markdown) {
 		.replace(/\n{3,}/g, '\n\n')
 		.trim();
 }
+
+/**
+ * Transcripción para la web: bloques de texto plano, sin pasar el markdown a HTML.
+ * Los `##` del guion salen como subtítulos; lo demás, como párrafos. Así la página
+ * no pinta nunca HTML del guion, venga del LLM o de una edición en el PR.
+ * Recibe el cuerpo (con o sin frontmatter).
+ * @returns {Array<{ type: 'heading' | 'paragraph', text: string }>}
+ */
+export function transcriptBlocks(markdown) {
+	const body = String(markdown ?? '').replace(/^---\n[\s\S]*?\n---\n/, '').replace(/<!--[\s\S]*?-->/g, '');
+	const blocks = [];
+	let paragraph = [];
+	const flush = () => {
+		if (paragraph.length) blocks.push({ type: 'paragraph', text: paragraph.join(' ') });
+		paragraph = [];
+	};
+	for (const raw of body.split('\n')) {
+		const line = raw.trim();
+		const heading = line.match(/^#{1,6}\s+(.+)$/);
+		if (heading) {
+			flush();
+			blocks.push({ type: 'heading', text: heading[1].trim() });
+		} else if (line) {
+			paragraph.push(line);
+		} else {
+			flush();
+		}
+	}
+	flush();
+	return blocks;
+}
+
+/* ---------- Publicación (voz y audio) ---------- */
+
+/** Tope de caracteres que se narran por episodio: un guion desbocado no se come la cuota del mes. */
+export const MAX_EPISODE_CHARS = 20000;
+
+/** Bitrate del MP3 que pide la publicación (mp3_44100_64). Sirve para estimar la duración. */
+export const AUDIO_KBPS = 64;
+
+/** ¿Está el episodio aprobado (mergeado) y sin audio todavía? */
+export function isPendingEpisode(markdown) {
+	const front = String(markdown).match(/^---\n([\s\S]*?)\n---\n/)?.[1] ?? '';
+	return /^status: "draft"$/m.test(front) && !/^audio:/m.test(front);
+}
+
+/**
+ * Parte el guion en trozos de como mucho `max` caracteres, cortando entre párrafos
+ * (y, si un párrafo no cabe, entre frases). La API de voz tiene tope por petición.
+ */
+export function chunkText(text, max = 9000) {
+	const pieces = [];
+	for (const paragraph of String(text).split(/\n{2,}/).map((p) => p.trim()).filter(Boolean)) {
+		if (paragraph.length <= max) {
+			pieces.push(paragraph);
+			continue;
+		}
+		let current = '';
+		for (const sentence of paragraph.match(/[^.!?…]+[.!?…]*\s*/g) ?? [paragraph]) {
+			if ((current + sentence).length > max && current) {
+				pieces.push(current.trim());
+				current = '';
+			}
+			current += sentence;
+		}
+		if (current.trim()) pieces.push(current.trim());
+	}
+	const chunks = [];
+	let current = '';
+	for (const piece of pieces) {
+		const next = current ? `${current}\n\n${piece}` : piece;
+		if (next.length > max && current) {
+			chunks.push(current);
+			current = piece;
+		} else {
+			current = next;
+		}
+	}
+	if (current) chunks.push(current);
+	return chunks;
+}
+
+/** Duración en segundos de un MP3 de bitrate constante. */
+export function mp3Duration(bytes, kbps = AUDIO_KBPS) {
+	return Math.max(1, Math.round((bytes * 8) / (kbps * 1000)));
+}
+
+/** Marca el episodio como publicado y apunta su audio. Solo toca el frontmatter. */
+export function markPublished(markdown, { url, bytes, duration }, publishedAt) {
+	const md = String(markdown);
+	const match = md.match(/^---\n([\s\S]*?)\n---\n/);
+	if (!match) throw new Error('El episodio no tiene frontmatter.');
+	if (!/^status: "draft"$/m.test(match[1])) throw new Error('El episodio no está en borrador.');
+	const front = match[1]
+		.replace(/^status: "draft"$/m, 'status: "published"')
+		.replace(/^sources:$/m, `publishedAt: ${JSON.stringify(publishedAt)}\naudio: ${JSON.stringify({ url, bytes, duration })}\nsources:`);
+	return `---\n${front}\n---\n${md.slice(match[0].length)}`;
+}
+
+/* ---------- Feed RSS del podcast ---------- */
+
+/** Escapa texto para XML y quita los caracteres de control que XML 1.0 no admite. */
+function xml(value) {
+	return String(value ?? '')
+		.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '')
+		.replace(/[<>&'"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' })[c]);
+}
+
+/** Fecha RFC 822 que piden RSS y las apps de podcast. Las fechas del episodio son YYYY-MM-DD. */
+function rfc822(day) {
+	return new Date(`${String(day).slice(0, 10)}T06:00:00Z`).toUTCString();
+}
+
+/**
+ * Feed RSS 2.0 con las etiquetas de iTunes que leen Apple Podcasts, Spotify y el resto.
+ * Sin email de propietario: el de Fernando es privado.
+ * Cada episodio: { slug, number, title, date, publishedAt?, headlines: string[], audio: { url, bytes, duration } }.
+ */
+export function buildPodcastFeed({ site, title, description, author, cover, episodes }) {
+	const base = String(site).replace(/\/+$/, '');
+	const page = `${base}/podcast/`;
+	const items = episodes.map((ep) => {
+		const link = `${base}/podcast/${ep.slug}/`;
+		const summary = [AI_DISCLOSURE, '', ...ep.headlines.map((h) => `· ${h}`), '', `Fuentes de todas las noticias: ${link}`].join('\n');
+		return [
+			'<item>',
+			`<title>${xml(ep.title)}</title>`,
+			`<link>${xml(link)}</link>`,
+			`<guid isPermaLink="true">${xml(link)}</guid>`,
+			`<pubDate>${rfc822(ep.publishedAt ?? ep.date)}</pubDate>`,
+			`<description>${xml(summary)}</description>`,
+			`<enclosure url="${xml(ep.audio.url)}" length="${Number(ep.audio.bytes)}" type="audio/mpeg"/>`,
+			`<itunes:duration>${Number(ep.audio.duration)}</itunes:duration>`,
+			`<itunes:episode>${Number(ep.number)}</itunes:episode>`,
+			'<itunes:episodeType>full</itunes:episodeType>',
+			'<itunes:explicit>false</itunes:explicit>',
+			'</item>',
+		].join('\n\t\t');
+	});
+	const latest = episodes[0];
+	const channel = [
+		`<title>${xml(title)}</title>`,
+		`<link>${xml(page)}</link>`,
+		`<atom:link href="${xml(`${base}/podcast/feed.xml`)}" rel="self" type="application/rss+xml"/>`,
+		'<language>es</language>',
+		`<description>${xml(description)}</description>`,
+		`<copyright>${xml(`© ${author}`)}</copyright>`,
+		...(latest ? [`<lastBuildDate>${rfc822(latest.publishedAt ?? latest.date)}</lastBuildDate>`] : []),
+		`<image><url>${xml(cover)}</url><title>${xml(title)}</title><link>${xml(page)}</link></image>`,
+		`<itunes:author>${xml(author)}</itunes:author>`,
+		`<itunes:image href="${xml(cover)}"/>`,
+		'<itunes:category text="Technology"/>',
+		'<itunes:explicit>false</itunes:explicit>',
+		'<itunes:type>episodic</itunes:type>',
+		...items,
+	];
+	return [
+		'<?xml version="1.0" encoding="UTF-8"?>',
+		'<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:atom="http://www.w3.org/2005/Atom">',
+		'<channel>',
+		...channel.map((line) => `\t${line}`),
+		'</channel>',
+		'</rss>',
+		'',
+	].join('\n');
+}
