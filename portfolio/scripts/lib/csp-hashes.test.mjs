@@ -21,6 +21,11 @@ test('inlineScriptHashes cuenta los scripts inline ejecutables y nada más', () 
 	assert.deepEqual(inlineScriptHashes(html), new Set([cspHash('a()'), cspHash('b()'), cspHash('c()')]));
 });
 
+test('inlineScriptHashes no confunde data-src ni data-type con src o type', () => {
+	const html = '<script data-src="metadata">run()</script><script data-type="application/ld+json">go()</script>';
+	assert.deepEqual(inlineScriptHashes(html), new Set([cspHash('run()'), cspHash('go()')]));
+});
+
 test('inlineScriptHashes respeta el texto exacto, espacios incluidos', () => {
 	const [hash] = inlineScriptHashes('<script>\n  go();\n</script>');
 	assert.equal(hash, cspHash('\n  go();\n'));
@@ -30,6 +35,12 @@ test('inlineHandlerProblems detecta on*= y javascript:, no falsos positivos', ()
 	assert.equal(inlineHandlerProblems('<button onclick="x()">x</button>').length, 1);
 	assert.equal(inlineHandlerProblems('<a href="javascript:void(0)">x</a>').length, 1);
 	assert.equal(inlineHandlerProblems('<a href="/online">online</a><p data-one="1">once</p>').length, 0);
+});
+
+test('inlineHandlerProblems detecta también atributos sin comillas', () => {
+	assert.equal(inlineHandlerProblems('<button onclick=run()>Run</button>').length, 1);
+	assert.equal(inlineHandlerProblems('<a href=javascript:run()>Run</a>').length, 1);
+	assert.equal(inlineHandlerProblems('<a href=/javascript-guide>guía</a><a data-href="javascript:x">x</a>').length, 0);
 });
 
 test('scriptSrcSources y vercelCsp leen la política de vercel.json', async () => {

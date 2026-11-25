@@ -20,8 +20,10 @@ export function cspHash(source) {
 export function inlineScriptHashes(html) {
 	const hashes = new Set();
 	for (const [, attrs, body] of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)) {
-		if (/\bsrc\s*=/i.test(attrs)) continue;
-		const type = (attrs.match(/\btype\s*=\s*["']?([^"'\s>]+)/i)?.[1] ?? '').toLowerCase();
+		// El nombre del atributo va precedido de espacio: con \b, data-src o
+		// data-type contarían como src o type y el script se escaparía del hash.
+		if (/(?:^|\s)src\s*=/i.test(attrs)) continue;
+		const type = (attrs.match(/(?:^|\s)type\s*=\s*["']?([^"'\s>]+)/i)?.[1] ?? '').toLowerCase();
 		if (!EXECUTABLE_TYPES.has(type)) continue;
 		hashes.add(cspHash(body));
 	}
@@ -33,9 +35,10 @@ export function inlineScriptHashes(html) {
  * Con la CSP sin 'unsafe-inline' no funcionarían, así que mejor saberlo en el build.
  */
 export function inlineHandlerProblems(html) {
+	// Valen con comillas o sin ellas: onclick=run() y href=javascript:x son HTML válido.
 	const problems = [];
-	for (const [match] of html.matchAll(/<[a-z][^>]*\son[a-z]+\s*=\s*["'][^>]*>/gi)) problems.push(match.slice(0, 80));
-	for (const [match] of html.matchAll(/\b(?:href|src|action)\s*=\s*["']\s*javascript:[^"']*/gi)) problems.push(match.slice(0, 80));
+	for (const [match] of html.matchAll(/<[a-z][^>]*\son[a-z]+\s*=[^>]*>/gi)) problems.push(match.slice(0, 80));
+	for (const [match] of html.matchAll(/\s(?:href|src|action|formaction)\s*=\s*["']?\s*javascript:[^"'\s>]*/gi)) problems.push(match.trim().slice(0, 80));
 	return problems;
 }
 
