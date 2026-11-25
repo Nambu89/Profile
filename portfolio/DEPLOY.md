@@ -61,9 +61,21 @@ los motores de IA sin JS (GPTBot, ClaudeBot, PerplexityBot) ven un shell vacío.
 Settings → Environment Variables:
 
 ```
-OPENAI_API_KEY=tu_api_key_de_openai
+# FerBot: LLM y embeddings en Microsoft Foundry (endpoint /openai/v1)
+FOUNDRY_OPENAI_ENDPOINT=https://<recurso>.services.ai.azure.com/openai/v1
+FOUNDRY_API_KEY=key_del_recurso_de_foundry
+FOUNDRY_CHAT_DEPLOYMENT=gpt-6.1-sol
+FOUNDRY_EMBEDDING_DEPLOYMENT=text-embedding-3-large
+
+# Moderación y prompt guard
 GROQ_API_KEY=tu_api_key_de_groq
+
+# Opcional: habilita FerBot en las previews de Vercel (CORS)
+FERBOT_PREVIEW_ORIGIN_REGEX=^https://profile-[a-z0-9-]+-nambu89s-projects\.vercel\.app$
 ```
+
+Si faltan `FOUNDRY_OPENAI_ENDPOINT` o `FOUNDRY_API_KEY`, FerBot vuelve a OpenAI directo con
+`OPENAI_API_KEY` (`gpt-5.4-mini` + `text-embedding-3-small`).
 
 ## Opción 1: Deploy mediante GitHub (recomendado)
 
