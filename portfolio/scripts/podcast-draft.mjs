@@ -105,7 +105,7 @@ async function callFoundry(messages) {
 	// del recurso o la ruta /openai/v1 entera: se queda el origen y se añade la ruta.
 	const res = await fetch(`${foundryBaseUrl(endpoint)}/chat/completions`, {
 		method: 'POST',
-		signal: AbortSignal.timeout(300000),
+		signal: AbortSignal.timeout(600000),
 		headers: { 'api-key': apiKey, 'Content-Type': 'application/json' },
 		body: JSON.stringify({ model, messages, max_completion_tokens: 16000, reasoning_effort: 'medium' }),
 	});

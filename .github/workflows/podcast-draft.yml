@@ -21,6 +21,10 @@ on:
         description: 'Modo evento (15 titulares): nombre del evento, p. ej. Microsoft Build. Vacío = semana normal.'
         required: false
         default: ''
+      days:
+        description: 'Días hacia atrás que cubre el episodio (1-31). Para un especial, que abarque el evento entero.'
+        required: false
+        default: '7'
 
 permissions:
   contents: read
@@ -32,7 +36,7 @@ concurrency:
 jobs:
   draft:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     permissions:
       contents: write
       pull-requests: write
@@ -65,17 +69,20 @@ jobs:
           FOUNDRY_OPENAI_ENDPOINT: ${{ secrets.FOUNDRY_OPENAI_ENDPOINT }}
           FOUNDRY_API_KEY: ${{ secrets.FOUNDRY_API_KEY }}
           FOUNDRY_CHAT_DEPLOYMENT: ${{ secrets.FOUNDRY_CHAT_DEPLOYMENT }}
-          # Por env, nunca interpolado en el script: el texto del input no puede inyectar comandos.
+          # Por env, nunca interpolado en el script: el texto de los inputs no puede inyectar
+          # comandos. El script valida los dos (días entre 1 y 31, nombre del evento saneado).
           PODCAST_EVENT: ${{ github.event.inputs.event }}
+          PODCAST_DAYS: ${{ github.event.inputs.days }}
         run: |
+          args=()
+          if [ -n "$PODCAST_DAYS" ]; then args+=("--days=$PODCAST_DAYS"); fi
           if [ -z "$FOUNDRY_API_KEY" ]; then
             echo "Sin secrets de Foundry: solo se leen los feeds."
-            node scripts/podcast-draft.mjs --no-llm
+            args+=(--no-llm)
           elif [ -n "$PODCAST_EVENT" ]; then
-            node scripts/podcast-draft.mjs "--event=$PODCAST_EVENT"
-          else
-            node scripts/podcast-draft.mjs
+            args+=("--event=$PODCAST_EVENT")
           fi
+          node scripts/podcast-draft.mjs "${args[@]}"
 
       # El guion en el resumen del run: se lee sin abrir el PR.
       - name: Guion en el resumen del run
