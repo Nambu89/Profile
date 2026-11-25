@@ -27,14 +27,22 @@ export interface HierroPillar {
 
 export interface HierroAlbum {
   slug: string;
+  /** Número del disco en numeración romana (I, II, III…). */
+  number: string;
   /** Nombre propio, no se traduce. */
   title: string;
-  cover: ImageMetadata;
+  /** Portada local. Opcional: si falta, el embed de Spotify ya muestra la suya. */
+  cover?: ImageMetadata;
+  /** Fecha de salida (AAAA-MM-DD), tal como figura en Spotify. */
+  releaseDate?: string;
+  /** Número de canciones del disco. */
+  trackCount: number;
   status: LocalizedString;
   /** URL del álbum en Spotify. El embed se deriva sustituyendo /album/ por /embed/album/. */
   spotifyUrl?: string;
   /** Texto editorial del álbum (párrafos). Marco: traducido ES/EN. */
   editorial: LocalizedString[];
+  /** Fichas de canción. Vacío si aún no están documentadas. */
   songs: HierroSong[];
 }
 
@@ -49,7 +57,8 @@ export interface HierroContent {
   };
   about: LocalizedString[];
   pillars: HierroPillar[];
-  album: HierroAlbum;
+  /** Discografía en orden de salida. El primero ilustra el hero. */
+  albums: HierroAlbum[];
   process: LocalizedString[];
   ai: {
     title: LocalizedString;
@@ -90,7 +99,7 @@ export const hierroHispano: HierroContent = {
       es: 'Combino investigación histórica, heavy metal e inteligencia artificial para transformar crónicas, personajes y batallas en canciones.',
       en: 'I bring together historical research, heavy metal and artificial intelligence to turn chronicles, figures and battles into songs.',
     },
-    ctaPrimary: { es: 'Descubrir el álbum', en: 'Discover the album' },
+    ctaPrimary: { es: 'Descubrir los discos', en: 'Discover the albums' },
     ctaSecondary: { es: 'Conocer el proyecto', en: 'About the project' },
   },
 
@@ -132,10 +141,12 @@ export const hierroHispano: HierroContent = {
     },
   ],
 
-  album: {
+  albums: [{
     slug: 'la-reconquista',
+    number: 'I',
     title: 'La Reconquista',
     cover: albumCover,
+    trackCount: hierroSongs.length,
     status: { es: 'Ya disponible', en: 'Out now' },
     spotifyUrl: 'https://open.spotify.com/album/3FbCS28I8pGjLxllByCjLM',
     editorial: [
@@ -158,6 +169,28 @@ export const hierroHispano: HierroContent = {
     ],
     songs: hierroSongs,
   },
+  {
+    slug: 'la-forja-de-un-imperio',
+    number: 'II',
+    title: 'La Forja de un Imperio',
+    releaseDate: '2026-08-09',
+    trackCount: 15,
+    status: { es: 'Ya disponible', en: 'Out now' },
+    spotifyUrl: 'https://open.spotify.com/album/49fp7hLecZybyc0gFEdD1Y',
+    editorial: [],
+    songs: [],
+  },
+  {
+    slug: 'que-lo-cuente-europa',
+    number: 'III',
+    title: 'Que lo cuente Europa',
+    releaseDate: '2026-11-23',
+    trackCount: 16,
+    status: { es: 'Ya disponible', en: 'Out now' },
+    spotifyUrl: 'https://open.spotify.com/album/1lc7wjp5ppMUGWDH0mbydY',
+    editorial: [],
+    songs: [],
+  }],
 
   process: [
     { es: 'Fuentes históricas', en: 'Historical sources' },

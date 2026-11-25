@@ -15,6 +15,7 @@ Fernando Prada is an AI Architect and Tech Lead based in Zaragoza, Spain, curren
 - [Profile](https://fernandopradagorge.dev/perfil): Career journey, skills, awards (Microsoft MVP), certifications and leadership/enablement work
 - [Talks](https://fernandopradagorge.dev/charlas): Conference talks and confirmed speaking engagements
 - [Videos](https://fernandopradagorge.dev/videos): Short vertical videos (YouTube Shorts) on Microsoft Foundry, Copilot and AI agents
+- [Hierro Hispano](https://fernandopradagorge.dev/hierro-hispano): Personal cultural project — the History of Spain turned into epic heavy metal, with historical research and AI as a production tool. Three albums on Spotify: La Reconquista, La Forja de un Imperio (August 2026) and Que lo cuente Europa (November 2026)
 - [Guides](https://fernandopradagorge.dev/guias): Free PDF guides (Spanish) on AI agents in Microsoft
 - [Guide: Where should I build my agent?](https://fernandopradagorge.dev/guias/donde-construyo-mi-agente): Free PDF (Spanish) comparing Agent Builder, Copilot Studio, Microsoft Foundry and GPUs/containers
 - [Guide: One agent or many?](https://fernandopradagorge.dev/guias/un-agente-o-varios): Free PDF (Spanish) on when to split an AI agent into several, per Microsoft's Cloud Adoption Framework
@@ -74,6 +75,7 @@ Client names are withheld; sector, problem, architecture, metrics and impact are
 
 Conference talks. Full speaker profile: [Sessionize](https://sessionize.com/fernando-prada). The catalogue is what he speaks about; the events below are confirmed engagements only.
 
+- [Agentes bajo control: las 4 capas de gobernanza que debemos exigir a nuestros agentes.](https://sessionize.com/s/fernando-prada/agentes-bajo-control-las-4-capas-de-gobernanza-que/192088) (EN): En septiembre de 2026, Azure AI Foundry recibió un parche de urgencia para un CVSS 10.0. En mayo, Purview activó la observabilidad de agentes con DSPM for AI. En abril, Microsoft liberó el Agent Governance Toolkit. Y en junio, en el Build,…
 - [OpenCode: Cuando los minions aterrizan en tu máquina local. Mas seguridad menos velocidad](https://sessionize.com/s/fernando-prada/opencode-cuando-los-minions-aterrizan-en-tu-maquin/180991) (EN): Claude Code se ha convertido en una referencia de los agentes de codificación en terminal, pero tiene un precio: dependes de Anthropic, pagas por token, y cuando los servidores se saturan… te quedas sin minions. En esta sesión veremos qué…
 - [Los minions digitales: El ejercito silencioso que te hace mas productivo](https://sessionize.com/s/fernando-prada/los-minions-digitales-el-ejercito-silencioso-que-t/180990) (EN): En esta charla exploraremos cómo la orquestación multiagente está redefiniendo la forma en la que trabajamos con inteligencia artificial. Lejos de un único modelo todopoderoso, veremos cómo pequeños agentes especializados —nuestros…
 - [Agent Framework, MCPs & the Magic of Model Routers: Arquitecturas multi-agente modernas](https://sessionize.com/s/fernando-prada/agent-framework-mcps-the-magic-of-model-routers-ar/162412) (EN): En esta sesión exploraremos cómo construir sistemas multiagente modernos combinando Microsoft Agent Framework, el estándar MCP y el Model Router de Azure AI Foundry. Veremos cómo los agentes pueden acceder a herramientas externas vía MCP y…
@@ -81,6 +83,7 @@ Conference talks. Full speaker profile: [Sessionize](https://sessionize.com/fern
 
 ### Confirmed speaking events
 
+- [Azure Tour 2026 - Zaragoza](https://globalazure.es) — 2026-10-17, Zaragoza, Spain
 - [Tenerife Summer Sessions 2026](https://www.youtube.com/@GuarandingaTECH) — 2026-07-04
 - [Global Azure 2026](https://www.meetup.com/virtualdevshow/events/312478870/) — 2026-04-16
 - [Tenerife Winter Sessions 2026](https://www.youtube.com/@GuarandingaTECH) — 2026-02-07
@@ -123,4 +126,4 @@ Technical articles in Spanish published on [MSTechGeeks](https://mstechgeeks.com
 - Location: Zaragoza, Spain
 - Booking: https://cal.com/fernando-prada-s6nq1v/30min
 
-# Last updated: 2026-11-01
+# Last updated: 2026-11-25

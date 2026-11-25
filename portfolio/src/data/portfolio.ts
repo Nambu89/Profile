@@ -303,28 +303,6 @@ export const projects: Project[] = [
         status: 'production',
         highlighted: true,
         category: 'ai',
-        demo: {
-            apiUrl: 'https://taxia-production.up.railway.app/api/demo/chat',
-            icon: '🧾',
-            welcome: {
-                es: '👋 ¡Hola! Soy el asistente fiscal de **Impuestify**.\n\nPregúntame sobre IVA, IRPF, impuestos de sociedades, plazos fiscales, o cualquier duda tributaria.\n\n💡 Esta es una versión demo limitada.',
-                en: '👋 Hi! I am the **Impuestify** tax assistant.\n\nAsk me about VAT, income tax, corporate tax, tax deadlines, or any other tax question.\n\n💡 This is a limited demo version.'
-            },
-            exampleQuestions: [
-                {
-                    es: '¿Cuándo se presenta el IVA trimestral?',
-                    en: 'When is the quarterly VAT return due?'
-                },
-                {
-                    es: '¿Qué es el modelo 303?',
-                    en: 'What is Form 303?'
-                },
-                {
-                    es: '¿Cómo funciona la deducción del IVA?',
-                    en: 'How does VAT deduction work?'
-                }
-            ]
-        },
 
         // Case Study Fields
         problem: {
@@ -389,28 +367,6 @@ export const projects: Project[] = [
         status: 'production',
         highlighted: true,
         category: 'ai',
-        demo: {
-            apiUrl: 'https://proyectopicolo-production.up.railway.app/api/v1/demo/chat',
-            icon: '🦅',
-            welcome: {
-                es: '👋 ¡Hola! Soy el tutor IA de **OpoGuardia**.\n\nPregúntame sobre el temario de Guardia Civil, funciones, organización, legislación, o cualquier duda sobre las oposiciones.\n\n💡 Esta es una versión demo limitada.',
-                en: '👋 Hi! I am the **OpoGuardia** AI tutor.\n\nAsk me about the Guardia Civil syllabus, duties, organization, legislation, or anything about the competitive exams.\n\n💡 This is a limited demo version.'
-            },
-            exampleQuestions: [
-                {
-                    es: '¿Cuáles son las funciones de la Guardia Civil?',
-                    en: 'What are the duties of the Guardia Civil?'
-                },
-                {
-                    es: '¿Qué es el temario socio-cultural?',
-                    en: 'What is the socio-cultural syllabus?'
-                },
-                {
-                    es: '¿Cómo se estructura la organización territorial?',
-                    en: 'How is the territorial organization structured?'
-                }
-            ]
-        },
 
         // Case Study Fields
         problem: {
