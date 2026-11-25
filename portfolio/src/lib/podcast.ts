@@ -1,0 +1,62 @@
+import { getCollection, type CollectionEntry } from 'astro:content';
+import type { Lang } from '../i18n/ui.ts';
+
+export type EpisodeEntry = CollectionEntry<'podcast'>;
+export type EpisodeSource = EpisodeEntry['data']['sources'][number];
+
+/** Nombre del podcast. El mismo en las dos lenguas: el audio es en castellano. */
+export const PODCAST_NAME = 'La semana en IA';
+export const PODCAST_COVER = '/podcast/cover.jpg';
+
+/** Música de intro y cierre (portfolio/podcast-assets/README.md). Nombres propios: no se traducen. */
+export const PODCAST_MUSIC = {
+	track: 'Podcast Music Vol. 15 [Futuristic Intro]',
+	author: 'Sascha Ende',
+	url: 'https://ende.app/en/song/13179-podcast-music-vol-15-futuristic-intro',
+	license: 'CC BY 4.0',
+	licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+} as const;
+
+/**
+ * Solo los episodios aprobados y con audio. Un borrador mergeado sin audio todavía
+ * (la narración tarda unos minutos tras el merge) no aparece hasta que se publica.
+ */
+export async function getPublishedEpisodes(): Promise<EpisodeEntry[]> {
+	const all = await getCollection('podcast', (e) => e.data.status === 'published' && e.data.audio !== undefined);
+	return all.sort((a, b) => b.data.number - a.data.number);
+}
+
+/** El loader glob da 'ep-001' para ep-001.md. */
+export function episodeSlug(entry: EpisodeEntry): string {
+	return entry.id;
+}
+
+export function podcastPath(lang: Lang, slug?: string): string {
+	const base = lang === 'en' ? '/en/podcast' : '/podcast';
+	return slug ? `${base}/${slug}` : base;
+}
+
+/** "12 min" o "1 h 5 min". */
+export function formatDuration(seconds: number): string {
+	const minutes = Math.max(1, Math.round(seconds / 60));
+	if (minutes < 60) return `${minutes} min`;
+	return `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
+}
+
+/** Fecha corta del episodio en el idioma de la página. Las fechas son YYYY-MM-DD. */
+export function formatDay(iso: string, lang: Lang): string {
+	return new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'es-ES', {
+		day: 'numeric',
+		month: 'short',
+		year: 'numeric',
+		timeZone: 'UTC',
+	}).format(new Date(`${iso.slice(0, 10)}T00:00:00Z`));
+}
+
+export function highlightsOf(entry: EpisodeEntry): EpisodeSource[] {
+	return entry.data.sources.filter((s) => s.highlight);
+}
+
+export function othersOf(entry: EpisodeEntry): EpisodeSource[] {
+	return entry.data.sources.filter((s) => !s.highlight);
+}

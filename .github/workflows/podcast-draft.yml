@@ -1,0 +1,117 @@
+# Borrador semanal del podcast «La semana en IA».
+#
+# Lee los feeds oficiales (portfolio/src/data/podcast-sources.json), pide a
+# Foundry el guion y abre un PR con el episodio en borrador. Fernando lo revisa y
+# lo edita en el PR. La voz NO se genera aquí: la pone podcast-publish.yml al
+# mergear, para no gastar créditos de ElevenLabs en guiones que aún cambian.
+#
+# Secrets del repo (Settings → Secrets and variables → Actions):
+#   FOUNDRY_OPENAI_ENDPOINT, FOUNDRY_API_KEY, FOUNDRY_CHAT_DEPLOYMENT (opcional)
+# Y en Settings → Actions → General: "Allow GitHub Actions to create and approve
+# pull requests", para que GITHUB_TOKEN pueda abrir el PR.
+name: Podcast draft
+
+on:
+  schedule:
+    # Viernes a las 06:00 UTC (07:00 en Madrid en invierno). GitHub puede retrasarlo unos minutos.
+    - cron: '0 6 * * 5'
+  workflow_dispatch:
+    inputs:
+      event:
+        description: 'Modo evento (15 titulares): nombre del evento, p. ej. Microsoft Build. Vacío = semana normal.'
+        required: false
+        default: ''
+      days:
+        description: 'Días hacia atrás que cubre el episodio (1-31). Para un especial, que abarque el evento entero.'
+        required: false
+        default: '7'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: podcast-draft
+  cancel-in-progress: false
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      # Si el borrador anterior sigue sin revisar, el número de episodio se repetiría
+      # y se pisaría el PR (con las ediciones de Fernando). Se para antes de gastar en Foundry.
+      - name: ¿Hay un borrador sin revisar?
+        id: pending
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          open=$(gh pr list --state open --limit 100 --json headRefName --jq '[.[] | select(.headRefName | startswith("podcast/"))] | length')
+          if [ "$open" != "0" ]; then
+            echo "Hay un borrador del podcast sin revisar. Mergéalo o ciérralo y se genera el siguiente." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        if: steps.pending.outputs.skip != 'true'
+        with:
+          node-version: 22
+
+      # Sin `npm ci`: el script solo usa APIs nativas de Node.
+      - name: Generar el borrador
+        if: steps.pending.outputs.skip != 'true'
+        working-directory: portfolio
+        env:
+          FOUNDRY_OPENAI_ENDPOINT: ${{ secrets.FOUNDRY_OPENAI_ENDPOINT }}
+          FOUNDRY_API_KEY: ${{ secrets.FOUNDRY_API_KEY }}
+          FOUNDRY_CHAT_DEPLOYMENT: ${{ secrets.FOUNDRY_CHAT_DEPLOYMENT }}
+          # Por env, nunca interpolado en el script: el texto de los inputs no puede inyectar
+          # comandos. El script valida los dos (días entre 1 y 31, nombre del evento saneado).
+          PODCAST_EVENT: ${{ github.event.inputs.event }}
+          PODCAST_DAYS: ${{ github.event.inputs.days }}
+        run: |
+          args=()
+          if [ -n "$PODCAST_DAYS" ]; then args+=("--days=$PODCAST_DAYS"); fi
+          if [ -z "$FOUNDRY_API_KEY" ]; then
+            echo "Sin secrets de Foundry: solo se leen los feeds."
+            args+=(--no-llm)
+          elif [ -n "$PODCAST_EVENT" ]; then
+            args+=("--event=$PODCAST_EVENT")
+          fi
+          node scripts/podcast-draft.mjs "${args[@]}"
+
+      # El guion en el resumen del run: se lee sin abrir el PR.
+      - name: Guion en el resumen del run
+        if: steps.pending.outputs.skip != 'true'
+        run: |
+          for f in $(git status --porcelain --untracked-files=all -- portfolio/src/content/podcast | awk '{print $2}'); do
+            { echo "## $(basename "$f")"; echo; echo '````markdown'; cat "$f"; echo '````'; } >> "$GITHUB_STEP_SUMMARY"
+          done
+
+      - name: Abrir el PR del episodio
+        if: steps.pending.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          file=$(git status --porcelain --untracked-files=all -- portfolio/src/content/podcast | awk '{print $2}' | head -n1)
+          if [ -z "$file" ]; then
+            echo "No hay episodio nuevo. Nada que proponer."
+            exit 0
+          fi
+          name=$(basename "$file" .md)
+          branch="podcast/$name"
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add "$file"
+          git commit -m "feat(podcast): borrador de $name"
+          # --force solo pisa la rama de un borrador que se cerró sin mergear: si hubiera
+          # un PR abierto, el paso de arriba ya habría parado el job.
+          git push --force -u origin "$branch"
+          gh pr create --base main --head "$branch" \
+            --title "Podcast: borrador de $name" \
+            --body "Borrador automático del episodio. Revisa y edita el guion en \`$file\`. Al mergear se narra con tu voz y se publica. Si no te convence, cierra el PR y no se gasta nada en voz."

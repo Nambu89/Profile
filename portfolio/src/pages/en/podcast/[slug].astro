@@ -1,0 +1,13 @@
+---
+// portfolio/src/pages/en/podcast/[slug].astro
+import PodcastEpisodePage from '../../../components/pages/PodcastEpisodePage.astro';
+import { episodeSlug, getPublishedEpisodes } from '../../../lib/podcast.ts';
+
+export async function getStaticPaths() {
+	const episodes = await getPublishedEpisodes();
+	return episodes.map((entry) => ({ params: { slug: episodeSlug(entry) }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+---
+<PodcastEpisodePage lang="en" entry={entry} />

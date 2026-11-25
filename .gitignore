@@ -62,3 +62,6 @@ qa-screenshots/
 
 # Worklets de voz de FerBot: los copia scripts/copy-voice-worklets.mjs desde node_modules
 portfolio/public/ferbot-voice/
+
+# Salida de depuración del borrador del podcast
+portfolio/podcast-candidates.json

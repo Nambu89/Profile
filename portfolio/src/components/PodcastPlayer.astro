@@ -1,0 +1,58 @@
+---
+// portfolio/src/components/PodcastPlayer.astro
+// Reproductor de un episodio. <audio> nativo: teclado y lector de pantalla sin JS.
+// preload="none" para no gastar la transferencia del store de Blob en visitas que
+// no le dan al play. El aviso de voz con IA va siempre visible junto al audio.
+import type { Lang } from '../i18n/ui.ts';
+import { useTranslations } from '../i18n/utils.ts';
+import { formatDuration } from '../lib/podcast.ts';
+
+interface Props {
+	lang: Lang;
+	url: string;
+	duration: number;
+}
+
+const { lang, url, duration } = Astro.props;
+const t = useTranslations(lang);
+---
+<figure class="podcast-player">
+	<figcaption class="podcast-player__label">
+		{t('podcast.listen')} <span class="podcast-player__duration">· {formatDuration(duration)}</span>
+	</figcaption>
+	<audio class="podcast-player__audio" controls preload="none" src={url} lang="es">
+		<a href={url}>{t('podcast.listen')}</a>
+	</audio>
+	<p class="podcast-player__note">{t('podcast.aiNotice')}</p>
+</figure>
+
+<style>
+	.podcast-player {
+		margin: 0;
+		padding: 1rem 1.25rem;
+		background: var(--color-bg-card);
+		border: 1px solid var(--veil-10);
+		border-left: 3px solid var(--color-accent-electric-text);
+		border-radius: var(--radius-brand);
+	}
+	.podcast-player__label {
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--color-accent-electric-text);
+		margin: 0 0 0.75rem;
+	}
+	.podcast-player__duration { color: var(--color-text-muted); }
+	.podcast-player__audio {
+		display: block;
+		width: 100%;
+		min-height: 44px;
+	}
+	.podcast-player__note {
+		margin: 0.75rem 0 0;
+		font-size: var(--text-xs);
+		line-height: 1.5;
+		color: var(--color-text-muted);
+	}
+</style>
