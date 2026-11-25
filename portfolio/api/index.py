@@ -20,10 +20,12 @@ from collections import defaultdict
 
 # Third-party imports
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from openai import OpenAI
 from groq import Groq
+import httpx
 import numpy as np
 # import pymupdf4llm  # Not needed - using pre-generated JSON
 
@@ -986,3 +988,110 @@ async def chat(request: ChatRequest, req: Request):
             status_code=500,
             detail=safe_message
         )
+
+
+
+# ==============================================================================
+# FERBOT POR VOZ (ElevenLabs Agents)
+# ==============================================================================
+# El navegador nunca ve la API key. Este endpoint pide a ElevenLabs una signed
+# URL de un solo uso (caduca a los 15 minutos) para el agente de voz, que tiene
+# la autenticación activada: sin esa URL no se puede abrir una conversación.
+#
+# Límites de gasto, por capas:
+# - Aquí: 3 sesiones por IP y hora, en memoria y por instancia (frena ráfagas).
+# - En el agente (ElevenLabs): 3 minutos por charla, 2 a la vez, 8 al día,
+#   sin bursting ni cola.
+# - En la cuenta: sin recarga automática, así que al agotar el plan se para.
+ELEVENLABS_API_KEY = os.getenv("ELEVENLABS_API_KEY")
+# El id del agente no es secreto (va en la signed URL que recibe el navegador).
+ELEVENLABS_AGENT_ID = os.getenv("ELEVENLABS_AGENT_ID") or "agent_4001m8a5kx2se70s8sdqhtaf5t46"
+ELEVENLABS_SIGNED_URL_ENDPOINT = "https://api.elevenlabs.io/v1/convai/conversation/get-signed-url"
+
+VOICE_RATE_LIMIT = 3
+VOICE_RATE_WINDOW = timedelta(hours=1)
+voice_rate_limit_store = defaultdict(list)
+
+
+class VoiceSessionRequest(BaseModel):
+    language: Optional[str] = Field(default="es", pattern="^(es|en)$")
+
+
+def is_allowed_origin(origin: Optional[str]) -> bool:
+    """El Origin del navegador debe ser la web (o la preview configurada).
+
+    CORS solo impide que otra web LEA la respuesta; esto además evita que
+    otra web gaste minutos de voz abriendo sesiones a ciegas. Sin Origin
+    (curl, scripts) también se rechaza: aquí solo entra el navegador.
+    """
+    if not origin:
+        return False
+    if origin in ALLOWED_ORIGINS:
+        return True
+    preview_regex = os.getenv("FERBOT_PREVIEW_ORIGIN_REGEX")
+    return bool(preview_regex and re.fullmatch(preview_regex, origin))
+
+
+def check_voice_rate_limit(client_ip: str) -> bool:
+    """True si la IP aún tiene sesiones de voz disponibles en la última hora."""
+    now = datetime.now()
+    recent = [ts for ts in voice_rate_limit_store[client_ip] if now - ts < VOICE_RATE_WINDOW]
+    if len(recent) >= VOICE_RATE_LIMIT:
+        voice_rate_limit_store[client_ip] = recent
+        return False
+    recent.append(now)
+    voice_rate_limit_store[client_ip] = recent
+    if len(voice_rate_limit_store) > 5000:
+        for ip in [k for k, v in voice_rate_limit_store.items() if not v or now - v[-1] >= VOICE_RATE_WINDOW]:
+            del voice_rate_limit_store[ip]
+    return True
+
+
+@app.post("/api/ferbot/voice-session")
+async def voice_session(request: VoiceSessionRequest, req: Request):
+    """Devuelve una signed URL para hablar con el agente de voz de FerBot."""
+    if not is_allowed_origin(req.headers.get("origin")):
+        raise HTTPException(status_code=403, detail="Forbidden")
+
+    if not ELEVENLABS_API_KEY:
+        logger.error("Voice session requested but ELEVENLABS_API_KEY is not set")
+        raise HTTPException(status_code=503, detail="Voice is not available")
+
+    client_ip = get_client_ip(req)
+    if not check_voice_rate_limit(client_ip):
+        logger.warning(f"Voice rate limit exceeded for {client_ip}")
+        raise HTTPException(status_code=429, detail="Rate limit exceeded")
+
+    try:
+        async with httpx.AsyncClient(timeout=10.0) as client:
+            response = await client.get(
+                ELEVENLABS_SIGNED_URL_ENDPOINT,
+                # include_conversation_id hace la firma de un solo uso: la URL
+                # no sirve para abrir una segunda conversación.
+                params={"agent_id": ELEVENLABS_AGENT_ID, "include_conversation_id": "true"},
+                headers={"xi-api-key": ELEVENLABS_API_KEY},
+            )
+    except httpx.HTTPError as e:
+        logger.error(f"ElevenLabs signed URL request failed: {type(e).__name__}")
+        raise HTTPException(status_code=502, detail="Voice is not available")
+
+    if response.status_code != 200:
+        # Solo el código: el cuerpo podría traer detalles de la cuenta.
+        logger.error(f"ElevenLabs signed URL returned HTTP {response.status_code}")
+        raise HTTPException(status_code=502, detail="Voice is not available")
+
+    try:
+        payload = response.json()
+    except ValueError:
+        payload = None
+    signed_url = payload.get("signed_url", "") if isinstance(payload, dict) else ""
+    # Solo se devuelve una URL wss de ElevenLabs: nada de redirigir a otro host.
+    if not isinstance(signed_url, str) or not signed_url.startswith("wss://api.elevenlabs.io/"):
+        logger.error("ElevenLabs signed URL response was not a valid wss URL")
+        raise HTTPException(status_code=502, detail="Voice is not available")
+
+    logger.info(f"Voice session issued for {client_ip}, lang={request.language}")
+    return JSONResponse(
+        {"signed_url": signed_url, "language": request.language},
+        headers={"Cache-Control": "no-store"},
+    )

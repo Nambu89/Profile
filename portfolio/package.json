@@ -5,17 +5,20 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "prebuild": "node scripts/fetch-articles.mjs && node scripts/fetch-talks.mjs && node scripts/fetch-shorts-status.mjs && node scripts/guard-i18n.mjs && node scripts/build-llms.mjs",
+    "prebuild": "node scripts/copy-voice-worklets.mjs && node scripts/fetch-articles.mjs && node scripts/fetch-talks.mjs && node scripts/fetch-shorts-status.mjs && node scripts/guard-i18n.mjs && node scripts/build-llms.mjs",
     "build": "astro check && astro build",
     "postbuild": "node scripts/check-csp.mjs",
     "preview": "astro preview",
+    "narrations": "node scripts/generate-narrations.mjs",
     "lint": "eslint .",
     "test": "node --experimental-strip-types --test scripts/lib/*.test.mjs src/i18n/*.test.mjs"
   },
   "dependencies": {
+    "@alexanderolsen/libsamplerate-js": "2.1.2",
     "@astrojs/mdx": "^8.1.6",
     "@astrojs/react": "^7.1.9",
     "@astrojs/sitemap": "^3.7.6",
+    "@elevenlabs/client": "1.37.1",
     "@fontsource-variable/inter": "^5.2.8",
     "@fontsource-variable/space-grotesk": "^5.2.10",
     "@fontsource/jetbrains-mono": "^5.2.8",
