@@ -29,12 +29,16 @@ import imgMar from '../assets/hierro-hispano/la-corona-hacia-el-mar.webp';
 import imgLlaves from '../assets/hierro-hispano/las-llaves-de-granada.webp';
 import imgTormenta from '../assets/hierro-hispano/mas-fuertes-que-la-tormenta.webp';
 
+/** Fuente: texto plano o enlace con etiqueta. */
+export type HierroSource = string | { label: string; url: string };
+
 export interface HierroSong {
   track: number;
   slug: string;
   /** Nombre propio, no se traduce. */
   title: string;
-  image: ImageMetadata;
+  /** Portada propia de la canción. Opcional: los discos II y III no la tienen. */
+  image?: ImageMetadata;
   period: LocalizedString;
   episode: LocalizedString;
   /** Fecha o cronología de referencia (corta). */
@@ -46,7 +50,7 @@ export interface HierroSong {
   /** Prosa secundaria en español (hechos, crónica, leyenda, debate...). Párrafos con \n\n. */
   notes: string;
   /** Fuentes de referencia (español). */
-  sources: string[];
+  sources: HierroSource[];
   /** Solo la pista 1 tiene fragmento de letra aportado; el resto llega con el álbum. */
   featuredLyrics?: string;
   spotifyUrl?: string;
