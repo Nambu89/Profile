@@ -1,8 +1,10 @@
-fastapi>=0.115.0
-pydantic>=2.11.0
-openai>=1.68.0
-groq>=0.9.0
-python-dotenv>=1.1.0
-httpx>=0.28.0
-tiktoken>=0.8.0
-numpy>=2.1.0
+# Versiones fijadas a las últimas de PyPI el 25 nov 2026, que es lo que ya
+# instalaban los ">=" anteriores. Súbelas a mano y prueba FerBot antes de mergear.
+fastapi==0.165.0
+pydantic==2.14.4
+openai==3.59.0
+groq==1.7.0
+python-dotenv==1.2.4
+httpx==0.28.1
+tiktoken==0.14.0
+numpy==2.5.5

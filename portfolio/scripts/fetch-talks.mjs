@@ -24,6 +24,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { toTalksData } from './lib/sessionize.mjs';
+import { safeHttpUrl } from './lib/safe-url.mjs';
 
 const API_URL =
     process.env.SESSIONIZE_URL || 'https://sessionize.com/api/speaker/json/af7g9dkv9a';
@@ -67,7 +68,7 @@ async function main() {
     const data = {
         talks,
         events,
-        profileUrl: payload?.speaker?.speakerProfileUrl || previous.profileUrl || SPEAKER_PROFILE_URL
+        profileUrl: safeHttpUrl(payload?.speaker?.speakerProfileUrl) || safeHttpUrl(previous.profileUrl) || SPEAKER_PROFILE_URL
     };
 
     await writeFile(OUT_FILE, JSON.stringify(data, null, 2) + '\n', 'utf8');

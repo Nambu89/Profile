@@ -8,9 +8,8 @@ Todo se despliega en Vercel desde `portfolio/`: la web estática de Astro y la f
 portfolio/
 ├── api/
 │   ├── index.py            # FerBot: FastAPI. Rutas /api/ferbot/chat y /api/index
-│   ├── preprocess_cv.py    # Preprocesado del CV (offline, no corre en runtime)
 │   └── data/cv_data.json   # CV procesado que consume el RAG
-├── scripts/                # Hooks de prebuild (ver abajo)
+├── scripts/                # Hooks de prebuild (ver abajo) y preprocess_cv.py (CV → JSON, offline)
 ├── src/                    # Astro
 ├── public/                 # Estáticos: og-image.jpg, badges/, guias/, robots.txt, llms.txt, .well-known/
 ├── dist/                   # Salida del build (lo que sirve Vercel)
@@ -24,6 +23,7 @@ portfolio/
 
 1. `prebuild`: `fetch-articles.mjs` (RSS de MSTechGeeks), `fetch-talks.mjs` (Sessionize), `fetch-shorts-status.mjs` (YouTube), `guard-i18n.mjs` y `build-llms.mjs` (genera `public/llms.txt`).
 2. `build`: `astro check && astro build`.
+3. `postbuild`: `check-csp.mjs` comprueba que cada `<script>` inline de `dist/` tiene su hash en el `script-src` de `vercel.json`. Si falta alguno, rompe el build y lista los hashes que hay que añadir.
 
 Las fuentes externas nunca rompen el build: si fallan, se usa el snapshot commiteado. `guard-i18n.mjs` sí lo rompe a propósito si un caso no tiene su par ES/EN o si se cuela castellano en `content/cases/en/`.
 
@@ -35,14 +35,14 @@ El sitemap lo genera `@astrojs/sitemap` en `dist/sitemap-index.xml`.
 |----------|-------------|----------|
 | `FOUNDRY_OPENAI_ENDPOINT` / `FOUNDRY_API_KEY` | Sí (o OpenAI) | LLM y embeddings de FerBot en Microsoft Foundry, endpoint `/openai/v1` (p. ej. `https://<recurso>.services.ai.azure.com/openai/v1`) |
 | `FOUNDRY_CHAT_DEPLOYMENT` / `FOUNDRY_EMBEDDING_DEPLOYMENT` | Con Foundry | Nombres de los deployments de chat y de embeddings |
-| `OPENAI_API_KEY` | Si no hay Foundry | Respaldo: si faltan `FOUNDRY_OPENAI_ENDPOINT` o `FOUNDRY_API_KEY`, FerBot usa OpenAI directo (`gpt-5.4-mini` + `text-embedding-3-small`) |
+| `OPENAI_API_KEY` | Si no hay Foundry | Respaldo: si faltan `FOUNDRY_OPENAI_ENDPOINT` o `FOUNDRY_API_KEY`, FerBot usa OpenAI directo (`gpt-5.4-mini` + `text-embedding-3-small`). Hoy no está en Production, y así debe seguir salvo que pongas un límite de gasto en OpenAI: el tope de la cuota de Foundry no cubre este camino |
 | `GROQ_API_KEY` | Sí | Prompt Guard y moderación |
 | `FERBOT_PREVIEW_ORIGIN_REGEX` | No | Permite llamar a FerBot desde los previews de Vercel. Acótalo a este proyecto, p. ej. `^https://<proyecto>-[a-z0-9-]+-<equipo>\.vercel\.app$` |
 | `ENABLE_CONTENT_MODERATION` / `ENABLE_PROMPT_GUARD` | No | `true` por defecto |
 
 ## Rate limit de FerBot (Vercel Firewall)
 
-El límite lo pone una regla del Firewall de Vercel, no el código: Firewall → Configure → Rate Limit sobre `Request Path` igual a `/api/ferbot/chat`, clave IP, ventana fija de 5 minutos y 15 peticiones, acción 429. El plan Hobby incluye una regla de este tipo. FerBot guarda además un contador en memoria por instancia, que solo frena ráfagas. El tope de gasto está en la cuota del deployment de Microsoft Foundry.
+El límite lo pone una regla del Firewall de Vercel, no el código: Firewall → Configure → Rate Limit sobre `Request Path` que **empieza por** `/api/`, clave IP, ventana fija de 5 minutos y 15 peticiones, acción 429. Tiene que ser «empieza por» y no «igual a `/api/ferbot/chat`»: el mismo handler responde también en `/api/index`, y una regla limitada a una sola ruta se salta llamando a la otra. El plan Hobby incluye una regla de este tipo. FerBot guarda además un contador en memoria por instancia, que solo frena ráfagas. El tope de gasto está en la cuota del deployment de Microsoft Foundry.
 
 ## Configuración en Vercel
 

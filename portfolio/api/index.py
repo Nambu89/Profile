@@ -779,7 +779,8 @@ app.add_middleware(
 )
 
 # Rate limiting. El límite real lo pone una regla del Vercel Firewall
-# (15 peticiones / 5 min por IP en /api/ferbot/chat), antes de que la petición
+# (15 peticiones / 5 min por IP en todo lo que empieza por /api/, también
+# /api/index, donde responde este mismo handler), antes de que la petición
 # llegue aquí y sin coste. Esto es solo una segunda capa en memoria, por
 # instancia serverless: frena ráfagas contra una misma instancia y poco más.
 RATE_LIMIT = 15
@@ -808,15 +809,15 @@ class ChatRequest(BaseModel):
     )
     conversation_history: Optional[List[Dict]] = Field(
         default=None,
-        max_items=10,
+        max_length=10,
         description="Previous conversation (max 10 messages)"
     )
 
 
 class ChatResponse(BaseModel):
+    # Sin el nombre del modelo: el cliente no lo usa y revelaba el deployment.
     answer: str
     sources: Optional[List[Dict]] = []
-    model: str
     tokens_used: Optional[int] = 0
     warnings: Optional[List[str]] = []
 
@@ -971,7 +972,6 @@ async def chat(request: ChatRequest, req: Request):
         return ChatResponse(
             answer=result["answer"],
             sources=result.get("sources", []),
-            model=result.get("model", CHAT_MODEL),
             tokens_used=result.get("tokens_used", 0),
             warnings=safety_check.get("warnings", [])
         )
