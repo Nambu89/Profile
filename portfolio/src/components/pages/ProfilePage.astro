@@ -91,6 +91,12 @@ const PILLAR_KEYS = ['leadership.pillar1', 'leadership.pillar2', 'leadership.pil
             <p class="journey-card__company">{exp.company}</p>
             <p class="journey-card__description">{exp.description[lang]}</p>
 
+            {exp.highlights && exp.highlights.length > 0 && (
+              <ul class="journey-card__highlights">
+                {exp.highlights.map((h) => <li>{h[lang]}</li>)}
+              </ul>
+            )}
+
             {exp.technologies && exp.technologies.length > 0 && (
               <ul class="journey-card__tech">
                 {exp.technologies.map((tech) => <li>{tech}</li>)}
@@ -270,6 +276,15 @@ const PILLAR_KEYS = ['leadership.pillar1', 'leadership.pillar2', 'leadership.pil
     color: var(--color-text-secondary);
     line-height: 1.7;
   }
+  .journey-card__highlights {
+    margin: 0.75rem 0 0;
+    padding-left: 1.1rem;
+    color: var(--color-text-secondary);
+    font-size: var(--text-sm);
+    line-height: 1.6;
+  }
+  .journey-card__highlights li { margin-bottom: 0.3rem; }
+  .journey-card__highlights li::marker { color: var(--color-accent-electric-text); }
   .journey-card__tech {
     display: flex;
     flex-wrap: wrap;
