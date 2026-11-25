@@ -7,6 +7,7 @@
     "dev": "astro dev",
     "prebuild": "node scripts/fetch-articles.mjs && node scripts/fetch-talks.mjs && node scripts/fetch-shorts-status.mjs && node scripts/guard-i18n.mjs && node scripts/build-llms.mjs",
     "build": "astro check && astro build",
+    "postbuild": "node scripts/check-csp.mjs",
     "preview": "astro preview",
     "lint": "eslint .",
     "test": "node --experimental-strip-types --test scripts/lib/*.test.mjs src/i18n/*.test.mjs"

@@ -47,7 +47,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.vercel-insights.com https://va.vercel-scripts.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https:; connect-src 'self' https://vitals.vercel-insights.com https://va.vercel-scripts.com; frame-src https://open.spotify.com https://www.youtube-nocookie.com; base-uri 'self'; form-action 'self'; object-src 'none'; frame-ancestors 'none';"
+          "value": "default-src 'self'; script-src 'self' 'sha256-8UVI7/ENBNfdoAa3+x1lv9U9cvRFaHqFFpSa2JsTbN4=' 'sha256-IBXp54IP5qSj/opE4KflzLzUTo8FCClQEVqlzgiCohk=' 'sha256-MS2hSVe5f2TrTGc8SqDPxzQYrCK8ieZzP5YOm83yWBg=' 'sha256-iOeV4zcTQ9t0xJr8jH++i+K4k7XfvMUMtMB15l/vOPs=' 'sha256-qTO+7z2MxfT0/BokqZgGZwEEuq3btALvau7RJ2kHRs0=' 'sha256-xIb/Pa7FUshAu4ihwjchYcQpyCI8eS8kt40GpOAYCz8=' 'sha256-xKBggZ2csD5Lp4tQr9izOLUTCZc1Nf4gged/rUHQ2+Y=' 'sha256-y9ZJlpg8/C99QoWDJcJ5ZIsMlTvcyPfkuZ/1WjjacHU=' https://cdn.vercel-insights.com https://va.vercel-scripts.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https:; connect-src 'self' https://vitals.vercel-insights.com https://va.vercel-scripts.com; frame-src https://open.spotify.com https://www.youtube-nocookie.com; base-uri 'self'; form-action 'self'; object-src 'none'; frame-ancestors 'none';"
         },
         {
           "key": "X-Robots-Tag",

@@ -48,11 +48,13 @@ Profile/
 ## Comandos (desde `portfolio/`)
 
 - `npm run dev`: servidor local
-- `npm run build`: `prebuild` (scripts de datos + guardián i18n + llms.txt) → `astro check && astro build`
+- `npm run build`: `prebuild` (scripts de datos + guardián i18n + llms.txt) → `astro check && astro build` → `postbuild` (guardián de la CSP)
 - `npm test`: tests de `scripts/lib/*.test.mjs` y `src/i18n/*.test.mjs` con `node --test`
 - `node generate-og-image.mjs`: regenera `public/og-image.jpg` (necesita Playwright)
 
 Los scripts de prebuild **no rompen el build** si una fuente externa falla: conservan el snapshot commiteado. La excepción es `guard-i18n.mjs`, que **sí** lo rompe si un caso no tiene paridad ES/EN o si hay castellano en `content/cases/en/`.
+
+`check-csp.mjs` (postbuild) también rompe el build: la CSP de `vercel.json` no lleva `'unsafe-inline'` en `script-src`, sino el hash SHA-256 de cada `<script>` inline. Si tocas un script inline o actualizas Astro (cambia la hidratación de la isla de FerBot), te imprime los hashes que faltan para `script-src`.
 
 ## Convenciones
 
