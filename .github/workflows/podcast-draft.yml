@@ -75,6 +75,15 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
+      # El guion en el resumen del run: se lee sin descargar el artefacto.
+      - name: Guion en el resumen del run
+        run: |
+          for f in portfolio/src/content/podcast/ep-*.md; do
+            [ -f "$f" ] || continue
+            { echo "## $(basename "$f")"; echo; echo '````markdown'; cat "$f"; echo '````'; } >> "$GITHUB_STEP_SUMMARY"
+            cat "$f"
+          done
+
       - name: Abrir el PR del episodio
         if: github.event_name != 'push'
         env:
