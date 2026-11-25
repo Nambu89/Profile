@@ -33,6 +33,14 @@ const spotifyEmbed = (url?: string) =>
 // El hero lo ilustra la portada del primer disco que tenga portada local.
 const heroAlbum = hh.albums.find((a) => a.cover);
 
+// Cursivas del documento editorial (*San Mateo*): se parten en trozos y se
+// pintan con <em>. Sin set:html: Astro escapa cada trozo.
+const italicParts = (text: string) =>
+  text.split(/(\*[^*]+\*)/).filter(Boolean).map((part) =>
+    part.length > 2 && part.startsWith('*') && part.endsWith('*')
+      ? { em: true, text: part.slice(1, -1) }
+      : { em: false, text: part });
+
 const formatRelease = (iso: string) =>
   new Date(iso).toLocaleDateString(lang === 'en' ? 'en-GB' : 'es-ES', {
     day: 'numeric',
@@ -129,6 +137,13 @@ const formatRelease = (iso: string) =>
               {album.epigraph && (
                 <blockquote class="hh-lyrics">
                   {album.epigraph.split('\n').map((line) => <span class="hh-lyrics__line">{line}</span>)}
+                  {album.epigraphSource && (
+                    <cite class="hh-lyrics__source">
+                      {typeof album.epigraphSource === 'string'
+                        ? album.epigraphSource
+                        : <a href={album.epigraphSource.url} target="_blank" rel="noopener noreferrer">{album.epigraphSource.label}</a>}
+                    </cite>
+                  )}
                 </blockquote>
               )}
               {album.editorial.map((p) => <p class="hh-prose">{p[lang]}</p>)}
@@ -165,27 +180,27 @@ const formatRelease = (iso: string) =>
                   <span class="hh-song__period">{song.period[lang]}</span>
                   <span class="hh-song__chev" aria-hidden="true"></span>
                 </summary>
-                <div class="hh-song__body">
-                  <Image
+                <div class={song.image ? 'hh-song__body' : 'hh-song__body hh-song__body--noimg'}>
+                  {song.image && <Image
                     class="hh-song__cover"
                     src={song.image}
                     alt={lang === 'en' ? `Cover art for “${song.title}”` : `Portada de «${song.title}»`}
                     width={220}
                     densities={[1, 2]}
                     loading="lazy"
-                  />
+                  />}
                   <div class="hh-song__content">
                     <dl class="hh-song__facts">
                       <div><dt>{lang === 'en' ? 'Period' : 'Periodo'}</dt><dd>{song.period[lang]}</dd></div>
-                      <div><dt>{lang === 'en' ? 'Episode' : 'Episodio'}</dt><dd>{song.episode[lang]}</dd></div>
+                      <div><dt>{lang === 'en' ? 'Episode' : 'Episodio'}</dt><dd>{italicParts(song.episode[lang]).map((c) => c.em ? <em>{c.text}</em> : c.text)}</dd></div>
                       <div><dt>{lang === 'en' ? 'Reference' : 'Fecha'}</dt><dd>{song.referenceDate[lang]}</dd></div>
                     </dl>
 
                     <h4 class="hh-song__h">{lang === 'en' ? 'The story behind the song' : 'La historia detrás de la canción'}</h4>
-                    {song.history.split('\n\n').map((p) => <p class="hh-prose">{p}</p>)}
+                    {song.history.split('\n\n').map((p) => <p class="hh-prose">{italicParts(p).map((c) => c.em ? <em>{c.text}</em> : c.text)}</p>)}
 
                     <h4 class="hh-song__h">{song.notesHeading}</h4>
-                    {song.notes.split('\n\n').map((p) => <p class="hh-prose">{p}</p>)}
+                    {song.notes.split('\n\n').map((p) => <p class="hh-prose">{italicParts(p).map((c) => c.em ? <em>{c.text}</em> : c.text)}</p>)}
 
                     {song.featuredLyrics && (
                       <blockquote class="hh-lyrics">
@@ -195,7 +210,13 @@ const formatRelease = (iso: string) =>
 
                     <h4 class="hh-song__h">{lang === 'en' ? 'Sources' : 'Fuentes de referencia'}</h4>
                     <ul class="hh-song__sources">
-                      {song.sources.map((s) => <li>{s}</li>)}
+                      {song.sources.map((s) => (
+                        <li>
+                          {typeof s === 'string'
+                            ? s
+                            : <a href={s.url} target="_blank" rel="noopener noreferrer">{italicParts(s.label).map((c) => c.em ? <em>{c.text}</em> : c.text)}</a>}
+                        </li>
+                      ))}
                     </ul>
                   </div>
                 </div>
@@ -561,6 +582,17 @@ const formatRelease = (iso: string) =>
     padding: 0.25rem 1.1rem 1.4rem;
     border-top: 1px solid var(--veil-10);
   }
+  .hh-song__body--noimg { grid-template-columns: 1fr; }
+  .hh-song__sources a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+  .hh-song__sources a:hover { color: var(--hh-gold); }
+  .hh-lyrics__source {
+    display: block;
+    margin-top: 0.6rem;
+    font-size: var(--text-xs);
+    font-style: normal;
+    color: var(--color-text-muted);
+  }
+  .hh-lyrics__source a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
   .hh-song__cover {
     width: 100%;
     height: auto;

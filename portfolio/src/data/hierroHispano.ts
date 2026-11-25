@@ -15,7 +15,8 @@
 
 import type { LocalizedString } from '../types';
 import type { ImageMetadata } from 'astro';
-import { hierroSongs, type HierroSong } from './hierroHispanoSongs.ts';
+import { hierroSongs, type HierroSong, type HierroSource } from './hierroHispanoSongs.ts';
+import { forjaSongs, europaSongs, europaEpigraphSource } from './hierroHispanoSongsDiscos.ts';
 import albumCover from '../assets/hierro-hispano/la-reconquista-portada.webp';
 import europaCover from '../assets/hierro-hispano/el-estandarte-de-empel.webp';
 
@@ -40,6 +41,8 @@ export interface HierroAlbum {
   trackCount: number;
   /** Cita que acompaña al disco (verso o lema). Es texto de la obra: no se traduce. */
   epigraph?: string;
+  /** De dónde sale la cita. */
+  epigraphSource?: HierroSource;
   status: LocalizedString;
   /** URL del álbum en Spotify. El embed se deriva sustituyendo /album/ por /embed/album/. */
   spotifyUrl?: string;
@@ -180,8 +183,13 @@ export const hierroHispano: HierroContent = {
     trackCount: 15,
     status: { es: 'Ya disponible', en: 'Out now' },
     spotifyUrl: 'https://open.spotify.com/album/49fp7hLecZybyc0gFEdD1Y',
-    editorial: [],
-    songs: [],
+    editorial: [
+      {
+        es: "Quince canciones recorren la apertura de las rutas atlánticas, el encuentro entre pueblos y la formación de la Monarquía Hispánica en América. El viaje pasa por las alianzas de México y las fracturas del mundo andino, sigue hacia el Pacífico y el interior de Norteamérica y termina ante dos preguntas: quién paga el precio de la conquista y qué deja atrás quien ha gobernado un imperio.",
+        en: 'Fifteen songs trace the opening of the Atlantic routes, the encounter between peoples and the making of the Hispanic Monarchy in the Americas. The journey runs through the alliances of Mexico and the fractures of the Andean world, heads on to the Pacific and the North American interior, and ends before two questions: who pays the price of conquest, and what someone who has ruled an empire leaves behind.',
+      },
+    ],
+    songs: forjaSongs,
   },
   {
     slug: 'que-lo-cuente-europa',
@@ -189,12 +197,18 @@ export const hierroHispano: HierroContent = {
     title: 'Que lo cuente Europa',
     cover: europaCover,
     epigraph: 'España mi natura,\nItalia mi ventura,\nFlandes mi sepultura.',
+    epigraphSource: europaEpigraphSource,
     releaseDate: '2026-11-23',
     trackCount: 16,
     status: { es: 'Ya disponible', en: 'Out now' },
     spotifyUrl: 'https://open.spotify.com/album/1lc7wjp5ppMUGWDH0mbydY',
-    editorial: [],
-    songs: [],
+    editorial: [
+      {
+        es: "Dieciséis canciones recorren las campañas europeas de la Monarquía Hispánica, desde la Italia del Gran Capitán hasta Rocroi. El disco pasa por el Mediterráneo, los Alpes, los Países Bajos y el Atlántico. Junto al valor de los combatientes están la navegación, los caminos y la ingeniería que sostuvieron aquellas campañas, así como la memoria de quienes volvieron y de quienes quedaron en ellas.",
+        en: 'Sixteen songs trace the European campaigns of the Hispanic Monarchy, from the Italy of the Great Captain to Rocroi. The album moves through the Mediterranean, the Alps, the Low Countries and the Atlantic. Alongside the courage of the soldiers stand the seamanship, the roads and the engineering that sustained those campaigns, and the memory of those who came back and those who stayed behind.',
+      },
+    ],
+    songs: europaSongs,
   }],
 
   process: [
