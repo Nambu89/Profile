@@ -4,17 +4,25 @@ import type { CaseEntry } from '../lib/cases.ts';
 import { slugOf, casePath } from '../lib/cases.ts';
 import type { Lang } from '../i18n/ui.ts';
 
-interface Props { entry: CaseEntry; lang: Lang }
-const { entry, lang } = Astro.props;
+interface Props {
+  entry: CaseEntry;
+  lang: Lang;
+  /** Tarjeta grande del bento de la home: más cifras y título mayor. */
+  featured?: boolean;
+  /** Nivel del título: 3 en la home (va bajo un h2 de sección), 2 en /casos. */
+  level?: 2 | 3;
+}
+const { entry, lang, featured = false, level = 2 } = Astro.props;
+const Heading = level === 3 ? 'h3' : 'h2';
 const href = casePath(lang, slugOf(entry));
 const { title, sector, description, metrics, stack } = entry.data;
 ---
-<article class="case-card">
+<article class:list={['case-card', { 'case-card--featured': featured }]}>
   <p class="case-card__sector">{sector}</p>
-  <h2 class="case-card__title"><a href={href}>{title}</a></h2>
+  <Heading class="case-card__title"><a href={href}>{title}</a></Heading>
   <p class="case-card__desc">{description}</p>
   <ul class="case-card__metrics">
-    {metrics.slice(0, 2).map((m) => (
+    {metrics.slice(0, featured ? 4 : 2).map((m) => (
       <li><strong>{m.value}</strong> <span>{m.label}</span></li>
     ))}
   </ul>
@@ -25,10 +33,43 @@ const { title, sector, description, metrics, stack } = entry.data;
 
 <style>
   .case-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
     background: var(--color-bg-card);
     border: 1px solid var(--veil-10);
     border-radius: var(--radius-brand);
     padding: 1.5rem;
+    transition:
+      border-color var(--duration-normal) var(--ease-out-expo),
+      transform var(--duration-normal) var(--ease-out-expo);
+  }
+  /* Toda la tarjeta es clicable: el enlace del título se estira encima. */
+  .case-card__title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  .case-card:hover,
+  .case-card:focus-within {
+    border-color: var(--color-accent-electric-text);
+    transform: translateY(-2px);
+  }
+  .case-card__stack { margin-top: auto; }
+  .case-card--featured {
+    padding: 2rem;
+    background:
+      radial-gradient(120% 80% at 100% 0%, var(--color-accent-electric-glow), transparent 60%),
+      var(--color-bg-card);
+  }
+  .case-card--featured .case-card__title { font-size: var(--text-2xl); }
+  .case-card--featured .case-card__desc { font-size: var(--text-base); }
+  .case-card--featured .case-card__metrics { flex-wrap: wrap; row-gap: 1rem; }
+  .case-card--featured .case-card__metrics li { flex: 1 1 10rem; }
+  @media (prefers-reduced-motion: reduce) {
+    .case-card { transition: none; }
+    .case-card:hover, .case-card:focus-within { transform: none; }
   }
   .case-card__sector {
     font-family: var(--font-mono);

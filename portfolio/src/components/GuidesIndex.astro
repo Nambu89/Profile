@@ -15,7 +15,7 @@ const { lang } = Astro.props;
 const t = useTranslations(lang);
 const items = sortedGuides();
 ---
-<main class="guides">
+<main id="main" class="guides">
   <header class="guides__header">
     <h1>{t('guides.title')}</h1>
     <p class="guides__intro">{t('guides.intro')}</p>

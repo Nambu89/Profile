@@ -17,7 +17,7 @@ const shorts = publishedShorts();
   description="Shorts by Fernando Prada on Microsoft Foundry, Copilot and AI agents: one idea per video, explained with diagrams."
 >
   {shorts.length > 0 && <Schema slot="head" type="videos" lang={lang} data={{ shorts }} />}
-  <main class="videos-page">
+  <main id="main" class="videos-page">
     <header class="videos-page__header">
       <h1>{t('videos.title')}</h1>
       <p class="videos-page__subtitle">{t('videos.subtitle')}</p>

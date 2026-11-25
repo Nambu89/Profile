@@ -237,7 +237,8 @@ const WORKSHOPS = `## Workshops & Enablement
 
 const EXPERIENCE = `## Professional Experience
 
-- **Tech Lead & AI Architect** at Devoteam Drago SAU (May 2025 – Present): Leading AI projects and enterprise solution architecture. Multi-agent systems, RAG with Azure OpenAI, technical team leadership.
+- **AI Architect & Tech Lead** at Devoteam Drago SAU (May 2025 – Present): designs and builds agentic AI systems end to end in the Microsoft practice, from pre-sales to production. Two agents in production for a car maker (1,600+ automated tests, signed acceptance), a 15-agent Power BI lifecycle system (~€0.29 per report) and an agent MVP for a 14,000-user corporate ITSM.
+- **AI master's lecturer and tutor** at an online business school (2026 – Present): around 200 students per cohort; AI-assisted marking where the tutor always sets the grade.
 - **IT Department Manager** at Grupo SVAN (Jul 2024 – May 2025): Led digital transformation, built AmazonIA (e-commerce sync bot) and AI Technical Support Assistant.
 - **Professional Soldier** in Spanish Army (Oct 2016 – Feb 2024): 7+ years of service developing leadership, discipline, strategic planning, and high-pressure decision making.
 

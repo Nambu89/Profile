@@ -25,8 +25,21 @@ interface Props {
   altPath: string;
   /** true en páginas que no deben indexarse (p. ej. la 404). */
   noindex?: boolean;
+  /** Imagen para LinkedIn, X, WhatsApp... Ruta absoluta del sitio. */
+  ogImage?: string;
+  /** `article` en los casos; `website` en el resto. */
+  ogType?: 'website' | 'article';
 }
-const { lang, title, description, altPath, noindex = false } = Astro.props;
+const {
+  lang,
+  title,
+  description,
+  altPath,
+  noindex = false,
+  ogImage = '/og-image.jpg',
+  ogType = 'website',
+} = Astro.props;
+const ogImageUrl = new URL(ogImage, Astro.site).href;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 
 // El canonical sale de Astro.url.pathname, que ya viene con barra final porque el
@@ -88,12 +101,31 @@ const t = useTranslations(lang);
     <link rel="alternate" hreflang="en" href={enHref} />
     <link rel="alternate" hreflang="x-default" href={esHref} />
 
+    <!-- Open Graph + X: sin esto, un enlace compartido en LinkedIn sale sin
+         imagen ni descripción. -->
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content="Fernando Prada" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={title} />
+    <meta property="og:locale" content={lang === 'en' ? 'en_US' : 'es_ES'} />
+    <meta property="og:locale:alternate" content={lang === 'en' ? 'es_ES' : 'en_US'} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/favicon.svg" />
 
     <slot name="head" />
   </head>
   <body>
+    <a class="skip-link" href="#main">{t('a11y.skipToContent')}</a>
     <!-- HTML real, presente desde el primer byte (antes vivía solo en una isla
          React con client:only: sin JS no había botón en absoluto). El estado
          por defecto asume oscuro (la marca, ver variables.css); el script de
@@ -208,6 +240,19 @@ const t = useTranslations(lang);
     <slot />
 
     <Footer lang={lang} />
+
+    <!-- Cualquier enlace con data-open-ferbot abre el chat. Si la isla aún no
+         ha hidratado (client:idle), deja la petición en window y FerBot la
+         recoge al montar. Sin JS, el enlace sigue llevando al lanzador. -->
+    <script is:inline>
+      document.addEventListener('click', function (e) {
+        var el = e.target instanceof Element ? e.target.closest('[data-open-ferbot]') : null;
+        if (!el) return;
+        e.preventDefault();
+        window.__ferbotOpenRequested = true;
+        window.dispatchEvent(new Event('openFerBot'));
+      });
+    </script>
 
     <!-- Único punto de hidratación React del sitio. client:idle: espera al
          navegador ocioso para no competir con el primer pintado — el mismo

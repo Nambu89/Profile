@@ -25,7 +25,7 @@ const dateFormatter = new Intl.DateTimeFormat(lang, { year: 'numeric', month: 'l
   description="Charlas y sesiones técnicas de Fernando Prada sobre sistemas multiagente, Microsoft Foundry e IA enterprise."
 >
   {events.length > 0 && <Schema slot="head" type="talks" lang={lang} data={{ events }} />}
-  <main class="talks-page">
+  <main id="main" class="talks-page">
     <header class="talks-page__header">
       <h1>{t('talks.title')}</h1>
       <p class="talks-page__subtitle">{t('talks.subtitle')}</p>

@@ -31,3 +31,28 @@ export function checkParity(esEntries, enEntries) {
 
   return { ok: errors.length === 0, errors };
 }
+
+// Marcas que delatan castellano: letras que el inglés no usa y palabras de
+// unidades que ya se colaron en cifras ("2 meses", "4 días"). Se miran solo
+// los valores visibles, nunca las claves.
+const SPANISH_MARKERS = /[ñÑáéíóúÁÉÍÓÚ¿¡]|\b(d[ií]as?|mes(es)?|años?|semanas?|horas?|minutos?)\b/;
+
+/**
+ * Busca castellano colado en textos que deberían estar en inglés.
+ * Lógica pura: recibe las líneas, no lee disco.
+ *
+ * @param {{file: string, lines: string[]}[]} enFiles
+ * @returns {{ ok: boolean, errors: string[] }}
+ */
+export function findSpanishLeaks(enFiles) {
+  const errors = [];
+  for (const { file, lines } of enFiles) {
+    lines.forEach((line, i) => {
+      // `keywords:` lleva términos de búsqueda, a veces en los dos idiomas a propósito.
+      if (/^\s*keywords\s*:/.test(line)) return;
+      const m = line.match(SPANISH_MARKERS);
+      if (m) errors.push(`${file}:${i + 1}: "${m[0]}" parece castellano → ${line.trim().slice(0, 80)}`);
+    });
+  }
+  return { ok: errors.length === 0, errors };
+}

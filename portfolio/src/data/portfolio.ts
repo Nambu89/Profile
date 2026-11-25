@@ -65,34 +65,34 @@ export const experiences: Experience[] = [
         id: 'devoteam',
         company: 'Devoteam Drago SAU',
         role: {
-            es: 'Tech Lead & AI Architect',
-            en: 'Tech Lead & AI Architect'
+            es: 'AI Architect & Tech Lead',
+            en: 'AI Architect & Tech Lead'
         },
         startDate: new Date('2025-05-01'),
         endDate: null,
         description: {
-            es: 'Liderando proyectos de inteligencia artificial y arquitectura de soluciones enterprise.',
-            en: 'Leading artificial intelligence projects and enterprise solution architecture.'
+            es: 'Diseño y construyo sistemas de IA agéntica de punta a punta en el pilar Microsoft: de la preventa (descubrimiento, arquitectura, estimación) a producción, traspaso y soporte.',
+            en: 'I design and build agentic AI systems end to end in the Microsoft practice: from pre-sales (discovery, architecture, estimation) to production, handover and support.'
         },
         highlights: [
             {
-                es: 'Diseño de arquitecturas de sistemas multi-agente',
-                en: 'Design of multi-agent system architectures'
+                es: 'Dos agentes en producción para un fabricante de automóviles (leads por WhatsApp y licitaciones de flotas), con más de 1.600 tests y actas de aceptación firmadas',
+                en: 'Two agents in production for a car maker (WhatsApp leads and fleet tenders), with 1,600+ automated tests and signed acceptance'
             },
             {
-                es: 'Implementación de soluciones RAG con OpenAI y Azure',
-                en: 'Implementation of RAG solutions with OpenAI and Azure'
+                es: 'Sistema de 15 agentes para el ciclo de vida de Power BI, construido en unos 3 meses como único desarrollador, a ~0,29 € por informe',
+                en: 'A 15-agent system for the Power BI lifecycle, built in about 3 months as sole developer, at ~€0.29 per report'
             },
             {
-                es: 'Liderazgo técnico de equipos de desarrollo',
-                en: 'Technical leadership of development teams'
+                es: 'MVP de agentes para un ITSM corporativo de 14.000 usuarios (en curso)',
+                en: 'Agent MVP for a corporate ITSM serving 14,000 users (in progress)'
             },
             {
-                es: 'Consultoría en adopción de IA para empresas',
-                en: 'Consulting on enterprise AI adoption'
+                es: 'Equipos de desarrollo con subagentes de IA y un principio fijo: el LLM propone y el código dispone',
+                en: 'Development teams of AI subagents and one fixed principle: the LLM proposes, the code decides'
             }
         ],
-        technologies: ['OpenAI', 'Azure', 'FastAPI', 'React', 'LangChain', 'Multi-Agent Systems'],
+        technologies: ['Microsoft Foundry', 'Agent Framework', 'Azure AI Search', 'Copilot Studio', 'Fabric / Power BI', 'Python', '.NET'],
         interview: {
             url: 'https://www.devoteam.com/es/equipo/fernando-prada-lider-tecnico-ia-devoteam/',
             source: 'Devoteam',
@@ -102,6 +102,33 @@ export const experiences: Experience[] = [
             }
         },
         type: 'tech'
+    },
+    {
+        id: 'docencia-master-ia',
+        company: 'Escuela de negocios online',
+        role: {
+            es: 'Profesor y tutor de máster de IA',
+            en: "AI master's lecturer and tutor"
+        },
+        // Aproximada: el portfolio profesional dice "desde mediados de 2026".
+        startDate: new Date('2026-06-01'),
+        endDate: null,
+        description: {
+            es: 'Docencia y tutoría en un máster de IA a distancia, con unos 200 alumnos por edición.',
+            en: "Teaching and tutoring on an online AI master's programme, with around 200 students per cohort."
+        },
+        highlights: [
+            {
+                es: 'Corrección asistida por IA con rúbrica y evidencia por página: la IA propone y la nota la decide siempre el tutor',
+                en: 'AI-assisted marking against a rubric with per-page evidence: the AI proposes, the tutor always sets the grade'
+            },
+            {
+                es: 'Más de 1.500 entregas corregidas, sin errores de identidad ni de suma en los paquetes del campus',
+                en: '1,500+ submissions marked, with zero identity or arithmetic errors in the campus packages'
+            }
+        ],
+        technologies: ['Python', 'Claude Code', 'OCR', 'Moodle'],
+        type: 'education'
     },
     {
         id: 'svan',
@@ -134,7 +161,7 @@ export const experiences: Experience[] = [
                 en: 'Management of the IT team'
             }
         ],
-        technologies: ['Python', 'OpenAI', 'APIs', 'Automatización', 'SQL'],
+        technologies: ['Python', 'OpenAI', 'APIs', 'Automation', 'SQL'],
         type: 'tech'
     },
     {
@@ -412,7 +439,7 @@ export const projects: Project[] = [
             es: 'Bot impulsado por IA para cargar productos en Shopping Feed mediante API y sincronización nocturna con CSV.',
             en: 'AI-powered bot that uploads products to Shopping Feed via API, with nightly CSV synchronization.'
         },
-        technologies: ['Python', 'OpenAI', 'APIs', 'Automatización'],
+        technologies: ['Python', 'OpenAI', 'APIs', 'Automation'],
         features: [
             'Sincronización automática de catálogos',
             'Procesamiento de productos con IA',
@@ -426,7 +453,7 @@ export const projects: Project[] = [
     },
     {
         id: 'asistente-sat',
-        name: 'Asistente IA SAT',
+        name: { es: 'Asistente IA SAT', en: 'After-Sales AI Assistant' },
         tagline: {
             es: 'Asistente para Servicio Técnico',
             en: 'Technical Support Assistant'
@@ -458,7 +485,7 @@ export const projects: Project[] = [
             es: 'Framework propio para orquestación de sistemas multi-agente con soporte para múltiples proveedores de LLM.',
             en: 'In-house framework for orchestrating multi-agent systems, with support for multiple LLM providers.'
         },
-        technologies: ['Python', 'LangChain', 'OpenAI', 'Arquitectura de Agentes'],
+        technologies: ['Python', 'LangChain', 'OpenAI', 'Agent Architecture'],
         features: [
             'Orquestación de múltiples agentes',
             'Soporte para múltiples LLMs',

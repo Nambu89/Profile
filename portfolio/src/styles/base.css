@@ -266,3 +266,20 @@ button {
         transform: none !important;
     }
 }
+/* Enlace "Saltar al contenido": invisible hasta que recibe foco con teclado. */
+.skip-link {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: calc(var(--z-sticky) + 10);
+  padding: 0.6rem 1rem;
+  border-radius: var(--radius-brand);
+  background: var(--color-accent-electric);
+  color: var(--color-on-accent-electric);
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+.skip-link:focus {
+  transform: none;
+}

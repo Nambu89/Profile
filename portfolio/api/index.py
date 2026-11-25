@@ -10,6 +10,7 @@ import json
 import time
 import asyncio
 import unicodedata
+import ipaddress
 import logging
 from pathlib import Path
 from enum import Enum
@@ -743,7 +744,9 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 # Create FastAPI app
-app = FastAPI()
+# Sin /docs ni /openapi.json en producción: FerBot no es una API pública que
+# haya que documentar, y el esquema solo le ahorra trabajo a quien la sondee.
+app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 
 # CORS - restricted to known origins (portfolio + local dev).
 # The endpoint uses no cookies, so credentials are disabled.
@@ -777,6 +780,14 @@ RATE_LIMIT = 15
 RATE_WINDOW = timedelta(minutes=5)
 RATE_WINDOW_SECONDS = int(RATE_WINDOW.total_seconds())
 rate_limit_store = defaultdict(list)  # in-memory fallback
+DAILY_LIMIT = int(os.getenv("FERBOT_DAILY_LIMIT", "1000"))  # tope global, solo con Upstash
+
+
+# Shown when output moderation blocks an answer, in the user's language.
+BLOCKED_ANSWER = {
+    "es": "Eso no te lo puedo contar. Pregúntame por mi experiencia, mis proyectos o cómo trabajo.",
+    "en": "I can't share that. Ask me about my experience, my projects or how I work.",
+}
 
 
 class ChatRequest(BaseModel):
@@ -806,22 +817,61 @@ class ChatResponse(BaseModel):
     warnings: Optional[List[str]] = []
 
 
+def get_client_ip(req: Request) -> str:
+    """IP del visitante, solo si es una IP válida.
+
+    Preferimos x-real-ip (la pone la plataforma) y si no, el primer valor de
+    X-Forwarded-For. Validamos con ipaddress porque la IP acaba en la clave
+    del rate limit: un valor arbitrario ("x/../flushall") no debe llegar a
+    Upstash ni crear claves sin fin en memoria.
+    """
+    candidates = [
+        req.headers.get("x-real-ip", ""),
+        (req.headers.get("x-forwarded-for") or "").split(",")[0],
+        req.client.host if req.client else "",
+    ]
+    for value in candidates:
+        try:
+            return str(ipaddress.ip_address(value.strip()))
+        except ValueError:
+            continue
+    return "unknown"
+
+
+async def _upstash(client: httpx.AsyncClient, *command) -> Optional[int]:
+    """Un comando Redis como cuerpo JSON (["INCR", key]), nunca en la ruta:
+    así ningún carácter de la clave puede cambiar el comando."""
+    resp = await client.post(
+        UPSTASH_URL,
+        headers={"Authorization": f"Bearer {UPSTASH_TOKEN}"},
+        json=[str(part) for part in command],
+    )
+    resp.raise_for_status()
+    return resp.json().get("result")
+
+
+async def _upstash_counter(client: httpx.AsyncClient, key: str, ttl: int) -> int:
+    count = int(await _upstash(client, "INCR", key) or 0)
+    if count == 1:
+        await _upstash(client, "EXPIRE", key, ttl)
+    return count
+
+
 async def check_rate_limit(client_ip: str) -> bool:
     """True if the request is allowed. Distributed via Upstash Redis when
-    configured, else best-effort in-memory (per serverless instance)."""
+    configured, else best-effort in-memory (per serverless instance).
+
+    Con Upstash hay además un tope global diario (FERBOT_DAILY_LIMIT): aunque
+    alguien consiga rotar de IP, no puede gastar sin límite en OpenAI/Groq."""
     if UPSTASH_URL and UPSTASH_TOKEN:
         try:
-            key = f"ferbot:rl:{client_ip}"
-            headers = {"Authorization": f"Bearer {UPSTASH_TOKEN}"}
             async with httpx.AsyncClient(timeout=5.0) as client:
-                resp = await client.post(f"{UPSTASH_URL}/incr/{key}", headers=headers)
-                resp.raise_for_status()
-                count = int(resp.json().get("result", 0))
-                if count == 1:
-                    await client.post(
-                        f"{UPSTASH_URL}/expire/{key}/{RATE_WINDOW_SECONDS}",
-                        headers=headers,
-                    )
+                day = datetime.utcnow().strftime("%Y%m%d")
+                total = await _upstash_counter(client, f"ferbot:rl:global:{day}", 86400)
+                if total > DAILY_LIMIT:
+                    logger.warning("[rate-limit] Global daily cap reached")
+                    return False
+                count = await _upstash_counter(client, f"ferbot:rl:{client_ip}", RATE_WINDOW_SECONDS)
                 return count <= RATE_LIMIT
         except Exception as e:
             logger.warning(f"[rate-limit] Upstash failed, using in-memory fallback: {e}")
@@ -854,8 +904,7 @@ async def chat(request: ChatRequest, req: Request):
     """
     try:
         # Get client IP
-        forwarded_for = req.headers.get("X-Forwarded-For")
-        client_ip = forwarded_for.split(",")[0] if forwarded_for else req.client.host
+        client_ip = get_client_ip(req)
 
         logger.info(f"Chat request from {client_ip}, lang={request.language}")
 
@@ -874,9 +923,12 @@ async def chat(request: ChatRequest, req: Request):
             logger.warning(
                 f"Unsafe input detected from {client_ip}: {safety_check['issues']}"
             )
+            # Generic message on purpose: naming the rule that fired
+            # (instruction_override, prompt_extraction...) tells an attacker
+            # exactly what to rephrase. The detail stays in the server log.
             raise HTTPException(
                 status_code=400,
-                detail=f"Invalid input: {', '.join(safety_check['issues'])}"
+                detail="Request blocked for security reasons"
             )
 
         # Block CRITICAL risk level
@@ -942,10 +994,7 @@ async def chat(request: ChatRequest, req: Request):
                 f"Assistant response blocked by moderation: "
                 f"category={output_moderation.get('category')}"
             )
-            result["answer"] = (
-                "I apologize, but I cannot provide that information. "
-                "Please rephrase your question or ask about my professional experience."
-            )
+            result["answer"] = BLOCKED_ANSWER.get(request.language or "es", BLOCKED_ANSWER["es"])
             safety_check["warnings"].append("Response was moderated for safety")
 
         # Return response

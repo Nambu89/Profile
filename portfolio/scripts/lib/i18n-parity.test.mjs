@@ -47,3 +47,20 @@ test('el orden de las claves no importa', () => {
   );
   assert.equal(r.ok, true);
 });
+
+import { findSpanishLeaks } from './i18n-parity.mjs';
+
+test('findSpanishLeaks detecta unidades en castellano en una cifra', () => {
+  const { ok, errors } = findSpanishLeaks([
+    { file: 'en/x.mdx', lines: ['  - { value: "2 meses", label: "to deliver" }'] },
+  ]);
+  assert.equal(ok, false);
+  assert.match(errors[0], /en\/x\.mdx:1/);
+});
+
+test('findSpanishLeaks acepta texto en inglés y salta keywords', () => {
+  const { ok } = findSpanishLeaks([
+    { file: 'en/y.mdx', lines: ['  - { value: "2 months", label: "to deliver" }', 'keywords: [automatización]'] },
+  ]);
+  assert.equal(ok, true);
+});

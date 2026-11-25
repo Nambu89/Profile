@@ -13,7 +13,7 @@
 // esa lección aquí.
 import { Image } from 'astro:assets';
 import profileImage from '../assets/profile.webp';
-import { personalInfo, socialLinks } from '../data/portfolio.ts';
+import { personalInfo, socialLinks, awards, certifications } from '../data/portfolio.ts';
 import { useTranslations } from '../i18n/utils.ts';
 import type { Lang } from '../i18n/ui.ts';
 
@@ -23,6 +23,15 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = useTranslations(lang);
+const casesHref = lang === 'en' ? '/en/cases' : '/casos';
+
+// Credenciales del hero: el MVP primero (es la que más pesa) y después las
+// certificaciones destacadas con enlace verificable. Salen de
+// portfolio.ts para que no haya que tocar este componente al renovar una.
+const mvp = awards.find((a) => a.id === 'microsoft-mvp');
+const badges = certifications
+  .filter((c) => c.featured && c.credentialUrl)
+  .slice(0, 2);
 ---
 
 <section class="hero" id="hero">
@@ -43,21 +52,41 @@ const t = useTranslations(lang);
           <span class="hero__proof-item">{t('hero.proof3')}</span>
         </div>
 
+        {mvp && (
+          <ul class="hero__creds" aria-label={t('hero.credentials')}>
+            <li>
+              <a class="hero__cred hero__cred--mvp" href={mvp.url} target="_blank" rel="noopener noreferrer">
+                {mvp.badgeUrl && <img src={mvp.badgeUrl} alt="" width="40" height="40" decoding="async" />}
+                <span class="hero__cred-text">
+                  <strong>{t('hero.mvpLabel')}</strong>
+                  <span>{t('hero.mvpDetail')}</span>
+                </span>
+              </a>
+            </li>
+            {badges.map((b) => (
+              <li>
+                <a class="hero__cred" href={b.credentialUrl} target="_blank" rel="noopener noreferrer">
+                  {b.badgeUrl && <img src={b.badgeUrl} alt="" width="32" height="32" decoding="async" />}
+                  <span class="hero__cred-text">
+                    <strong>{b.name}</strong>
+                    <span>{b.issuer}</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+
         <div class="hero__cta">
-          <a href="#projects" class="hero__btn hero__btn--primary">
+          <a href={casesHref} class="hero__btn hero__btn--primary">
             {t('hero.cta1')}
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <path d="M5 12h14M12 5l7 7-7 7"></path>
             </svg>
           </a>
-          <!-- Apunta al lanzador flotante de FerBot (id="ferbot-launcher" en
-               FerBot.tsx), no a mailto: -- "Hablemos" es la puerta al chat, no
-               al email. Es un ancla pura: sin JS, el navegador desplaza el
-               foco al botón (fixed, siempre visible) en vez de abrir el panel
-               -- abrirlo de verdad exigiría JS de cliente extra para disparar
-               el estado de React antes de que la isla hidrate, y no compensa
-               el coste. Ver task-16-report.md. -->
-          <a href="#ferbot-launcher" class="hero__btn hero__btn--outline">
+          <!-- Abre el chat de FerBot (data-open-ferbot, ver Base.astro). Sin JS
+               sigue siendo un ancla al lanzador flotante. -->
+          <a href="#ferbot-launcher" class="hero__btn hero__btn--outline" data-open-ferbot>
             {t('hero.cta2')}
           </a>
         </div>
@@ -204,6 +233,60 @@ const t = useTranslations(lang);
   .hero__proof-separator {
     color: var(--color-accent);
     opacity: 0.4;
+  }
+
+  /* Credenciales: el MVP con insignia grande, el resto más discretas. */
+  .hero__creds {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .hero__cred {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 44px;
+    padding: 0.35rem 0.85rem 0.35rem 0.4rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-full);
+    background: var(--veil-05);
+    color: var(--color-text-secondary);
+    text-decoration: none;
+    transition:
+      border-color var(--duration-normal) var(--ease-out-expo),
+      transform var(--duration-normal) var(--ease-out-expo);
+  }
+
+  .hero__cred:hover {
+    border-color: var(--color-accent-electric-text);
+    transform: translateY(-2px);
+  }
+
+  .hero__cred img {
+    flex-shrink: 0;
+    border-radius: var(--radius-full);
+  }
+
+  .hero__cred-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+    font-size: var(--text-xs);
+  }
+
+  .hero__cred-text strong {
+    color: var(--color-text-primary);
+    font-weight: 600;
+    font-size: var(--text-sm);
+  }
+
+  .hero__cred--mvp {
+    border-color: var(--color-accent-electric-text);
+    box-shadow: 0 0 24px var(--color-accent-electric-glow);
   }
 
   /* CTA Buttons */
@@ -360,6 +443,7 @@ const t = useTranslations(lang);
   .hero__name,
   .hero__role,
   .hero__proof,
+  .hero__creds,
   .hero__cta,
   .hero__social {
     animation: hero-in 0.6s var(--ease-out-quart) both;
@@ -372,6 +456,7 @@ const t = useTranslations(lang);
   .hero__name   { animation-delay: 0s; }
   .hero__role   { animation-delay: 0.08s; }
   .hero__proof  { animation-delay: 0.16s; }
+  .hero__creds  { animation-delay: 0.2s; }
   .hero__cta    { animation-delay: 0.24s; }
   .hero__social { animation-delay: 0.32s; }
   .hero__visual { animation-delay: 0.4s; }
@@ -380,6 +465,7 @@ const t = useTranslations(lang);
     .hero__name,
     .hero__role,
     .hero__proof,
+    .hero__creds,
     .hero__cta,
     .hero__social,
     .hero__visual {

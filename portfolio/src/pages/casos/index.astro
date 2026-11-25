@@ -15,7 +15,7 @@ const cases = await getCases(lang);
   title="Casos enterprise — Fernando Prada"
   description="Arquitecturas de IA enterprise en producción: sistemas multiagente, gobierno de BI, automatización documental y compliance."
 >
-  <main>
+  <main id="main">
     <h1>{t('nav.cases')}</h1>
     <div class="cases-grid">
       {cases.map((entry) => <CaseCard entry={entry} lang={lang} />)}

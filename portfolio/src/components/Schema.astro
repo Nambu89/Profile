@@ -82,7 +82,12 @@ function personNode() {
     description: t('hero.subtitle'),
     email: `mailto:${personalInfo.email}`,
     url: homeUrl,
-    sameAs: socialLinks.filter((link) => link.id !== 'email').map((link) => link.url),
+    // Perfiles donde también aparece: ayudan a buscadores e IAs a unir las piezas.
+    sameAs: [
+      ...socialLinks.filter((link) => link.id !== 'email').map((link) => link.url),
+      'https://sessionize.com/fernando-prada',
+      'https://mstechgeeks.com/author/fernando-prada/',
+    ],
     // Solo las verificables (con enlace): una credencial sin prueba no suma.
     hasCredential: certifications
       .filter((cert) => cert.credentialUrl)

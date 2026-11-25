@@ -3,6 +3,8 @@
  * Used by scripts/fetch-articles.mjs at build time.
  */
 
+import { safeHttpUrl } from './safe-url.mjs';
+
 function decodeEntities(text) {
   return text
     .replace(/&lt;/g, '<')
@@ -88,7 +90,7 @@ export function toArticle(item) {
   return {
     id: slug,
     title: stripHtml(item.title),
-    url: item.link,
+    url: safeHttpUrl(item.link),
     date,
     tags: item.categories,
     excerpt,

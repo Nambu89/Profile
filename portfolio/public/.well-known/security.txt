@@ -1,0 +1,6 @@
+# Si encuentras un fallo de seguridad en esta web o en FerBot, escríbeme.
+# If you find a security issue on this site or in FerBot, please email me.
+Contact: mailto:fernandopradagorge@gmail.com
+Expires: 2027-11-25T00:00:00.000Z
+Preferred-Languages: es, en
+Canonical: https://fernandopradagorge.dev/.well-known/security.txt
