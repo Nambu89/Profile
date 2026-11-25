@@ -15,6 +15,23 @@ import { track } from '@vercel/analytics';
 import { Markdown } from './Markdown';
 import './FerBot.css';
 
+/** Lo mínimo que usamos de la conversación de voz de @elevenlabs/client. */
+interface VoiceSession {
+    endSession: () => Promise<void>;
+}
+
+type VoiceState = 'idle' | 'connecting' | 'listening' | 'speaking';
+
+// Worklets de audio servidos desde /public (los copia scripts/copy-voice-worklets.mjs
+// en el prebuild). Así la CSP no necesita blob:, data: ni CDNs en script-src.
+const VOICE_ASSETS = {
+    workletPaths: {
+        rawAudioProcessor: '/ferbot-voice/rawAudioProcessor.js',
+        audioConcatProcessor: '/ferbot-voice/audioConcatProcessor.js',
+    },
+    libsampleratePath: '/ferbot-voice/libsamplerate.worklet.js',
+};
+
 interface Message {
     role: 'user' | 'assistant';
     content: string;
@@ -36,6 +53,19 @@ export interface FerBotLabels {
         serverError: string;
         unknown: string;
     };
+    voice: {
+        start: string;
+        stop: string;
+        connecting: string;
+        listening: string;
+        speaking: string;
+        disclaimer: string;
+        errors: {
+            mic: string;
+            limit: string;
+            unavailable: string;
+        };
+    };
 }
 
 interface FerBotProps {
@@ -52,6 +82,9 @@ export const FerBot: React.FC<FerBotProps> = ({ initialOpen = false, lang, label
     const [messages, setMessages] = useState<Message[]>([]);
     const [input, setInput] = useState('');
     const [isLoading, setIsLoading] = useState(false);
+    const [voiceState, setVoiceState] = useState<VoiceState>('idle');
+    const [voiceError, setVoiceError] = useState<string | null>(null);
+    const voiceRef = useRef<VoiceSession | null>(null);
 
     const chatRef = useRef<HTMLDivElement>(null);
     const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -167,12 +200,103 @@ export const FerBot: React.FC<FerBotProps> = ({ initialOpen = false, lang, label
         }
     };
 
+    const stopVoice = async () => {
+        const session = voiceRef.current;
+        voiceRef.current = null;
+        setVoiceState('idle');
+        if (session) {
+            try {
+                await session.endSession();
+            } catch {
+                // La sesión ya estaba cerrada: nada que hacer.
+            }
+        }
+    };
+
+    // Cuelga si el componente se desmonta (navegación sin View Transition).
+    useEffect(() => () => {
+        voiceRef.current?.endSession().catch(() => undefined);
+        voiceRef.current = null;
+    }, []);
+
+    const startVoice = async () => {
+        if (voiceState !== 'idle') {
+            await stopVoice();
+            return;
+        }
+        setVoiceError(null);
+        setVoiceState('connecting');
+        track('ferbot_voice_started');
+
+        // 1. Permiso de micrófono primero, para dar un error claro si se niega.
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            stream.getTracks().forEach((t) => t.stop());
+        } catch {
+            setVoiceError(labels.voice.errors.mic);
+            setVoiceState('idle');
+            return;
+        }
+
+        try {
+            // 2. Signed URL desde nuestro backend: la API key no sale del servidor.
+            const response = await fetch('/api/ferbot/voice-session', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ language: lang === 'en' ? 'en' : 'es' }),
+            });
+            if (!response.ok) {
+                throw new Error(response.status === 429 ? labels.voice.errors.limit : labels.voice.errors.unavailable);
+            }
+            const data: { signed_url?: unknown } = await response.json();
+            if (typeof data.signed_url !== 'string' || !data.signed_url.startsWith('wss://api.elevenlabs.io/')) {
+                throw new Error(labels.voice.errors.unavailable);
+            }
+
+            // 3. El SDK se descarga solo al pulsar el botón: no pesa en la carga normal.
+            const { Conversation } = await import('@elevenlabs/client');
+            const session = await Conversation.startSession({
+                signedUrl: data.signed_url,
+                connectionType: 'websocket',
+                overrides: { agent: { language: lang === 'en' ? 'en' : 'es' } },
+                ...VOICE_ASSETS,
+                onModeChange: ({ mode }) => {
+                    setVoiceState(mode === 'speaking' ? 'speaking' : 'listening');
+                },
+                onDisconnect: () => {
+                    voiceRef.current = null;
+                    setVoiceState('idle');
+                },
+                onError: () => {
+                    setVoiceError(labels.voice.errors.unavailable);
+                },
+            });
+            voiceRef.current = session;
+            setVoiceState('listening');
+        } catch (err) {
+            voiceRef.current = null;
+            setVoiceState('idle');
+            const known = [labels.voice.errors.limit, labels.voice.errors.unavailable];
+            setVoiceError(err instanceof Error && known.includes(err.message) ? err.message : labels.voice.errors.unavailable);
+        }
+    };
+
     const toggleChat = () => {
         if (!isOpen) {
             track('ferbot_opened');
+        } else {
+            void stopVoice();
         }
         setIsOpen(!isOpen);
     };
+
+    const voiceActive = voiceState !== 'idle';
+    const voiceStatus = {
+        idle: labels.voice.start,
+        connecting: labels.voice.connecting,
+        listening: labels.voice.listening,
+        speaking: labels.voice.speaking,
+    }[voiceState];
 
     return (
         <div className="ferbot">
@@ -250,6 +374,34 @@ export const FerBot: React.FC<FerBotProps> = ({ initialOpen = false, lang, label
                             </div>
                         )}
                         <div ref={messagesEndRef} />
+                    </div>
+
+                    {/* Voz: conversación con el agente de ElevenLabs (voz de Fernando) */}
+                    <div className={`ferbot__voice ${voiceActive ? 'ferbot__voice--active' : ''}`}>
+                        <button
+                            type="button"
+                            className="ferbot__voice-button"
+                            onClick={startVoice}
+                            disabled={voiceState === 'connecting'}
+                            aria-pressed={voiceActive}
+                            aria-label={voiceActive ? labels.voice.stop : labels.voice.start}
+                        >
+                            {voiceActive ? (
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                                    <rect x="6" y="6" width="12" height="12" rx="2" />
+                                </svg>
+                            ) : (
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                                    <rect x="9" y="2" width="6" height="12" rx="3" />
+                                    <path d="M5 10a7 7 0 0 0 14 0" />
+                                    <line x1="12" y1="17" x2="12" y2="22" />
+                                </svg>
+                            )}
+                            <span>{voiceActive && voiceState !== 'connecting' ? labels.voice.stop : voiceStatus}</span>
+                        </button>
+                        <p className="ferbot__voice-status" role="status" aria-live="polite">
+                            {voiceError ?? (voiceActive ? voiceStatus : labels.voice.disclaimer)}
+                        </p>
                     </div>
 
                     {/* Input */}
