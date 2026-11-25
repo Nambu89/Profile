@@ -1,0 +1,43 @@
+---
+title: Agent MVP for a corporate ITSM with 14,000 users
+sector: Corporate IT services / ITSM
+type: MVP in progress
+description: Two Microsoft Foundry hosted agents that self-resolve incidents for 14,000 employees and assist technicians, carrying the user's identity all the way to the backend.
+metrics:
+  - { value: "14,000", label: "users in scope" }
+  - { value: "~245,000", label: "tickets per year" }
+  - { value: "3,600+", label: "tests passing" }
+  - { value: "2", label: "agents hosted on Foundry" }
+impact:
+  - First delivery on the main branch and the second version of the employee agent deployed
+  - Integration with the client's front end in progress
+  - Topology chosen after a security, cost and devil's-advocate review
+  - Models picked with an in-house benchmark of completed tasks, not by gut feeling
+stack: [Microsoft Foundry, Agent Service, Agent Framework, MCP, Cosmos DB, Azure AI Search]
+keywords: [agentic ITSM, Microsoft Foundry hosted agents, Microsoft Agent Framework, MCP, OAuth on-behalf-of, IT self-service AI, agent evaluation, pass^k]
+featured: false
+order: 8
+updated: 2026-11-25
+---
+
+## The problem
+
+A group with 14,000 employees and around 245,000 tickets a year was rolling out a new ITSM platform and wanted AI agents to do three things inside it: self-resolve employee incidents, open tickets that remember context, and help technicians close them faster.
+
+## The architecture
+
+Before writing any code I reviewed the topology with three roles: security, cost and devil's advocate. The result was two agents hosted on Microsoft Foundry, without A2A, because A2A does not yet preserve the user's identity.
+
+- **Employee agent:** intake, self-resolution and tickets with memory as sub-agents.
+- **Technician agent:** kept separate, for least privilege.
+- The user's identity reaches the client's MCP backend through OAuth passthrough or on-behalf-of.
+- Per-user memory in Cosmos DB. Actions with side effects are confirmed in code, not in the prompt.
+- Deployed from code, with no container registry, and models in the EU data zone.
+
+## How the model is chosen
+
+An in-house benchmark compares several models by completed tasks and tool-call efficiency, with pass^k evaluation and calibration. The model that wins is the one that gets the job done, not the newest one.
+
+## What I take away
+
+Action confirmations have to live in code, and data is separated from instructions in code: with the Responses API, prompt-level spotlighting is not enough.

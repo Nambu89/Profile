@@ -17,6 +17,7 @@ import type { LocalizedString } from '../types';
 import type { ImageMetadata } from 'astro';
 import { hierroSongs, type HierroSong } from './hierroHispanoSongs.ts';
 import albumCover from '../assets/hierro-hispano/la-reconquista-portada.webp';
+import europaCover from '../assets/hierro-hispano/el-estandarte-de-empel.webp';
 
 export interface HierroPillar {
   /** Clave semántica del icono; el SVG lo dibuja HierroIcon.astro. */
@@ -37,6 +38,8 @@ export interface HierroAlbum {
   releaseDate?: string;
   /** Número de canciones del disco. */
   trackCount: number;
+  /** Cita que acompaña al disco (verso o lema). Es texto de la obra: no se traduce. */
+  epigraph?: string;
   status: LocalizedString;
   /** URL del álbum en Spotify. El embed se deriva sustituyendo /album/ por /embed/album/. */
   spotifyUrl?: string;
@@ -184,6 +187,8 @@ export const hierroHispano: HierroContent = {
     slug: 'que-lo-cuente-europa',
     number: 'III',
     title: 'Que lo cuente Europa',
+    cover: europaCover,
+    epigraph: 'España mi natura,\nItalia mi ventura,\nFlandes mi sepultura.',
     releaseDate: '2026-11-23',
     trackCount: 16,
     status: { es: 'Ya disponible', en: 'Out now' },
