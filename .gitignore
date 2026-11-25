@@ -59,3 +59,6 @@ qa-screenshots/
 *.backup
 .superpowers/
 .git-stale-nested-repo-disabled/
+
+# Worklets de voz de FerBot: los copia scripts/copy-voice-worklets.mjs desde node_modules
+portfolio/public/ferbot-voice/
