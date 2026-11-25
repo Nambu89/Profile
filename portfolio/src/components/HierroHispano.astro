@@ -10,12 +10,20 @@
 // (theme-adaptivos) para mantener contraste AA en claro y oscuro.
 import { Image } from 'astro:assets';
 import type { Lang } from '../i18n/ui.ts';
+import HierroIcon from './HierroIcon.astro';
 import { hierroHispano as hh } from '../data/hierroHispano.ts';
 import { socialLinks } from '../data/portfolio.ts';
-import HierroIcon from './HierroIcon.astro';
+import narrationsData from '../data/narrations.json';
+import { useTranslations } from '../i18n/utils.ts';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+// Narraciones pregeneradas con scripts/generate-narrations.mjs (voz de
+// Fernando, ElevenLabs). Solo se pinta reproductor donde ya hay MP3: el
+// navegador descarga un archivo estático y nunca toca la API ni la key.
+const narrations = narrationsData as Record<string, { file: string } | undefined>;
 
 const profileHref = lang === 'en' ? '/en/profile' : '/perfil';
 // Enlace real del repositorio (portfolio.ts). Si no hubiera LinkedIn, el CTA
@@ -190,6 +198,19 @@ const formatRelease = (iso: string) =>
                     loading="lazy"
                   />}
                   <div class="hh-song__content">
+                    {narrations[song.slug] && (
+                      <figure class="hh-narration">
+                        <figcaption class="hh-narration__label">{t('hh.narration.listen')}</figcaption>
+                        <audio
+                          class="hh-narration__player"
+                          controls
+                          preload="none"
+                          src={narrations[song.slug]?.file}
+                          aria-label={`${t('hh.narration.listen')}: ${song.title}`}
+                        ></audio>
+                        <p class="hh-narration__note">{t('hh.narration.disclaimer')}</p>
+                      </figure>
+                    )}
                     <dl class="hh-song__facts">
                       <div><dt>{lang === 'en' ? 'Period' : 'Periodo'}</dt><dd>{song.period[lang]}</dd></div>
                       <div><dt>{lang === 'en' ? 'Episode' : 'Episodio'}</dt><dd>{italicParts(song.episode[lang]).map((c) => c.em ? <em>{c.text}</em> : c.text)}</dd></div>
@@ -600,6 +621,33 @@ const formatRelease = (iso: string) =>
     border: 1px solid var(--veil-10);
   }
   .hh-song__content { min-width: 0; }
+  /* Narración con la voz de Fernando. <audio> nativo: accesible por teclado y
+     lector de pantalla sin JS. El aviso de voz IA va siempre visible. */
+  .hh-narration {
+    margin: 0.75rem 0 0;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--veil-10);
+    border-left: 3px solid var(--hh-gold);
+    border-radius: var(--radius-brand);
+  }
+  .hh-narration__label {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--hh-gold);
+    margin: 0 0 0.5rem;
+  }
+  .hh-narration__player {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+  }
+  .hh-narration__note {
+    margin: 0.5rem 0 0;
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+  }
   .hh-song__facts {
     display: flex;
     flex-wrap: wrap;
