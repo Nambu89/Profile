@@ -62,7 +62,8 @@ export interface Experience {
 
 export interface Project {
   id: string;
-  name: string;
+  /** Marca (igual en los dos idiomas) o nombre descriptivo traducible. */
+  name: string | LocalizedString;
   tagline: LocalizedString;
   description: LocalizedString;
   longDescription?: LocalizedString;

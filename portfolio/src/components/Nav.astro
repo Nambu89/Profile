@@ -179,6 +179,7 @@ const NAV_LINKS = lang === 'en'
     text-decoration: none;
     text-transform: uppercase;
     letter-spacing: 0.05em;
+    white-space: nowrap;
   }
   .nav__links a:hover {
     color: var(--color-text-primary);
@@ -199,7 +200,10 @@ const NAV_LINKS = lang === 'en'
     border-color: var(--color-accent-electric-text);
   }
 
-  @media (max-width: 768px) {
+  /* Corte en 1080px y no en 768px: siete enlaces + marca + idioma necesitan
+     ~1.000px. Por debajo, el menú horizontal desbordaba su hueco y el enlace
+     de idioma acababa debajo del botón de tema (medido a 1024px). */
+  @media (max-width: 1080px) {
     .nav__toggle {
       display: flex;
     }

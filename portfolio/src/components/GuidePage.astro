@@ -22,7 +22,7 @@ interface Props {
 const { lang, title, lead, pdf, cover, pages, sizeKb, contents, sources } = Astro.props;
 const t = useTranslations(lang);
 ---
-<main class="guide-page">
+<main id="main" class="guide-page">
   <div class="guide-page__grid">
     <img class="guide-page__cover" src={cover} alt={`${t('guide.coverAlt')}: ${title}`} width="720" height="900" />
     <div class="guide-page__body">

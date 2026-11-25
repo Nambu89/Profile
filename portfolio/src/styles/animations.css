@@ -101,55 +101,6 @@
     }
 }
 
-/* Reveal Animation - Used with GSAP */
-.reveal {
-    opacity: 0;
-    transform: translateY(50px);
-}
-
-.reveal.active {
-    opacity: 1;
-    transform: translateY(0);
-    transition: opacity var(--duration-slower) var(--ease-out-expo),
-        transform var(--duration-slower) var(--ease-out-expo);
-}
-
-/* Stagger Children */
-.stagger-children>* {
-    opacity: 0;
-    transform: translateY(20px);
-}
-
-.stagger-children.active>* {
-    opacity: 1;
-    transform: translateY(0);
-    transition: opacity var(--duration-slow) var(--ease-out-expo),
-        transform var(--duration-slow) var(--ease-out-expo);
-}
-
-.stagger-children.active>*:nth-child(1) {
-    transition-delay: 0.1s;
-}
-
-.stagger-children.active>*:nth-child(2) {
-    transition-delay: 0.2s;
-}
-
-.stagger-children.active>*:nth-child(3) {
-    transition-delay: 0.3s;
-}
-
-.stagger-children.active>*:nth-child(4) {
-    transition-delay: 0.4s;
-}
-
-.stagger-children.active>*:nth-child(5) {
-    transition-delay: 0.5s;
-}
-
-.stagger-children.active>*:nth-child(6) {
-    transition-delay: 0.6s;
-}
 
 /* Hover Effects */
 .hover-lift {
@@ -208,4 +159,40 @@
 
 .link-strike:hover::after {
     width: 100%;
+}
+/* Transición suave entre páginas (View Transitions entre documentos).
+   Cero JS: el navegador que no lo soporta navega como siempre. */
+@view-transition {
+  navigation: auto;
+}
+
+/* Secciones que aparecen al entrar en pantalla, ligadas al scroll en CSS
+   (sin IntersectionObserver ni GSAP). Solo si el navegador lo soporta y el
+   visitante no pidió reducir el movimiento: en cualquier otro caso el
+   contenido se pinta tal cual, en su estado final. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: reveal-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 40%;
+    }
+  }
+}
+
+@keyframes reveal-in {
+  from {
+    opacity: 0;
+    transform: translateY(2rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
 }

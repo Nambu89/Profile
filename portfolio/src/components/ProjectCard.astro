@@ -7,7 +7,8 @@ import { useTranslations } from '../i18n/utils.ts';
 interface Props { project: Project; lang: Lang }
 const { project, lang } = Astro.props;
 const t = useTranslations(lang);
-const { name, tagline, description, technologies, liveUrl, githubUrl, status } = project;
+const { tagline, description, technologies, liveUrl, githubUrl, status } = project;
+const name = typeof project.name === 'string' ? project.name : project.name[lang];
 
 const link = liveUrl ?? githubUrl;
 const linkLabel = liveUrl ? t('projects.goToApp') : t('projects.viewCode');

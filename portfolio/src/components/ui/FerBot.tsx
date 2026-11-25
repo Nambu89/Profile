@@ -68,12 +68,17 @@ export const FerBot: React.FC<FerBotProps> = ({ initialOpen = false, lang, label
         }
     }, [isOpen, messages.length, labels.welcome]);
 
-    // Listen for external open events (from "Hablemos" button)
+    // Listen for external open events (any [data-open-ferbot] link, wired in
+    // Base.astro). A click that happened before this island hydrated is left
+    // in window.__ferbotOpenRequested, so it is honoured on mount.
     useEffect(() => {
         const handleOpenEvent = () => {
             setIsOpen(true);
         };
 
+        if ((window as Window & { __ferbotOpenRequested?: boolean }).__ferbotOpenRequested) {
+            setIsOpen(true);
+        }
         window.addEventListener('openFerBot', handleOpenEvent);
         return () => window.removeEventListener('openFerBot', handleOpenEvent);
     }, []);
