@@ -1,6 +1,6 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { checkParity } from './lib/i18n-parity.mjs';
+import { checkParity, findSpanishLeaks } from './lib/i18n-parity.mjs';
 
 const BASE = 'src/content/cases';
 
@@ -32,4 +32,20 @@ if (!ok) {
   process.exit(1);
 }
 
-console.log(`[guard-i18n] OK — ${es.length} casos con paridad ES/EN completa`);
+// Segunda comprobación: que el inglés esté en inglés. La paridad de claves no
+// lo ve, y así se colaron "2 meses" y "4 días" en las cifras de /en/.
+const enDir = join(BASE, 'en');
+const enFiles = await Promise.all(
+  (await readdir(enDir))
+    .filter((f) => f.endsWith('.mdx'))
+    .map(async (f) => ({ file: `en/${f}`, lines: (await readFile(join(enDir, f), 'utf8')).split(/\r?\n/) }))
+);
+const leaks = findSpanishLeaks(enFiles);
+if (!leaks.ok) {
+  console.error('\n[guard-i18n] Castellano en los casos en inglés:\n');
+  for (const e of leaks.errors) console.error(`  · ${e}`);
+  console.error('\nTradúcelo o, si es un nombre propio, sácalo de la cifra.\n');
+  process.exit(1);
+}
+
+console.log(`[guard-i18n] OK — ${es.length} casos con paridad ES/EN completa y sin castellano en /en/`);

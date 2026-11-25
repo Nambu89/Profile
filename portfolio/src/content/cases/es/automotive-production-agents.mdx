@@ -1,0 +1,46 @@
+---
+title: Dos agentes de IA en producción para un fabricante de automóviles
+sector: Automoción / ventas y flotas
+type: Agentes en producción
+description: Un agente convierte leads web en citas por WhatsApp y otro analiza licitaciones públicas de flotas. Ambos en producción, con más de 1.600 tests y actas firmadas.
+metrics:
+  - { value: "+1.600", label: "tests automáticos" }
+  - { value: "2", label: "agentes en producción, con actas firmadas" }
+  - { value: "~90", label: "campos extraídos por expediente de flota" }
+  - { value: "19+", label: "versiones del prompt comparadas en A/B" }
+impact:
+  - Los dos agentes están en producción y la cadena de flotas cierra de punta a punta sin intervención
+  - El agente de leads responde con el catálogo real y el envío al CRM está verificado
+  - Actas de aceptación firmadas en noviembre de 2026
+  - El agente de flotas se reutilizó, anonimizado, como demo para una compañía de renting
+stack: [Microsoft Foundry, Agent Service, Azure Functions, WhatsApp (ACS), .NET, Python]
+keywords: [Microsoft Foundry Agent Service, WhatsApp AI agent, lead qualification agent, public tender analysis, fleet sales AI, Azure Functions, agent evaluation, red teaming, production AI agents]
+featured: true
+order: 0
+updated: 2026-11-25
+---
+
+## El problema
+
+La filial española de un fabricante de automóviles tenía dos procesos comerciales que no escalaban.
+
+En el canal particular, los leads de la web llegaban y se enfriaban antes de convertirse en una cita con un concesionario. En flotas, los comerciales tenían que vigilar a mano los portales de contratación pública, estatal y autonómicos, y leerse cada expediente para decidir si presentarse y con qué modelo.
+
+Recogí el proyecto heredado, con 12 defectos diagnosticados, y en una primera evaluación frente a un asistente genérico el sistema perdía: 21 puntos frente a 40.
+
+## La arquitectura
+
+Son dos agentes sobre Microsoft Foundry Agent Service con una idea común: el modelo propone y el código decide.
+
+- **Leads (B2C):** el lead entra por Front Door y Azure Functions y se atiende por WhatsApp con plantillas y botones (concesionario, confirmación, cierre). Un agente de Foundry entra tras confirmar el lead y consulta el catálogo real de vehículos con herramientas OpenAPI. Tiene guardarraíl de contenido, continuidad entre días y una versión fijada para poder volver atrás al instante. Al final, el lead se vuelca al CRM corporativo.
+- **Flotas (B2B):** unos rastreadores en una máquina aislada descargan y consolidan cada expediente. Esa máquina nunca habla con el modelo: la IA vive del lado del servidor. Después, unas Functions encadenan clasificación, extracción de unos 90 campos y un recomendador de modelos sobre el catálogo, y el agente razona sobre el expediente completo con salida estructurada.
+
+## Cómo se aseguró la calidad
+
+- Banco de evaluación propio, *red teaming*, pruebas de mutación y comparativas A/B entre más de 19 versiones del prompt.
+- Más de 1.600 pruebas automáticas y revisión independiente del código.
+- Desarrollo con un equipo de subagentes de IA especializados, con memoria compartida y unas 60 lecciones ordenadas por síntoma.
+
+## Lo que me llevo
+
+Un `200 OK` no garantiza que la operación se hiciera: el CRM y el clasificador devolvían el error dentro del cuerpo. Y cuando el banco de evaluación da rojo sobre un comportamiento correcto, se corrige el banco, no el agente.
