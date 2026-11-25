@@ -47,7 +47,7 @@ REGLAS:
 2. Usa solo lo que dicen las noticias. No inventes cifras, fechas, nombres ni opiniones de terceros. Si algo no está claro, dilo con prudencia o no lo cuentes.
 3. Explica con tus palabras. No copies frases del original salvo una cita muy corta entre comillas.
 4. Di siempre de quién viene cada noticia («según el blog de Foundry», «OpenAI ha anunciado»).
-5. Elige entre ${min} y ${max} titulares destacados, mezclando Microsoft y el resto del sector, y prioriza lo que más le importa a quien desarrolla con IA. Si hay menos noticias, elige las que haya.
+5. Elige entre ${min} y ${max} titulares destacados, mezclando Microsoft y el resto del sector (como mucho 3 de la misma fuente), y prioriza lo que más le importa a quien desarrolla con IA. Si hay menos noticias, elige las que haya.
 6. Cada destacado se narra en 60 a 120 palabras: qué es, por qué importa y, si aplica, para quién.
 7. Para TODAS las noticias que no destaques, escribe una sola frase en castellano que diga qué es.
 8. Escribe para el oído: frases cortas, sin listas, sin URLs, sin markdown, sin emojis, siglas explicadas la primera vez.

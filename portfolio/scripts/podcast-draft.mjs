@@ -84,9 +84,12 @@ async function collect(sources, from, to) {
 			report.push(`✗ ${source.name}: ${String(result.reason?.message ?? result.reason).slice(0, 120)}`);
 			return;
 		}
-		const items = inWindow(parseFeed(result.value), from, to);
+		const parsed = parseFeed(result.value);
+		const items = inWindow(parsed, from, to);
 		const kept = source.aiFilter ? items.filter(isAboutAi) : items;
-		report.push(`✓ ${source.name}: ${kept.length} de ${items.length} en la ventana`);
+		// Un feed que responde pero no trae ninguna entrada legible se marca aparte: suele ser un formato roto.
+		const mark = parsed.length === 0 ? '⚠' : '✓';
+		report.push(`${mark} ${source.name}: ${kept.length} de IA de ${items.length} en la ventana (${parsed.length} en el feed)`);
 		all.push(...kept.map((item) => ({ ...item, sourceId: source.id, sourceName: source.name, group: source.group })));
 	});
 	return { items: dedupe(all.sort((a, b) => b.date.localeCompare(a.date))), report };
