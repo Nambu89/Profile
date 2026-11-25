@@ -64,7 +64,7 @@ const CAL_URL = 'https://cal.com/fernando-prada-s6nq1v/30min';
       </div>
     </section>
 
-    <section class="home-section reveal" id="enterprise" aria-labelledby="enterprise-title">
+    <section class="home-section" id="enterprise" aria-labelledby="enterprise-title">
       <div class="container">
         <header class="home-section__header">
           <h2 id="enterprise-title">{t('enterprise.title')}</h2>
@@ -72,7 +72,7 @@ const CAL_URL = 'https://cal.com/fernando-prada-s6nq1v/30min';
         </header>
         <div class="cases-bento">
           {featuredCases.map((entry, i) => (
-            <div class:list={['cases-bento__cell', { 'cases-bento__cell--lead': i === 0 }]}>
+            <div class:list={['cases-bento__cell', { 'cases-bento__cell--lead': i === 0 }]} style={`--i: ${i}`}>
               <CaseCard entry={entry} lang={lang} featured={i === 0} level={3} />
             </div>
           ))}
@@ -169,6 +169,21 @@ const CAL_URL = 'https://cal.com/fernando-prada-s6nq1v/30min';
   }
   .cases-bento__cell {
     display: flex;
+  }
+  /* stagger-sequence: las tarjetas entran una detrás de otra al hacer scroll,
+     desplazando el tramo de la animación según su posición (--i). Solo CSS. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .cases-bento__cell {
+        animation: bento-in linear both;
+        animation-timeline: view();
+        animation-range: entry calc(var(--i, 0) * 6%) entry calc(35% + var(--i, 0) * 6%);
+      }
+    }
+  }
+  @keyframes bento-in {
+    from { opacity: 0.2; transform: translateY(1.5rem) scale(0.98); }
+    to { opacity: 1; transform: none; }
   }
   .cases-bento__cell > :global(*) {
     flex: 1;
@@ -272,7 +287,7 @@ const CAL_URL = 'https://cal.com/fernando-prada-s6nq1v/30min';
     border-color: #8a6a1f;
   }
   :root[data-theme='light'] .hierro-teaser__eyebrow {
-    color: #8a6a1f;
+    color: #74571a; /* 5.2:1; el #8a6a1f daba 4.09 */
   }
 
   .cta {

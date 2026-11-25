@@ -166,6 +166,13 @@
   navigation: auto;
 }
 
+/* exit-faster-than-enter: la página que se va desaparece en ~65 % del tiempo
+   de la que entra. La nav tiene nombre propio y no parpadea entre páginas. */
+::view-transition-old(root) { animation-duration: 160ms; }
+::view-transition-new(root) { animation-duration: 250ms; }
+::view-transition-group(*) { animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+.nav { view-transition-name: site-nav; }
+
 /* Secciones que aparecen al entrar en pantalla, ligadas al scroll en CSS
    (sin IntersectionObserver ni GSAP). Solo si el navegador lo soporta y el
    visitante no pidió reducir el movimiento: en cualquier otro caso el

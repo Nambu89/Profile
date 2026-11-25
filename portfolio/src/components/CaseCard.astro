@@ -14,12 +14,15 @@ interface Props {
 }
 const { entry, lang, featured = false, level = 2 } = Astro.props;
 const Heading = level === 3 ? 'h3' : 'h2';
-const href = casePath(lang, slugOf(entry));
+const slug = slugOf(entry);
+const href = casePath(lang, slug);
 const { title, sector, description, metrics, stack } = entry.data;
 ---
 <article class:list={['case-card', { 'case-card--featured': featured }]}>
   <p class="case-card__sector">{sector}</p>
-  <Heading class="case-card__title"><a href={href}>{title}</a></Heading>
+  <!-- Mismo view-transition-name que el h1 de la ficha: el título "viaja"
+       de la tarjeta a la página del caso (shared-element transition). -->
+  <Heading class="case-card__title" style={`view-transition-name: case-${slug}`}><a href={href}>{title}</a></Heading>
   <p class="case-card__desc">{description}</p>
   <ul class="case-card__metrics">
     {metrics.slice(0, featured ? 4 : 2).map((m) => (
