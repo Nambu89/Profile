@@ -5,6 +5,7 @@ import Schema from '../../components/Schema.astro';
 import talksData from '../../data/talks.json';
 import type { TalksData } from '../../types';
 import { useTranslations } from '../../i18n/utils.ts';
+import { safeHttpUrl } from '../../../scripts/lib/safe-url.mjs';
 
 const lang = 'en' as const;
 const t = useTranslations(lang);
@@ -14,7 +15,10 @@ const t = useTranslations(lang);
 // exit 0) when Sessionize is down and keeps the previous snapshot, so
 // talks/events can legitimately be empty: each block sits behind a
 // `.length > 0` guard.
-const { talks, events, profileUrl } = talksData as TalksData;
+const { talks, events, profileUrl: rawProfileUrl } = talksData as TalksData;
+// The snapshot is kept as-is when Sessionize fails, so filter here, at render
+// time: a non-http(s) scheme must never reach the href.
+const profileUrl = safeHttpUrl(rawProfileUrl);
 
 const dateFormatter = new Intl.DateTimeFormat(lang, { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
 ---
@@ -54,8 +58,8 @@ const dateFormatter = new Intl.DateTimeFormat(lang, { year: 'numeric', month: 'l
             <li class="talk-event">
               <time datetime={event.startDate}>{dateFormatter.format(new Date(event.startDate))}</time>
               <span class="talk-event__name">
-                {event.website ? (
-                  <a href={event.website} target="_blank" rel="noopener noreferrer">{event.name}</a>
+                {safeHttpUrl(event.website) ? (
+                  <a href={safeHttpUrl(event.website)} target="_blank" rel="noopener noreferrer">{event.name}</a>
                 ) : (
                   event.name
                 )}

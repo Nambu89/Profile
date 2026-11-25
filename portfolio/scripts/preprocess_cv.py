@@ -1,13 +1,16 @@
 """
 Extract CV data from PDF to JSON using PyMuPDF4LLM
 Run this script once to generate cv_data.json
+
+Vive fuera de api/ para que Vercel no lo trate nunca como una función.
+Uso, desde portfolio/: python scripts/preprocess_cv.py (necesita pymupdf4llm)
 """
 import json
 from pathlib import Path
 import pymupdf4llm
 
 # Setup
-DATA_DIR = Path(__file__).parent / "data"
+DATA_DIR = Path(__file__).resolve().parent.parent / "api" / "data"
 CV_PATH = DATA_DIR / "CV_LinkedIn.pdf"
 OUTPUT_PATH = DATA_DIR / "cv_data.json"
 

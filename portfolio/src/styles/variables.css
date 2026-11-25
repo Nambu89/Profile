@@ -81,7 +81,7 @@
   /* Navbar: translucent bar over the page, blurred. Hardcoded near-black here
      kept the bar dark under light and swallowed its own links. */
   --nav-bg: rgba(10, 15, 13, 0.9);
-  --nav-bg-solid: rgba(10, 15, 13, 0.98);
+  --nav-bg-solid: rgb(10, 15, 13);
 
   /* Typography */
   --font-heading: 'Space Grotesk Variable', 'Inter Variable', -apple-system, sans-serif;
@@ -214,7 +214,7 @@
 
   --panel-solid: rgba(255, 255, 255, 0.97);
   --nav-bg: rgba(250, 250, 250, 0.85);
-  --nav-bg-solid: rgba(250, 250, 250, 0.98);
+  --nav-bg-solid: rgb(250, 250, 250);
 
   /* Shadows carry the elevation here, since there is no glow to do it. */
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.06);
