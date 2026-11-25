@@ -33,7 +33,9 @@ El sitemap lo genera `@astrojs/sitemap` en `dist/sitemap-index.xml`.
 
 | Variable | Obligatoria | Para qué |
 |----------|-------------|----------|
-| `OPENAI_API_KEY` | Sí | Embeddings y respuestas de FerBot |
+| `FOUNDRY_OPENAI_ENDPOINT` / `FOUNDRY_API_KEY` | Sí (o OpenAI) | LLM y embeddings de FerBot en Microsoft Foundry, endpoint `/openai/v1` (p. ej. `https://<recurso>.services.ai.azure.com/openai/v1`) |
+| `FOUNDRY_CHAT_DEPLOYMENT` / `FOUNDRY_EMBEDDING_DEPLOYMENT` | Con Foundry | Nombres de los deployments de chat y de embeddings |
+| `OPENAI_API_KEY` | Si no hay Foundry | Respaldo: si faltan `FOUNDRY_OPENAI_ENDPOINT` o `FOUNDRY_API_KEY`, FerBot usa OpenAI directo (`gpt-5.4-mini` + `text-embedding-3-small`) |
 | `GROQ_API_KEY` | Sí | Prompt Guard y moderación |
 | `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | Muy recomendable | Rate limit compartido entre instancias. Sin ellas, el límite es solo en memoria por instancia y casi no frena nada en serverless |
 | `FERBOT_DAILY_LIMIT` | No | Tope global de preguntas a FerBot por día (UTC), por defecto 1000. Solo funciona con Upstash. Frena el gasto en OpenAI/Groq aunque alguien rote de IP |

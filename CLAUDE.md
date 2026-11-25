@@ -21,7 +21,7 @@ Profile/
 │   │   ├── i18n/              # ui.ts (diccionario ES/EN) + utils.ts (useTranslations)
 │   │   ├── layouts/           # Base.astro (head, OG, tema, FerBot) y CaseLayout.astro
 │   │   └── styles/            # variables.css (tokens), base.css, animations.css
-│   ├── api/index.py           # FerBot: FastAPI serverless (RAG sobre el CV + OpenAI)
+│   ├── api/index.py           # FerBot: FastAPI serverless (RAG sobre el CV, Microsoft Foundry u OpenAI)
 │   ├── api/data/cv_data.json  # CV preprocesado que usa el RAG
 │   ├── requirements.txt       # Deps Python de FerBot. NO BORRAR (ver Reglas críticas)
 │   ├── scripts/               # Hooks de prebuild (RSS, Sessionize, Shorts, i18n, llms.txt)
@@ -38,7 +38,7 @@ Profile/
 - **Animación**: solo CSS. Entrada del hero con keyframes, secciones `.reveal` con `animation-timeline: view()` y View Transitions entre páginas. Todo respeta `prefers-reduced-motion`. No hay GSAP ni Three.js
 - **Tipografía**: self-hosted con @fontsource (Inter, Space Grotesk, JetBrains Mono)
 - **i18n**: rutas paralelas ES/EN; textos de interfaz en `src/i18n/ui.ts`; datos bilingües con `LocalizedString` (`{ es, en }`)
-- **FerBot**: FastAPI + RAG (embeddings OpenAI) + GPT-5.4 mini; defensas: regex anti-inyección, Prompt Guard y moderación (Groq), rate limit (Upstash si está configurado), CORS cerrado al dominio
+- **FerBot**: FastAPI + RAG; LLM y embeddings en Microsoft Foundry (respaldo: OpenAI directo, GPT-5.4 mini); defensas: regex anti-inyección, Prompt Guard y moderación (Groq), rate limit (Upstash si está configurado), CORS cerrado al dominio
 - **Reserva de reuniones**: enlace a Cal.com (no hay embed)
 - **Analytics**: Vercel Analytics y Speed Insights
 

@@ -395,16 +395,49 @@ class CVDataLoader:
             }
 
 
+# ==============================================================================
+# LLM PROVIDER (Microsoft Foundry, OpenAI-compatible /openai/v1 endpoint)
+# ==============================================================================
+# Config lives only in Vercel env vars, never in the repo:
+#   FOUNDRY_OPENAI_ENDPOINT        https://<resource>.services.ai.azure.com/openai/v1
+#   FOUNDRY_API_KEY                key of the Foundry resource
+#   FOUNDRY_CHAT_DEPLOYMENT        chat deployment name
+#   FOUNDRY_EMBEDDING_DEPLOYMENT   embedding deployment name
+# The /openai/v1 endpoint takes the plain OpenAI client (not AzureOpenAI), and
+# `model` is the deployment name. If Foundry is not configured, falls back to
+# OpenAI directly with OPENAI_API_KEY and the previous models.
+FOUNDRY_OPENAI_ENDPOINT = os.getenv("FOUNDRY_OPENAI_ENDPOINT")
+FOUNDRY_API_KEY = os.getenv("FOUNDRY_API_KEY")
+USE_FOUNDRY = bool(FOUNDRY_OPENAI_ENDPOINT and FOUNDRY_API_KEY)
+
+CHAT_MODEL = (
+    os.getenv("FOUNDRY_CHAT_DEPLOYMENT", "gpt-6.1-sol") if USE_FOUNDRY else "gpt-5.4-mini"
+)
+EMBEDDING_MODEL = (
+    os.getenv("FOUNDRY_EMBEDDING_DEPLOYMENT", "text-embedding-3-large")
+    if USE_FOUNDRY
+    else "text-embedding-3-small"
+)
+
+
+def make_llm_client(timeout: float) -> OpenAI:
+    """OpenAI client pointed at Foundry when configured, else at OpenAI."""
+    if USE_FOUNDRY:
+        return OpenAI(
+            base_url=FOUNDRY_OPENAI_ENDPOINT,
+            api_key=FOUNDRY_API_KEY,
+            timeout=timeout,
+            max_retries=2,
+        )
+    return OpenAI(api_key=os.getenv("OPENAI_API_KEY"), timeout=timeout, max_retries=2)
+
+
 class EmbeddingService:
     """Manages embeddings for RAG system"""
 
     def __init__(self):
-        self.client = OpenAI(
-            api_key=os.getenv("OPENAI_API_KEY"),
-            timeout=30.0,
-            max_retries=2
-        )
-        self.model = "text-embedding-3-small"
+        self.client = make_llm_client(timeout=30.0)
+        self.model = EMBEDDING_MODEL
         self.embeddings_cache: List[Dict] = []
 
     def create_embedding(self, text: str) -> List[float]:
@@ -476,13 +509,9 @@ class RAGService:
     """RAG system for Fernando's portfolio assistant"""
 
     def __init__(self, embedding_service: EmbeddingService):
-        self.client = OpenAI(
-            api_key=os.getenv("OPENAI_API_KEY"),
-            timeout=60.0,
-            max_retries=2
-        )
+        self.client = make_llm_client(timeout=60.0)
         self.embedding_service = embedding_service
-        self.model = "gpt-5.4-mini"
+        self.model = CHAT_MODEL
 
     def get_system_prompt(self, language: str = "es") -> str:
         """Get system prompt in specified language"""
@@ -972,7 +1001,7 @@ async def chat(request: ChatRequest, req: Request):
         return ChatResponse(
             answer=result["answer"],
             sources=result.get("sources", []),
-            model=result.get("model", "gpt-5.4-mini"),
+            model=result.get("model", CHAT_MODEL),
             tokens_used=result.get("tokens_used", 0),
             warnings=safety_check.get("warnings", [])
         )
