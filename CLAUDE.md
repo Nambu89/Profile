@@ -1,78 +1,72 @@
-# Profile — Portfolio Personal de Fernando Prada
+# Profile — Portfolio personal de Fernando Prada
+
+Web en producción: https://fernandopradagorge.dev (Vercel, raíz del proyecto `portfolio/`).
 
 ## Arquitectura
 
 ```
 Profile/
-├── portfolio/           # Frontend React + TypeScript + Vite
+├── portfolio/                 # La web (Astro 5 + una isla React) y la función FerBot
 │   ├── src/
+│   │   ├── pages/             # Rutas. ES sin prefijo, EN bajo /en/. Las páginas
+│   │   │                      #   grandes son envoltorios de components/pages/*
 │   │   ├── components/
-│   │   │   ├── layout/      # Navbar
-│   │   │   ├── sections/    # Hero, About, Journey, Projects, Articles, Skills, Contact
-│   │   │   ├── ui/          # FerBot, ChatDemo, MagneticButton, ErrorBoundary...
-│   │   │   └── three/       # FloatingOrb (React Three Fiber)
-│   │   ├── data/            # portfolio.ts + articles.json (snapshot RSS) + sections.ts (registry)
-│   │   ├── hooks/           # useScrollAnimation, useLocalized, useDeferredMount
-│   │   ├── i18n/            # Internationalization ES/EN
-│   │   ├── lib/             # gsap.ts (único registerPlugin del proyecto)
-│   │   ├── styles/          # Global CSS
-│   │   └── types/           # TypeScript types
-│   ├── api/                 # FerBot serverless (index.py) + CV data
-│   ├── scripts/             # Build hooks: fetch-articles / stamp-seo / prerender
-│   ├── public/              # Static assets (llms.txt, sitemap.xml, robots.txt...)
-│   └── dist/                # Build output
-├── FerBot/                  # AI chat backend (Vercel serverless)
-│   └── backend/             # FastAPI + RAG + OpenAI
-└── CV/                      # CV resources
+│   │   │   ├── pages/         # HomePage, ProfilePage: una sola plantilla para ES y EN
+│   │   │   ├── islands/       # FerBotIsland.tsx: la ÚNICA isla React (client:idle)
+│   │   │   ├── ui/            # FerBot.tsx + Markdown.tsx (render seguro de respuestas)
+│   │   │   └── *.astro        # Hero, Nav, Footer, CaseCard, ProjectCard, Schema...
+│   │   ├── content/cases/     # Casos enterprise en MDX, es/ y en/ con el mismo slug
+│   │   ├── diagrams/          # Un diagrama SVG por caso (se monta si existe)
+│   │   ├── data/              # portfolio.ts (fuente de verdad), articles/talks/shorts JSON
+│   │   ├── i18n/              # ui.ts (diccionario ES/EN) + utils.ts (useTranslations)
+│   │   ├── layouts/           # Base.astro (head, OG, tema, FerBot) y CaseLayout.astro
+│   │   └── styles/            # variables.css (tokens), base.css, animations.css
+│   ├── api/index.py           # FerBot: FastAPI serverless (RAG sobre el CV + OpenAI)
+│   ├── api/data/cv_data.json  # CV preprocesado que usa el RAG
+│   ├── requirements.txt       # Deps Python de FerBot. NO BORRAR (ver Reglas críticas)
+│   ├── scripts/               # Hooks de prebuild (RSS, Sessionize, Shorts, i18n, llms.txt)
+│   ├── public/                # Estáticos: og-image.jpg, badges/, guias/, .well-known/
+│   └── vercel.json            # Headers de seguridad (CSP), rewrite de FerBot, redirects
+├── .github/workflows/         # Refrescos automáticos: artículos (diario), Shorts (cada hora), charlas (mensual)
+└── CV/                        # Recursos del CV
 ```
 
 ## Stack
 
-- **Frontend**: React 19, TypeScript 5.9, Vite 7, Three.js 0.182, R3F, Drei
-- **Animaciones**: GSAP 3.14 (`src/lib/gsap.ts` centraliza `registerPlugin`), CSS transitions
-- **Tipografía**: self-hosted vía @fontsource (Inter, Space Grotesk, JetBrains Mono)
-- **i18n**: react-i18next (ES default, EN) + data layer localizado (`LocalizedString` + `useLocalized()`)
-- **Deploy frontend**: Vercel (vercel.json con rewrites)
-- **Build hooks**: npm lifecycle, NO vercel.json (ver sección siguiente)
-- **FerBot backend**: FastAPI + RAG + OpenAI (`portfolio/api/index.py`, serverless — directo, sin N8N)
-- **Booking**: Cal.com embed (`@calcom/embed-react`) en Contact y FerBot
-- **Design tooling**: Google Stitch (MCP) para prototipos UI
-- **Analytics**: Vercel Analytics
+- **Web**: Astro 5 (estático, sin adapter SSR), TypeScript 5.9, React 19 solo para FerBot
+- **Estilo**: CSS propio con tokens en `src/styles/variables.css`; tema claro/oscuro sin parpadeo (script inline en Base.astro)
+- **Animación**: solo CSS. Entrada del hero con keyframes, secciones `.reveal` con `animation-timeline: view()` y View Transitions entre páginas. Todo respeta `prefers-reduced-motion`. No hay GSAP ni Three.js
+- **Tipografía**: self-hosted con @fontsource (Inter, Space Grotesk, JetBrains Mono)
+- **i18n**: rutas paralelas ES/EN; textos de interfaz en `src/i18n/ui.ts`; datos bilingües con `LocalizedString` (`{ es, en }`)
+- **FerBot**: FastAPI + RAG (embeddings OpenAI) + GPT-5.4 mini; defensas: regex anti-inyección, Prompt Guard y moderación (Groq), rate limit (Upstash si está configurado), CORS cerrado al dominio
+- **Reserva de reuniones**: enlace a Cal.com (no hay embed)
+- **Analytics**: Vercel Analytics y Speed Insights
 
-## Pipeline de build
+## Comandos (desde `portfolio/`)
 
-`npm run build` (cwd `portfolio/`) encadena tres fases vía npm lifecycle hooks:
+- `npm run dev`: servidor local
+- `npm run build`: `prebuild` (scripts de datos + guardián i18n + llms.txt) → `astro check && astro build`
+- `npm test`: tests de `scripts/lib/*.test.mjs` y `src/i18n/*.test.mjs` con `node --test`
+- `node generate-og-image.mjs`: regenera `public/og-image.jpg` (necesita Playwright)
 
-1. `prebuild` → `node scripts/fetch-articles.mjs && node scripts/stamp-seo.mjs`
-   - `fetch-articles.mjs`: snapshot del RSS de mstechgeeks.com → `src/data/articles.json`
-   - `stamp-seo.mjs`: estampa JSON-LD (ItemList + dateModified) en `index.html`, `## Articles` + `Last updated` en `public/llms.txt`, y `<lastmod>` en `public/sitemap.xml`
-2. `build` → `tsc -b && vite build`
-3. `postbuild` → `node scripts/prerender.mjs` (snapshot Playwright de `dist/index.html` para crawlers e IAs)
-
-Los tres scripts **NUNCA rompen el build**: ante cualquier error → `console.warn` + `exit 0`.
-Tests unitarios: `node --test scripts/lib/rss.test.mjs scripts/lib/stamp.test.mjs`.
-QA del prerender: `node qa-prerender-test.mjs` (requiere `npm run build` previo).
+Los scripts de prebuild **no rompen el build** si una fuente externa falla: conservan el snapshot commiteado. La excepción es `guard-i18n.mjs`, que **sí** lo rompe si un caso no tiene paridad ES/EN o si hay castellano en `content/cases/en/`.
 
 ## Convenciones
 
-- TypeScript strict, no `any` explícito
-- Componentes funcionales con hooks, no clases (excepción: `ErrorBoundary`, que la API de React obliga a ser clase)
-- CSS modules o archivos `.css` por componente en `ui/`
-- Imports: React → libs externas → componentes → utils → types → styles
+- TypeScript strict, sin `any` explícito
+- Componentes `.astro` por defecto; React solo si hace falta estado en cliente (hoy, solo FerBot)
+- Textos visibles siempre por `t('clave')` o `LocalizedString`, nunca hardcodeados
+- Una página que existe en ES y EN se escribe una vez en `components/pages/` y las rutas solo pasan `lang`
+- Casos nuevos: un `.mdx` en `content/cases/es/` y otro con el mismo nombre en `content/cases/en/`
 - Commits semánticos: `feat:`, `fix:`, `refactor:`, `chore:`, `docs:`
-- i18n: todas las strings visibles via `t('key')`, nunca hardcoded
-- Secciones: se registran en `src/data/sections.ts` (registry único). Ese registry alimenta el render de `App.tsx`, los links del Navbar y el número de sección (`sectionNumber(id)`) — no duplicar el orden en ningún otro sitio. Hero queda fuera (es eager)
-- Texto de datos bilingüe: tipo `LocalizedString` (`{ es, en }`) + hook `useLocalized()`
-- GSAP: importar siempre desde `src/lib/gsap.ts`, nunca de `'gsap'` directamente
+- Imports: Astro/React → libs externas → componentes → datos/utils → tipos → estilos
 
-## Paleta de colores
+## Paleta
 
-- Background: `#0a0a0b` (near-black)
-- Surfaces: `#111113` → `#1a1a1f` → `#252530` (elevación)
-- Accent primary: `#D2FF00` (electric lime)
-- Accent secondary: `#2d8a5e` (forest green)
-- Text: `#e2e8f0` primary, `#94a3b8` secondary, `#64748b` muted
-- Border: `rgba(255,255,255,0.1)`
+- Fondo `#0a0a0b`; superficies `#111113` → `#1a1a1f` → `#252530`
+- Acento principal `#D2FF00` (lima); secundario `#2d8a5e` (verde bosque)
+- Texto `#e2e8f0` / `#94a3b8` / `#64748b`; borde `rgba(255,255,255,0.1)`
+- Usa siempre los tokens de `variables.css` (tienen su versión para tema claro), no hex sueltos
 
 ## Reglas críticas
 
@@ -80,17 +74,17 @@ QA del prerender: `node qa-prerender-test.mjs` (requiere `npm run build` previo)
 - **NO** instalar dependencias sin justificación
 - **NO** hacer push sin confirmación explícita
 - **NO** escribir secrets en archivos (todo via env vars en Vercel)
-- **NO** borrar `portfolio/requirements.txt`: el runtime Python de Vercel instala desde ahí las deps de la función FerBot (`api/index.py`). Borrarlo rompe FerBot en producción
-- Entorno Windows: usar `venv/Scripts/python.exe` para Python
-- Siempre ejecutar `npm run build` post-cambios para verificar TypeScript
-- **Artefactos sellados por el build**: cada `npm run build` reescribe con la fecha del día `portfolio/index.html`, `portfolio/public/llms.txt`, `portfolio/public/sitemap.xml` y (si el RSS responde) `portfolio/src/data/articles.json`. Aparecen como modificados en `git status` sin que nadie los haya tocado: es el comportamiento esperado y son seguros de commitear (`chore:`). No revertirlos ni "arreglarlos"
+- **NO** borrar `portfolio/requirements.txt`: el runtime Python de Vercel instala desde ahí las deps de FerBot. Borrarlo rompe FerBot en producción
+- Casos enterprise siempre anonimizados: sector y tamaño, nunca el nombre del cliente
+- Entorno Windows del usuario: usar `venv/Scripts/python.exe` para Python
+- Siempre `npm run build` después de cambiar algo, para pasar `astro check` y el guardián i18n
+- **Archivos que reescriben los workflows**: `src/data/articles.json`, `src/data/talks.json` y `src/data/shorts-live.json` se actualizan solos desde GitHub Actions. Que aparezcan modificados tras un build es normal
 
 ## Agentes disponibles
 
 | Comando | Agente | Rol |
 |---------|--------|-----|
-| `/frontend` | frontend-dev | React, TypeScript, CSS, UX/UI |
-| `/3d` | 3d-specialist | Three.js, R3F, Drei, shaders |
+| `/frontend` | frontend-dev | Astro, React, TypeScript, CSS, UX/UI |
 | `/pm` | pm-coordinator | Gestión, delegación, research |
 | `/qa` | qa-tester | E2E testing con Playwright |
 | `/verify` | verifier | Verificación post-implementación |
@@ -102,5 +96,5 @@ QA del prerender: `node qa-prerender-test.mjs` (requiere `npm run build` previo)
 1. **Research** → investigar antes de actuar
 2. **Plan** → escribir pasos concretos
 3. `/check-plan` → PASS obligatorio antes de implementar
-4. **Implement** → delegar a agentes especializados
+4. **Implement**
 5. `/verify` → VERIFIED obligatorio antes de declarar "hecho"
