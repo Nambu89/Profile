@@ -27,10 +27,19 @@ const followExternal = Boolean(linkedin);
 // Embed de Spotify derivado del enlace del álbum (/album/ -> /embed/album/).
 // El <iframe> exige que open.spotify.com esté en el frame-src de la CSP
 // (vercel.json). loading="lazy": está bajo el fold.
-const spotifyEmbed = hh.album.spotifyUrl?.replace(
-  'open.spotify.com/album/',
-  'open.spotify.com/embed/album/'
-);
+const spotifyEmbed = (url?: string) =>
+  url?.replace('open.spotify.com/album/', 'open.spotify.com/embed/album/');
+
+// El hero lo ilustra la portada del primer disco que tenga portada local.
+const heroAlbum = hh.albums.find((a) => a.cover);
+
+const formatRelease = (iso: string) =>
+  new Date(iso).toLocaleDateString(lang === 'en' ? 'en-GB' : 'es-ES', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
 ---
 <div class="hierro">
   <!-- 1 · HERO -->
@@ -46,14 +55,16 @@ const spotifyEmbed = hh.album.spotifyUrl?.replace(
         <a class="hh-btn hh-btn--ghost" href="#sobre-el-proyecto">{hh.hero.ctaSecondary[lang]}</a>
       </div>
     </div>
-    <Image
-      class="hh-hero__art"
-      src={hh.album.cover}
-      alt={lang === 'en' ? `Cover art for the album ${hh.album.title}` : `Portada del álbum ${hh.album.title}`}
-      width={400}
-      densities={[1, 2]}
-      loading="eager"
-    />
+    {heroAlbum?.cover && (
+      <Image
+        class="hh-hero__art"
+        src={heroAlbum.cover}
+        alt={lang === 'en' ? `Cover art for the album ${heroAlbum.title}` : `Portada del álbum ${heroAlbum.title}`}
+        width={400}
+        densities={[1, 2]}
+        loading="eager"
+      />
+    )}
   </header>
 
   <!-- 2 · SOBRE EL PROYECTO -->
@@ -80,94 +91,117 @@ const spotifyEmbed = hh.album.spotifyUrl?.replace(
     </ul>
   </section>
 
-  <!-- 4 · ÁLBUM DEBUT -->
+  <!-- 4 · DISCOGRAFÍA -->
   <section class="hh-section" id="album" aria-labelledby="hh-album-title">
     <h2 id="hh-album-title" class="hh-section__title">
-      {lang === 'en' ? 'Debut album' : 'Álbum debut'}
+      {lang === 'en' ? 'Discography' : 'Discografía'}
     </h2>
 
-    <div class="hh-album">
-      <Image
-        class="hh-album__cover"
-        src={hh.album.cover}
-        alt={lang === 'en' ? `Cover art for the album ${hh.album.title}` : `Portada del álbum ${hh.album.title}`}
-        width={360}
-        densities={[1, 2]}
-        loading="eager"
-      />
-      <div class="hh-album__meta">
-        <p class="hh-eyebrow">{lang === 'en' ? 'Concept album' : 'Álbum conceptual'}</p>
-        <h3 class="hh-album__name">{hh.album.title}</h3>
-        <p class="hh-badge hh-badge--dev">{hh.album.status[lang]}</p>
-        {hh.album.editorial.map((p) => <p class="hh-prose">{p[lang]}</p>)}
-      </div>
-    </div>
-
-    {spotifyEmbed && (
-      <iframe
-        class="hh-spotify"
-        src={spotifyEmbed}
-        width="100%"
-        height="352"
-        loading="lazy"
-        title={lang === 'en' ? `${hh.album.title} on Spotify` : `${hh.album.title} en Spotify`}
-        allow="encrypted-media; clipboard-write; fullscreen; picture-in-picture"
-        allowfullscreen
-      ></iframe>
-    )}
-
-    <h3 class="hh-tracks-title">{lang === 'en' ? 'The 13 tracks' : 'Los 13 temas'}</h3>
-    <p class="hh-note">
-      {lang === 'en'
-        ? 'Each song separates documented facts from legend. Historical notes are in Spanish.'
-        : 'Cada canción distingue los hechos documentados de la leyenda. Despliega para ver su historia y fuentes.'}
-    </p>
-    <div class="hh-tracks">
-      {hh.album.songs.map((song) => (
-        <details class="hh-song">
-          <summary class="hh-song__summary">
-            <span class="hh-song__num" aria-hidden="true">{String(song.track).padStart(2, '0')}</span>
-            <span class="hh-song__title">{song.title}</span>
-            <span class="hh-song__period">{song.period[lang]}</span>
-            <span class="hh-song__chev" aria-hidden="true"></span>
-          </summary>
-          <div class="hh-song__body">
-            <Image
-              class="hh-song__cover"
-              src={song.image}
-              alt={lang === 'en' ? `Cover art for “${song.title}”` : `Portada de «${song.title}»`}
-              width={220}
-              densities={[1, 2]}
-              loading="lazy"
-            />
-            <div class="hh-song__content">
-              <dl class="hh-song__facts">
-                <div><dt>{lang === 'en' ? 'Period' : 'Periodo'}</dt><dd>{song.period[lang]}</dd></div>
-                <div><dt>{lang === 'en' ? 'Episode' : 'Episodio'}</dt><dd>{song.episode[lang]}</dd></div>
-                <div><dt>{lang === 'en' ? 'Reference' : 'Fecha'}</dt><dd>{song.referenceDate[lang]}</dd></div>
-              </dl>
-
-              <h4 class="hh-song__h">{lang === 'en' ? 'The story behind the song' : 'La historia detrás de la canción'}</h4>
-              {song.history.split('\n\n').map((p) => <p class="hh-prose">{p}</p>)}
-
-              <h4 class="hh-song__h">{song.notesHeading}</h4>
-              {song.notes.split('\n\n').map((p) => <p class="hh-prose">{p}</p>)}
-
-              {song.featuredLyrics && (
-                <blockquote class="hh-lyrics">
-                  {song.featuredLyrics.split('\n').map((line) => <span class="hh-lyrics__line">{line}</span>)}
-                </blockquote>
+    {hh.albums.map((album) => {
+      const embed = spotifyEmbed(album.spotifyUrl);
+      return (
+        <article class="hh-disc" id={album.slug} aria-labelledby={`hh-disc-${album.slug}`}>
+          <div class:list={["hh-album", { "hh-album--nocover": !album.cover }]}>
+            {album.cover && (
+              <Image
+                class="hh-album__cover"
+                src={album.cover}
+                alt={lang === 'en' ? `Cover art for the album ${album.title}` : `Portada del álbum ${album.title}`}
+                width={360}
+                densities={[1, 2]}
+                loading="lazy"
+              />
+            )}
+            <div class="hh-album__meta">
+              <p class="hh-eyebrow">
+                {lang === 'en' ? `Album ${album.number}` : `Disco ${album.number}`}
+                {' · '}
+                {lang === 'en' ? `${album.trackCount} tracks` : `${album.trackCount} temas`}
+              </p>
+              <h3 id={`hh-disc-${album.slug}`} class="hh-album__name">{album.title}</h3>
+              <p class="hh-badge hh-badge--dev">{album.status[lang]}</p>
+              {album.releaseDate && (
+                <p class="hh-note">
+                  {lang === 'en' ? 'Released ' : 'Publicado el '}
+                  <time datetime={album.releaseDate}>{formatRelease(album.releaseDate)}</time>
+                </p>
               )}
-
-              <h4 class="hh-song__h">{lang === 'en' ? 'Sources' : 'Fuentes de referencia'}</h4>
-              <ul class="hh-song__sources">
-                {song.sources.map((s) => <li>{s}</li>)}
-              </ul>
+              {album.editorial.map((p) => <p class="hh-prose">{p[lang]}</p>)}
             </div>
           </div>
-        </details>
-      ))}
-    </div>
+
+          {embed && (
+            <iframe
+              class="hh-spotify"
+              src={embed}
+              width="100%"
+              height="352"
+              loading="lazy"
+              title={lang === 'en' ? `${album.title} on Spotify` : `${album.title} en Spotify`}
+              allow="encrypted-media; clipboard-write; fullscreen; picture-in-picture"
+              allowfullscreen
+            ></iframe>
+          )}
+
+          {album.songs.length > 0 && (
+            <>
+              <h4 class="hh-tracks-title">{lang === 'en' ? `The ${album.songs.length} tracks` : `Los ${album.songs.length} temas`}</h4>
+              <p class="hh-note">
+                {lang === 'en'
+                  ? 'Each song separates documented facts from legend. Historical notes are in Spanish.'
+                  : 'Cada canción distingue los hechos documentados de la leyenda. Despliega para ver su historia y fuentes.'}
+              </p>
+          <div class="hh-tracks">
+            {album.songs.map((song) => (
+              <details class="hh-song">
+                <summary class="hh-song__summary">
+                  <span class="hh-song__num" aria-hidden="true">{String(song.track).padStart(2, '0')}</span>
+                  <span class="hh-song__title">{song.title}</span>
+                  <span class="hh-song__period">{song.period[lang]}</span>
+                  <span class="hh-song__chev" aria-hidden="true"></span>
+                </summary>
+                <div class="hh-song__body">
+                  <Image
+                    class="hh-song__cover"
+                    src={song.image}
+                    alt={lang === 'en' ? `Cover art for “${song.title}”` : `Portada de «${song.title}»`}
+                    width={220}
+                    densities={[1, 2]}
+                    loading="lazy"
+                  />
+                  <div class="hh-song__content">
+                    <dl class="hh-song__facts">
+                      <div><dt>{lang === 'en' ? 'Period' : 'Periodo'}</dt><dd>{song.period[lang]}</dd></div>
+                      <div><dt>{lang === 'en' ? 'Episode' : 'Episodio'}</dt><dd>{song.episode[lang]}</dd></div>
+                      <div><dt>{lang === 'en' ? 'Reference' : 'Fecha'}</dt><dd>{song.referenceDate[lang]}</dd></div>
+                    </dl>
+
+                    <h4 class="hh-song__h">{lang === 'en' ? 'The story behind the song' : 'La historia detrás de la canción'}</h4>
+                    {song.history.split('\n\n').map((p) => <p class="hh-prose">{p}</p>)}
+
+                    <h4 class="hh-song__h">{song.notesHeading}</h4>
+                    {song.notes.split('\n\n').map((p) => <p class="hh-prose">{p}</p>)}
+
+                    {song.featuredLyrics && (
+                      <blockquote class="hh-lyrics">
+                        {song.featuredLyrics.split('\n').map((line) => <span class="hh-lyrics__line">{line}</span>)}
+                      </blockquote>
+                    )}
+
+                    <h4 class="hh-song__h">{lang === 'en' ? 'Sources' : 'Fuentes de referencia'}</h4>
+                    <ul class="hh-song__sources">
+                      {song.sources.map((s) => <li>{s}</li>)}
+                    </ul>
+                  </div>
+                </div>
+              </details>
+            ))}
+          </div>
+            </>
+          )}
+        </article>
+      );
+    })}
   </section>
 
   <!-- 6 · PROCESO CREATIVO -->
@@ -431,7 +465,13 @@ const spotifyEmbed = hh.album.spotifyUrl?.replace(
     margin: 0;
   }
 
-  /* Álbum debut: portada + editorial */
+  /* Disco: portada + editorial */
+  .hh-disc + .hh-disc {
+    margin-top: 3rem;
+    padding-top: 2.5rem;
+    border-top: 1px solid var(--veil-10);
+  }
+
   .hh-album {
     display: grid;
     grid-template-columns: minmax(0, 360px) 1fr;
@@ -445,6 +485,7 @@ const spotifyEmbed = hh.album.spotifyUrl?.replace(
     border-radius: var(--radius-brand);
     border: 1px solid var(--veil-10);
   }
+  .hh-album--nocover { grid-template-columns: 1fr; margin-bottom: 1.25rem; }
   .hh-album__meta { min-width: 0; }
   .hh-album__name { font-size: var(--text-2xl); margin: 0.35rem 0 0.75rem; }
 
