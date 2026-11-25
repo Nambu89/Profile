@@ -14,6 +14,8 @@
  *    is not "I am speaking at". Never work around this.
  */
 
+import { safeHttpUrl } from './safe-url.mjs';
+
 /** Collapse whitespace and trim. Sessionize descriptions carry hard newlines. */
 function clean(text) {
     return String(text ?? '').replace(/\s+/g, ' ').trim();
@@ -51,7 +53,7 @@ export function isoDate(value) {
 export function toTalk(session) {
     const id = String(session?.id ?? '').trim();
     const title = clean(session?.title);
-    const url = clean(session?.sessionUrl);
+    const url = safeHttpUrl(clean(session?.sessionUrl));
     if (!id || !title || !url) return null;
     return {
         id,
@@ -74,7 +76,7 @@ export function toEvent(event) {
         startDate,
         endDate: isoDate(event?.eventEndDate) || startDate,
         location: clean(event?.location),
-        website: clean(event?.website)
+        website: safeHttpUrl(clean(event?.website))
     };
 }
 

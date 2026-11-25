@@ -11,6 +11,10 @@ interface MarkdownProps {
     text: string;
 }
 
+// Only http(s) and mailto links are rendered as <a>: the model's output is
+// untrusted, so any other scheme is shown as plain text.
+const SAFE_URL = /^(https?:\/\/|mailto:)/i;
+
 // Order matters: bold before italic so ** wins over *.
 const INLINE = /(\*\*([^*]+)\*\*|\*([^*]+)\*|\[([^\]]+)\]\(([^)\s]+)\)|`([^`]+)`)/g;
 
@@ -28,6 +32,9 @@ function renderInline(text: string, keyPrefix: string): ReactNode[] {
             nodes.push(<strong key={`${keyPrefix}-b${i}`}>{match[2]}</strong>);
         } else if (match[3] !== undefined) {
             nodes.push(<em key={`${keyPrefix}-i${i}`}>{match[3]}</em>);
+        } else if (match[4] !== undefined && !SAFE_URL.test(match[5] ?? '')) {
+            // Link with a scheme we don't allow (javascript:, data:...): keep the label as plain text.
+            nodes.push(match[4]);
         } else if (match[4] !== undefined) {
             nodes.push(
                 <a
