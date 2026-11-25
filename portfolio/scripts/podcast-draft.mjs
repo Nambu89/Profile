@@ -10,6 +10,8 @@
  * Opciones:
  *   --no-llm      Solo lee y filtra los feeds y guarda la lista. No llama a Foundry.
  *   --days=N      Ventana en días (por defecto 7).
+ *   --event=NOMBRE  Fuerza el modo evento (15 titulares). Sin él, se activa solo
+ *                 si la semana coincide con un evento de podcast-sources.json.
  *   --out=DIR     Carpeta de salida (por defecto src/content/podcast).
  *
  * Entorno (solo sin --no-llm): FOUNDRY_OPENAI_ENDPOINT, FOUNDRY_API_KEY y,
@@ -26,8 +28,10 @@ import { fileURLToPath } from 'node:url';
 
 import { dedupe, inWindow, isAboutAi, parseFeed } from './lib/feeds.mjs';
 import {
+	activeEvent,
 	buildMessages,
 	episodeFileName,
+	foundryBaseUrl,
 	estimateMinutes,
 	extractJson,
 	narrationText,
@@ -46,6 +50,7 @@ const args = Object.fromEntries(process.argv.slice(2).map((a) => {
 	return [k, v ?? true];
 }));
 const noLlm = Boolean(args['no-llm']);
+const forcedEvent = typeof args.event === 'string' ? args.event.replace(/[^\p{L}\p{N} .-]/gu, '').slice(0, 60).trim() : '';
 const days = Number(args.days ?? 7);
 const outDir = typeof args.out === 'string' ? resolve(args.out) : EPISODES_DIR;
 
@@ -93,11 +98,12 @@ async function callFoundry(messages) {
 	const model = process.env.FOUNDRY_CHAT_DEPLOYMENT || 'gpt-6.1-sol';
 	if (!endpoint || !apiKey) throw new Error('Faltan FOUNDRY_OPENAI_ENDPOINT o FOUNDRY_API_KEY en el entorno.');
 
-	// Misma ruta y autenticación que FerBot (api/index.py): cliente OpenAI sobre /openai/v1 con la key como Bearer.
-	const res = await fetch(`${endpoint.replace(/\/+$/, '')}/chat/completions`, {
+	// API v1 de Foundry (no pide api-version). Vale que el secret traiga solo el host
+	// del recurso o la ruta /openai/v1 entera: se queda el origen y se añade la ruta.
+	const res = await fetch(`${foundryBaseUrl(endpoint)}/chat/completions`, {
 		method: 'POST',
 		signal: AbortSignal.timeout(300000),
-		headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+		headers: { 'api-key': apiKey, 'Content-Type': 'application/json' },
 		body: JSON.stringify({ model, messages, max_completion_tokens: 16000, reasoning_effort: 'medium' }),
 	});
 	if (!res.ok) {
@@ -110,10 +116,13 @@ async function callFoundry(messages) {
 	return data.choices?.[0]?.message?.content ?? '';
 }
 
-const { sources } = JSON.parse(readFileSync(SOURCES, 'utf8'));
+const { sources, events } = JSON.parse(readFileSync(SOURCES, 'utf8'));
 const now = new Date();
 const to = now.toISOString();
 const from = new Date(now.getTime() - days * 86400000).toISOString();
+
+const event = forcedEvent || activeEvent(events, from, to);
+if (event) console.log(`Modo evento: ${event} (hasta 15 titulares).`);
 
 const { items, report } = await collect(sources, from, to);
 console.log(report.join('\n'));
@@ -132,9 +141,9 @@ const number = nextEpisodeNumber(readdirSync(outDir));
 const withIdItems = withIds(items);
 if (withIdItems.length < items.length) console.log(`Se mandan al LLM las ${withIdItems.length} más recientes de ${items.length}.`);
 
-const answer = await callFoundry(buildMessages(withIdItems, { episodeNumber: number, from, to }));
-const draft = validateDraft(extractJson(answer), withIdItems);
-const markdown = renderEpisode({ number, date: to.slice(0, 10), from, to, draft, items: withIdItems });
+const answer = await callFoundry(buildMessages(withIdItems, { episodeNumber: number, from, to, event }));
+const draft = validateDraft(extractJson(answer), withIdItems, { event });
+const markdown = renderEpisode({ number, date: to.slice(0, 10), from, to, draft, items: withIdItems, event });
 
 const file = join(outDir, episodeFileName(number));
 writeFileSync(file, markdown);

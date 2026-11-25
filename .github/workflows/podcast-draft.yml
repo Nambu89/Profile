@@ -20,6 +20,11 @@ on:
     # Viernes a las 06:00 UTC (07:00 en Madrid en invierno). GitHub puede retrasarlo unos minutos.
     - cron: '0 6 * * 5'
   workflow_dispatch:
+    inputs:
+      event:
+        description: 'Modo evento (15 titulares): nombre del evento, p. ej. Microsoft Build. Vacío = semana normal.'
+        required: false
+        default: ''
   push:
     branches: [claude/project-thread-ra6mwl]
     paths:
@@ -57,10 +62,14 @@ jobs:
           FOUNDRY_OPENAI_ENDPOINT: ${{ secrets.FOUNDRY_OPENAI_ENDPOINT }}
           FOUNDRY_API_KEY: ${{ secrets.FOUNDRY_API_KEY }}
           FOUNDRY_CHAT_DEPLOYMENT: ${{ secrets.FOUNDRY_CHAT_DEPLOYMENT }}
+          # Por env, nunca interpolado en el script: el texto del input no puede inyectar comandos.
+          PODCAST_EVENT: ${{ github.event.inputs.event }}
         run: |
           if [ -z "$FOUNDRY_API_KEY" ]; then
             echo "Sin secrets de Foundry: solo se leen los feeds."
             node scripts/podcast-draft.mjs --no-llm
+          elif [ -n "$PODCAST_EVENT" ]; then
+            node scripts/podcast-draft.mjs "--event=$PODCAST_EVENT"
           else
             node scripts/podcast-draft.mjs
           fi
@@ -129,8 +138,8 @@ jobs:
             exit 0
           fi
           mkdir -p /tmp/probe && cd /tmp/probe
-          # 20 segundos de tono a 64 kbps: el mismo formato que las narraciones.
-          ffmpeg -loglevel error -f lavfi -i "sine=frequency=440:duration=20" -ac 1 -b:a 64k probe.mp3
+          # 160 KB (unos 20 s a 64 kbps). Para probar tipo y rangos no hace falta audio real.
+          head -c 163840 /dev/urandom > probe.mp3
           npm init -y >/dev/null
           # Sin scripts de instalación y con el token fuera del entorno de npm: ningún
           # paquete transitivo puede leerlo al instalarse. Solo lo recibe el script de la prueba.

@@ -2,8 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
 	AI_DISCLOSURE,
+	activeEvent,
 	buildMessages,
 	episodeFileName,
+	foundryBaseUrl,
 	extractJson,
 	narrationText,
 	nextEpisodeNumber,
@@ -81,4 +83,31 @@ test('validateDraft no deja pasar HTML del LLM al guion', () => {
 	const evil = { ...ANSWER, highlights: ANSWER.highlights.map((h) => ({ ...h, script: '<img src=x onerror=alert(1)> texto' })) };
 	const draft = validateDraft(evil, ITEMS);
 	for (const h of draft.highlights) assert.ok(!/[<>]/.test(h.script));
+});
+
+test('modo evento: se activa si la semana se solapa y sube el tope de titulares', () => {
+	const events = [{ name: 'Microsoft Ignite', from: '2026-11-17', to: '2026-11-20' }];
+	assert.equal(activeEvent(events, '2026-11-18T06:00:00Z', '2026-11-25T06:00:00Z'), 'Microsoft Ignite');
+	assert.equal(activeEvent(events, '2026-11-21T06:00:00Z', '2026-11-28T06:00:00Z'), null);
+	assert.equal(activeEvent([], '2026-11-18', '2026-11-25'), null);
+
+	const [normal] = buildMessages(ITEMS, { episodeNumber: 1, from: '2026-11-18', to: '2026-11-25' });
+	const [evento] = buildMessages(ITEMS, { episodeNumber: 1, from: '2026-11-18', to: '2026-11-25', event: 'Microsoft Ignite' });
+	assert.match(normal.content, /entre 8 y 10 titulares/);
+	assert.match(evento.content, /entre 12 y 15 titulares/);
+	assert.match(evento.content, /Microsoft Ignite/);
+
+	const many = withIds(Array.from({ length: 20 }, (_, i) => ({ title: `T${i}`, url: `https://x.com/${i}`, date: '2026-11-24T00:00:00.000Z', summary: '', sourceName: 'S', group: 'sector' })));
+	const answer = { highlights: many.map((m) => ({ id: m.id, headline: 'h', script: 's' })) };
+	assert.equal(validateDraft(answer, many).highlights.length, 12);
+	assert.equal(validateDraft(answer, many, { event: 'Build' }).highlights.length, 17);
+	const md = renderEpisode({ number: 2, date: '2026-11-25', from: '2026-11-18', to: '2026-11-25', draft: validateDraft(answer, many, { event: 'Build' }), items: many, event: 'Build' });
+	assert.match(md, /^event: "Build"$/m);
+});
+
+test('foundryBaseUrl normaliza el endpoint a la API v1', () => {
+	assert.equal(foundryBaseUrl('https://r.services.ai.azure.com/'), 'https://r.services.ai.azure.com/openai/v1');
+	assert.equal(foundryBaseUrl('https://r.services.ai.azure.com/openai/v1/'), 'https://r.services.ai.azure.com/openai/v1');
+	assert.equal(foundryBaseUrl('https://r.openai.azure.com/openai'), 'https://r.openai.azure.com/openai/v1');
+	assert.throws(() => foundryBaseUrl('http://r.openai.azure.com'), /https/);
 });
