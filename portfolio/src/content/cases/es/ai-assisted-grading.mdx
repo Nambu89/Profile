@@ -1,0 +1,39 @@
+---
+title: Corrección asistida por IA en un máster online de IA
+sector: Educación / formación online
+type: Docencia + sistema propio
+description: Como profesor y tutor de un máster de IA, diseñé un sistema multiagente de corrección asistida con evidencia por página. La IA propone y la nota la decide siempre el tutor.
+metrics:
+  - { value: "+1.500", label: "entregas corregidas" }
+  - { value: "~200", label: "alumnos por edición" }
+  - { value: "0", label: "errores de identidad o suma en el campus" }
+impact:
+  - Corrección contra rúbrica con evidencia por página y justificación de cada descuento
+  - Retroalimentación individual en PDF y CSV de notas listo para el importador de Moodle
+  - Lecciones sacadas de reclamaciones reales y convertidas en reglas
+  - Pack piloto docente para el módulo de Automatización Inteligente
+stack: [Claude Code, Multi-Agent, Python, Node.js, OCR, Moodle]
+keywords: [AI-assisted grading, human in the loop, education AI, multi-agent review, rubric grading, Moodle, AI teaching]
+featured: false
+order: 11
+updated: 2026-11-25
+---
+
+## El problema
+
+En un máster online de IA, con unos 200 alumnos por edición, cada tarea llega en lotes de 50 a 250 entregas, de 400 a 3.400 páginas. Había que corregir a esa escala sin perder rigor ni criterio docente.
+
+## El sistema
+
+Un sistema local multiagente de corrección asistida:
+
+- Un agente revisor de casos y tres revisores lógicos leen cada entrega completa, texto e imagen, y después hacen una segunda lectura adversa cruzada.
+- Se corrige contra una rúbrica, con evidencia por página para cada criterio y justificación de cada descuento.
+- Genera fichas individuales, un PDF de retroalimentación de una página por alumno y el CSV oficial de calificaciones con el formato exacto que pide Moodle.
+- Unos validadores revisan identidades, aritmética, integridad del ZIP y textos duplicados, y hacen una auditoría visual.
+
+**Regla dura:** la IA propone y la nota final la decide siempre el tutor. Nada se sube al campus de forma automática.
+
+## Lo que me llevo
+
+Nunca se da algo por «faltante» solo porque no aparezca en el texto extraído: hay que mirarlo en el documento, porque tablas y diapositivas engañan. Y cada descuento necesita un requisito verificable y una revisión de proporcionalidad.

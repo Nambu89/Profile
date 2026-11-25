@@ -1,0 +1,43 @@
+---
+title: MVP de agentes para un ITSM corporativo de 14.000 usuarios
+sector: Servicios IT corporativos / ITSM
+type: MVP en curso
+description: Dos agentes alojados en Microsoft Foundry para autorresolver incidencias de 14.000 empleados y asistir a los técnicos, con la identidad del usuario hasta el backend.
+metrics:
+  - { value: "14.000", label: "usuarios en el alcance" }
+  - { value: "~245.000", label: "tickets al año" }
+  - { value: "+3.600", label: "pruebas en verde" }
+  - { value: "2", label: "agentes alojados en Foundry" }
+impact:
+  - Primera entrega en la rama principal y segunda versión del agente de empleados desplegada
+  - Integración con el front del cliente en curso
+  - Topología decidida tras una revisión de seguridad, coste y abogado del diablo
+  - Modelos elegidos con un benchmark propio por tareas completadas, no por intuición
+stack: [Microsoft Foundry, Agent Service, Agent Framework, MCP, Cosmos DB, Azure AI Search]
+keywords: [agentic ITSM, Microsoft Foundry hosted agents, Microsoft Agent Framework, MCP, OAuth on-behalf-of, IT self-service AI, agent evaluation, pass^k]
+featured: false
+order: 8
+updated: 2026-11-25
+---
+
+## El problema
+
+Un grupo con 14.000 empleados y unos 245.000 tickets al año estrenaba plataforma ITSM y quería que los agentes de IA hicieran tres cosas dentro de ella: autorresolver incidencias de los empleados, abrir tickets que recuerden el contexto y ayudar a los técnicos a cerrarlos antes.
+
+## La arquitectura
+
+Antes de escribir código revisé la topología con tres papeles: seguridad, coste y abogado del diablo. Salieron dos agentes alojados en Microsoft Foundry, sin A2A, porque A2A todavía no conserva la identidad del usuario.
+
+- **Agente de empleados:** entrada, autorresolución y tickets con memoria como subagentes.
+- **Agente de técnicos:** va aparte, por mínimo privilegio.
+- La identidad del usuario llega al backend MCP del cliente por OAuth passthrough u *on-behalf-of*.
+- Memoria particionada por usuario en Cosmos DB. Las acciones con efecto se confirman en código, no en el prompt.
+- Despliegue desde código, sin registro de contenedores, y modelos en la zona de datos de la UE.
+
+## Cómo se elige el modelo
+
+Un benchmark propio compara varios modelos por tareas completadas y por eficiencia en las llamadas a herramientas, con evaluación pass^k y calibración. El modelo que gana es el que resuelve, no el más nuevo.
+
+## Lo que me llevo
+
+Las confirmaciones de acciones tienen que vivir en código, y los datos se separan de las instrucciones en código: con la API Responses, el *spotlighting* por prompt no basta.

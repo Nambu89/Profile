@@ -1,0 +1,41 @@
+---
+title: Plan estratégico de IA y dos pilotos para un ayuntamiento
+sector: Administración local
+type: Plan estratégico + pilotos
+description: Plan de IA para un municipio de unos 24.000 habitantes, con gobierno, catálogo de casos de uso y dos asistentes piloto sobre su documentación, conforme al AI Act y al ENS.
+metrics:
+  - { value: "12", label: "casos de uso en el catálogo" }
+  - { value: "2", label: "pilotos funcionales" }
+  - { value: "5", label: "fases, del diagnóstico al plan" }
+impact:
+  - Primer piloto, un asistente de RR. HH. para empleados, desplegado en Azure y en validación funcional
+  - Segundo piloto, de subvenciones y vivienda, en marcha
+  - Metodología de plan estratégico + pilotos rápidos replicable en otras administraciones
+  - Cumplimiento revisado en cada fase, no al final
+stack: [Microsoft Foundry, Agent Framework, Azure AI Search, RAG, WhatsApp Business]
+keywords: [public sector AI strategy, local government AI, AI Act compliance, Esquema Nacional de Seguridad, RAG municipal, AI pilots, Microsoft Foundry]
+featured: false
+order: 9
+updated: 2026-11-25
+---
+
+## El problema
+
+Un ayuntamiento de unos 24.000 habitantes no tenía estrategia de IA. Necesitaba un plan con diagnóstico, gobierno y casos de uso, y dos pilotos que funcionaran de verdad, con los entregables en la lengua cooficial y cumpliendo las reglas del sector público.
+
+## La arquitectura
+
+El trabajo va en cinco fases: diagnóstico, gobernanza, casos de uso, pilotos y plan completo. Del catálogo de 12 casos de uso salieron dos pilotos:
+
+- **Asistente de RR. HH. para empleados:** nóminas, vacaciones y permisos.
+- **Asistente de subvenciones y vivienda** para la ciudadanía.
+
+Los dos son RAG sobre la documentación municipal con Microsoft Foundry y Agent Framework. Aprovechan los servicios autonómicos de administración electrónica y el canal de WhatsApp Business que el ayuntamiento ya tenía.
+
+## Cumplimiento
+
+Reglamento Europeo de IA, RGPD/LOPDGDD y Esquema Nacional de Seguridad, con un validador de cumplimiento en cada fase.
+
+## Lo que me llevo
+
+Para una administración local funciona mejor un plan corto acompañado de pilotos rápidos que un documento estratégico enorme. Y cada entregable va en el idioma de quien lo va a leer.
