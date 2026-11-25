@@ -716,18 +716,24 @@ logger = logging.getLogger(__name__)
 # Create FastAPI app
 app = FastAPI()
 
-# CORS - restricted to known origins (portfolio + Vercel previews + local dev).
+# CORS - restricted to known origins (portfolio + local dev).
 # The endpoint uses no cookies, so credentials are disabled.
+# Vercel previews are NOT allowed by default: a blanket *.vercel.app pattern
+# would let any site hosted on Vercel call FerBot from its visitors' browsers
+# and spend the OpenAI budget. To enable previews, set FERBOT_PREVIEW_ORIGIN_REGEX
+# in Vercel to a pattern scoped to this project, e.g.
+# ^https://<project>-[a-z0-9-]+-<team>\.vercel\.app$
 ALLOWED_ORIGINS = [
     "https://fernandopradagorge.dev",
     "https://www.fernandopradagorge.dev",
+    "http://localhost:4321",
     "http://localhost:5173",
     "http://localhost:4173",
 ]
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
-    allow_origin_regex=r"https://.*\.vercel\.app",
+    allow_origin_regex=os.getenv("FERBOT_PREVIEW_ORIGIN_REGEX") or None,
     allow_credentials=False,
     allow_methods=["POST", "OPTIONS"],
     allow_headers=["Content-Type"],
