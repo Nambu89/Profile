@@ -1,0 +1,129 @@
+# Borrador semanal del podcast «La semana en IA».
+#
+# Lee los feeds oficiales (portfolio/src/data/podcast-sources.json), pide a
+# Foundry el guion y abre un PR con el episodio en borrador. Fernando lo revisa y
+# lo edita en el PR. La voz NO se genera aquí: va en otro workflow, solo después
+# de aprobar el guion, para no gastar créditos de ElevenLabs en guiones que cambian.
+#
+# Secrets del repo (Settings → Secrets and variables → Actions):
+#   FOUNDRY_OPENAI_ENDPOINT, FOUNDRY_API_KEY, FOUNDRY_CHAT_DEPLOYMENT (opcional)
+# Y en Settings → Actions → General: "Allow GitHub Actions to create and approve
+# pull requests", para que GITHUB_TOKEN pueda abrir el PR.
+#
+# PRUEBA (fase 1): el trigger `push` a la rama de trabajo solo genera el
+# borrador y lo deja como artefacto, sin PR, y prueba Vercel Blob. Se quita
+# antes de mergear.
+name: Podcast draft
+
+on:
+  schedule:
+    # Viernes a las 06:00 UTC (07:00 en Madrid en invierno). GitHub puede retrasarlo unos minutos.
+    - cron: '0 6 * * 5'
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-ra6mwl]
+    paths:
+      - '.github/workflows/podcast-draft.yml'
+      - 'portfolio/scripts/podcast-draft.mjs'
+      - 'portfolio/scripts/lib/feeds.mjs'
+      - 'portfolio/scripts/lib/podcast.mjs'
+      - 'portfolio/src/data/podcast-sources.json'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: podcast-draft
+  cancel-in-progress: false
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # Sin `npm ci`: el script solo usa APIs nativas de Node.
+      - name: Generar el borrador
+        working-directory: portfolio
+        env:
+          FOUNDRY_OPENAI_ENDPOINT: ${{ secrets.FOUNDRY_OPENAI_ENDPOINT }}
+          FOUNDRY_API_KEY: ${{ secrets.FOUNDRY_API_KEY }}
+          FOUNDRY_CHAT_DEPLOYMENT: ${{ secrets.FOUNDRY_CHAT_DEPLOYMENT }}
+        run: |
+          if [ -z "$FOUNDRY_API_KEY" ]; then
+            echo "Sin secrets de Foundry: solo se leen los feeds."
+            node scripts/podcast-draft.mjs --no-llm
+          else
+            node scripts/podcast-draft.mjs
+          fi
+
+      - name: Guardar el borrador como artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: podcast-draft
+          path: |
+            portfolio/podcast-candidates.json
+            portfolio/src/content/podcast/
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Abrir el PR del episodio
+        if: github.event_name != 'push'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          file=$(git status --porcelain --untracked-files=all -- portfolio/src/content/podcast | awk '{print $2}' | head -n1)
+          if [ -z "$file" ]; then
+            echo "No hay episodio nuevo. Nada que proponer."
+            exit 0
+          fi
+          name=$(basename "$file" .md)
+          branch="podcast/$name"
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add "$file"
+          git commit -m "feat(podcast): borrador de $name"
+          git push -u origin "$branch"
+          gh pr create --base main --head "$branch" \
+            --title "Podcast: borrador de $name" \
+            --body "Borrador automático del episodio. Revisa y edita el guion en \`$file\`. Al mergear se genera la voz y se publica. Si no te convence, cierra el PR y no se gasta nada."
+
+  # Fase 1: comprueba que Vercel Blob sirve MP3 públicos y responde a peticiones
+  # de rango (lo que usan los reproductores para saltar y las apps de podcast).
+  blob-probe:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Probar Vercel Blob
+        env:
+          HAS_BLOB_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN != '' }}
+          BLOB_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}
+        run: |
+          if [ "$HAS_BLOB_TOKEN" != "true" ]; then
+            echo "Sin BLOB_READ_WRITE_TOKEN: me salto la prueba de Blob."
+            exit 0
+          fi
+          mkdir -p /tmp/probe && cd /tmp/probe
+          # 20 segundos de tono a 64 kbps: el mismo formato que las narraciones.
+          ffmpeg -loglevel error -f lavfi -i "sine=frequency=440:duration=20" -ac 1 -b:a 64k probe.mp3
+          npm init -y >/dev/null
+          # Sin scripts de instalación y con el token fuera del entorno de npm: ningún
+          # paquete transitivo puede leerlo al instalarse. Solo lo recibe el script de la prueba.
+          env -u BLOB_TOKEN npm install --no-save --no-audit --no-fund --ignore-scripts @vercel/blob@2.8.2 >/dev/null
+          BLOB_READ_WRITE_TOKEN="$BLOB_TOKEN" node "$GITHUB_WORKSPACE/portfolio/scripts/podcast-blob-probe.mjs" probe.mp3
