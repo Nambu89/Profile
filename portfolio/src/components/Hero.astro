@@ -66,7 +66,16 @@ const badges = certifications
             {badges.map((b) => (
               <li>
                 <a class="hero__cred" href={b.credentialUrl} target="_blank" rel="noopener noreferrer">
-                  {b.badgeUrl && <img src={b.badgeUrl} alt="" width="32" height="32" decoding="async" />}
+                  {b.badgeUrl ? (
+                    <img src={b.badgeUrl} alt="" width="32" height="32" decoding="async" />
+                  ) : (
+                    <span class="hero__cred-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="9" r="6" />
+                        <path d="M8.5 13.9 7 22l5-3 5 3-1.5-8.1" />
+                      </svg>
+                    </span>
+                  )}
                   <span class="hero__cred-text">
                     <strong>{b.name}</strong>
                     <span>{b.issuer}</span>
@@ -269,6 +278,19 @@ const badges = certifications
   .hero__cred img {
     flex-shrink: 0;
     border-radius: var(--radius-full);
+  }
+
+  /* Certificación sin insignia propia (p. ej. las de Microsoft Learn, que no
+     dan imagen): un medallón del mismo tamaño para que las píldoras cuadren. */
+  .hero__cred-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-full);
+    background: var(--veil-10);
+    color: var(--color-accent-electric-text);
   }
 
   .hero__cred-text {

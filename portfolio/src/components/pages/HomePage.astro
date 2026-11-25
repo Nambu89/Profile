@@ -160,7 +160,8 @@ const CAL_URL = 'https://cal.com/fernando-prada-s6nq1v/30min';
     line-height: 1.5;
   }
 
-  /* Bento: el primer caso ocupa dos columnas y dos filas en escritorio. */
+  /* Bento: el primer caso ocupa dos columnas en escritorio. Con dos filas
+     quedaba medio vacío, porque su contenido no da para tanto alto. */
   .cases-bento {
     display: grid;
     grid-template-columns: 1fr;
@@ -186,7 +187,6 @@ const CAL_URL = 'https://cal.com/fernando-prada-s6nq1v/30min';
     }
     .cases-bento__cell--lead {
       grid-column: span 2;
-      grid-row: span 2;
     }
   }
 
