@@ -126,6 +126,11 @@ const formatRelease = (iso: string) =>
                   <time datetime={album.releaseDate}>{formatRelease(album.releaseDate)}</time>
                 </p>
               )}
+              {album.epigraph && (
+                <blockquote class="hh-lyrics">
+                  {album.epigraph.split('\n').map((line) => <span class="hh-lyrics__line">{line}</span>)}
+                </blockquote>
+              )}
               {album.editorial.map((p) => <p class="hh-prose">{p[lang]}</p>)}
             </div>
           </div>

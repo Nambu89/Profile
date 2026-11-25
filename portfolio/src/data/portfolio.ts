@@ -88,6 +88,10 @@ export const experiences: Experience[] = [
                 en: 'Agent MVP for a corporate ITSM serving 14,000 users (in progress)'
             },
             {
+                es: 'Plan de adopción de IA para un ayuntamiento y agente en Copilot Studio para una ONG, entregado sin defectos',
+                en: 'AI adoption plan for a municipality and a Copilot Studio agent for an NGO, delivered with zero defects'
+            },
+            {
                 es: 'Equipos de desarrollo con subagentes de IA y un principio fijo: el LLM propone y el código dispone',
                 en: 'Development teams of AI subagents and one fixed principle: the LLM proposes, the code decides'
             }
@@ -312,10 +316,10 @@ export const projects: Project[] = [
             en: 'AI-powered tax assistance platform that uses RAG and multi-agent systems to answer questions about Spanish tax regulations. Compliant with the AI Act and GDPR.'
         },
         longDescription: {
-            es: 'Impuestify es un asistente fiscal completo que combina el poder de GPT-5-mini con sistemas de recuperación de información (RAG) y una arquitectura multi-agente. Diseñado con seguridad enterprise desde el inicio: defensa en profundidad contra ataques LLM, cumplimiento normativo europeo y protección de datos sensibles.',
-            en: 'Impuestify is a complete tax assistant that combines the power of GPT-5-mini with retrieval-augmented generation (RAG) and a multi-agent architecture. Designed with enterprise security from the start: defense in depth against LLM attacks, European regulatory compliance, and protection of sensitive data.'
+            es: 'Impuestify es un asistente fiscal completo, ya migrado a Azure, con un agente en Microsoft Foundry que combina sistemas de recuperación de información (RAG) y una arquitectura multi-agente. Diseñado con seguridad enterprise desde el inicio: defensa en profundidad contra ataques LLM, cumplimiento normativo europeo y protección de datos sensibles.',
+            en: 'Impuestify is a complete tax assistant, now migrated to Azure, with an agent on Microsoft Foundry that combines retrieval-augmented generation (RAG) and a multi-agent architecture. Designed with enterprise security from the start: defense in depth against LLM attacks, European regulatory compliance, and protection of sensitive data.'
         },
-        technologies: ['FastAPI', 'React', 'OpenAI GPT-5-mini', 'Turso', 'Redis', 'Llama Guard', 'Multi-Agent Framework'],
+        technologies: ['FastAPI', 'React', 'Azure', 'Microsoft Foundry', 'Turso', 'Redis', 'Llama Guard', 'Multi-Agent Framework'],
         features: [
             'Cumplimiento AI Act y RGPD',
             'Protección contra Prompt Injection directo e indirecto',
@@ -390,8 +394,8 @@ export const projects: Project[] = [
             'Sistema multi-tenant para academias',
             'Dashboard de analytics para profesores'
         ],
-        liveUrl: 'https://opoguardia.com',
-        status: 'production',
+        githubUrl: 'https://github.com/Nambu89/AI_Exam_Assistant',
+        status: 'archived',
         highlighted: true,
         category: 'ai',
 

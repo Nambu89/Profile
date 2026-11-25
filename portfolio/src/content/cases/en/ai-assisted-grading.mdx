@@ -1,0 +1,39 @@
+---
+title: AI-assisted grading in an online AI master's
+sector: Education / online learning
+type: Teaching + own system
+description: As a lecturer and tutor on an AI master's, I designed a multi-agent assisted grading system with per-page evidence. The AI proposes; the tutor always decides the final grade.
+metrics:
+  - { value: "1,500+", label: "submissions graded" }
+  - { value: "~200", label: "students per cohort" }
+  - { value: "0", label: "identity or sum errors on the campus" }
+impact:
+  - Rubric-based grading with per-page evidence and a reason for every deduction
+  - Individual PDF feedback and a grades CSV ready for the Moodle importer
+  - Lessons drawn from real student appeals and turned into rules
+  - A pilot teaching pack for the Intelligent Automation module
+stack: [Claude Code, Multi-Agent, Python, Node.js, OCR, Moodle]
+keywords: [AI-assisted grading, human in the loop, education AI, multi-agent review, rubric grading, Moodle, AI teaching]
+featured: false
+order: 11
+updated: 2026-11-25
+---
+
+## The problem
+
+On an online AI master's with around 200 students per cohort, each assignment arrives in batches of 50 to 250 submissions, 400 to 3,400 pages. The goal was to grade at that scale without losing rigour or teaching judgement.
+
+## The system
+
+A local multi-agent assisted grading system:
+
+- A case reviewer agent and three logic reviewers read each full submission, text and images, followed by a cross-checking adversarial second read.
+- Grading follows a rubric, with per-page evidence for every criterion and a reason for every deduction.
+- It produces individual reports, a one-page PDF of feedback per student and the official grades CSV in the exact format Moodle expects.
+- Validators check identities, arithmetic, ZIP integrity and duplicated text, and run a visual audit.
+
+**Hard rule:** the AI proposes and the tutor always decides the final grade. Nothing is uploaded to the campus automatically.
+
+## What I take away
+
+Never mark something as "missing" just because it is not in the extracted text: check the document itself, because tables and slides are deceptive. And every deduction needs a verifiable requirement and a proportionality check.

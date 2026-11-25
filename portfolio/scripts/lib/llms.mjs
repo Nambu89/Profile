@@ -212,7 +212,7 @@ Fernando Prada is an AI Architect and Tech Lead based in Zaragoza, Spain, curren
 ## Key Links
 
 - [Portfolio](${SITE_ORIGIN}): Personal portfolio — architecture, career and enterprise AI case studies
-- [Case Studies](${SITE_ORIGIN}/casos): 7 anonymized enterprise AI case studies, each with a markdown twin
+- [Case Studies](${SITE_ORIGIN}/casos): 12 anonymized enterprise AI case studies, each with a markdown twin
 - [Enterprise AI](${SITE_ORIGIN}/#enterprise): Featured case studies on the homepage
 - [Projects](${SITE_ORIGIN}/#projects): Own AI SaaS products in production
 - [Profile](${SITE_ORIGIN}/perfil): Career journey, skills, awards (Microsoft MVP), certifications and leadership/enablement work
@@ -228,8 +228,8 @@ Fernando Prada is an AI Architect and Tech Lead based in Zaragoza, Spain, curren
 
 ## Products
 
-- [Impuestify](https://impuestify.com): AI-powered tax assistant that helps users navigate Spanish tax obligations using RAG, multi-agent systems (CoordinatorAgent, TaxAgent, PayslipAgent), and GPT-5-mini. Compliant with EU AI Act and GDPR. 95%+ accuracy on verified tax queries.
-- [OpoGuardia](https://opoguardia.com): Intelligent exam preparation platform for Spanish civil service exams (oposiciones de Guardia Civil) with AI-generated adaptive practice tests, RAG-powered tutoring, and multi-tenant support for academies. 60% reported reduction in preparation time.`;
+- [Impuestify](https://impuestify.com): AI-powered tax assistant that helps users navigate Spanish tax obligations using RAG and multi-agent systems (CoordinatorAgent, TaxAgent, PayslipAgent), running on Azure with an agent on Microsoft Foundry. Compliant with EU AI Act and GDPR. 95%+ accuracy on verified tax queries.
+- [OpoGuardia](https://github.com/Nambu89/AI_Exam_Assistant): Archived (no longer live; source on GitHub). Intelligent exam preparation platform for Spanish civil service exams (oposiciones de Guardia Civil) with AI-generated adaptive practice tests, RAG-powered tutoring, and multi-tenant support for academies. 60% reported reduction in preparation time while it was live.`;
 
 const WORKSHOPS = `## Workshops & Enablement
 
