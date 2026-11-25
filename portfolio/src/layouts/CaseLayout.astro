@@ -71,7 +71,7 @@ const pasosDiagrama = moduloDiagrama?.steps ?? 0;
 
     <header class="case__header">
       <p class="case__meta">{sector} · {type}</p>
-      <h1>{title}</h1>
+      <h1 style={`view-transition-name: case-${slug}`}>{title}</h1>
       <ul class="case__metrics">
         {metrics.map((m) => (
           <li><strong>{m.value}</strong><span>{m.label}</span></li>

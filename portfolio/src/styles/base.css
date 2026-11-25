@@ -283,3 +283,46 @@ button {
 .skip-link:focus {
   transform: none;
 }
+
+/* ---- Segunda pasada de UX (reglas de ui-ux-pro-max) ---- */
+
+/* heading-line-balance: titulares cortos sin una palabra suelta en la última
+   línea; prosa con `pretty` para evitar viudas. Es progresivo: sin soporte,
+   el texto envuelve como siempre. */
+h1, h2, h3 { text-wrap: balance; }
+p, li { text-wrap: pretty; }
+
+/* number-tabular: las cifras de las métricas no bailan de ancho. */
+.metrics strong,
+.case-card__metrics strong,
+.hero__cred-text span { font-variant-numeric: tabular-nums; }
+
+/* web-target-size (WCAG 2.2 AA): ningún enlace por debajo de 24 px de alto. */
+.footer__social a,
+.footer__nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+}
+
+/* touch-target-size: en táctil, los enlaces de texto sueltos llegan a 44 px
+   de alto sin cambiar cómo se ven en escritorio. */
+@media (pointer: coarse) {
+    .home-section__footer-link,
+    .project-card__link,
+    .footer__name,
+    .footer__social a,
+    .footer__nav a,
+    .talks-page__profile-link {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+    }
+}
+
+/* scale-feedback: respuesta sutil al pulsar botones y CTAs. */
+@media (prefers-reduced-motion: no-preference) {
+    .hero__btn:active,
+    .cta__button:active,
+    .hero__cred:active { transform: scale(0.97); }
+}

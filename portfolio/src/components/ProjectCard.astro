@@ -45,6 +45,18 @@ const statusLabel = status === 'production'
     border: 1px solid var(--veil-10);
     border-radius: var(--radius-brand);
     padding: 1.5rem;
+    transition:
+      border-color var(--duration-normal) var(--ease-out-expo),
+      transform var(--duration-normal) var(--ease-out-expo);
+  }
+  .project-card:hover,
+  .project-card:focus-within {
+    border-color: var(--color-accent-electric-text);
+    transform: translateY(-2px);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .project-card { transition: none; }
+    .project-card:hover, .project-card:focus-within { transform: none; }
   }
   .project-card__status {
     font-family: var(--font-mono);

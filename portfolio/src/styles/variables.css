@@ -51,7 +51,8 @@
 
   --color-text-primary: #ffffff;
   --color-text-secondary: #94a3b8;
-  --color-text-muted: #64748b;
+  /* ≥ 4.5:1 también sobre las tarjetas (#252530): el #64748b de antes daba 3.18. */
+  --color-text-muted: #8a97ab;
 
   --color-border: rgba(255, 255, 255, 0.1);
   --color-border-hover: rgba(255, 255, 255, 0.2);
@@ -193,7 +194,7 @@
 
   --color-text-primary: #111114;   /* 18.06:1 */
   --color-text-secondary: #4a5568; /* 7.21:1 */
-  --color-text-muted: #5f6b7a;     /* 5.20:1 — better than the 4.16 it has on dark */
+  --color-text-muted: #525d6b;     /* 6.69:1 en fondo, 5.19:1 en tarjeta (#e7e7ec) */
 
   --color-border: rgba(0, 0, 0, 0.12);
   --color-border-hover: rgba(0, 0, 0, 0.26);
