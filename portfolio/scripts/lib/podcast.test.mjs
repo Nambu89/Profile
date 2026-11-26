@@ -318,6 +318,15 @@ test('narrationText: sin etiquetas para modelos que no las entienden y prueba co
 	assert.ok(!sample.includes('Texto tres') && !sample.includes('Hasta la semana'), 'sin el resto ni la despedida');
 });
 
+test('narrationText: las palabras de PRONUNCIATIONS se narran como las dice Fernando', () => {
+	const md = '---\ntitle: x\n---\nAlguien subió a PyPI dos versiones. En pypi, ojo.\n';
+	const said = narrationText(md);
+	assert.equal(said, 'Alguien subió a Paipi dos versiones. En Paipi, ojo.');
+	assert.ok(transcriptBlocks(md).some((b) => b.text.includes('PyPI')), 'la transcripción sigue diciendo PyPI');
+	const ep1 = readFileSync(new URL('../../src/content/podcast/ep-001.md', import.meta.url), 'utf8');
+	assert.ok(ep1.includes('PyPI') && !/pypi/i.test(narrationText(ep1)), 'el episodio 1 no narra «PyPI»');
+});
+
 test('las pausas solo van en la narración: ni el guion, ni la transcripción, ni el feed las llevan', async () => {
 	const { buildPodcastFeed } = await import('./podcast.mjs');
 	const md = renderEpisode({ number: 1, date: '2026-11-25', from: '2026-11-18', to: '2026-11-25', draft: validateDraft(ANSWER, ITEMS), items: ITEMS });

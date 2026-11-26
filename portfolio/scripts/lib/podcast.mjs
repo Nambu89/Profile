@@ -236,9 +236,21 @@ export function renderEpisode({ number, date, from, to, draft, items, event = nu
 export const PAUSE = { short: '[pause]', long: '[long pause]' };
 
 /**
+ * Palabras que la voz pronuncia mal, escritas como las dice Fernando. Como las pausas,
+ * solo cambian el texto que se narra: la página y el feed siguen mostrando la original.
+ * Para añadir una, una entrada más: [/\bpalabra\b/gi, 'como se dice'].
+ */
+export const PRONUNCIATIONS = [
+	[/\bPyPI\b/gi, 'Paipi'],
+];
+
+const spoken = (text) => PRONUNCIATIONS.reduce((out, [word, said]) => out.replace(word, said), text);
+
+/**
  * Texto que se narra: el cuerpo sin frontmatter, comentarios ni encabezados. Donde había
  * un encabezado entra una pausa: corta tras la intro y antes de la despedida, larga entre
- * noticias, para que el cambio de noticia se oiga.
+ * noticias, para que el cambio de noticia se oiga. Las palabras de PRONUNCIATIONS se
+ * cambian por cómo se dicen.
  *   pauses: false para modelos sin etiquetas de audio (Multilingual v2 las leería).
  *   maxNews: corta tras esas noticias y sin despedida. Sirve para narrar una prueba corta.
  */
@@ -260,7 +272,7 @@ export function narrationText(markdown, { pauses = true, maxNews = Infinity } = 
 		if (!text) continue;
 		// La primera sección con encabezado va justo después de la intro.
 		const pause = heading === null || !pauses ? '' : farewell || index === 1 ? PAUSE.short : PAUSE.long;
-		parts.push(pause && parts.length ? `${pause} ${text}` : text);
+		parts.push(pause && parts.length ? `${pause} ${spoken(text)}` : spoken(text));
 	}
 	return parts.join('\n\n');
 }
