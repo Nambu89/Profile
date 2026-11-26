@@ -9,7 +9,8 @@
 # Secrets del repo (Settings → Secrets and variables → Actions):
 #   ELEVENLABS_API_KEY, BLOB_READ_WRITE_TOKEN
 #   ELEVENLABS_VOICE_ID (opcional, por defecto la voz clonada de Fernando)
-# Variable del repo (opcional): ELEVENLABS_SPEED, de 0.7 a 1.2 (por defecto 0.92).
+# Variables del repo (opcionales): ELEVENLABS_SPEED, de 0.7 a 1.2 (por defecto 0.92), y
+# PODCAST_VOICE_TEMPO, que estira la voz en la mezcla, de 0.8 a 1.2 (por defecto 0.92).
 #
 # Un episodio ya publicado (status "published" y con audio) no se vuelve a narrar:
 # editarlo y mergear solo redespliega la web. Para rehacer su audio, modo local:
@@ -57,6 +58,7 @@ jobs:
         working-directory: portfolio
         env:
           ELEVENLABS_SPEED: ${{ vars.ELEVENLABS_SPEED }}
+          PODCAST_VOICE_TEMPO: ${{ vars.PODCAST_VOICE_TEMPO }}
         run: node scripts/podcast-publish.mjs --dry-run
 
       # @vercel/blob no es dependencia de la web: se instala aparte, sin scripts de
@@ -74,6 +76,8 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq --no-install-recommends ffmpeg >/dev/null
           ffmpeg -version | head -n1
+          # El tempo de la voz usa el filtro rubberband: sin él, se para antes de gastar voz.
+          ffmpeg -hide_banner -filters | grep -qw rubberband || { echo "Este ffmpeg no trae rubberband." >&2; exit 1; }
 
       - name: Narrar y subir el audio
         working-directory: portfolio
@@ -81,6 +85,7 @@ jobs:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
           ELEVENLABS_VOICE_ID: ${{ secrets.ELEVENLABS_VOICE_ID }}
           ELEVENLABS_SPEED: ${{ vars.ELEVENLABS_SPEED }}
+          PODCAST_VOICE_TEMPO: ${{ vars.PODCAST_VOICE_TEMPO }}
           BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}
           BLOB_DEPS_DIR: ${{ runner.temp }}/blob-deps
         run: node scripts/podcast-publish.mjs

@@ -5,6 +5,7 @@ import {
 	AI_DISCLOSURE,
 	PAUSE,
 	SPEED,
+	TEMPO,
 	activeEvent,
 	buildMessages,
 	episodeFileName,
@@ -16,6 +17,7 @@ import {
 	transcriptBlocks,
 	validateDraft,
 	voiceSpeed,
+	voiceTempo,
 	withIds,
 } from './podcast.mjs';
 
@@ -253,6 +255,9 @@ test('systemPrompt: fuentes variadas, estructura variada y frases para el oído'
 	assert.match(system.content, /frases de 25 palabras como máximo/);
 	assert.match(system.content, /nunca digas qué significan API, MCP o GPU/);
 	assert.doesNotMatch(system.content, /siglas explicadas la primera vez/);
+	assert.match(system.content, /en una caña con alguien que acaba de conocer/);
+	assert.match(system.content, /alguna pregunta retórica/);
+	assert.match(system.content, /como mucho unos puntos suspensivos por noticia/);
 });
 
 const SCRIPT = [
@@ -350,4 +355,22 @@ test('los episodios ya publicados no vuelven a narrarse al mergear', async () =>
 		.filter((md) => /^status: "published"$/m.test(md));
 	assert.ok(published.length > 0, 'hay al menos un episodio publicado');
 	for (const md of published) assert.equal(isPendingEpisode(md), false);
+});
+
+test('voiceTempo y voiceArgs: recorta las pausas largas y estira la voz antes de mezclar', async () => {
+	const { MIX, voiceArgs } = await import('./podcast.mjs');
+	assert.equal(TEMPO.default, 0.88);
+	assert.equal(voiceTempo(''), 0.88);
+	assert.equal(voiceTempo('1'), 1);
+	for (const bad of ['0.79', '1.21', 'lento']) assert.throws(() => voiceTempo(bad), /PODCAST_VOICE_TEMPO tiene que ser un número entre 0.8 y 1.2/, bad);
+
+	const filterOf = (args) => args[args.indexOf('-af') + 1];
+	const plain = voiceArgs({ input: 'v.mp3', output: 'v.wav' });
+	assert.equal(MIX.maxPause, 0.9);
+	assert.match(filterOf(plain), /^silenceremove=stop_periods=-1:stop_duration=0\.60:stop_threshold=-45dB:stop_silence=0\.3$/, 'tempo 1: solo recorta pausas');
+	const slow = voiceArgs({ input: 'v.mp3', output: 'v.wav', tempo: 0.88 });
+	assert.match(filterOf(slow), /,rubberband=tempo=0\.88:formant=preserved:pitchq=quality$/);
+	assert.deepEqual(slow.filter((_, i) => slow[i - 1] === '-i'), ['v.mp3']);
+	assert.equal(slow.at(-1), 'v.wav');
+	assert.throws(() => voiceArgs({ input: 'v', output: 'w', tempo: 2 }), /Tempo/);
 });

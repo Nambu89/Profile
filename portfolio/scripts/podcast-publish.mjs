@@ -18,11 +18,12 @@
  *
  * Entorno: ELEVENLABS_API_KEY y BLOB_READ_WRITE_TOKEN (solo se leen del entorno;
  * nunca se escriben ni se loguean). Opcionales: ELEVENLABS_VOICE_ID,
- * ELEVENLABS_TTS_MODEL, ELEVENLABS_SPEED (de 0.7 a 1.2, por defecto 0.92).
+ * ELEVENLABS_TTS_MODEL, ELEVENLABS_SPEED (de 0.7 a 1.2, por defecto 0.92) y
+ * PODCAST_VOICE_TEMPO (estira la voz antes de mezclar, de 0.8 a 1.2, por defecto 0.88).
  * BLOB_DEPS_DIR: carpeta donde el workflow instaló @vercel/blob (no es dependencia de la web).
  *
- * Necesita ffmpeg y ffprobe en el PATH para la música. Si no están o la mezcla
- * falla, publica solo la voz y lo avisa: la narración ya está pagada.
+ * Necesita ffmpeg (con rubberband, para el tempo) y ffprobe en el PATH para la música.
+ * Si no están o la mezcla falla, publica solo la voz y lo avisa: la narración ya está pagada.
  */
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -41,8 +42,10 @@ import {
 	markPublished,
 	mixArgs,
 	mp3Duration,
+	voiceArgs,
 	narrationText,
 	voiceSpeed,
+	voiceTempo,
 } from './lib/podcast.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -58,6 +61,7 @@ const IS_V4 = MODEL_ID.startsWith('eleven_v4');
 const AUDIO_TAGS = /^eleven_v[34]/.test(MODEL_ID);
 // Se valida antes de nada: un valor fuera de rango para el job sin gastar créditos.
 const SPEED = voiceSpeed(process.env.ELEVENLABS_SPEED);
+const TEMPO = voiceTempo(process.env.PODCAST_VOICE_TEMPO);
 const OUTPUT_FORMAT = `mp3_44100_${AUDIO_KBPS}`;
 // Eleven v4 admite 100.000 caracteres por petición (changelog del 23 nov 2026):
 // un episodio entero va en una sola llamada. Los modelos anteriores, 10.000.
@@ -112,7 +116,7 @@ if (text.length > MAX_EPISODE_CHARS) {
 }
 
 const chunks = chunkText(text, MAX_CHARS_PER_REQUEST);
-console.log(`${file}${sample ? ' (prueba)' : ''}: ${text.length} caracteres en ${chunks.length} petición(es), velocidad ${SPEED}.`);
+console.log(`${file}${sample ? ' (prueba)' : ''}: ${text.length} caracteres en ${chunks.length} petición(es), velocidad ${SPEED}, tempo de la voz ${TEMPO}.`);
 if (dryRun) process.exit(0);
 
 const apiKey = process.env.ELEVENLABS_API_KEY;
@@ -172,16 +176,21 @@ function seconds(file) {
 	return value;
 }
 
-/** Intro + voz + cierre. Si algo falla, devuelve solo la voz y avisa en el log del run. */
+/**
+ * Voz preparada (pausas largas recortadas y tempo) + intro y cierre. Si algo falla,
+ * devuelve solo la voz tal cual y avisa en el log del run.
+ */
 function withMusic(voiceMp3) {
 	const dir = mkdtempSync(join(tmpdir(), 'podcast-'));
 	try {
 		const intro = join(ASSETS_DIR, 'intro.mp3');
 		const outro = join(ASSETS_DIR, 'outro.mp3');
 		const voicePath = join(dir, 'voz.mp3');
+		const ready = join(dir, 'voz-lista.wav');
 		const output = join(dir, 'episodio.mp3');
 		writeFileSync(voicePath, voiceMp3);
-		execFileSync('ffmpeg', mixArgs({ intro, voice: voicePath, outro, output, voiceSeconds: seconds(voicePath), introSeconds: seconds(intro) }), { stdio: 'inherit', env: TOOL_ENV });
+		execFileSync('ffmpeg', voiceArgs({ input: voicePath, output: ready, tempo: TEMPO }), { stdio: 'inherit', env: TOOL_ENV });
+		execFileSync('ffmpeg', mixArgs({ intro, voice: ready, outro, output, voiceSeconds: seconds(ready), introSeconds: seconds(intro) }), { stdio: 'inherit', env: TOOL_ENV });
 		return { audio: readFileSync(output), duration: Math.round(seconds(output)), music: true };
 	} catch (err) {
 		console.warn(`::warning::No se pudo poner la música (${firstLine(err)}). Se publica solo la voz.`);

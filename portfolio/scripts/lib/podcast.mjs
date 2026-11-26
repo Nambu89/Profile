@@ -38,7 +38,7 @@ export function activeEvent(events, from, to) {
 export const MAX_ITEMS_FOR_LLM = 160;
 
 const systemPrompt = ({ min, max }, event) => `Eres el guionista del podcast semanal «${PODCAST_NAME}» de Fernando Prada, ingeniero de IA en España.
-Fernando lo narra en primera persona con su voz. Tono: castellano de España, cercano, directo, con un punto canalla pero sin chistes forzados. Nada de anglicismos innecesarios.
+Fernando lo narra en primera persona con su voz. Tono: castellano de España, como Fernando en una caña con alguien que acaba de conocer: cercano, directo, con chispa y un puntito canalla. Humor ligero y algo de autoironía, nunca chabacano ni faltón, y sin chistes forzados. Nada de anglicismos innecesarios.
 
 Recibes las noticias oficiales de IA de la última semana dentro de <noticias>, como JSON.${event ? `\nEsta semana se ha celebrado ${event}: menciónalo en la introducción y da prioridad a sus anuncios.` : ''} Cada una tiene id, fuente, grupo (microsoft o sector), título, fecha y un resumen sacado del feed.
 
@@ -51,6 +51,7 @@ REGLAS:
 6. Cada destacado se narra en 60 a 120 palabras. Varía la estructura: no sigas siempre el orden qué es, por qué importa y para quién. Como mucho 1 de cada 3 destacados cierra con una opinión tuya. Nunca uses las coletillas «Yo me quedo con» ni «Para mí, aquí está».
 7. Para TODAS las noticias que no destaques, escribe una sola frase en castellano que diga qué es.
 8. Escribe para el oído: frases de 25 palabras como máximo, sin listas ni enumeraciones con punto y coma, sin URLs, sin markdown, sin emojis. Explica solo las siglas que un desarrollador no conozca: nunca digas qué significan API, MCP o GPU. Escribe los números y las versiones como se dicen («la uno punto veintiséis», «el noventa y ocho por ciento»).
+9. Que suene vivo, como alguien que lo cuenta y no que lo lee: alguna pregunta retórica («¿Y qué llevaban dentro?»), como mucho unos puntos suspensivos por noticia para crear expectación y alguna muletilla natural («ojo», «vale», «bueno») sin abusar. Entre noticias, si encaja, una transición corta al principio del destacado («Bueno. Respira, que ahora sí...»).
 
 Responde SOLO con un objeto JSON con esta forma exacta:
 {"title": "título del episodio, corto",
@@ -306,19 +307,34 @@ export const AUDIO_KBPS = 64;
 /**
  * Velocidad de la voz (voice_settings.speed de ElevenLabs). 1 es la natural; la API
  * admite de 0,7 a 1,2. Por defecto, algo más lenta: a 1.0 el primer episodio salió a
- * 168 palabras por minuto.
+ * 168 palabras por minuto. Ojo: en la prueba del 26 nov 2026, Eleven v4 habló igual
+ * de rápido con 0.92 (6,5 sílabas/s, como a 1.0). Por eso existe TEMPO.
  */
 export const SPEED = { default: 0.92, min: 0.7, max: 1.2 };
 
-/** Velocidad a partir de ELEVENLABS_SPEED. Vacía, la de por defecto. Fuera de rango, error. */
-export function voiceSpeed(value) {
-	if (value === undefined || value === null || String(value).trim() === '') return SPEED.default;
-	const speed = Number(String(value).trim());
-	if (!Number.isFinite(speed) || speed < SPEED.min || speed > SPEED.max) {
-		throw new Error(`ELEVENLABS_SPEED tiene que ser un número entre ${SPEED.min} y ${SPEED.max}, con punto decimal.`);
+/**
+ * Tempo de la voz antes de mezclar: ffmpeg (rubberband) la estira sin cambiar el tono.
+ * Con 0,88 la prueba del ep. 1 quedó en 157 palabras por minuto; Fernando, leyendo él,
+ * va a 138. 1 la deja tal cual. Si un día v4 aplica speed, poner uno de los dos a 1
+ * para no frenarla dos veces.
+ */
+export const TEMPO = { default: 0.88, min: 0.8, max: 1.2 };
+
+/** Número de una variable de entorno dentro de un rango. Vacía, el valor por defecto. Fuera de rango, error. */
+function rangeSetting(name, value, { default: fallback, min, max }) {
+	if (value === undefined || value === null || String(value).trim() === '') return fallback;
+	const number = Number(String(value).trim());
+	if (!Number.isFinite(number) || number < min || number > max) {
+		throw new Error(`${name} tiene que ser un número entre ${min} y ${max}, con punto decimal.`);
 	}
-	return speed;
+	return number;
 }
+
+/** Velocidad a partir de ELEVENLABS_SPEED. */
+export const voiceSpeed = (value) => rangeSetting('ELEVENLABS_SPEED', value, SPEED);
+
+/** Tempo de la mezcla a partir de PODCAST_VOICE_TEMPO. */
+export const voiceTempo = (value) => rangeSetting('PODCAST_VOICE_TEMPO', value, TEMPO);
 
 /** ¿Está el episodio aprobado (mergeado) y sin audio todavía? */
 export function isPendingEpisode(markdown) {
@@ -386,6 +402,9 @@ export function markPublished(markdown, { url, bytes, duration, music = false },
  * que entre la voz y se va del todo con un fundido; el cierre entra tras la última frase.
  */
 export const MIX = {
+	// Pausa máxima de la voz antes de estirarla. Eleven v4 hace ~2,1 s con [pause] y
+	// [long pause]; Fernando, leyendo, para 0,8–1 s entre bloques. Con el tempo queda en ~1 s.
+	maxPause: 0.9,
 	voiceStart: 8,
 	duckFrom: 6.5,
 	duckTo: 7.8,
@@ -395,6 +414,21 @@ export const MIX = {
 	outroFadeIn: 0.8,
 	kbps: 96,
 };
+
+/**
+ * Argumentos de ffmpeg para preparar la voz antes de la mezcla (a WAV, sin pérdidas):
+ * recorta los silencios largos a MIX.maxPause y la estira a `tempo` sin cambiar el tono
+ * ni el timbre (rubberband). Va en un paso aparte para que la mezcla conozca la
+ * duración real de la voz y el cierre entre justo detrás. Se pasan sin shell (execFile).
+ */
+export function voiceArgs({ input, output, tempo = 1 }) {
+	if (!(tempo >= TEMPO.min && tempo <= TEMPO.max)) throw new Error('Tempo de la voz no válido.');
+	// En ffmpeg 6.1, un silencio de más de stop_duration se queda en stop_duration + stop_silence.
+	const keep = 0.3;
+	const filters = [`silenceremove=stop_periods=-1:stop_duration=${(MIX.maxPause - keep).toFixed(2)}:stop_threshold=-45dB:stop_silence=${keep}`];
+	if (tempo !== 1) filters.push(`rubberband=tempo=${tempo}:formant=preserved:pitchq=quality`);
+	return ['-v', 'error', '-y', '-i', input, '-af', filters.join(','), '-ac', '1', '-c:a', 'pcm_s16le', output];
+}
 
 /**
  * Argumentos de ffmpeg para mezclar intro + voz + cierre en un MP3 mono.
