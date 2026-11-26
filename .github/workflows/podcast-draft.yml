@@ -18,7 +18,7 @@ on:
   workflow_dispatch:
     inputs:
       event:
-        description: 'Modo evento (15 titulares): nombre del evento, p. ej. Microsoft Build. Vacío = semana normal.'
+        description: 'Modo evento (hasta 10 titulares, con prioridad para sus anuncios): nombre del evento, p. ej. Microsoft Build. Vacío = semana normal.'
         required: false
         default: ''
       days:

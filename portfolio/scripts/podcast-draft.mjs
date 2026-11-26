@@ -10,8 +10,8 @@
  * Opciones:
  *   --no-llm      Solo lee y filtra los feeds y guarda la lista. No llama a Foundry.
  *   --days=N      Ventana en días (por defecto 7).
- *   --event=NOMBRE  Fuerza el modo evento (15 titulares). Sin él, se activa solo
- *                 si la semana coincide con un evento de podcast-sources.json.
+ *   --event=NOMBRE  Fuerza el modo evento (prioridad a sus anuncios, hasta 10 titulares).
+ *                 Sin él, se activa solo si la semana coincide con un evento de podcast-sources.json.
  *   --out=DIR     Carpeta de salida (por defecto src/content/podcast).
  *
  * Entorno (solo sin --no-llm): FOUNDRY_OPENAI_ENDPOINT, FOUNDRY_API_KEY y,
@@ -125,7 +125,7 @@ const to = now.toISOString();
 const from = new Date(now.getTime() - days * 86400000).toISOString();
 
 const event = forcedEvent || activeEvent(events, from, to);
-if (event) console.log(`Modo evento: ${event} (hasta 15 titulares).`);
+if (event) console.log(`Modo evento: ${event} (hasta 10 titulares).`);
 
 const { items, report } = await collect(sources, from, to);
 console.log(report.join('\n'));
