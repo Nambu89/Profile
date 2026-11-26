@@ -1,0 +1,127 @@
+---
+// portfolio/src/components/PodcastSubscribe.astro
+// Suscripción al podcast sin mandar a nadie al XML del feed. Mientras el podcast no
+// esté en Apple ni en Spotify, cada app se abre con su enlace propio para un feed
+// suelto (podcastAppLinks) y, para cualquier otra, se copia la dirección.
+// Los enlaces funcionan sin JS. El botón de copiar lo activa public/podcast/subscribe.js,
+// en un archivo aparte y no inline para no añadir otro hash a la CSP de vercel.json.
+import type { Lang } from '../i18n/ui.ts';
+import { useTranslations } from '../i18n/utils.ts';
+import { PODCAST_NAME } from '../lib/podcast.ts';
+import { podcastAppLinks } from '../../scripts/lib/podcast.mjs';
+
+interface Props {
+	lang: Lang;
+	feedUrl: string;
+}
+
+const { lang, feedUrl } = Astro.props;
+const t = useTranslations(lang);
+const apps = podcastAppLinks(feedUrl, PODCAST_NAME);
+---
+<section class="subscribe" aria-labelledby="subscribe-title">
+	<h2 id="subscribe-title" class="subscribe__title">{t('podcast.subscribe')}</h2>
+	<ul class="subscribe__apps" role="list">
+		{apps.map((app) => (
+			<li>
+				<a class="subscribe__app" href={app.href}>
+					<span class="subscribe__name">{app.name}</span>
+					<span class="subscribe__platform">{t(`podcast.platform.${app.id}`)}</span>
+				</a>
+			</li>
+		))}
+	</ul>
+	<p class="subscribe__other">{t('podcast.subscribeOther')}</p>
+	<div class="subscribe__copy">
+		<code class="subscribe__url">{feedUrl}</code>
+		<button type="button" class="subscribe__button" data-copy={feedUrl} hidden>{t('podcast.copyFeed')}</button>
+		<span class="subscribe__status" role="status" data-copied={t('podcast.copied')}></span>
+	</div>
+</section>
+
+<script is:inline src="/podcast/subscribe.js" defer></script>
+
+<style>
+	.subscribe {
+		padding: 1.25rem;
+		border: 1px solid var(--veil-10);
+		border-radius: var(--radius-brand);
+		margin-bottom: 3rem;
+	}
+	.subscribe__title {
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+		font-weight: 600;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--color-accent-electric-text);
+		margin: 0 0 0.75rem;
+	}
+	.subscribe__apps {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+		gap: 0.5rem;
+	}
+	.subscribe__app {
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		gap: 0.1rem;
+		min-height: 44px;
+		height: 100%;
+		padding: 0.5rem 0.875rem;
+		background: var(--color-bg-card);
+		border: 1px solid var(--veil-20);
+		border-radius: var(--radius-brand);
+		color: var(--color-text-primary);
+		text-decoration: none;
+		transition: border-color 0.2s ease;
+	}
+	.subscribe__app:hover { border-color: var(--color-accent-electric-text); }
+	.subscribe__app:focus-visible { outline: 2px solid var(--color-accent-electric-text); outline-offset: 2px; }
+	.subscribe__name { font-size: var(--text-sm); font-weight: 600; }
+	.subscribe__platform { font-size: var(--text-xs); color: var(--color-text-secondary); }
+
+	.subscribe__other {
+		margin: 1rem 0 0.5rem;
+		font-size: var(--text-sm);
+		color: var(--color-text-secondary);
+	}
+	.subscribe__copy {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem 0.75rem;
+	}
+	.subscribe__url {
+		min-width: 0;
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+		color: var(--color-text-primary);
+		overflow-wrap: anywhere;
+		user-select: all;
+	}
+	.subscribe__button {
+		min-height: 44px;
+		padding: 0 1rem;
+		background: transparent;
+		border: 1px solid var(--color-accent-electric-text);
+		border-radius: var(--radius-brand);
+		color: var(--color-accent-electric-text);
+		font-family: var(--font-mono);
+		font-size: var(--text-sm);
+		font-weight: 600;
+		cursor: pointer;
+	}
+	.subscribe__button[hidden] { display: none; }
+	.subscribe__button:hover { background: var(--veil-10); }
+	.subscribe__button:focus-visible { outline: 2px solid var(--color-accent-electric-text); outline-offset: 2px; }
+	.subscribe__status { font-size: var(--text-xs); color: var(--color-accent-electric-text); }
+
+	@media (prefers-reduced-motion: reduce) {
+		.subscribe__app { transition: none; }
+	}
+</style>

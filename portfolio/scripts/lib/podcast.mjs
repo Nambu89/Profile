@@ -454,3 +454,29 @@ export function buildPodcastFeed({ site, title, description, author, cover, epis
 		'',
 	].join('\n');
 }
+
+/**
+ * Enlaces «abrir en tu app» para un feed que todavía no está en ningún directorio
+ * (Apple, Spotify...). Cada app tiene su propio formato para suscribirse a una URL:
+ *   - Apple Podcasts: podcast://host/ruta (abre «Seguir un programa por URL»).
+ *   - Pocket Casts: pktc://subscribe/host/ruta, sin el esquema delante.
+ *   - Overcast (iOS): overcast://x-callback-url/add?url=<feed codificado>.
+ *   - AntennaPod (Android): enlace web que abre la app o, si no está, explica cómo.
+ * Spotify no se suscribe por RSS: necesita que el podcast esté dado de alta allí.
+ */
+export function podcastAppLinks(feedUrl, title) {
+	const feed = new URL(feedUrl);
+	if (feed.protocol !== 'https:') throw new Error(`El feed tiene que ir por https: ${feedUrl}`);
+	const bare = `${feed.host}${feed.pathname}${feed.search}`;
+	const encoded = encodeURIComponent(feed.href);
+	return [
+		{ id: 'apple', name: 'Apple Podcasts', href: `podcast://${bare}` },
+		{ id: 'pocketcasts', name: 'Pocket Casts', href: `pktc://subscribe/${bare}` },
+		{ id: 'overcast', name: 'Overcast', href: `overcast://x-callback-url/add?url=${encoded}` },
+		{
+			id: 'antennapod',
+			name: 'AntennaPod',
+			href: `https://antennapod.org/deeplink/subscribe?url=${encoded}&title=${encodeURIComponent(title)}`,
+		},
+	];
+}

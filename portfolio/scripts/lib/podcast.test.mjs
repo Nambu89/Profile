@@ -203,3 +203,20 @@ test('buildPodcastFeed: RSS con iTunes, enclosure y texto escapado', async () =>
 	const empty = buildPodcastFeed({ site: 'https://x.dev', title: 'T', description: 'D', author: 'A', cover: 'https://x.dev/c.jpg', episodes: [] });
 	assert.ok(!empty.includes('<item>') && !empty.includes('lastBuildDate'));
 });
+
+test('podcastAppLinks: un enlace por app con el feed bien escrito para cada una', async () => {
+	const { podcastAppLinks } = await import('./podcast.mjs');
+	const links = podcastAppLinks('https://fernandopradagorge.dev/podcast/feed.xml', 'La semana en IA');
+	const href = Object.fromEntries(links.map((l) => [l.id, l.href]));
+	assert.deepEqual(links.map((l) => l.id), ['apple', 'pocketcasts', 'overcast', 'antennapod']);
+	assert.equal(href.apple, 'podcast://fernandopradagorge.dev/podcast/feed.xml');
+	assert.equal(href.pocketcasts, 'pktc://subscribe/fernandopradagorge.dev/podcast/feed.xml');
+	assert.equal(href.overcast, 'overcast://x-callback-url/add?url=https%3A%2F%2Ffernandopradagorge.dev%2Fpodcast%2Ffeed.xml');
+	assert.equal(
+		href.antennapod,
+		'https://antennapod.org/deeplink/subscribe?url=https%3A%2F%2Ffernandopradagorge.dev%2Fpodcast%2Ffeed.xml&title=La%20semana%20en%20IA',
+	);
+	assert.ok(links.every((l) => l.name && !/^(javascript|data):/i.test(l.href)));
+	assert.throws(() => podcastAppLinks('http://x.dev/feed.xml', 'T'), /https/);
+	assert.throws(() => podcastAppLinks('no es una url', 'T'));
+});
