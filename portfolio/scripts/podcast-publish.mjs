@@ -129,6 +129,24 @@ if (!outDir && !process.env.BLOB_READ_WRITE_TOKEN) {
 	process.exit(1);
 }
 
+// ffmpeg y ffprobe solo reciben el PATH: ni las claves ni nada más del entorno.
+const TOOL_ENV = { PATH: process.env.PATH };
+
+// Estirar la voz usa el filtro rubberband de ffmpeg. Si hay tempo y no lo trae, se para
+// antes de gastar voz. TEMPO ya viene normalizado: «1.0» o « 1 » cuentan como 1.
+if (TEMPO !== 1) {
+	let filters = '';
+	try {
+		filters = execFileSync('ffmpeg', ['-hide_banner', '-filters'], { encoding: 'utf8', env: TOOL_ENV });
+	} catch {
+		// Sin ffmpeg, tampoco hay rubberband.
+	}
+	if (!/\brubberband\b/.test(filters)) {
+		console.error(`PODCAST_VOICE_TEMPO es ${TEMPO}, pero este ffmpeg no trae el filtro rubberband.`);
+		process.exit(1);
+	}
+}
+
 const audioParts = [];
 for (const [i, chunk] of chunks.entries()) {
 	const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(VOICE_ID)}?output_format=${OUTPUT_FORMAT}`, {
@@ -161,9 +179,6 @@ const voice = Buffer.concat(audioParts);
 // La narración ya acabó: la key de ElevenLabs sale del entorno antes de lanzar
 // ffmpeg y de cargar código de terceros (@vercel/blob), que no la necesitan.
 delete process.env.ELEVENLABS_API_KEY;
-
-// ffmpeg y ffprobe solo reciben el PATH: ni el token de Blob ni nada más del entorno.
-const TOOL_ENV = { PATH: process.env.PATH };
 
 /** Primera línea de un error, para que su texto no meta comandos de Actions en el log. */
 const firstLine = (err) => String(err?.message ?? err).split('\n')[0].slice(0, 300);

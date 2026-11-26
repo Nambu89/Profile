@@ -377,6 +377,8 @@ test('voiceTempo y voiceArgs: recorta las pausas largas y solo estira la voz si 
 	const filterOf = (args) => args[args.indexOf('-af') + 1];
 	assert.ok(!filterOf(voiceArgs({ input: 'v.mp3', output: 'v.wav', tempo: voiceTempo(undefined) })).includes('rubberband'), 'con el tempo por defecto no hay rubberband');
 	assert.equal(voiceTempo('1'), 1);
+	assert.equal(voiceTempo('1.0'), 1, '«1.0» no pide estirar');
+	assert.equal(voiceTempo(' 1 '), 1);
 	for (const bad of ['0.79', '1.21', 'lento']) assert.throws(() => voiceTempo(bad), /PODCAST_VOICE_TEMPO tiene que ser un número entre 0.8 y 1.2/, bad);
 
 	const plain = voiceArgs({ input: 'v.mp3', output: 'v.wav' });
