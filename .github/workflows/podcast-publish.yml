@@ -10,7 +10,7 @@
 #   ELEVENLABS_API_KEY, BLOB_READ_WRITE_TOKEN
 #   ELEVENLABS_VOICE_ID (opcional, por defecto la voz clonada de Fernando)
 # Variables del repo (opcionales): ELEVENLABS_SPEED, de 0.7 a 1.2 (por defecto 0.92), y
-# PODCAST_VOICE_TEMPO, que estira la voz en la mezcla, de 0.8 a 1.2 (por defecto 0.92).
+# PODCAST_VOICE_TEMPO, que estira la voz en la mezcla, de 0.8 a 1.2 (por defecto 0.88).
 #
 # Un episodio ya publicado (status "published" y con audio) no se vuelve a narrar:
 # editarlo y mergear solo redespliega la web. Para rehacer su audio, modo local:
