@@ -250,7 +250,7 @@ test('systemPrompt: fuentes variadas, estructura variada y frases para el oído'
 	const [system] = buildMessages(ITEMS, { episodeNumber: 1, from: '2026-11-18', to: '2026-11-25' });
 	assert.match(system.content, /Como mucho 2 noticias por episodio pueden arrancar con «Según»/);
 	assert.match(system.content, /No empieces dos noticias seguidas igual/);
-	assert.match(system.content, /Como mucho 1 de cada 3 destacados cierra con una opinión tuya/);
+	assert.match(system.content, /Como mucho 1 de cada 3 destacados cierra con una opinión\./);
 	assert.match(system.content, /«Yo me quedo con» ni «Para mí, aquí está»/);
 	assert.match(system.content, /frases de 25 palabras como máximo/);
 	assert.match(system.content, /nunca digas qué significan API, MCP o GPU/);
@@ -258,6 +258,8 @@ test('systemPrompt: fuentes variadas, estructura variada y frases para el oído'
 	assert.match(system.content, /en una caña con alguien que acaba de conocer/);
 	assert.match(system.content, /alguna pregunta retórica/);
 	assert.match(system.content, /como mucho unos puntos suspensivos por noticia/);
+	assert.match(system.content, /Mete comentarios de Fernando en primera persona en casi todos/);
+	assert.match(system.content, /No inventes experiencias, proyectos ni datos de Fernando/);
 });
 
 const SCRIPT = [
