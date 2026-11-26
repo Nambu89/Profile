@@ -228,4 +228,11 @@ test('podcastAppLinks: un enlace por app con el feed bien escrito para cada una'
 	assert.ok(links.every((l) => l.name && !/^(javascript|data):/i.test(l.href)));
 	assert.throws(() => podcastAppLinks('http://x.dev/feed.xml', 'T'), /https/);
 	assert.throws(() => podcastAppLinks('no es una url', 'T'));
+
+	const withSpotify = podcastAppLinks('https://x.dev/feed.xml', 'T', { spotifyUrl: 'https://open.spotify.com/show/2pfnSKufs9QpTNVZkdA2h5?si=abc' });
+	assert.deepEqual(withSpotify[0], { id: 'spotify', name: 'Spotify', href: 'https://open.spotify.com/show/2pfnSKufs9QpTNVZkdA2h5' });
+	assert.equal(withSpotify.length, 5);
+	for (const bad of ['http://open.spotify.com/show/abc', 'https://evil.example/show/abc', 'https://open.spotify.com/track/abc', 'javascript:alert(1)']) {
+		assert.throws(() => podcastAppLinks('https://x.dev/feed.xml', 'T', { spotifyUrl: bad }), undefined, bad);
+	}
 });

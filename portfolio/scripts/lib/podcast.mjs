@@ -460,20 +460,25 @@ export function buildPodcastFeed({ site, title, description, author, cover, owne
 }
 
 /**
- * Enlaces «abrir en tu app» para un feed que todavía no está en ningún directorio
- * (Apple, Spotify...). Cada app tiene su propio formato para suscribirse a una URL:
+ * Enlaces «abrir en tu app». Spotify no se suscribe por RSS: va con la URL de la ficha
+ * del programa (spotifyUrl, solo https://open.spotify.com/show/...), que en el móvil abre
+ * la app. El resto, con el formato de cada app para suscribirse a un feed por su URL:
  *   - Apple Podcasts: podcast://host/ruta (abre «Seguir un programa por URL»).
  *   - Pocket Casts: pktc://subscribe/host/ruta, sin el esquema delante.
  *   - Overcast (iOS): overcast://x-callback-url/add?url=<feed codificado>.
  *   - AntennaPod (Android): enlace web que abre la app o, si no está, explica cómo.
- * Spotify no se suscribe por RSS: necesita que el podcast esté dado de alta allí.
  */
-export function podcastAppLinks(feedUrl, title) {
+export function podcastAppLinks(feedUrl, title, { spotifyUrl } = {}) {
 	const feed = new URL(feedUrl);
 	if (feed.protocol !== 'https:') throw new Error(`El feed tiene que ir por https: ${feedUrl}`);
 	const bare = `${feed.host}${feed.pathname}${feed.search}`;
 	const encoded = encodeURIComponent(feed.href);
+	const spotify = spotifyUrl ? new URL(spotifyUrl) : null;
+	if (spotify && (spotify.protocol !== 'https:' || spotify.host !== 'open.spotify.com' || !/^\/show\/[A-Za-z0-9]+$/.test(spotify.pathname))) {
+		throw new Error(`La URL de Spotify tiene que ser https://open.spotify.com/show/<id>: ${spotifyUrl}`);
+	}
 	return [
+		...(spotify ? [{ id: 'spotify', name: 'Spotify', href: `https://open.spotify.com${spotify.pathname}` }] : []),
 		{ id: 'apple', name: 'Apple Podcasts', href: `podcast://${bare}` },
 		{ id: 'pocketcasts', name: 'Pocket Casts', href: `pktc://subscribe/${bare}` },
 		{ id: 'overcast', name: 'Overcast', href: `overcast://x-callback-url/add?url=${encoded}` },

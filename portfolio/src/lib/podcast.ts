@@ -14,6 +14,9 @@ export const PODCAST_COVER = '/podcast/cover.jpg';
  */
 export const PODCAST_OWNER = { name: 'Fernando Prada', email: 'fernandopradagorge@gmail.com' } as const;
 
+/** Ficha del programa en Spotify (dado de alta en Spotify for Creators el 26 nov 2026). */
+export const PODCAST_SPOTIFY_URL = 'https://open.spotify.com/show/2pfnSKufs9QpTNVZkdA2h5';
+
 /** Música de intro y cierre (portfolio/podcast-assets/README.md). Nombres propios: no se traducen. */
 export const PODCAST_MUSIC = {
 	track: 'Podcast Music Vol. 15 [Futuristic Intro]',
