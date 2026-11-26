@@ -1,13 +1,13 @@
 ---
 // portfolio/src/components/PodcastSubscribe.astro
-// Suscripción al podcast sin mandar a nadie al XML del feed. Mientras el podcast no
-// esté en Apple ni en Spotify, cada app se abre con su enlace propio para un feed
-// suelto (podcastAppLinks) y, para cualquier otra, se copia la dirección.
+// Suscripción al podcast sin mandar a nadie al XML del feed. Spotify va con la ficha
+// del programa; el resto de apps, con su enlace propio para suscribirse al feed
+// (podcastAppLinks) y, para cualquier otra, se copia la dirección.
 // Los enlaces funcionan sin JS. El botón de copiar lo activa public/podcast/subscribe.js,
 // en un archivo aparte y no inline para no añadir otro hash a la CSP de vercel.json.
 import type { Lang } from '../i18n/ui.ts';
 import { useTranslations } from '../i18n/utils.ts';
-import { PODCAST_NAME } from '../lib/podcast.ts';
+import { PODCAST_NAME, PODCAST_SPOTIFY_URL } from '../lib/podcast.ts';
 import { podcastAppLinks } from '../../scripts/lib/podcast.mjs';
 
 interface Props {
@@ -17,14 +17,14 @@ interface Props {
 
 const { lang, feedUrl } = Astro.props;
 const t = useTranslations(lang);
-const apps = podcastAppLinks(feedUrl, PODCAST_NAME);
+const apps = podcastAppLinks(feedUrl, PODCAST_NAME, { spotifyUrl: PODCAST_SPOTIFY_URL });
 ---
 <section class="subscribe" aria-labelledby="subscribe-title">
 	<h2 id="subscribe-title" class="subscribe__title">{t('podcast.subscribe')}</h2>
 	<ul class="subscribe__apps" role="list">
 		{apps.map((app) => (
-			<li>
-				<a class="subscribe__app" href={app.href}>
+			<li class:list={[{ 'subscribe__featured': app.id === 'spotify' }]}>
+				<a class:list={['subscribe__app', { 'subscribe__app--primary': app.id === 'spotify' }]} href={app.href}>
 					<span class="subscribe__name">{app.name}</span>
 					<span class="subscribe__platform">{t(`podcast.platform.${app.id}`)}</span>
 				</a>
@@ -82,6 +82,20 @@ const apps = podcastAppLinks(feedUrl, PODCAST_NAME);
 	}
 	.subscribe__app:hover { border-color: var(--color-accent-electric-text); }
 	.subscribe__app:focus-visible { outline: 2px solid var(--color-accent-electric-text); outline-offset: 2px; }
+	/* Spotify, la plataforma principal: fila propia y el color de acento del botón de siempre. */
+	.subscribe__featured { grid-column: 1 / -1; }
+	.subscribe__app--primary {
+		flex-direction: row;
+		flex-wrap: wrap;
+		align-items: baseline;
+		justify-content: flex-start;
+		gap: 0.25rem 0.75rem;
+		background: var(--color-accent-electric);
+		border-color: var(--color-accent-electric);
+		color: var(--color-on-accent-electric);
+	}
+	.subscribe__app--primary:hover { background: var(--color-accent-electric-hover); border-color: var(--color-accent-electric-hover); }
+	.subscribe__app--primary .subscribe__platform { color: inherit; opacity: 0.85; }
 	.subscribe__name { font-size: var(--text-sm); font-weight: 600; }
 	.subscribe__platform { font-size: var(--text-xs); color: var(--color-text-secondary); }
 
