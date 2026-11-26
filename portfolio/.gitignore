@@ -12,6 +12,9 @@ dist
 dist-ssr
 *.local
 
+# MP3 del modo local de scripts/podcast-publish.mjs (--out=podcast-local)
+podcast-local/
+
 # Astro build cache (tipos generados, sync de content collections)
 .astro/
 

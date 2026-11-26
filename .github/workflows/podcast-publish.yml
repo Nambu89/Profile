@@ -9,6 +9,11 @@
 # Secrets del repo (Settings → Secrets and variables → Actions):
 #   ELEVENLABS_API_KEY, BLOB_READ_WRITE_TOKEN
 #   ELEVENLABS_VOICE_ID (opcional, por defecto la voz clonada de Fernando)
+# Variable del repo (opcional): ELEVENLABS_SPEED, de 0.7 a 1.2 (por defecto 0.92).
+#
+# Un episodio ya publicado (status "published" y con audio) no se vuelve a narrar:
+# editarlo y mergear solo redespliega la web. Para rehacer su audio, modo local:
+# node scripts/podcast-publish.mjs --out=DIR --episode=ep-NNN.
 #
 # El push que hace este workflow con GITHUB_TOKEN no vuelve a lanzar workflows,
 # así que no hay bucle.
@@ -50,6 +55,8 @@ jobs:
       # Sin secrets: valida el guion y dice qué narraría sin gastar nada.
       - name: Comprobar el episodio
         working-directory: portfolio
+        env:
+          ELEVENLABS_SPEED: ${{ vars.ELEVENLABS_SPEED }}
         run: node scripts/podcast-publish.mjs --dry-run
 
       # @vercel/blob no es dependencia de la web: se instala aparte, sin scripts de
@@ -73,6 +80,7 @@ jobs:
         env:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
           ELEVENLABS_VOICE_ID: ${{ secrets.ELEVENLABS_VOICE_ID }}
+          ELEVENLABS_SPEED: ${{ vars.ELEVENLABS_SPEED }}
           BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}
           BLOB_DEPS_DIR: ${{ runner.temp }}/blob-deps
         run: node scripts/podcast-publish.mjs

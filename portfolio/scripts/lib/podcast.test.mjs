@@ -1,7 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
 import {
 	AI_DISCLOSURE,
+	PAUSE,
+	SPEED,
 	activeEvent,
 	buildMessages,
 	episodeFileName,
@@ -10,7 +13,9 @@ import {
 	narrationText,
 	nextEpisodeNumber,
 	renderEpisode,
+	transcriptBlocks,
 	validateDraft,
+	voiceSpeed,
 	withIds,
 } from './podcast.mjs';
 
@@ -85,7 +90,7 @@ test('validateDraft no deja pasar HTML del LLM al guion', () => {
 	for (const h of draft.highlights) assert.ok(!/[<>]/.test(h.script));
 });
 
-test('modo evento: se activa si la semana se solapa y sube el tope de titulares', () => {
+test('modo evento: se activa si la semana se solapa y mantiene el tope de 10 titulares', () => {
 	const events = [{ name: 'Microsoft Ignite', from: '2026-11-17', to: '2026-11-20' }];
 	assert.equal(activeEvent(events, '2026-11-18T06:00:00Z', '2026-11-25T06:00:00Z'), 'Microsoft Ignite');
 	assert.equal(activeEvent(events, '2026-11-21T06:00:00Z', '2026-11-28T06:00:00Z'), null);
@@ -94,13 +99,15 @@ test('modo evento: se activa si la semana se solapa y sube el tope de titulares'
 	const [normal] = buildMessages(ITEMS, { episodeNumber: 1, from: '2026-11-18', to: '2026-11-25' });
 	const [evento] = buildMessages(ITEMS, { episodeNumber: 1, from: '2026-11-18', to: '2026-11-25', event: 'Microsoft Ignite' });
 	assert.match(normal.content, /entre 8 y 10 titulares/);
-	assert.match(evento.content, /entre 12 y 15 titulares/);
+	assert.match(evento.content, /entre 8 y 10 titulares/);
 	assert.match(evento.content, /Microsoft Ignite/);
 
 	const many = withIds(Array.from({ length: 20 }, (_, i) => ({ title: `T${i}`, url: `https://x.com/${i}`, date: '2026-11-24T00:00:00.000Z', summary: '', sourceName: 'S', group: 'sector' })));
 	const answer = { highlights: many.map((m) => ({ id: m.id, headline: 'h', script: 's' })) };
-	assert.equal(validateDraft(answer, many).highlights.length, 12);
-	assert.equal(validateDraft(answer, many, { event: 'Build' }).highlights.length, 17);
+	// Tope estricto: lo que sobra pasa a la lista del resto, no se pierde.
+	assert.equal(validateDraft(answer, many).highlights.length, 10);
+	assert.equal(validateDraft(answer, many, { event: 'Build' }).highlights.length, 10);
+	assert.equal(validateDraft(answer, many, { event: 'Build' }).others.length, 10);
 	const md = renderEpisode({ number: 2, date: '2026-11-25', from: '2026-11-18', to: '2026-11-25', draft: validateDraft(answer, many, { event: 'Build' }), items: many, event: 'Build' });
 	assert.match(md, /^event: "Build"$/m);
 });
@@ -235,4 +242,112 @@ test('podcastAppLinks: un enlace por app con el feed bien escrito para cada una'
 	for (const bad of ['http://open.spotify.com/show/abc', 'https://evil.example/show/abc', 'https://open.spotify.com/track/abc', 'javascript:alert(1)']) {
 		assert.throws(() => podcastAppLinks('https://x.dev/feed.xml', 'T', { spotifyUrl: bad }), undefined, bad);
 	}
+});
+
+test('systemPrompt: fuentes variadas, estructura variada y frases para el oído', () => {
+	const [system] = buildMessages(ITEMS, { episodeNumber: 1, from: '2026-11-18', to: '2026-11-25' });
+	assert.match(system.content, /Como mucho 2 noticias por episodio pueden arrancar con «Según»/);
+	assert.match(system.content, /No empieces dos noticias seguidas igual/);
+	assert.match(system.content, /Como mucho 1 de cada 3 destacados cierra con una opinión tuya/);
+	assert.match(system.content, /«Yo me quedo con» ni «Para mí, aquí está»/);
+	assert.match(system.content, /frases de 25 palabras como máximo/);
+	assert.match(system.content, /nunca digas qué significan API, MCP o GPU/);
+	assert.doesNotMatch(system.content, /siglas explicadas la primera vez/);
+});
+
+const SCRIPT = [
+	'---',
+	'number: 9',
+	'status: "draft"',
+	'sources:',
+	'---',
+	'',
+	'<!-- comentario -->',
+	'',
+	AI_DISCLOSURE,
+	'',
+	'Hola, esto es la intro.',
+	'',
+	'## Primera noticia',
+	'',
+	'Texto uno.',
+	'',
+	'## Segunda noticia',
+	'',
+	'Texto dos.',
+	'',
+	'## Tercera noticia',
+	'',
+	'Texto tres.',
+	'',
+	'## Despedida',
+	'',
+	'Hasta la semana que viene.',
+	'',
+].join('\n');
+
+test('narrationText: pausa corta tras la intro y antes de la despedida, larga entre noticias', () => {
+	const text = narrationText(SCRIPT);
+	assert.equal(
+		text,
+		[
+			AI_DISCLOSURE,
+			'Hola, esto es la intro.',
+			`${PAUSE.short} Texto uno.`,
+			`${PAUSE.long} Texto dos.`,
+			`${PAUSE.long} Texto tres.`,
+			`${PAUSE.short} Hasta la semana que viene.`,
+		].join('\n\n'),
+	);
+	assert.ok(!text.includes('##') && !text.includes('<!--'));
+	assert.equal(text.split(PAUSE.long).length - 1, 2, 'una pausa larga por cada cambio de noticia');
+});
+
+test('narrationText: sin etiquetas para modelos que no las entienden y prueba corta con maxNews', () => {
+	assert.ok(!/\[(long )?pause\]/.test(narrationText(SCRIPT, { pauses: false })));
+	const sample = narrationText(SCRIPT, { maxNews: 2 });
+	assert.ok(sample.startsWith(AI_DISCLOSURE));
+	assert.ok(sample.endsWith(`${PAUSE.long} Texto dos.`), 'corta tras la segunda noticia');
+	assert.ok(!sample.includes('Texto tres') && !sample.includes('Hasta la semana'), 'sin el resto ni la despedida');
+});
+
+test('las pausas solo van en la narración: ni el guion, ni la transcripción, ni el feed las llevan', async () => {
+	const { buildPodcastFeed } = await import('./podcast.mjs');
+	const md = renderEpisode({ number: 1, date: '2026-11-25', from: '2026-11-18', to: '2026-11-25', draft: validateDraft(ANSWER, ITEMS), items: ITEMS });
+	assert.ok(narrationText(md).includes(PAUSE.long));
+	assert.ok(!md.includes('[pause]') && !md.includes('[long pause]'));
+	assert.ok(transcriptBlocks(md).every((b) => !b.text.includes('pause]')));
+	const feed = buildPodcastFeed({
+		site: 'https://x.dev',
+		title: 'T',
+		description: 'D',
+		author: 'A',
+		cover: 'https://x.dev/c.jpg',
+		episodes: [{ slug: 'ep-001', number: 1, title: 'E', date: '2026-11-25', headlines: ['Llega el modelo A'], audio: { url: 'https://x.dev/a.mp3', bytes: 1, duration: 1 } }],
+	});
+	assert.ok(!feed.includes('pause]'));
+});
+
+test('voiceSpeed: 0.92 por defecto y error fuera de 0.7–1.2', () => {
+	assert.equal(SPEED.default, 0.92);
+	assert.equal(voiceSpeed(undefined), 0.92);
+	assert.equal(voiceSpeed(''), 0.92);
+	assert.equal(voiceSpeed('  '), 0.92);
+	assert.equal(voiceSpeed('0.7'), 0.7);
+	assert.equal(voiceSpeed('1.2'), 1.2);
+	assert.equal(voiceSpeed(' 1 '), 1);
+	for (const bad of ['0.69', '1.21', '0', '-1', 'rápido', '0,9', 'NaN', 'Infinity']) {
+		assert.throws(() => voiceSpeed(bad), /entre 0.7 y 1.2/, bad);
+	}
+});
+
+test('los episodios ya publicados no vuelven a narrarse al mergear', async () => {
+	const { isPendingEpisode } = await import('./podcast.mjs');
+	const dir = new URL('../../src/content/podcast/', import.meta.url);
+	const published = readdirSync(dir)
+		.filter((f) => /^ep-\d{3,}\.md$/.test(f))
+		.map((f) => readFileSync(new URL(f, dir), 'utf8'))
+		.filter((md) => /^status: "published"$/m.test(md));
+	assert.ok(published.length > 0, 'hay al menos un episodio publicado');
+	for (const md of published) assert.equal(isPendingEpisode(md), false);
 });
