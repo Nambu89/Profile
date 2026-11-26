@@ -8,6 +8,12 @@ export type EpisodeSource = EpisodeEntry['data']['sources'][number];
 export const PODCAST_NAME = 'La semana en IA';
 export const PODCAST_COVER = '/podcast/cover.jpg';
 
+/**
+ * Propietario del feed (<itunes:owner>). Spotify for Creators y Apple Podcasts envían a este
+ * email el código para verificar el podcast. Es público en el feed: Fernando lo eligió así.
+ */
+export const PODCAST_OWNER = { name: 'Fernando Prada', email: 'fernandopradagorge@gmail.com' } as const;
+
 /** Música de intro y cierre (portfolio/podcast-assets/README.md). Nombres propios: no se traducen. */
 export const PODCAST_MUSIC = {
 	track: 'Podcast Music Vol. 15 [Futuristic Intro]',
