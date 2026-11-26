@@ -132,7 +132,8 @@ test('publicación: detecta pendientes, trocea el guion y marca el episodio', as
 	assert.ok(chunks.every((c) => c.length <= 120), 'ningún trozo pasa del tope');
 	assert.equal(chunks.join(' ').replace(/\s+/g, ' ').trim(), text.replace(/\s+/g, ' ').trim(), 'no se pierde texto');
 
-	assert.equal(mp3Duration(480000), 60);
+	assert.equal(mp3Duration(1440000), 60, 'a 192 kbps');
+	assert.equal(mp3Duration(480000, 64), 60);
 
 	const published = markPublished(md, { url: 'https://x.public.blob.vercel-storage.com/podcast/ep-001.mp3', bytes: 480000, duration: 60 }, '2026-11-27');
 	assert.match(published, /^status: "published"$/m);
@@ -368,14 +369,16 @@ test('los episodios ya publicados no vuelven a narrarse al mergear', async () =>
 	for (const md of published) assert.equal(isPendingEpisode(md), false);
 });
 
-test('voiceTempo y voiceArgs: recorta las pausas largas y estira la voz antes de mezclar', async () => {
-	const { MIX, voiceArgs } = await import('./podcast.mjs');
-	assert.equal(TEMPO.default, 0.88);
-	assert.equal(voiceTempo(''), 0.88);
+test('voiceTempo y voiceArgs: recorta las pausas largas y solo estira la voz si se pide', async () => {
+	const { AUDIO_KBPS, MIX, voiceArgs } = await import('./podcast.mjs');
+	assert.equal(AUDIO_KBPS, 192, 'la voz se pide a 192 kbps');
+	assert.equal(TEMPO.default, 1, 'sin estirar por defecto');
+	assert.equal(voiceTempo(''), 1);
+	const filterOf = (args) => args[args.indexOf('-af') + 1];
+	assert.ok(!filterOf(voiceArgs({ input: 'v.mp3', output: 'v.wav', tempo: voiceTempo(undefined) })).includes('rubberband'), 'con el tempo por defecto no hay rubberband');
 	assert.equal(voiceTempo('1'), 1);
 	for (const bad of ['0.79', '1.21', 'lento']) assert.throws(() => voiceTempo(bad), /PODCAST_VOICE_TEMPO tiene que ser un número entre 0.8 y 1.2/, bad);
 
-	const filterOf = (args) => args[args.indexOf('-af') + 1];
 	const plain = voiceArgs({ input: 'v.mp3', output: 'v.wav' });
 	assert.equal(MIX.maxPause, 0.9);
 	assert.match(filterOf(plain), /^silenceremove=stop_periods=-1:stop_duration=0\.60:stop_threshold=-45dB:stop_silence=0\.3$/, 'tempo 1: solo recorta pausas');

@@ -10,7 +10,7 @@
 #   ELEVENLABS_API_KEY, BLOB_READ_WRITE_TOKEN
 #   ELEVENLABS_VOICE_ID (opcional, por defecto la voz clonada de Fernando)
 # Variables del repo (opcionales): ELEVENLABS_SPEED, de 0.7 a 1.2 (por defecto 0.92), y
-# PODCAST_VOICE_TEMPO, que estira la voz en la mezcla, de 0.8 a 1.2 (por defecto 0.88).
+# PODCAST_VOICE_TEMPO, que estira la voz en la mezcla, de 0.8 a 1.2 (por defecto 1, sin estirar).
 #
 # Un episodio ya publicado (status "published" y con audio) no se vuelve a narrar:
 # editarlo y mergear solo redespliega la web. Para rehacer su audio, modo local:
@@ -72,12 +72,16 @@ jobs:
       # El runner no trae ffmpeg. Va antes de narrar: si la instalación falla, el job
       # para sin haber gastado créditos de voz.
       - name: Instalar ffmpeg
+        env:
+          PODCAST_VOICE_TEMPO: ${{ vars.PODCAST_VOICE_TEMPO }}
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq --no-install-recommends ffmpeg >/dev/null
           ffmpeg -version | head -n1
-          # El tempo de la voz usa el filtro rubberband: sin él, se para antes de gastar voz.
-          ffmpeg -hide_banner -filters | grep -qw rubberband || { echo "Este ffmpeg no trae rubberband." >&2; exit 1; }
+          # Estirar la voz usa el filtro rubberband: si hay tempo y no lo trae, se para antes de gastar voz.
+          if [ -n "$PODCAST_VOICE_TEMPO" ] && [ "$PODCAST_VOICE_TEMPO" != "1" ]; then
+            ffmpeg -hide_banner -filters | grep -qw rubberband || { echo "Este ffmpeg no trae rubberband." >&2; exit 1; }
+          fi
 
       - name: Narrar y subir el audio
         working-directory: portfolio

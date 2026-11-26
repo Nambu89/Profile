@@ -19,7 +19,7 @@
  * Entorno: ELEVENLABS_API_KEY y BLOB_READ_WRITE_TOKEN (solo se leen del entorno;
  * nunca se escriben ni se loguean). Opcionales: ELEVENLABS_VOICE_ID,
  * ELEVENLABS_TTS_MODEL, ELEVENLABS_SPEED (de 0.7 a 1.2, por defecto 0.92) y
- * PODCAST_VOICE_TEMPO (estira la voz antes de mezclar, de 0.8 a 1.2, por defecto 0.88).
+ * PODCAST_VOICE_TEMPO (estira la voz antes de mezclar, de 0.8 a 1.2, por defecto 1: sin estirar).
  * BLOB_DEPS_DIR: carpeta donde el workflow instaló @vercel/blob (no es dependencia de la web).
  *
  * Necesita ffmpeg (con rubberband, para el tempo) y ffprobe en el PATH para la música.

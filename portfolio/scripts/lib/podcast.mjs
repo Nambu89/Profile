@@ -313,8 +313,11 @@ export function transcriptBlocks(markdown) {
 /** Tope de caracteres que se narran por episodio: un guion desbocado no se come la cuota del mes. */
 export const MAX_EPISODE_CHARS = 20000;
 
-/** Bitrate del MP3 que pide la publicación (mp3_44100_64). Sirve para estimar la duración. */
-export const AUDIO_KBPS = 64;
+/**
+ * Bitrate del MP3 que pide la publicación (mp3_44100_192, el máximo del plan Creator).
+ * A 64 kbps la voz llegaba cortada en 15 kHz. Sirve también para estimar la duración.
+ */
+export const AUDIO_KBPS = 192;
 
 /**
  * Velocidad de la voz (voice_settings.speed de ElevenLabs). 1 es la natural; la API
@@ -326,11 +329,11 @@ export const SPEED = { default: 0.92, min: 0.7, max: 1.2 };
 
 /**
  * Tempo de la voz antes de mezclar: ffmpeg (rubberband) la estira sin cambiar el tono.
- * Con 0,88 la prueba del ep. 1 quedó en 157 palabras por minuto; Fernando, leyendo él,
- * va a 138. 1 la deja tal cual. Si un día v4 aplica speed, poner uno de los dos a 1
- * para no frenarla dos veces.
+ * Por defecto 1, sin estirar: el ep. 1 salió a 0,88 (157 palabras por minuto) y a
+ * Fernando le sonaba enlatado; en la comparación del 26 nov 2026 eligió la voz sin
+ * estirar. Si un día v4 aplica speed, poner uno de los dos a 1 para no frenarla dos veces.
  */
-export const TEMPO = { default: 0.88, min: 0.8, max: 1.2 };
+export const TEMPO = { default: 1, min: 0.8, max: 1.2 };
 
 /** Número de una variable de entorno dentro de un rango. Vacía, el valor por defecto. Fuera de rango, error. */
 function rangeSetting(name, value, { default: fallback, min, max }) {
@@ -414,8 +417,8 @@ export function markPublished(markdown, { url, bytes, duration, music = false },
  * que entre la voz y se va del todo con un fundido; el cierre entra tras la última frase.
  */
 export const MIX = {
-	// Pausa máxima de la voz antes de estirarla. Eleven v4 hace ~2,1 s con [pause] y
-	// [long pause]; Fernando, leyendo, para 0,8–1 s entre bloques. Con el tempo queda en ~1 s.
+	// Pausa máxima de la voz. Eleven v4 hace ~2,1 s con [pause] y [long pause]; Fernando,
+	// leyendo, para 0,8–1 s entre bloques. Si se estira la voz, crece con el tempo.
 	maxPause: 0.9,
 	voiceStart: 8,
 	duckFrom: 6.5,
