@@ -4,7 +4,7 @@
 // El canal va en castellano, como el audio; por eso no hay versión /en.
 import type { APIRoute } from 'astro';
 import { useTranslations } from '../../i18n/utils.ts';
-import { PODCAST_COVER, PODCAST_NAME, episodeSlug, getPublishedEpisodes, highlightsOf } from '../../lib/podcast.ts';
+import { PODCAST_COVER, PODCAST_NAME, PODCAST_OWNER, episodeSlug, getPublishedEpisodes, highlightsOf } from '../../lib/podcast.ts';
 import { buildPodcastFeed } from '../../../scripts/lib/podcast.mjs';
 
 export const GET: APIRoute = async ({ site }) => {
@@ -29,6 +29,7 @@ export const GET: APIRoute = async ({ site }) => {
 		description: `${t('podcast.subtitle')} ${t('podcast.aiNotice')}`,
 		author: 'Fernando Prada',
 		cover: new URL(PODCAST_COVER, base).href,
+		owner: PODCAST_OWNER,
 		episodes,
 	});
 	return new Response(body, { headers: { 'Content-Type': 'application/rss+xml; charset=utf-8' } });

@@ -396,10 +396,11 @@ function rfc822(day) {
 
 /**
  * Feed RSS 2.0 con las etiquetas de iTunes que leen Apple Podcasts, Spotify y el resto.
- * Sin email de propietario: el de Fernando es privado.
+ * owner ({ name, email }) va en <itunes:owner>: Spotify y Apple mandan a ese email el
+ * código para verificar que el podcast es tuyo. Queda público en el feed.
  * Cada episodio: { slug, number, title, date, publishedAt?, headlines: string[], audio: { url, bytes, duration, music? } }.
  */
-export function buildPodcastFeed({ site, title, description, author, cover, episodes }) {
+export function buildPodcastFeed({ site, title, description, author, cover, owner, episodes }) {
 	const base = String(site).replace(/\/+$/, '');
 	const page = `${base}/podcast/`;
 	const items = episodes.map((ep) => {
@@ -438,6 +439,9 @@ export function buildPodcastFeed({ site, title, description, author, cover, epis
 		...(latest ? [`<lastBuildDate>${rfc822(latest.publishedAt ?? latest.date)}</lastBuildDate>`] : []),
 		`<image><url>${xml(cover)}</url><title>${xml(title)}</title><link>${xml(page)}</link></image>`,
 		`<itunes:author>${xml(author)}</itunes:author>`,
+		...(owner?.email
+			? [`<itunes:owner><itunes:name>${xml(owner.name ?? author)}</itunes:name><itunes:email>${xml(owner.email)}</itunes:email></itunes:owner>`]
+			: []),
 		`<itunes:image href="${xml(cover)}"/>`,
 		'<itunes:category text="Technology"/>',
 		'<itunes:explicit>false</itunes:explicit>',

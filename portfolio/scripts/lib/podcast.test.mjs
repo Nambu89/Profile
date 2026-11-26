@@ -190,7 +190,7 @@ test('buildPodcastFeed: RSS con iTunes, enclosure y texto escapado', async () =>
 	assert.ok(feed.includes('Semana &lt;b&gt;loca&lt;/b&gt; &amp; &quot;rara&quot;'));
 	assert.ok(!feed.includes('<b>'));
 	assert.ok(feed.includes(AI_DISCLOSURE), 'el aviso de IA va en cada episodio');
-	assert.ok(!/itunes:email/.test(feed), 'sin email de propietario');
+	assert.ok(!/itunes:owner|itunes:email/.test(feed), 'sin owner, sin email de propietario');
 	assert.ok(!feed.includes('Sascha Ende'), 'sin música, sin crédito');
 
 	const { MUSIC_CREDIT } = await import('./podcast.mjs');
@@ -199,6 +199,15 @@ test('buildPodcastFeed: RSS con iTunes, enclosure y texto escapado', async () =>
 		episodes: [{ slug: 'ep-003', number: 3, title: 'Con música', date: '2026-12-04', headlines: ['B'], audio: { url: 'https://x.dev/a.mp3', bytes: 1, duration: 1, music: true } }],
 	});
 	assert.ok(withMusic.includes(MUSIC_CREDIT), 'el crédito de la música va en la descripción');
+
+	const owned = buildPodcastFeed({
+		site: 'https://x.dev', title: 'T', description: 'D', author: 'A', cover: 'https://x.dev/c.jpg',
+		owner: { name: 'Fer <b>', email: 'yo+podcast@example.com' }, episodes: [],
+	});
+	assert.ok(
+		owned.includes('<itunes:owner><itunes:name>Fer &lt;b&gt;</itunes:name><itunes:email>yo+podcast@example.com</itunes:email></itunes:owner>'),
+		'owner con nombre escapado y email',
+	);
 
 	const empty = buildPodcastFeed({ site: 'https://x.dev', title: 'T', description: 'D', author: 'A', cover: 'https://x.dev/c.jpg', episodes: [] });
 	assert.ok(!empty.includes('<item>') && !empty.includes('lastBuildDate'));
