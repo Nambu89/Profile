@@ -4,6 +4,7 @@
 // episodios publicados (aprobados y con audio); sin ellos, un estado vacío con el feed.
 import Base from '../../layouts/Base.astro';
 import PodcastPlayer from '../PodcastPlayer.astro';
+import PodcastSubscribe from '../PodcastSubscribe.astro';
 import type { Lang } from '../../i18n/ui.ts';
 import { useTranslations } from '../../i18n/utils.ts';
 import {
@@ -52,12 +53,7 @@ const eventLabel = (entry: EpisodeEntry) =>
 			</div>
 		</header>
 
-		<section class="podcast__subscribe" aria-label={t('podcast.subscribe')}>
-			<a class="podcast__rss" href="/podcast/feed.xml">{t('podcast.subscribe')}</a>
-			<p class="podcast__subscribe-hint">
-				{t('podcast.subscribeHint')} <code>{feedUrl}</code>
-			</p>
-		</section>
+		<PodcastSubscribe lang={lang} feedUrl={feedUrl} />
 
 		{latest ? (
 			<section class="podcast__section" aria-labelledby="podcast-latest">
@@ -139,40 +135,6 @@ const eventLabel = (entry: EpisodeEntry) =>
 	.podcast__title { margin: 0 0 0.75rem; font-size: var(--text-4xl); line-height: 1.05; }
 	.podcast__subtitle { color: var(--color-text-secondary); margin: 0 0 0.5rem; }
 	.podcast__lang { color: var(--color-text-muted); font-size: var(--text-sm); margin: 0; }
-
-	.podcast__subscribe {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.75rem 1.25rem;
-		padding: 1rem 1.25rem;
-		border: 1px solid var(--veil-10);
-		border-radius: var(--radius-brand);
-		margin-bottom: 3rem;
-	}
-	.podcast__rss {
-		display: inline-flex;
-		align-items: center;
-		min-height: 44px;
-		padding: 0 1rem;
-		border-radius: var(--radius-brand);
-		background: var(--color-accent-electric);
-		color: var(--color-on-accent-electric);
-		font-family: var(--font-mono);
-		font-size: var(--text-sm);
-		font-weight: 600;
-		text-decoration: none;
-	}
-	.podcast__rss:hover { background: var(--color-accent-electric-hover); }
-	.podcast__rss:focus-visible { outline: 2px solid var(--color-accent-electric-text); outline-offset: 2px; }
-	.podcast__subscribe-hint {
-		margin: 0;
-		font-size: var(--text-sm);
-		color: var(--color-text-secondary);
-		min-width: 0;
-		overflow-wrap: anywhere;
-	}
-	.podcast__subscribe-hint code { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--color-text-primary); }
 
 	.podcast__section { margin-bottom: 3rem; }
 	.podcast__section > h2 { font-size: var(--text-xl); margin: 0 0 1rem; }
