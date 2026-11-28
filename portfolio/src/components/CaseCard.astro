@@ -35,8 +35,18 @@ const { title, sector, description, metrics, stack } = entry.data;
 </article>
 
 <style>
+  /* Ángulo del borde de luz, registrado para poder animarlo. */
+  @property --case-angle {
+    syntax: '<angle>';
+    inherits: false;
+    initial-value: 0deg;
+  }
+
   .case-card {
+    --mx: 50%;
+    --my: 50%;
     position: relative;
+    isolation: isolate;
     display: flex;
     flex-direction: column;
     background: var(--color-bg-card);
@@ -54,10 +64,50 @@ const { title, sector, description, metrics, stack } = entry.data;
     inset: 0;
     border-radius: inherit;
   }
+  /* El borde lo pinta el anillo de luz de ::after; aquí solo se aclara. */
   .case-card:hover,
   .case-card:focus-within {
-    border-color: var(--color-accent-electric-text);
+    border-color: var(--veil-20);
     transform: translateY(-2px);
+  }
+  /* Foco de luz que sigue al cursor (--mx/--my los pone public/scripts/motion.js;
+     sin JS se queda centrado) y borde de luz que gira, los dos al pasar por
+     encima. Detrás del contenido gracias al isolation del padre. */
+  .case-card::before,
+  .case-card::after {
+    content: '';
+    position: absolute;
+    border-radius: inherit;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--duration-normal) var(--ease-out-expo);
+  }
+  .case-card::before {
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(420px circle at var(--mx) var(--my), var(--color-accent-electric-glow), transparent 45%);
+  }
+  .case-card::after {
+    inset: -1px;
+    padding: 1px;
+    background: conic-gradient(from var(--case-angle), transparent 0deg, var(--color-accent-electric) 80deg, var(--color-accent) 160deg, transparent 240deg);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
+  .case-card:hover::before,
+  .case-card:hover::after,
+  .case-card:focus-within::after {
+    opacity: 1;
+  }
+  @keyframes case-spin {
+    to { --case-angle: 360deg; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .case-card:hover::after,
+    .case-card:focus-within::after {
+      animation: case-spin 5s linear infinite;
+    }
   }
   .case-card__stack { margin-top: auto; }
   .case-card--featured {
