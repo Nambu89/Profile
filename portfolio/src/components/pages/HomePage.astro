@@ -6,6 +6,7 @@
 // dos veces; ahora esas rutas solo eligen el idioma.
 import Base from '../../layouts/Base.astro';
 import Hero from '../Hero.astro';
+import Marquee from '../Marquee.astro';
 import CaseCard from '../CaseCard.astro';
 import ProjectCard from '../ProjectCard.astro';
 import Schema from '../Schema.astro';
@@ -49,6 +50,7 @@ const CAL_URL = 'https://cal.com/fernando-prada-s6nq1v/30min';
   <Schema slot="head" type="person" lang={lang} />
   <main id="main">
     <Hero lang={lang} />
+    <Marquee lang={lang} />
 
     <section class="metrics reveal" id="after-hero" aria-labelledby="metrics-title">
       <div class="container">
@@ -66,7 +68,7 @@ const CAL_URL = 'https://cal.com/fernando-prada-s6nq1v/30min';
 
     <section class="home-section" id="enterprise" aria-labelledby="enterprise-title">
       <div class="container">
-        <header class="home-section__header">
+        <header class="home-section__header reveal">
           <h2 id="enterprise-title">{t('enterprise.title')}</h2>
           <p class="home-section__subtitle">{t('enterprise.subtitle')}</p>
         </header>
@@ -175,7 +177,9 @@ const CAL_URL = 'https://cal.com/fernando-prada-s6nq1v/30min';
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
       .cases-bento__cell {
-        animation: bento-in linear both;
+        animation-name: bento-in;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
         animation-timeline: view();
         animation-range: entry calc(var(--i, 0) * 6%) entry calc(35% + var(--i, 0) * 6%);
       }

@@ -160,6 +160,7 @@
   /* `display`, not `opacity`: the glow runs an orbPulse keyframe that animates
      opacity 0.5 -> 0.8, which would win over any opacity token set on it. */
   --fx-glow-display: block;
+  --fx-aurora-opacity: 1; /* fondo del hero: rejilla y manchas de luz */
   --fx-particles-display: block;
   --fx-portrait-wash-opacity: 1;
   --fx-portrait-filter: grayscale(1) contrast(1.08) brightness(0.92);
@@ -228,6 +229,7 @@
   --elevation-hover-glow: 0 6px 20px rgba(0, 0, 0, 0.1);
 
   --fx-glow-display: none;
+  --fx-aurora-opacity: 0.55; /* en blanco, las manchas a tope ensucian */
   --fx-particles-display: none;
   --fx-portrait-wash-opacity: 0;
   --fx-portrait-filter: none;

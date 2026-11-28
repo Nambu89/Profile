@@ -51,6 +51,8 @@ const NAV_LINKS = lang === 'en'
     ];
 ---
 <header class="nav">
+  <!-- Barra de progreso de lectura: CSS con animation-timeline, sin JS. -->
+  <span class="nav__progress" aria-hidden="true"></span>
   <div class="nav__container">
     <a href={homeHref} class="nav__brand">{personalInfo.name}</a>
 
@@ -79,8 +81,10 @@ const NAV_LINKS = lang === 'en'
 </header>
 
 <style>
+  /* Pegada arriba: siempre a mano y con la barra de progreso en su borde. */
   .nav {
-    position: relative;
+    position: sticky;
+    top: 0;
     z-index: var(--z-sticky);
     background: var(--nav-bg);
     backdrop-filter: blur(10px);
@@ -257,7 +261,9 @@ const NAV_LINKS = lang === 'en'
      que este header, el primer elemento del body), así que ambos se
      desplazan juntos con el scroll. */
   :global(#theme-toggle) {
-    position: absolute;
+    /* fixed y no absolute desde que la cabecera es sticky: así el botón la
+       acompaña al bajar. */
+    position: fixed;
     /* Centrado a mano contra la cabecera: al no ser descendiente suyo, su
        bloque contenedor es el inicial y un `top: 50%` mediría la ventana, no
        el header. Medido: cabecera 68px, botón 36px -> (68-36)/2 = 16px.
@@ -265,5 +271,53 @@ const NAV_LINKS = lang === 'en'
     top: 1rem;
     right: var(--container-padding);
     z-index: calc(var(--z-sticky) + 1);
+  }
+
+  /* Progreso de lectura en el borde inferior de la cabecera. Sin soporte de
+     animation-timeline o con movimiento reducido no se pinta. */
+  .nav__progress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    background: linear-gradient(90deg, var(--color-accent-electric-text), var(--color-accent-light));
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+    pointer-events: none;
+    display: none;
+  }
+
+  @keyframes nav-progress {
+    to { transform: scaleX(1); }
+  }
+
+  /* En los primeros 120 px de scroll la cabecera se vuelve más sólida y gana
+     una sombra. Solo cambian fondo y sombra, no la altura: encoger un
+     elemento sticky mientras se hace scroll mueve el contenido de debajo. */
+  @keyframes nav-solid {
+    to {
+      background: var(--nav-bg-solid);
+      box-shadow: 0 10px 30px -18px var(--color-accent-electric-glow);
+    }
+  }
+
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .nav__progress {
+        display: block;
+        animation-name: nav-progress;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: scroll(root);
+      }
+      .nav {
+        animation-name: nav-solid;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: scroll(root);
+        animation-range: 0 120px;
+      }
+    }
   }
 </style>
