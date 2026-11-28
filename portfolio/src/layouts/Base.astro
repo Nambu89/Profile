@@ -241,6 +241,10 @@ const t = useTranslations(lang);
 
     <Footer lang={lang} />
 
+    <!-- Foco de cursor en las tarjetas y contadores de cifras. Archivo estático
+         (no inline) para que lo cubra el 'self' de la CSP. -->
+    <script is:inline src="/scripts/motion.js" defer></script>
+
     <!-- Cualquier enlace con data-open-ferbot abre el chat. Si la isla aún no
          ha hidratado (client:idle), deja la petición en window y FerBot la
          recoge al montar. Sin JS, el enlace sigue llevando al lanzador. -->

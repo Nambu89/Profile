@@ -45,6 +45,10 @@ const METRIC_KEYS = ['tests', 'agents', 'users', 'students'] as const;
 
 // La misma URL que usan llms.txt y el prompt de FerBot.
 const CAL_URL = 'https://cal.com/fernando-prada-s6nq1v/30min';
+
+// La frase intermedia se parte en palabras en el servidor: cada una se
+// ilumina sola al cruzar la pantalla, con CSS y sin JS.
+const statementWords = t('home.statement').split(/\s+/);
 ---
 <Base lang={lang} altPath={meta.altPath} title={meta.title} description={meta.description}>
   <Schema slot="head" type="person" lang={lang} />
@@ -58,11 +62,26 @@ const CAL_URL = 'https://cal.com/fernando-prada-s6nq1v/30min';
         <ul class="metrics__grid">
           {METRIC_KEYS.map((k) => (
             <li class="metrics__item">
-              <strong class="metrics__value">{t(`metrics.${k}.value`)}</strong>
+              <!-- El número visible cuenta hacia arriba al entrar en pantalla
+                   (public/scripts/motion.js); el lector de pantalla lee la copia fija. -->
+              <strong class="metrics__value">
+                <span class="sr-only">{t(`metrics.${k}.value`)}</span>
+                <span aria-hidden="true" data-count>{t(`metrics.${k}.value`)}</span>
+              </strong>
               <span class="metrics__label">{t(`metrics.${k}.label`)}</span>
             </li>
           ))}
         </ul>
+      </div>
+    </section>
+
+    <section class="statement">
+      <div class="container">
+        <p class="statement__text">
+          {statementWords.map((w, i) => (
+            <>{i > 0 && ' '}<span class="statement__word">{w}</span></>
+          ))}
+        </p>
       </div>
     </section>
 
@@ -101,10 +120,13 @@ const CAL_URL = 'https://cal.com/fernando-prada-s6nq1v/30min';
       </div>
     </section>
 
-    <section class="cta reveal" id="contact" aria-labelledby="cta-title">
+    <section class="cta" id="contact" aria-labelledby="cta-title">
+      <span class="cta__orb" aria-hidden="true"></span>
       <div class="container cta__inner">
-        <h2 id="cta-title">{t('contact.title')}</h2>
-        <p class="cta__subtitle">{t('contact.subtitle')}</p>
+        <p class="cta__eyebrow">{t('contact.title')}</p>
+        <h2 id="cta-title" class="cta__title">
+          {t('contact.headlineLead')} <span class="cta__accent">{t('contact.headlineAccent')}</span>
+        </h2>
         <p class="cta__text">{t('contact.text')}</p>
         <a class="cta__button" href={CAL_URL} target="_blank" rel="noopener noreferrer">
           {t('contact.button')}
@@ -294,35 +316,108 @@ const CAL_URL = 'https://cal.com/fernando-prada-s6nq1v/30min';
     color: #74571a; /* 5.2:1; el #8a6a1f daba 4.09 */
   }
 
+  /* ---- Frase intermedia: se ilumina palabra a palabra al hacer scroll ---- */
+  .statement {
+    padding: clamp(5rem, 10vw, 8rem) 0;
+    border-top: 1px solid var(--veil-10);
+  }
+  .statement__text {
+    margin: 0;
+    max-width: 22ch;
+    font-family: var(--font-heading);
+    font-weight: 600;
+    font-size: clamp(1.9rem, 1.2rem + 3.4vw, 4.25rem);
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    color: var(--color-text-primary);
+    text-wrap: balance;
+  }
+  /* 0.55 y no menos: si el scroll se para a medias, la palabra apagada sigue
+     por encima de 3:1 (texto grande) en los dos temas. */
+  @keyframes statement-light {
+    from { opacity: 0.55; }
+    to { opacity: 1; }
+  }
+  /* Longhands a propósito: el minificador mete animation-timeline dentro del
+     shorthand `animation` y Chrome descarta la declaración entera. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .statement__word {
+        animation-name: statement-light;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: view();
+        animation-range: cover 18% cover 42%;
+      }
+    }
+  }
+
+  /* ---- CTA final: titular gigante y orbe que crece al llegar ---- */
   .cta {
-    padding: 4rem 0;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding: clamp(5rem, 12vw, 9rem) 0;
     border-top: 1px solid var(--veil-10);
     text-align: center;
   }
+  .cta__orb {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    z-index: -1;
+    width: min(720px, 140vw);
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--color-accent-electric-glow), transparent 62%);
+    opacity: var(--fx-aurora-opacity);
+    pointer-events: none;
+  }
   .cta__inner {
-    max-width: 40rem;
+    max-width: 52rem;
   }
-  .cta h2 {
-    font-size: var(--text-2xl);
-    margin: 0 0 0.5rem;
+  .cta__eyebrow {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    font-weight: 500;
+    color: var(--color-accent-electric-text);
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    margin: 0 0 1.25rem;
   }
-  .cta__subtitle {
-    color: var(--color-text-secondary);
-    font-size: var(--text-lg);
-    margin: 0 0 0.75rem;
+  .cta__title {
+    font-family: var(--font-heading);
+    font-size: clamp(2.3rem, 1.4rem + 4.6vw, 5.5rem);
+    font-weight: 700;
+    line-height: 0.98;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+    margin: 0 auto 1.5rem;
+  }
+  /* Mismo degradado que la palabra clave del hero. */
+  .cta__accent {
+    background: linear-gradient(100deg, var(--color-accent-electric-text) 10%, var(--color-accent-light) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
   }
   .cta__text {
-    color: var(--color-text-muted);
-    line-height: 1.7;
-    margin: 0 0 2rem;
+    color: var(--color-text-secondary);
+    font-size: var(--text-lg);
+    line-height: 1.6;
+    max-width: 38rem;
+    margin: 0 auto 2.5rem;
   }
   .cta__button {
+    position: relative;
+    overflow: hidden;
     display: inline-flex;
     align-items: center;
     gap: var(--space-sm);
     padding: var(--space-md) var(--space-xl);
     font-family: var(--font-body);
-    font-size: var(--text-base);
+    font-size: var(--text-lg);
     font-weight: 500;
     text-decoration: none;
     border-radius: var(--radius-brand);
@@ -331,9 +426,54 @@ const CAL_URL = 'https://cal.com/fernando-prada-s6nq1v/30min';
     border: 2px solid var(--color-accent-electric-text);
     transition: all var(--duration-normal) var(--ease-out-expo);
   }
+  /* Brillo que cruza el botón al pasar el ratón. */
+  .cta__button::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    transform: translateX(-120%);
+    background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%);
+    pointer-events: none;
+  }
   .cta__button:hover {
     background: var(--color-accent-electric-hover);
     box-shadow: 0 0 30px var(--color-accent-electric-glow);
     transform: translateY(-2px);
+  }
+  @keyframes cta-shine {
+    to { transform: translateX(120%); }
+  }
+  @keyframes cta-orb {
+    from { transform: scale(0.6); opacity: 0.2; }
+    to { transform: scale(1); opacity: var(--fx-aurora-opacity); }
+  }
+  @keyframes cta-rise {
+    from { opacity: 0; transform: translateY(2rem); }
+    to { opacity: 1; transform: none; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .cta__button:hover::after {
+      animation: cta-shine 0.9s var(--ease-out-expo);
+    }
+    @supports (animation-timeline: view()) {
+      .cta__orb {
+        animation-name: cta-orb;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 55%;
+      }
+      .cta__inner {
+        animation-name: cta-rise;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 60%;
+      }
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cta__button { transition: none; }
+    .cta__button:hover { transform: none; }
   }
 </style>
