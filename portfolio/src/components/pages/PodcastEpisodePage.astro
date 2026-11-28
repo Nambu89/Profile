@@ -43,7 +43,7 @@ const eventLabel = data.event ? t('podcast.eventBadge').replace('{event}', data.
 	lang={lang}
 	altPath={podcastPath(lang === 'en' ? 'es' : 'en', slug)}
 	title={`${data.title} · ${PODCAST_NAME} #${data.number}`}
-	description={t('podcast.metaDescription')}
+	description={t(data.dialogue ? 'podcast.metaDescription' : 'podcast.metaDescriptionSolo')}
 	ogType="article"
 >
 	<link slot="head" rel="alternate" type="application/rss+xml" title={PODCAST_NAME} href={feedUrl} />
@@ -62,7 +62,7 @@ const eventLabel = data.event ? t('podcast.eventBadge').replace('{event}', data.
 			</div>
 		</header>
 
-		{data.audio && <PodcastPlayer lang={lang} url={data.audio.url} duration={data.audio.duration} />}
+		{data.audio && <PodcastPlayer lang={lang} url={data.audio.url} duration={data.audio.duration} dialogue={data.dialogue === true} />}
 		<p class="episode__lang">{t('podcast.languageNote')}</p>
 		{data.audio?.music && (
 			<p class="episode__lang">
@@ -110,7 +110,11 @@ const eventLabel = data.event ? t('podcast.eventBadge').replace('{event}', data.
 			<details class="episode__transcript">
 				<summary>{t('podcast.transcript')}</summary>
 				<div class="episode__transcript-body" lang="es">
-					{blocks.map((b) => (b.type === 'heading' ? <h3>{b.text}</h3> : <p>{b.text}</p>))}
+					{blocks.map((b) =>
+						b.type === 'heading' ? <h3>{b.text}</h3>
+						: b.type === 'turn' ? <p><strong class="episode__speaker">{b.speaker}:</strong> {b.text}</p>
+						: <p>{b.text}</p>,
+					)}
 				</div>
 			</details>
 		)}
@@ -217,6 +221,7 @@ const eventLabel = data.event ? t('podcast.eventBadge').replace('{event}', data.
 	.episode__transcript-body { padding: 0 1.25rem 1.25rem; color: var(--color-text-secondary); line-height: 1.7; }
 	.episode__transcript-body h3 { font-size: var(--text-base); color: var(--color-text-primary); margin: 1.5rem 0 0.5rem; }
 	.episode__transcript-body p { margin: 0 0 1rem; }
+	.episode__speaker { color: var(--color-text-primary); font-weight: 600; }
 
 	@media (max-width: 600px) {
 		.episode { padding: 2rem 1rem 3rem; }

@@ -1,14 +1,17 @@
 # Publicación del podcast «La semana en IA».
 #
-# Al mergear el PR del borrador (merge = aprobación), narra el guion con la voz
-# de Fernando en ElevenLabs (Eleven v4), le pone la música de intro y cierre con
-# ffmpeg, sube el MP3 a Vercel Blob y commitea el episodio marcado como publicado.
+# Al mergear el PR del borrador (merge = aprobación), narra el guion en ElevenLabs
+# (Eleven v4): a dos voces, Fernando y Andrea, con Text to Dialogue desde el ep. 2, o
+# con la voz de Fernando sola en los de una voz. Le pone la música de intro y cierre
+# (y una ráfaga entre noticias a dos voces) con ffmpeg, sube el MP3 a Vercel Blob y
+# commitea el episodio marcado como publicado.
 # Ese push dispara el deploy normal de Vercel.
 # Narra como mucho un episodio por ejecución.
 #
 # Secrets del repo (Settings → Secrets and variables → Actions):
 #   ELEVENLABS_API_KEY, BLOB_READ_WRITE_TOKEN
 #   ELEVENLABS_VOICE_ID (opcional, por defecto la voz clonada de Fernando)
+#   ELEVENLABS_COHOST_VOICE_ID (opcional, por defecto la voz clonada de Andrea)
 # Variables del repo (opcionales): ELEVENLABS_SPEED, de 0.7 a 1.2 (por defecto 0.92), y
 # PODCAST_VOICE_TEMPO, que estira la voz en la mezcla, de 0.8 a 1.2 (por defecto 1, sin estirar).
 #
@@ -84,6 +87,7 @@ jobs:
         env:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
           ELEVENLABS_VOICE_ID: ${{ secrets.ELEVENLABS_VOICE_ID }}
+          ELEVENLABS_COHOST_VOICE_ID: ${{ secrets.ELEVENLABS_COHOST_VOICE_ID }}
           ELEVENLABS_SPEED: ${{ vars.ELEVENLABS_SPEED }}
           PODCAST_VOICE_TEMPO: ${{ vars.PODCAST_VOICE_TEMPO }}
           BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}

@@ -2,7 +2,8 @@
 
 `intro.mp3` y `outro.mp3` son la intro y el cierre de cada episodio de «La semana en IA».
 `scripts/podcast-publish.mjs` los mezcla con la voz al publicar (`mixArgs` en
-`scripts/lib/podcast.mjs`).
+`scripts/lib/podcast.mjs`). En los episodios a dos voces, los primeros 2,4 s de
+`intro.mp3` también suenan como ráfaga entre noticia y noticia (`STING`).
 
 ## Origen y licencia
 

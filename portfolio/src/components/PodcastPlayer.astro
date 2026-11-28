@@ -2,7 +2,8 @@
 // portfolio/src/components/PodcastPlayer.astro
 // Reproductor de un episodio. <audio> nativo: teclado y lector de pantalla sin JS.
 // preload="none" para no gastar la transferencia del store de Blob en visitas que
-// no le dan al play. El aviso de voz con IA va siempre visible junto al audio.
+// no le dan al play. El aviso de voz con IA va siempre visible junto al audio: el de
+// dos voces en los episodios con Andrea (dialogue).
 import type { Lang } from '../i18n/ui.ts';
 import { useTranslations } from '../i18n/utils.ts';
 import { formatDuration } from '../lib/podcast.ts';
@@ -11,9 +12,10 @@ interface Props {
 	lang: Lang;
 	url: string;
 	duration: number;
+	dialogue?: boolean;
 }
 
-const { lang, url, duration } = Astro.props;
+const { lang, url, duration, dialogue = false } = Astro.props;
 const t = useTranslations(lang);
 ---
 <figure class="podcast-player">
@@ -23,7 +25,7 @@ const t = useTranslations(lang);
 	<audio class="podcast-player__audio" controls preload="none" src={url} lang="es">
 		<a href={url}>{t('podcast.listen')}</a>
 	</audio>
-	<p class="podcast-player__note">{t('podcast.aiNotice')}</p>
+	<p class="podcast-player__note">{t(dialogue ? 'podcast.aiNoticeDialogue' : 'podcast.aiNotice')}</p>
 </figure>
 
 <style>

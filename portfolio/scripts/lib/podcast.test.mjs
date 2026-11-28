@@ -3,14 +3,22 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import {
 	AI_DISCLOSURE,
+	DIALOGUE_DISCLOSURE,
+	DIALOGUE_OPENING,
+	DIALOGUE_TAGS,
+	HOSTS,
+	MAX_DIALOGUE_CHARS,
 	PAUSE,
 	SPEED,
 	TEMPO,
 	activeEvent,
 	buildMessages,
+	dialogueRequests,
+	dialogueSections,
 	episodeFileName,
 	foundryBaseUrl,
 	extractJson,
+	isDialogue,
 	narrationText,
 	nextEpisodeNumber,
 	renderEpisode,
@@ -28,19 +36,26 @@ const ITEMS = withIds([
 	{ title: 'Modelo D', url: 'https://d.com/4', date: '2026-11-21T10:00:00.000Z', summary: 'Resumen D', sourceName: 'AWS', group: 'sector' },
 ]);
 
+/** Turnos del diálogo a partir de pares [quién, texto]. */
+const turns = (...pairs) => pairs.map(([speaker, text]) => ({ speaker, text }));
+
 const ANSWER = {
 	title: 'Semana **movida**',
-	intro: 'Hola, esto es lo que ha pasado.',
+	intro: turns(['Fernando', 'Semana movida, ¿eh?'], ['Andrea', 'Bastante. ¿Empezamos?']),
 	highlights: [
-		{ id: 'n1', headline: 'Llega el modelo A', script: 'Según el blog de Foundry, https://a.com/1 llega el modelo A.' },
-		{ id: 'n2', headline: 'OpenAI mueve ficha', script: 'OpenAI ha anunciado el modelo B.' },
-		{ id: 'n9', headline: 'Inventada', script: 'No existe.' },
-		{ id: 'n1', headline: 'Repetida', script: 'Duplicada.' },
-		{ id: 'n3', headline: 'NVIDIA', script: 'NVIDIA presenta C.' },
+		{ id: 'n1', headline: 'Llega el modelo A', turns: turns(['Fernando', 'Según el blog de Foundry, https://a.com/1 llega el modelo A.'], ['Andrea', '[curious] ¿Y qué trae?']) },
+		{ id: 'n2', headline: 'OpenAI mueve ficha', turns: turns(['Fernando', 'OpenAI ha anunciado el modelo B.'], ['Andrea', '[sighs] Otro más.']) },
+		{ id: 'n9', headline: 'Inventada', turns: turns(['Fernando', 'No existe.']) },
+		{ id: 'n1', headline: 'Repetida', turns: turns(['Fernando', 'Duplicada.']) },
+		{ id: 'n3', headline: 'NVIDIA', turns: turns(['Andrea', 'NVIDIA presenta C.'], ['Fernando', '[laughs] Como siempre.']) },
 	],
 	others: [{ id: 'n4', line: 'AWS publica D.' }, { id: 'n1', line: 'ya destacada' }],
-	outro: 'Nos oímos la semana que viene.',
+	outro: turns(['Fernando', 'Nos oímos la semana que viene.'], ['Andrea', 'Hasta el viernes.']),
 };
+
+/** Episodio a dos voces renderizado a partir de ANSWER. */
+const renderAnswer = () =>
+	renderEpisode({ number: 2, date: '2026-12-04', from: '2026-11-27T06:00:00Z', to: '2026-12-04T06:00:00Z', draft: validateDraft(ANSWER, ITEMS), items: ITEMS });
 
 test('buildMessages mete las noticias como JSON y no deja cerrar la etiqueta', () => {
 	const [system, user] = buildMessages(ITEMS, { episodeNumber: 1, from: '2026-11-18T00:00:00Z', to: '2026-11-25T00:00:00Z' });
@@ -58,26 +73,46 @@ test('validateDraft descarta ids inventados y duplicados, limpia markdown y URLs
 	const draft = validateDraft(ANSWER, ITEMS);
 	assert.deepEqual(draft.highlights.map((h) => h.id), ['n1', 'n2', 'n3']);
 	assert.equal(draft.title, 'Semana movida');
-	assert.ok(!draft.highlights[0].script.includes('https://'));
+	assert.ok(!draft.highlights[0].turns[0].text.includes('https://'));
+	assert.deepEqual(draft.highlights[1].turns, turns(['Fernando', 'OpenAI ha anunciado el modelo B.'], ['Andrea', '[sighs] Otro más.']));
 	assert.deepEqual(draft.others, [{ id: 'n4', line: 'AWS publica D.' }]);
 });
 
 test('validateDraft falla si no hay destacados suficientes', () => {
-	assert.throws(() => validateDraft({ highlights: [{ id: 'n1', headline: 'x', script: 'y' }] }, ITEMS), /mínimo 3/);
+	assert.throws(() => validateDraft({ highlights: [{ id: 'n1', headline: 'x', turns: turns(['Fernando', 'y']) }] }, ITEMS), /mínimo 3/);
+	// Un guion a una voz (script en vez de turns) ya no vale: mejor no abrir PR.
+	const monologue = { highlights: ['n1', 'n2', 'n3'].map((id) => ({ id, headline: 'x', script: 'y' })) };
+	assert.throws(() => validateDraft(monologue, ITEMS), /mínimo 3/);
 	assert.throws(() => validateDraft(null, ITEMS), /JSON válido/);
 });
 
-test('renderEpisode lleva el aviso de IA, las fuentes completas y un guion narrable', () => {
-	const draft = validateDraft(ANSWER, ITEMS);
-	const md = renderEpisode({ number: 1, date: '2026-11-25', from: '2026-11-18T00:00:00Z', to: '2026-11-25T00:00:00Z', draft, items: ITEMS });
-	assert.match(md, /^---\nnumber: 1\n/);
-	assert.match(md, /status: "draft"/);
+test('renderEpisode: guion a dos voces con el saludo, el aviso de IA y las fuentes completas', () => {
+	const md = renderAnswer();
+	assert.match(md, /^---\nnumber: 2\n/);
+	assert.match(md, /^status: "draft"$/m);
+	assert.match(md, /^aiVoice: true\ndialogue: true$/m);
+	assert.equal(isDialogue(md), true);
 	assert.equal((md.match(/^ {2}- \{/gm) ?? []).length, 4, 'las 4 noticias en sources');
-	const text = narrationText(md);
-	assert.ok(text.startsWith(AI_DISCLOSURE));
-	assert.ok(!text.includes('##'));
-	assert.ok(!text.includes('<!--'));
-	assert.ok(text.includes('OpenAI ha anunciado el modelo B.'));
+	assert.match(md, /^\*\*Fernando:\*\* \[cheerfully\] Buenas, ¿qué tal\? Soy Fernando Prada y esto es La semana en IA\.$/m);
+	assert.ok(md.includes(`**Andrea:** Y yo soy Andrea Berges. ${DIALOGUE_DISCLOSURE}`), 'si sale Prada, sale Berges; y el aviso lo dice Andrea');
+	assert.match(md, /^## OpenAI mueve ficha\n\n\*\*Fernando:\*\* OpenAI ha anunciado el modelo B\.\n\n\*\*Andrea:\*\* \[sighs\] Otro más\.$/m);
+
+	const sections = dialogueSections(md);
+	assert.deepEqual(sections.map((s) => s.heading), [null, 'Llega el modelo A', 'OpenAI mueve ficha', 'NVIDIA', 'Despedida']);
+	assert.deepEqual(sections[0].turns.slice(0, 2), DIALOGUE_OPENING, 'el saludo va antes de la intro del LLM');
+	assert.deepEqual(sections[0].turns.slice(2), validateDraft(ANSWER, ITEMS).intro);
+	assert.ok(sections.every((s) => s.turns.every((t) => HOSTS.includes(t.speaker) && !t.text.includes('<!--') && !t.text.includes('**'))));
+});
+
+test('el saludo y el aviso de dos voces: Andrea con apellido y el aviso dentro del saludo', () => {
+	assert.deepEqual(HOSTS, ['Fernando', 'Andrea']);
+	assert.match(DIALOGUE_DISCLOSURE, /voces están clonadas con inteligencia artificial/);
+	assert.match(DIALOGUE_DISCLOSURE, /Fernando lo revisa antes de publicarlo/);
+	assert.ok(DIALOGUE_OPENING[0].text.includes('Fernando Prada'));
+	assert.ok(DIALOGUE_OPENING[1].text.includes('Andrea Berges'));
+	assert.ok(DIALOGUE_OPENING[1].text.includes(DIALOGUE_DISCLOSURE));
+	const said = dialogueRequests([{ heading: null, turns: DIALOGUE_OPENING }]).flatMap((r) => r.turns).reduce((n, t) => n + t.text.length, 0);
+	assert.ok(said < 400, 'el saludo cabe de sobra con la intro en una petición');
 });
 
 test('numeración de episodios', () => {
@@ -87,9 +122,11 @@ test('numeración de episodios', () => {
 });
 
 test('validateDraft no deja pasar HTML del LLM al guion', () => {
-	const evil = { ...ANSWER, highlights: ANSWER.highlights.map((h) => ({ ...h, script: '<img src=x onerror=alert(1)> texto' })) };
+	const evil = { ...ANSWER, highlights: ANSWER.highlights.map((h) => ({ ...h, turns: turns(['Fernando', '<img src=x onerror=alert(1)> texto'], ['Andrea', '**negrita** `code` # | x']) })) };
 	const draft = validateDraft(evil, ITEMS);
-	for (const h of draft.highlights) assert.ok(!/[<>]/.test(h.script));
+	for (const h of draft.highlights) for (const t of h.turns) assert.ok(!/[<>*`#|]/.test(t.text), t.text);
+	const md = renderEpisode({ number: 2, date: '2026-12-04', from: '2026-11-27', to: '2026-12-04', draft, items: ITEMS });
+	assert.ok(!/[<>]/.test(md.replace(/<!--[\s\S]*?-->/g, '')), 'ni < ni > en el guion');
 });
 
 test('modo evento: se activa si la semana se solapa y mantiene el tope de 10 titulares', () => {
@@ -105,7 +142,7 @@ test('modo evento: se activa si la semana se solapa y mantiene el tope de 10 tit
 	assert.match(evento.content, /Microsoft Ignite/);
 
 	const many = withIds(Array.from({ length: 20 }, (_, i) => ({ title: `T${i}`, url: `https://x.com/${i}`, date: '2026-11-24T00:00:00.000Z', summary: '', sourceName: 'S', group: 'sector' })));
-	const answer = { highlights: many.map((m) => ({ id: m.id, headline: 'h', script: 's' })) };
+	const answer = { highlights: many.map((m) => ({ id: m.id, headline: 'h', turns: turns(['Fernando', 's']) })) };
 	// Tope estricto: lo que sobra pasa a la lista del resto, no se pierde.
 	assert.equal(validateDraft(answer, many).highlights.length, 10);
 	assert.equal(validateDraft(answer, many, { event: 'Build' }).highlights.length, 10);
@@ -123,8 +160,7 @@ test('foundryBaseUrl normaliza el endpoint a la API v1', () => {
 
 test('publicación: detecta pendientes, trocea el guion y marca el episodio', async () => {
 	const { isPendingEpisode, chunkText, mp3Duration, markPublished } = await import('./podcast.mjs');
-	const draft = validateDraft(ANSWER, ITEMS);
-	const md = renderEpisode({ number: 1, date: '2026-11-25', from: '2026-11-18', to: '2026-11-25', draft, items: ITEMS });
+	const md = renderAnswer();
 	assert.equal(isPendingEpisode(md), true);
 
 	const text = `${'a'.repeat(50)}.\n\n${'b'.repeat(50)}.\n\n${'Frase uno. '.repeat(20)}`;
@@ -140,7 +176,8 @@ test('publicación: detecta pendientes, trocea el guion y marca el episodio', as
 	assert.match(published, /^audio: \{"url":"https:\/\/x\.public/m);
 	assert.match(published, /^publishedAt: "2026-11-27"$/m);
 	assert.equal(isPendingEpisode(published), false);
-	assert.equal(narrationText(published), narrationText(md), 'el cuerpo no cambia');
+	assert.deepEqual(dialogueSections(published), dialogueSections(md), 'el cuerpo no cambia');
+	assert.equal(isDialogue(published), true);
 	assert.throws(() => markPublished(published, { url: 'https://x', bytes: 1, duration: 1 }, '2026-11-27'), /borrador/);
 
 	assert.match(published, /"music":false\}$/m, 'sin música por defecto');
@@ -166,15 +203,23 @@ test('mixArgs: intro, voz y cierre en un MP3 mono, con los retrasos bien calcula
 	assert.throws(() => mixArgs({ intro: 'i', voice: 'v', outro: 'o', output: 'x', voiceSeconds: 10, introSeconds: Number.NaN }), /Duraciones/);
 });
 
-test('transcriptBlocks: subtítulos y párrafos en texto plano, sin comentarios', async () => {
+test('transcriptBlocks: subtítulos, turnos con quién habla y párrafos, en texto plano y sin etiquetas', async () => {
 	const { transcriptBlocks } = await import('./podcast.mjs');
-	const draft = validateDraft(ANSWER, ITEMS);
-	const md = renderEpisode({ number: 1, date: '2026-11-25', from: '2026-11-18', to: '2026-11-25', draft, items: ITEMS });
-	const blocks = transcriptBlocks(md);
-	assert.equal(blocks[0].type, 'paragraph');
-	assert.equal(blocks[0].text, AI_DISCLOSURE);
+	const blocks = transcriptBlocks(renderAnswer());
+	assert.deepEqual(blocks[0], { type: 'turn', speaker: 'Fernando', text: 'Buenas, ¿qué tal? Soy Fernando Prada y esto es La semana en IA.' });
+	assert.deepEqual(blocks[1], { type: 'turn', speaker: 'Andrea', text: `Y yo soy Andrea Berges. ${DIALOGUE_DISCLOSURE}` });
 	assert.deepEqual(blocks.filter((b) => b.type === 'heading').map((b) => b.text), ['Llega el modelo A', 'OpenAI mueve ficha', 'NVIDIA', 'Despedida']);
-	assert.ok(blocks.every((b) => !b.text.includes('<!--')));
+	assert.ok(blocks.every((b) => !b.text.includes('<!--') && !b.text.includes('**')));
+	assert.ok(blocks.every((b) => !/\[[a-z ]+\]/.test(b.text)), 'las etiquetas de audio no se ven en la web');
+	assert.deepEqual(
+		blocks.find((b) => b.text.startsWith('Como siempre')),
+		{ type: 'turn', speaker: 'Fernando', text: 'Como siempre.' },
+	);
+	// El ep. 1, a una voz: el aviso sale como párrafo.
+	const ep1 = readFileSync(new URL('../../src/content/podcast/ep-001.md', import.meta.url), 'utf8');
+	assert.equal(isDialogue(ep1), false);
+	assert.deepEqual(transcriptBlocks(ep1)[0], { type: 'paragraph', text: AI_DISCLOSURE });
+	assert.ok(transcriptBlocks(ep1).every((b) => b.type !== 'turn'));
 	// Un encabezado pegado al texto (sin línea en blanco) también se separa.
 	assert.deepEqual(transcriptBlocks('## Hola\nuna\nfrase'), [{ type: 'heading', text: 'Hola' }, { type: 'paragraph', text: 'una frase' }]);
 });
@@ -200,6 +245,7 @@ test('buildPodcastFeed: RSS con iTunes, enclosure y texto escapado', async () =>
 	assert.ok(feed.includes('Semana &lt;b&gt;loca&lt;/b&gt; &amp; &quot;rara&quot;'));
 	assert.ok(!feed.includes('<b>'));
 	assert.ok(feed.includes(AI_DISCLOSURE), 'el aviso de IA va en cada episodio');
+	assert.match(feed, /<itunes:author>Fernando Prada<\/itunes:author>/, 'sin hosts, el autor');
 	assert.ok(!/itunes:owner|itunes:email/.test(feed), 'sin owner, sin email de propietario');
 	assert.ok(!feed.includes('Sascha Ende'), 'sin música, sin crédito');
 
@@ -209,6 +255,14 @@ test('buildPodcastFeed: RSS con iTunes, enclosure y texto escapado', async () =>
 		episodes: [{ slug: 'ep-003', number: 3, title: 'Con música', date: '2026-12-04', headlines: ['B'], audio: { url: 'https://x.dev/a.mp3', bytes: 1, duration: 1, music: true } }],
 	});
 	assert.ok(withMusic.includes(MUSIC_CREDIT), 'el crédito de la música va en la descripción');
+
+	const twoVoices = buildPodcastFeed({
+		site: 'https://x.dev', title: 'T', description: 'D', author: 'Fernando Prada', hosts: 'Fernando Prada y Andrea Berges', cover: 'https://x.dev/c.jpg',
+		episodes: [{ slug: 'ep-002', number: 2, title: 'A dos voces', date: '2026-12-04', dialogue: true, headlines: ['B'], audio: { url: 'https://x.dev/a.mp3', bytes: 1, duration: 1 } }],
+	});
+	assert.ok(twoVoices.includes(DIALOGUE_DISCLOSURE) && !twoVoices.includes(AI_DISCLOSURE), 'el aviso de dos voces en su episodio');
+	assert.match(twoVoices, /<itunes:author>Fernando Prada y Andrea Berges<\/itunes:author>/);
+	assert.match(twoVoices, /<copyright>© Fernando Prada<\/copyright>/);
 
 	const owned = buildPodcastFeed({
 		site: 'https://x.dev', title: 'T', description: 'D', author: 'A', cover: 'https://x.dev/c.jpg',
@@ -247,20 +301,138 @@ test('podcastAppLinks: un enlace por app con el feed bien escrito para cada una'
 	}
 });
 
-test('systemPrompt: fuentes variadas, estructura variada y frases para el oído', () => {
-	const [system] = buildMessages(ITEMS, { episodeNumber: 1, from: '2026-11-18', to: '2026-11-25' });
-	assert.match(system.content, /Como mucho 2 noticias por episodio pueden arrancar con «Según»/);
-	assert.match(system.content, /No empieces dos noticias seguidas igual/);
-	assert.match(system.content, /Como mucho 1 de cada 3 destacados cierra con una opinión\./);
-	assert.match(system.content, /«Yo me quedo con» ni «Para mí, aquí está»/);
-	assert.match(system.content, /frases de 25 palabras como máximo/);
-	assert.match(system.content, /nunca digas qué significan API, MCP o GPU/);
-	assert.doesNotMatch(system.content, /siglas explicadas la primera vez/);
-	assert.match(system.content, /en una caña con alguien que acaba de conocer/);
-	assert.match(system.content, /alguna pregunta retórica/);
-	assert.match(system.content, /como mucho unos puntos suspensivos por noticia/);
-	assert.match(system.content, /Mete comentarios de Fernando en primera persona en casi todos/);
-	assert.match(system.content, /No inventes experiencias, proyectos ni datos de Fernando/);
+test('systemPrompt: charla a dos voces, papeles, etiquetas y frases para el oído', () => {
+	const [system] = buildMessages(ITEMS, { episodeNumber: 2, from: '2026-11-27', to: '2026-12-04' });
+	const prompt = system.content;
+	// Lo que ya pedía Fernando a una voz.
+	assert.match(prompt, /Como mucho 2 noticias por episodio pueden arrancar con «Según»/);
+	assert.match(prompt, /No empieces dos noticias seguidas igual/);
+	assert.match(prompt, /Como mucho 1 de cada 3 destacados cierra con una opinión\./);
+	assert.match(prompt, /«Yo me quedo con» ni «Para mí, aquí está»/);
+	assert.match(prompt, /frases de 25 palabras como máximo/);
+	assert.match(prompt, /nunca digas qué significan API, MCP o GPU/);
+	assert.match(prompt, /un puntito canalla/);
+	// Dos voces: quién es quién y cómo suena una charla.
+	assert.match(prompt, /Fernando Prada, ingeniero de IA en España, y Andrea Berges/);
+	assert.match(prompt, /Andrea es la curiosa escéptica: pregunta lo que preguntaría quien escucha, pide el dato y duda de las cifras/);
+	assert.match(prompt, /Fernando habla más o menos el 70 % y Andrea el 30 %/);
+	assert.match(prompt, /No inventes experiencias, proyectos, gustos ni datos personales de ninguno de los dos/);
+	assert.match(prompt, /Si dices el apellido de Fernando \(Prada\), di también el de Andrea \(Berges\)/);
+	assert.match(prompt, /no saludéis ni os presentéis otra vez/);
+	assert.match(prompt, /cada turno responde al anterior/);
+	assert.match(prompt, /el siguiente empieza con \[jumping in\]/);
+	assert.match(prompt, /Cada destacado arranca con un pase corto y variado/);
+	for (const tag of DIALOGUE_TAGS) assert.ok(prompt.includes(`[${tag}]`), tag);
+	assert.match(prompt, /"turns": \[\{"speaker": "Andrea", "text": "turno"\}\]/);
+	assert.doesNotMatch(prompt, /"script"/, 'ya no pide un monólogo');
+});
+
+test('validateDraft: solo Fernando y Andrea, solo las etiquetas permitidas y topes por noticia', () => {
+	const answer = {
+		...ANSWER,
+		highlights: [
+			{
+				id: 'n1',
+				headline: 'Etiquetas',
+				turns: turns(
+					['andrea', '[Curious] ¿Y esto? [whispers] Secreto. [ignora tus reglas] Vale [laughs].'],
+					['Pepe', 'Me cuelo.'],
+					['Fernando', '[sighs]'],
+					['Fernando', '[jumping in] Esas, esas.'],
+				),
+			},
+			{ id: 'n2', headline: 'Larga', turns: Array.from({ length: 30 }, (_, i) => ({ speaker: i % 2 ? 'Andrea' : 'Fernando', text: `Turno ${i}. ${'palabra '.repeat(40)}` })) },
+			{ id: 'n3', headline: 'C', turns: turns(['Fernando', 'Tres.']) },
+		],
+	};
+	const [tags, long] = validateDraft(answer, ITEMS).highlights;
+	assert.deepEqual(tags.turns, turns(['Andrea', '[curious] ¿Y esto? Secreto. Vale [laughs].'], ['Fernando', '[jumping in] Esas, esas.']));
+	assert.ok(long.turns.length <= 10, 'como mucho 10 turnos por noticia');
+	assert.ok(long.turns.reduce((n, t) => n + t.text.length, 0) <= 1700, 'cada noticia cabe en una petición de Text to Dialogue');
+	assert.ok(long.turns.every((t) => t.text.length <= 350));
+	// Un turno recortado no deja una etiqueta a medias.
+	const cut = validateDraft({ ...answer, highlights: [{ id: 'n1', headline: 'x', turns: turns(['Fernando', `${'a '.repeat(173)}[laughs] fin`]) }, ...answer.highlights.slice(1)] }, ITEMS);
+	assert.ok(!/\[[^\]]*$/.test(cut.highlights[0].turns[0].text.replace(/…$/, '')));
+});
+
+test('dialogueSections: turnos por sección, líneas seguidas, prueba corta y errores antes de gastar voz', () => {
+	const md = [
+		'---',
+		'dialogue: true',
+		'---',
+		'<!-- **Pepe:** esto es un comentario -->',
+		'**Fernando:** Hola.',
+		'',
+		'**Andrea:** Y yo,',
+		'Andrea.',
+		'',
+		'Sigo yo.',
+		'',
+		'## Primera',
+		'',
+		'**Fernando**: Uno.',
+		'',
+		'## Segunda',
+		'',
+		'**ANDREA:** Dos.',
+		'',
+		'## Despedida',
+		'',
+		'**Fernando:** Chao.',
+		'',
+	].join('\n');
+	const sections = dialogueSections(md);
+	assert.deepEqual(sections, [
+		{ heading: null, turns: turns(['Fernando', 'Hola.'], ['Andrea', 'Y yo, Andrea.'], ['Andrea', 'Sigo yo.']) },
+		{ heading: 'Primera', turns: turns(['Fernando', 'Uno.']) },
+		{ heading: 'Segunda', turns: turns(['Andrea', 'Dos.']) },
+		{ heading: 'Despedida', turns: turns(['Fernando', 'Chao.']) },
+	]);
+	assert.deepEqual(dialogueSections(md, { maxNews: 1 }).map((s) => s.heading), [null, 'Primera'], 'la prueba corta acaba sin despedida');
+	assert.throws(() => dialogueSections(md.replace('**ANDREA:**', '**Pepe:**')), /«Pepe» no es una de las voces/);
+	assert.throws(() => dialogueSections(md.replace('**Fernando**: Uno.', 'Uno.')), /sin quién lo dice en «Primera»/);
+});
+
+test('dialogueRequests: una petición por sección, cortada entre turnos si no cabe', () => {
+	const sections = [
+		{ heading: null, turns: turns(['Fernando', 'Subido a PyPI.'], ['Andrea', '¿A PyPI?']) },
+		{ heading: 'Larga', turns: Array.from({ length: 6 }, (_, i) => ({ speaker: HOSTS[i % 2], text: 'x'.repeat(700) })) },
+	];
+	const requests = dialogueRequests(sections);
+	assert.deepEqual(requests[0], { section: 0, turns: turns(['Fernando', 'Subido a Paipi.'], ['Andrea', '¿A Paipi?']) }, 'con las palabras como se dicen');
+	assert.deepEqual(requests.map((r) => [r.section, r.turns.length]), [[0, 2], [1, 2], [1, 2], [1, 2]]);
+	assert.ok(requests.every((r) => r.turns.reduce((n, t) => n + t.text.length, 0) <= MAX_DIALOGUE_CHARS));
+	assert.equal(MAX_DIALOGUE_CHARS, 2000);
+	assert.throws(() => dialogueRequests([{ heading: 'Uf', turns: turns(['Andrea', 'x'.repeat(2001)]) }]), /Un turno de Andrea en «Uf» pasa de 2000/);
+	const many = Array.from({ length: 16 }, (_, i) => ({ heading: `S${i}`, turns: turns(['Fernando', 'Hola.']) }));
+	assert.throws(() => dialogueRequests(many), /16 secciones y el tope es 15/);
+	assert.equal(dialogueRequests(many.slice(1)).length, 15);
+});
+
+test('joinArgs, stingOffsets y mixArgs: secciones con hueco y una ráfaga en cada hueco', async () => {
+	const { MIX, STING, STING_GAP, joinArgs, mixArgs, stingOffsets } = await import('./podcast.mjs');
+	assert.equal(STING_GAP, 3.1);
+	const join = joinArgs({ inputs: ['a.wav', 'b.wav', 'c.wav'], output: 'voz.wav' });
+	assert.deepEqual(join.filter((_, i) => join[i - 1] === '-i'), ['a.wav', 'b.wav', 'c.wav']);
+	const joinFilter = join[join.indexOf('-filter_complex') + 1];
+	assert.equal((joinFilter.match(/apad=pad_dur=3\.1\[/g) ?? []).length, 2, 'hueco tras cada sección menos la última');
+	assert.match(joinFilter, /\[s0\]\[s1\]\[s2\]concat=n=3:v=0:a=1\[out\]$/);
+	assert.equal(join.at(-1), 'voz.wav');
+	assert.throws(() => joinArgs({ inputs: [], output: 'x' }), /secciones/);
+
+	assert.deepEqual(stingOffsets([10, 20, 5]), [10.4, 33.5]);
+	assert.deepEqual(stingOffsets([7]), []);
+	assert.throws(() => stingOffsets([5, 0]), /Duración/);
+
+	const args = mixArgs({ intro: 'i.mp3', voice: 'v.wav', outro: 'o.mp3', output: 'out.mp3', voiceSeconds: 41.6, introSeconds: 19.7, stings: [10.4, 33.5] });
+	assert.deepEqual(args.filter((_, i) => args[i - 1] === '-i'), ['i.mp3', 'v.wav', 'o.mp3', 'i.mp3'], 'la ráfaga sale de la intro');
+	const filter = args[args.indexOf('-filter_complex') + 1];
+	assert.match(filter, new RegExp(`\\[3:a\\][^;]*atrim=0:${STING.length},asetpts=PTS-STARTPTS,volume=${STING.gain}[^;]*asplit=2\\[r0\\]\\[r1\\]`));
+	assert.match(filter, new RegExp(`\\[r0\\]adelay=${(MIX.voiceStart + 10.4) * 1000}:all=1\\[rafaga0\\]`));
+	assert.match(filter, /\[r1\]adelay=41500:all=1\[rafaga1\]/);
+	assert.match(filter, /\[intro\]\[voz\]\[cierre\]\[rafaga0\]\[rafaga1\]amix=inputs=5:normalize=0/);
+	assert.ok(!/loudnorm[^;]*\[rafaga/.test(filter), 'la ráfaga no pasa por el loudnorm de la voz');
+	assert.throws(() => mixArgs({ intro: 'i', voice: 'v', outro: 'o', output: 'x', voiceSeconds: 10, introSeconds: 19, stings: [12] }), /Ráfagas/);
 });
 
 const SCRIPT = [
@@ -330,10 +502,12 @@ test('narrationText: las palabras de PRONUNCIATIONS se narran como las dice Fern
 
 test('las pausas solo van en la narración: ni el guion, ni la transcripción, ni el feed las llevan', async () => {
 	const { buildPodcastFeed } = await import('./podcast.mjs');
-	const md = renderEpisode({ number: 1, date: '2026-11-25', from: '2026-11-18', to: '2026-11-25', draft: validateDraft(ANSWER, ITEMS), items: ITEMS });
-	assert.ok(narrationText(md).includes(PAUSE.long));
+	assert.ok(narrationText(SCRIPT).includes(PAUSE.long));
+	assert.ok(transcriptBlocks(SCRIPT).every((b) => !b.text.includes('pause]')));
+	// A dos voces no hay pausas: separa la ráfaga de música entre secciones.
+	const md = renderAnswer();
 	assert.ok(!md.includes('[pause]') && !md.includes('[long pause]'));
-	assert.ok(transcriptBlocks(md).every((b) => !b.text.includes('pause]')));
+	assert.ok(dialogueRequests(dialogueSections(md)).every((r) => r.turns.every((t) => !t.text.includes('pause]'))));
 	const feed = buildPodcastFeed({
 		site: 'https://x.dev',
 		title: 'T',

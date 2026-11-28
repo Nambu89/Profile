@@ -1,6 +1,7 @@
 /**
  * Borrador semanal del podcast: lee los feeds oficiales, se queda con las
- * noticias de IA de los últimos 7 días y pide a Foundry el guion del episodio.
+ * noticias de IA de los últimos 7 días y pide a Foundry el guion del episodio,
+ * a dos voces: Fernando y Andrea Berges (ver HOSTS en lib/podcast.mjs).
  * NO genera voz: eso va aparte y solo después de que Fernando apruebe el guion.
  *
  * Lo lanza .github/workflows/podcast-draft.yml (o a mano):
@@ -30,11 +31,11 @@ import { dedupe, inWindow, isAboutAi, parseFeed } from './lib/feeds.mjs';
 import {
 	activeEvent,
 	buildMessages,
+	dialogueSections,
 	episodeFileName,
 	foundryBaseUrl,
 	estimateMinutes,
 	extractJson,
-	narrationText,
 	nextEpisodeNumber,
 	renderEpisode,
 	validateDraft,
@@ -150,6 +151,7 @@ const markdown = renderEpisode({ number, date: to.slice(0, 10), from, to, draft,
 
 const file = join(outDir, episodeFileName(number));
 writeFileSync(file, markdown);
-const chars = narrationText(markdown).length;
+// Lo que se narra: el texto de todos los turnos, saludo y aviso incluidos.
+const chars = dialogueSections(markdown).flatMap((s) => s.turns).reduce((n, turn) => n + turn.text.length, 0);
 console.log(`Episodio ${number}: «${draft.title}». ${draft.highlights.length} destacados, ${draft.others.length} en la lista. ${chars} caracteres (~${estimateMinutes(chars)} min).`);
 console.log(`Guardado en ${file}`);
