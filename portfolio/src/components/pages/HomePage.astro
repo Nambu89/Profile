@@ -332,8 +332,10 @@ const statementWords = t('home.statement').split(/\s+/);
     color: var(--color-text-primary);
     text-wrap: balance;
   }
+  /* 0.55 y no menos: si el scroll se para a medias, la palabra apagada sigue
+     por encima de 3:1 (texto grande) en los dos temas. */
   @keyframes statement-light {
-    from { opacity: 0.16; }
+    from { opacity: 0.55; }
     to { opacity: 1; }
   }
   /* Longhands a propósito: el minificador mete animation-timeline dentro del
