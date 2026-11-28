@@ -11,7 +11,8 @@ import type {
     SkillGroup,
     Certification,
     EnablementTrack,
-    Award
+    Award,
+    LocalizedString
 } from '../types';
 
 // =========================================
@@ -24,6 +25,26 @@ export const personalInfo: PersonalInfo = {
     location: 'Zaragoza, España',
     email: 'fernandopradagorge@gmail.com'
 };
+
+// =========================================
+// Marquee de la home (bajo el hero)
+// =========================================
+
+// Fila principal: credenciales y especialidades. La segunda fila es el stack,
+// nombres propios que no se traducen.
+export const marqueeHighlights: LocalizedString[] = [
+    { es: 'Microsoft MVP', en: 'Microsoft MVP' },
+    { es: 'Sistemas multiagente', en: 'Multi-agent systems' },
+    { es: 'RAG', en: 'RAG' },
+    { es: 'Microsoft Foundry', en: 'Microsoft Foundry' },
+    { es: 'Claude Certified Architect', en: 'Claude Certified Architect' },
+    { es: 'Azure AI Engineer', en: 'Azure AI Engineer' },
+    { es: 'Gobierno de IA', en: 'AI governance' },
+];
+
+export const marqueeStack: string[] = [
+    'Python', 'FastAPI', 'Agent Service', 'Power BI / Fabric', 'Azure Functions', 'A2A', 'MCP', 'Copilot Studio',
+];
 
 // =========================================
 // Social Links

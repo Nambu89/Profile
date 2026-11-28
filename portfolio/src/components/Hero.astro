@@ -35,22 +35,29 @@ const badges = certifications
 ---
 
 <section class="hero" id="hero">
+  <!-- Fondo: rejilla de puntos y dos manchas de luz que derivan despacio.
+       Decorativo y sin JS. -->
+  <div class="hero__bg" aria-hidden="true">
+    <span class="hero__dots"></span>
+    <span class="hero__blob hero__blob--lime"></span>
+    <span class="hero__blob hero__blob--forest"></span>
+  </div>
   <div class="container">
     <div class="hero__grid">
       <div class="hero__content">
-        <h1 class="hero__name">{personalInfo.name}</h1>
-        <p class="hero__role">{t('hero.title')}</p>
+        <p class="hero__who">{personalInfo.name} · {t('hero.title')}</p>
+        <!-- El titular es una frase y no el nombre (decisión de Fernando, 28 nov
+             2026): el nombre sigue en el antetítulo, en el <title> y en el
+             schema. Cada línea sube desde su propia máscara; los espacios
+             explícitos evitan que un lector de pantalla junte dos líneas. -->
+        <h1 class="hero__headline">
+          <span class="hero__line"><span>{t('hero.headline1')}</span></span>{' '}
+          <span class="hero__line"><span>{t('hero.headline2')}</span></span>{' '}
+          <span class="hero__line"><span class="hero__accent">{t('hero.headline3')}</span></span>
+        </h1>
 
         <!-- Deliberadamente sin animación: LCP en móvil, ver nota de arriba. -->
         <p class="hero__subtitle">{t('hero.subtitle')}</p>
-
-        <div class="hero__proof">
-          <span class="hero__proof-item">{t('hero.proof1')}</span>
-          <span class="hero__proof-separator">/</span>
-          <span class="hero__proof-item">{t('hero.proof2')}</span>
-          <span class="hero__proof-separator">/</span>
-          <span class="hero__proof-item">{t('hero.proof3')}</span>
-        </div>
 
         {mvp && (
           <ul class="hero__creds" aria-label={t('hero.credentials')}>
@@ -139,6 +146,7 @@ const badges = certifications
       <!-- Retrato con tratamiento duotono. Elemento permanente del DOM (no
            perezoso): sin islas WebGL que lo sustituyan, esto ES el visual. -->
       <div class="hero__visual">
+        <span class="hero__portrait-ring" aria-hidden="true"></span>
         <div class="hero__portrait">
           <span class="hero__portrait-glow" aria-hidden="true"></span>
           <Image
@@ -169,13 +177,59 @@ const badges = certifications
 </section>
 
 <style>
+  /* Ángulo del anillo del retrato, registrado para poder animarlo. */
+  @property --hero-angle {
+    syntax: '<angle>';
+    inherits: false;
+    initial-value: 0deg;
+  }
+
   .hero {
     position: relative;
+    isolation: isolate;
     min-height: 100svh;
     display: flex;
     align-items: center;
     overflow: hidden;
     padding: var(--space-3xl) 0;
+  }
+
+  /* ---- Fondo ---- */
+  .hero__bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: var(--fx-aurora-opacity);
+  }
+
+  .hero__dots {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(var(--veil-08) 1px, transparent 1px);
+    background-size: 28px 28px;
+    mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 30%, transparent 75%);
+    -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 30%, transparent 75%);
+  }
+
+  .hero__blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(70px);
+  }
+  .hero__blob--lime {
+    width: min(520px, 90vw);
+    aspect-ratio: 1;
+    top: -120px;
+    right: -80px;
+    background: var(--color-accent-electric-glow);
+  }
+  .hero__blob--forest {
+    width: min(600px, 100vw);
+    aspect-ratio: 1;
+    bottom: -260px;
+    left: -180px;
+    background: var(--color-accent-glow);
   }
 
   .hero .container {
@@ -198,26 +252,44 @@ const badges = certifications
     gap: var(--space-lg);
   }
 
-  /* Name — HUGE kinetic typography */
-  .hero__name {
-    font-family: var(--font-heading);
-    font-size: var(--text-hero);
-    font-weight: 700; /* Space Grotesk real max — sintetizar a 900 se veía mal */
-    color: var(--color-text-primary);
-    line-height: 0.9;
-    letter-spacing: -0.05em;
-    overflow: hidden;
+  /* Antetítulo: nombre y rol, en mono */
+  .hero__who {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    color: var(--color-text-secondary);
+    letter-spacing: 0.04em;
     margin: 0;
   }
 
-  .hero__role {
-    font-family: var(--font-mono);
-    font-size: var(--text-lg);
-    font-weight: 400;
-    color: var(--color-accent-electric-text);
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
+  /* Titular-frase gigante. Space Grotesk llega hasta 700: sintetizar a 900
+     se veía mal. */
+  .hero__headline {
+    font-family: var(--font-heading);
+    font-size: clamp(2.6rem, 5.4vw + 0.5rem, 6rem);
+    font-weight: 700;
+    color: var(--color-text-primary);
+    line-height: 0.95;
+    letter-spacing: -0.045em;
     margin: 0;
+  }
+
+  /* Cada línea es su propia máscara: el texto sube desde abajo sin asomar. */
+  .hero__line {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 0.08em;
+  }
+  .hero__line > span {
+    display: inline-block;
+  }
+
+  /* Palabra clave en degradado. En claro, los dos tokens pasan a oliva y
+     verde oscuro, así que el contraste aguanta sin reglas aparte. */
+  .hero__accent {
+    background: linear-gradient(100deg, var(--color-accent-electric-text) 10%, var(--color-accent-light) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
   }
 
   .hero__subtitle {
@@ -226,22 +298,6 @@ const badges = certifications
     max-width: 500px;
     line-height: 1.6;
     margin: 0;
-  }
-
-  /* Proof line — monospace, subtle */
-  .hero__proof {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: var(--space-sm);
-    font-family: var(--font-mono);
-    font-size: var(--text-sm);
-    color: var(--color-text-muted);
-  }
-
-  .hero__proof-separator {
-    color: var(--color-accent);
-    opacity: 0.4;
   }
 
   /* Credenciales: el MVP con insignia grande, el resto más discretas. */
@@ -393,6 +449,21 @@ const badges = certifications
     justify-self: center;
   }
 
+  /* Anillo de luz que recorre el borde del retrato. Gira con una propiedad
+     registrada (@property), así que el navegador solo anima el ángulo. */
+  .hero__portrait-ring {
+    position: absolute;
+    inset: -2px;
+    z-index: 1;
+    padding: 2px;
+    border-radius: var(--radius-brand);
+    background: conic-gradient(from var(--hero-angle), transparent 0deg, var(--color-accent-electric) 60deg, var(--color-accent) 140deg, transparent 220deg);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
   .hero__portrait {
     position: relative;
     aspect-ratio: 1;
@@ -462,38 +533,84 @@ const badges = certifications
     to { opacity: 1; transform: none; }
   }
 
-  .hero__name,
-  .hero__role,
-  .hero__proof,
-  .hero__creds,
-  .hero__cta,
-  .hero__social {
-    animation: hero-in 0.6s var(--ease-out-quart) both;
+  @keyframes hero-line-rise {
+    from { transform: translateY(105%); }
+    to { transform: none; }
   }
 
-  .hero__visual {
-    animation: hero-in-visual 0.7s var(--ease-out-quart) both;
+  @keyframes hero-ring-spin {
+    to { --hero-angle: 360deg; }
   }
 
-  .hero__name   { animation-delay: 0s; }
-  .hero__role   { animation-delay: 0.08s; }
-  .hero__proof  { animation-delay: 0.16s; }
-  .hero__creds  { animation-delay: 0.2s; }
-  .hero__cta    { animation-delay: 0.24s; }
-  .hero__social { animation-delay: 0.32s; }
-  .hero__visual { animation-delay: 0.4s; }
+  @keyframes hero-drift-a {
+    to { transform: translate(-120px, 80px) scale(1.15); }
+  }
 
-  @media (prefers-reduced-motion: reduce) {
-    .hero__name,
-    .hero__role,
-    .hero__proof,
+  @keyframes hero-drift-b {
+    to { transform: translate(140px, -60px) scale(0.9); }
+  }
+
+  /* Al bajar, el bloque de texto se aleja y se apaga un poco. Con el scroll
+     en 0 está en su estado normal, así que no retrasa el LCP. */
+  @keyframes hero-recede {
+    to { opacity: 0.25; transform: translateY(-40px) scale(0.98); }
+  }
+
+  /* Todo el movimiento va aquí dentro: con movimiento reducido el hero se
+     pinta directamente en su estado final. */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero__who,
     .hero__creds,
     .hero__cta,
-    .hero__social,
+    .hero__social {
+      animation: hero-in 0.6s var(--ease-out-quart) both;
+    }
+
+    .hero__line > span {
+      animation: hero-line-rise 0.9s var(--ease-out-expo) both;
+    }
+
     .hero__visual {
+      animation: hero-in-visual 0.7s var(--ease-out-quart) both;
+    }
+
+    .hero__who                      { animation-delay: 0s; }
+    .hero__line:nth-child(1) > span { animation-delay: 0.05s; }
+    .hero__line:nth-child(2) > span { animation-delay: 0.13s; }
+    .hero__line:nth-child(3) > span { animation-delay: 0.21s; }
+    .hero__creds                    { animation-delay: 0.28s; }
+    .hero__cta                      { animation-delay: 0.34s; }
+    .hero__social                   { animation-delay: 0.4s; }
+    .hero__visual                   { animation-delay: 0.3s; }
+
+    .hero__portrait-ring {
+      animation: hero-ring-spin 6s linear infinite;
+    }
+    .hero__blob--lime {
+      animation: hero-drift-a 18s ease-in-out infinite alternate;
+    }
+    .hero__blob--forest {
+      animation: hero-drift-b 22s ease-in-out infinite alternate;
+    }
+
+    @supports (animation-timeline: scroll()) {
+      .hero__content {
+        animation-name: hero-recede;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: scroll(root);
+        animation-range: 0 70vh;
+      }
+    }
+  }
+
+  /* Pantallas táctiles: sin manchas a la deriva ni anillo girando, que en
+     móvil gastan batería en un adorno. */
+  @media (pointer: coarse) {
+    .hero__blob--lime,
+    .hero__blob--forest,
+    .hero__portrait-ring {
       animation: none;
-      opacity: 1;
-      transform: none;
     }
   }
 
@@ -535,10 +652,6 @@ const badges = certifications
 
   /* ---- RESPONSIVE: Tablet ---- */
   @media (min-width: 768px) {
-    .hero__name {
-      white-space: nowrap;
-    }
-
     .hero__grid {
       grid-template-columns: 3fr 2fr;
     }
@@ -554,10 +667,6 @@ const badges = certifications
 
   /* ---- RESPONSIVE: Desktop ---- */
   @media (min-width: 1024px) {
-    .hero__name {
-      font-size: clamp(3.5rem, 6.5vw, 6rem);
-    }
-
     .hero__content {
       gap: var(--space-xl);
     }

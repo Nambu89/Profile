@@ -1,0 +1,109 @@
+---
+// portfolio/src/components/Marquee.astro
+//
+// Cinta infinita bajo el hero: credenciales arriba, stack abajo y en sentido
+// contrario. CSS puro, 0 JS. Cada fila lleva su lista dos veces y se desplaza
+// un 50 %, así que el bucle no tiene salto. La copia va con aria-hidden: un
+// lector de pantalla oye cada elemento una sola vez (y la fila del stack
+// entera se oculta, porque repite lo que ya cuentan los casos).
+//
+// Con movimiento reducido no se mueve: las filas se pintan quietas y cortadas
+// por la máscara de los bordes. Al pasar el ratón se para.
+import { marqueeHighlights, marqueeStack } from '../data/portfolio.ts';
+import { useTranslations } from '../i18n/utils.ts';
+import type { Lang } from '../i18n/ui.ts';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const highlights = marqueeHighlights.map((item) => item[lang]);
+---
+
+<section class="marquee" aria-label={t('hero.marqueeLabel')}>
+  <div class="marquee__track marquee__track--a">
+    <ul class="marquee__group">
+      {highlights.map((item) => <li>{item}</li>)}
+    </ul>
+    <ul class="marquee__group" aria-hidden="true">
+      {highlights.map((item) => <li>{item}</li>)}
+    </ul>
+  </div>
+  <div class="marquee__track marquee__track--b" aria-hidden="true">
+    <ul class="marquee__group">
+      {marqueeStack.map((item) => <li>{item}</li>)}
+    </ul>
+    <ul class="marquee__group">
+      {marqueeStack.map((item) => <li>{item}</li>)}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .marquee {
+    display: grid;
+    gap: var(--space-sm);
+    padding: var(--space-lg) 0;
+    border-top: 1px solid var(--veil-10);
+    overflow: hidden;
+    /* Los bordes se funden con el fondo en vez de cortar en seco. */
+    mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  }
+
+  .marquee__track {
+    display: flex;
+    width: max-content;
+  }
+
+  .marquee__group {
+    display: flex;
+    flex-shrink: 0;
+    gap: var(--space-2xl);
+    padding: 0 var(--space-2xl) 0 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .marquee__group li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xl);
+    white-space: nowrap;
+    font-family: var(--font-heading);
+    font-size: clamp(1.1rem, 1rem + 1vw, 1.75rem);
+    font-weight: 500;
+    color: var(--color-text-secondary);
+  }
+
+  .marquee__group li::after {
+    content: '✦';
+    font-size: 0.6em;
+    color: var(--color-accent-electric-text);
+  }
+
+  .marquee__track--b .marquee__group li {
+    font-family: var(--font-mono);
+    font-size: clamp(0.85rem, 0.8rem + 0.4vw, 1.05rem);
+    font-weight: 400;
+    color: var(--color-text-muted);
+  }
+
+  @keyframes marquee-scroll {
+    to { transform: translateX(-50%); }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .marquee__track--a {
+      animation: marquee-scroll 38s linear infinite;
+    }
+    .marquee__track--b {
+      animation: marquee-scroll 46s linear infinite reverse;
+    }
+    .marquee:hover .marquee__track {
+      animation-play-state: paused;
+    }
+  }
+</style>
