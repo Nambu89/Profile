@@ -1,7 +1,12 @@
 /**
- * Publica el episodio aprobado del podcast: narra el guion con la voz de Fernando
- * (ElevenLabs), le pone la música de intro y cierre (ffmpeg, podcast-assets/), sube
- * el MP3 a Vercel Blob y marca el episodio como publicado.
+ * Publica el episodio aprobado del podcast: narra el guion (ElevenLabs), le pone la
+ * música de intro y cierre (ffmpeg, podcast-assets/), sube el MP3 a Vercel Blob y marca
+ * el episodio como publicado.
+ *
+ * Los episodios a dos voces (dialogue: true, desde el ep. 2) van con Text to Dialogue:
+ * una petición por sección (intro, cada noticia, despedida), con las voces de Fernando
+ * y Andrea en una sola pasada, y una ráfaga de música entre sección y sección. Los de
+ * una voz (el ep. 1) siguen con Text to Speech y la voz de Fernando.
  *
  * Lo lanza .github/workflows/podcast-publish.yml al mergear el PR del borrador
  * (merge = aprobación). Narra como mucho UN episodio por ejecución.
@@ -17,8 +22,9 @@
  *                     gastando pocos créditos.
  *
  * Entorno: ELEVENLABS_API_KEY y BLOB_READ_WRITE_TOKEN (solo se leen del entorno;
- * nunca se escriben ni se loguean). Opcionales: ELEVENLABS_VOICE_ID,
- * ELEVENLABS_TTS_MODEL, ELEVENLABS_SPEED (de 0.7 a 1.2, por defecto 0.92) y
+ * nunca se escriben ni se loguean). Opcionales: ELEVENLABS_VOICE_ID (Fernando),
+ * ELEVENLABS_COHOST_VOICE_ID (Andrea), ELEVENLABS_TTS_MODEL,
+ * ELEVENLABS_SPEED (de 0.7 a 1.2, por defecto 0.92; Text to Dialogue no la usa) y
  * PODCAST_VOICE_TEMPO (estira la voz antes de mezclar, de 0.8 a 1.2, por defecto 1: sin estirar).
  * BLOB_DEPS_DIR: carpeta donde el workflow instaló @vercel/blob (no es dependencia de la web).
  *
@@ -36,14 +42,21 @@ import { fileURLToPath } from 'node:url';
 import {
 	AI_DISCLOSURE,
 	AUDIO_KBPS,
+	DIALOGUE_DISCLOSURE,
+	HOSTS,
 	MAX_EPISODE_CHARS,
 	chunkText,
+	dialogueRequests,
+	dialogueSections,
+	isDialogue,
 	isPendingEpisode,
+	joinArgs,
 	markPublished,
 	mixArgs,
 	mp3Duration,
-	voiceArgs,
 	narrationText,
+	stingOffsets,
+	voiceArgs,
 	voiceSpeed,
 	voiceTempo,
 } from './lib/podcast.mjs';
@@ -55,6 +68,10 @@ const ASSETS_DIR = join(ROOT, 'podcast-assets');
 // Misma voz y modelo que las fichas narradas (scripts/generate-narrations.mjs).
 // Fernando quiere siempre Eleven v4 para su voz.
 const VOICE_ID = process.env.ELEVENLABS_VOICE_ID || 'pdXclqxoPqDE6368v24z';
+// Andrea Berges, la copresentadora desde el ep. 2: clon instantáneo del 28 nov 2026.
+const COHOST_VOICE_ID = process.env.ELEVENLABS_COHOST_VOICE_ID || 'cCDpDJ73G2vovx68nN1o';
+// Voz de cada nombre del guion a dos voces, en el orden de HOSTS.
+const VOICES = Object.fromEntries(HOSTS.map((host, i) => [host, [VOICE_ID, COHOST_VOICE_ID][i]]));
 const MODEL_ID = process.env.ELEVENLABS_TTS_MODEL || 'eleven_v4';
 const IS_V4 = MODEL_ID.startsWith('eleven_v4');
 // Las pausas van con etiquetas de audio, que solo entienden Eleven v3 y v4.
@@ -103,10 +120,29 @@ if (episode) {
 
 const path = join(EPISODES_DIR, file);
 const markdown = readFileSync(path, 'utf8');
-const text = narrationText(markdown, { pauses: AUDIO_TAGS, maxNews: sample ? SAMPLE_NEWS : Infinity });
 const slug = file.replace(/\.md$/, '');
+const dialogue = isDialogue(markdown);
+const maxNews = sample ? SAMPLE_NEWS : Infinity;
 
-if (!text.includes(AI_DISCLOSURE)) {
+/** Lo que se pide a ElevenLabs. A dos voces, una petición por sección (o más si no cabe). */
+let requests;
+let text;
+try {
+	if (dialogue) {
+		// Text to Dialogue solo existe con Eleven v3 y v4.
+		if (!AUDIO_TAGS) throw new Error(`los episodios a dos voces necesitan Eleven v3 o v4, y ELEVENLABS_TTS_MODEL es ${MODEL_ID}.`);
+		requests = dialogueRequests(dialogueSections(markdown, { maxNews }));
+		text = requests.flatMap((r) => r.turns.map((t) => t.text)).join('\n');
+	} else {
+		text = narrationText(markdown, { pauses: AUDIO_TAGS, maxNews });
+		requests = chunkText(text, MAX_CHARS_PER_REQUEST).map((chunk) => ({ section: 0, text: chunk }));
+	}
+} catch (err) {
+	console.error(`${file}: ${err.message} No se narra.`);
+	process.exit(1);
+}
+
+if (!text.includes(dialogue ? DIALOGUE_DISCLOSURE : AI_DISCLOSURE)) {
 	console.error(`${file}: falta el aviso de voz con IA en el guion. No se narra.`);
 	process.exit(1);
 }
@@ -115,8 +151,12 @@ if (text.length > MAX_EPISODE_CHARS) {
 	process.exit(1);
 }
 
-const chunks = chunkText(text, MAX_CHARS_PER_REQUEST);
-console.log(`${file}${sample ? ' (prueba)' : ''}: ${text.length} caracteres en ${chunks.length} petición(es), velocidad ${SPEED}, tempo de la voz ${TEMPO}.`);
+const sectionCount = requests.at(-1).section + 1;
+console.log(
+	dialogue
+		? `${file}${sample ? ' (prueba)' : ''}: a dos voces, ${text.length} caracteres en ${requests.length} petición(es) de Text to Dialogue para ${sectionCount} secciones, tempo de la voz ${TEMPO}.`
+		: `${file}${sample ? ' (prueba)' : ''}: ${text.length} caracteres en ${requests.length} petición(es), velocidad ${SPEED}, tempo de la voz ${TEMPO}.`,
+);
 if (dryRun) process.exit(0);
 
 const apiKey = process.env.ELEVENLABS_API_KEY;
@@ -147,14 +187,35 @@ if (TEMPO !== 1) {
 	}
 }
 
-const audioParts = [];
-for (const [i, chunk] of chunks.entries()) {
-	const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(VOICE_ID)}?output_format=${OUTPUT_FORMAT}`, {
+/** Petición a ElevenLabs. Si falla, para el job: lo ya narrado se pierde, pero no se publica a medias. */
+async function speak(url, body, label) {
+	const res = await fetch(url, {
 		method: 'POST',
 		signal: AbortSignal.timeout(300000),
 		headers: { 'xi-api-key': apiKey, 'Content-Type': 'application/json', Accept: 'audio/mpeg' },
-		body: JSON.stringify({
-			text: chunk,
+		body: JSON.stringify(body),
+	});
+	if (!res.ok) {
+		// Sin cuota, sin permisos o demasiadas peticiones. El cuerpo de error no lleva la key, pero se recorta.
+		console.error(`ElevenLabs respondió ${res.status} en ${label}: ${(await res.text()).slice(0, 300)}`);
+		process.exit(1);
+	}
+	return Buffer.from(await res.arrayBuffer());
+}
+
+// Audio de cada sección (a una voz, todo va en la sección 0).
+const sectionAudio = Array.from({ length: sectionCount }, () => []);
+for (const [i, request] of requests.entries()) {
+	const label = `la petición ${i + 1} de ${requests.length}`;
+	const audio = dialogue
+		? await speak(`https://api.elevenlabs.io/v1/text-to-dialogue?output_format=${OUTPUT_FORMAT}`, {
+			inputs: request.turns.map((turn) => ({ text: turn.text, voice_id: VOICES[turn.speaker] })),
+			// Hay que pedir v4: el modelo por defecto de Text to Dialogue es v3.
+			model_id: MODEL_ID,
+			...(IS_V4 ? { language_code: 'es' } : {}),
+		}, label)
+		: await speak(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(VOICE_ID)}?output_format=${OUTPUT_FORMAT}`, {
+			text: request.text,
 			model_id: MODEL_ID,
 			// language_code no vale en Multilingual v2 (lo dice la referencia de la API);
 			// en v4 fija el castellano también al normalizar el texto.
@@ -162,19 +223,14 @@ for (const [i, chunk] of chunks.entries()) {
 			// style y use_speaker_boost son de Multilingual v2: v4 usa estabilidad, similitud y velocidad.
 			voice_settings: { stability: 0.5, similarity_boost: 0.8, speed: SPEED },
 			// Contexto de los trozos vecinos para que la entonación no se corte entre peticiones.
-			previous_text: chunks[i - 1]?.slice(-500),
-			next_text: chunks[i + 1]?.slice(0, 500),
-		}),
-	});
-	if (!res.ok) {
-		// Sin cuota, sin permisos o demasiadas peticiones. El cuerpo de error no lleva la key, pero se recorta.
-		console.error(`ElevenLabs respondió ${res.status} en el trozo ${i + 1}: ${(await res.text()).slice(0, 300)}`);
-		process.exit(1);
-	}
-	audioParts.push(Buffer.from(await res.arrayBuffer()));
-	console.log(`✓ Trozo ${i + 1} de ${chunks.length}`);
+			previous_text: requests[i - 1]?.text.slice(-500),
+			next_text: requests[i + 1]?.text.slice(0, 500),
+		}, label);
+	sectionAudio[request.section].push(audio);
+	console.log(`✓ Petición ${i + 1} de ${requests.length}`);
 }
-const voice = Buffer.concat(audioParts);
+const sections = sectionAudio.map((parts) => Buffer.concat(parts));
+const voice = Buffer.concat(sections);
 
 // La narración ya acabó: la key de ElevenLabs sale del entorno antes de lanzar
 // ffmpeg y de cargar código de terceros (@vercel/blob), que no la necesitan.
@@ -192,20 +248,35 @@ function seconds(file) {
 }
 
 /**
- * Voz preparada (pausas largas recortadas y tempo) + intro y cierre. Si algo falla,
+ * Voz preparada (pausas largas recortadas y tempo) + intro y cierre. A dos voces, cada
+ * sección se prepara por separado y se unen con un hueco para la ráfaga. Si algo falla,
  * devuelve solo la voz tal cual y avisa en el log del run.
  */
-function withMusic(voiceMp3) {
+function withMusic(voiceMp3, sectionMp3s) {
 	const dir = mkdtempSync(join(tmpdir(), 'podcast-'));
 	try {
 		const intro = join(ASSETS_DIR, 'intro.mp3');
 		const outro = join(ASSETS_DIR, 'outro.mp3');
-		const voicePath = join(dir, 'voz.mp3');
-		const ready = join(dir, 'voz-lista.wav');
 		const output = join(dir, 'episodio.mp3');
-		writeFileSync(voicePath, voiceMp3);
-		execFileSync('ffmpeg', voiceArgs({ input: voicePath, output: ready, tempo: TEMPO }), { stdio: 'inherit', env: TOOL_ENV });
-		execFileSync('ffmpeg', mixArgs({ intro, voice: ready, outro, output, voiceSeconds: seconds(ready), introSeconds: seconds(intro) }), { stdio: 'inherit', env: TOOL_ENV });
+		/** MP3 de ElevenLabs → WAV con las pausas largas recortadas y el tempo. */
+		const prepare = (mp3, name) => {
+			const input = join(dir, `${name}.mp3`);
+			const ready = join(dir, `${name}.wav`);
+			writeFileSync(input, mp3);
+			execFileSync('ffmpeg', voiceArgs({ input, output: ready, tempo: TEMPO }), { stdio: 'inherit', env: TOOL_ENV });
+			return ready;
+		};
+		let ready;
+		let stings = [];
+		if (sectionMp3s.length > 1) {
+			const parts = sectionMp3s.map((mp3, i) => prepare(mp3, `seccion-${i}`));
+			stings = stingOffsets(parts.map((part) => seconds(part)));
+			ready = join(dir, 'voz-lista.wav');
+			execFileSync('ffmpeg', joinArgs({ inputs: parts, output: ready }), { stdio: 'inherit', env: TOOL_ENV });
+		} else {
+			ready = prepare(voiceMp3, 'voz');
+		}
+		execFileSync('ffmpeg', mixArgs({ intro, voice: ready, outro, output, voiceSeconds: seconds(ready), introSeconds: seconds(intro), stings }), { stdio: 'inherit', env: TOOL_ENV });
 		return { audio: readFileSync(output), duration: Math.round(seconds(output)), music: true };
 	} catch (err) {
 		console.warn(`::warning::No se pudo poner la música (${firstLine(err)}). Se publica solo la voz.`);
@@ -215,7 +286,7 @@ function withMusic(voiceMp3) {
 	}
 }
 
-const { audio, duration, music } = withMusic(voice);
+const { audio, duration, music } = withMusic(voice, sections);
 
 if (outDir) {
 	mkdirSync(outDir, { recursive: true });

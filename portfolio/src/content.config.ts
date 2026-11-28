@@ -35,6 +35,8 @@ const podcast = defineCollection({
     event: z.string().optional(),
     status: z.enum(['draft', 'published']),
     aiVoice: z.literal(true),
+    // true en los episodios a dos voces (Fernando y Andrea, desde el ep. 2).
+    dialogue: z.boolean().optional(),
     publishedAt: z.string().optional(),
     audio: z.object({
       url: z.url({ protocol: /^https$/ }),

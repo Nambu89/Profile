@@ -6,6 +6,9 @@ export type EpisodeSource = EpisodeEntry['data']['sources'][number];
 
 /** Nombre del podcast. El mismo en las dos lenguas: el audio es en castellano. */
 export const PODCAST_NAME = 'La semana en IA';
+
+/** Quién presenta desde el ep. 2, como sale en el feed (<itunes:author>). El feed va en castellano. */
+export const PODCAST_HOSTS = 'Fernando Prada y Andrea Berges';
 export const PODCAST_COVER = '/podcast/cover.jpg';
 
 /**

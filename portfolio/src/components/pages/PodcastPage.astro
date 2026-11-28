@@ -66,7 +66,7 @@ const eventLabel = (entry: EpisodeEntry) =>
 					<h3 class="podcast-latest__title" lang="es">
 						<a href={podcastPath(lang, episodeSlug(latest))}>{latest.data.title}</a>
 					</h3>
-					{latest.data.audio && <PodcastPlayer lang={lang} url={latest.data.audio.url} duration={latest.data.audio.duration} />}
+					{latest.data.audio && <PodcastPlayer lang={lang} url={latest.data.audio.url} duration={latest.data.audio.duration} dialogue={latest.data.dialogue === true} />}
 					<ol class="podcast-latest__headlines" lang="es">
 						{highlightsOf(latest).map((s) => <li>{s.headline ?? s.title}</li>)}
 					</ol>
@@ -78,7 +78,7 @@ const eventLabel = (entry: EpisodeEntry) =>
 		) : (
 			<div class="podcast__empty">
 				<p>{t('podcast.empty')}</p>
-				<p class="podcast__note">{t('podcast.aiNotice')}</p>
+				<p class="podcast__note">{t('podcast.aiNoticeDialogue')}</p>
 			</div>
 		)}
 
