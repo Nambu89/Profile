@@ -39,6 +39,8 @@ export interface HierroAlbum {
   releaseDate?: string;
   /** Número de canciones del disco. */
   trackCount: number;
+  /** Siglos que recorre el disco, para la tarjeta de la discografía. */
+  era: LocalizedString;
   /** Cita que acompaña al disco (verso o lema). Es texto de la obra: no se traduce. */
   epigraph?: string;
   /** De dónde sale la cita. */
@@ -65,6 +67,16 @@ export interface HierroContent {
   pillars: HierroPillar[];
   /** Discografía en orden de salida. El primero ilustra el hero. */
   albums: HierroAlbum[];
+  /** Siglos que abarca la obra entera (cifra del hero, en romanos). */
+  centuries: string;
+  /** Cabecera de la discografía: el acento va en degradado metálico. */
+  discography: {
+    lead: LocalizedString;
+    accent: LocalizedString;
+    text: LocalizedString;
+  };
+  /** Cinta de batallas bajo el hero. Todas salen en alguna canción. */
+  battles: { name: LocalizedString; year: number }[];
   process: LocalizedString[];
   ai: {
     title: LocalizedString;
@@ -153,6 +165,7 @@ export const hierroHispano: HierroContent = {
     title: 'La Reconquista',
     cover: albumCover,
     trackCount: hierroSongs.length,
+    era: { es: 'Siglos VIII–XV', en: '8th–15th centuries' },
     status: { es: 'Ya disponible', en: 'Out now' },
     spotifyUrl: 'https://open.spotify.com/album/3FbCS28I8pGjLxllByCjLM',
     editorial: [
@@ -181,6 +194,7 @@ export const hierroHispano: HierroContent = {
     title: 'La Forja de un Imperio',
     releaseDate: '2026-08-09',
     trackCount: 15,
+    era: { es: 'Siglos XV–XVI', en: '15th–16th centuries' },
     status: { es: 'Ya disponible', en: 'Out now' },
     spotifyUrl: 'https://open.spotify.com/album/49fp7hLecZybyc0gFEdD1Y',
     editorial: [
@@ -200,6 +214,7 @@ export const hierroHispano: HierroContent = {
     epigraphSource: europaEpigraphSource,
     releaseDate: '2026-11-23',
     trackCount: 16,
+    era: { es: 'Siglos XVI–XVII', en: '16th–17th centuries' },
     status: { es: 'Ya disponible', en: 'Out now' },
     spotifyUrl: 'https://open.spotify.com/album/1lc7wjp5ppMUGWDH0mbydY',
     editorial: [
@@ -210,6 +225,26 @@ export const hierroHispano: HierroContent = {
     ],
     songs: europaSongs,
   }],
+
+  centuries: 'VIII–XVII',
+  discography: {
+    lead: { es: 'Tres discos,', en: 'Three albums,' },
+    accent: { es: 'diez siglos', en: 'ten centuries' },
+    text: {
+      es: 'De Covadonga a Rocroi. Cada disco es un capítulo y cada canción, un episodio documentado.',
+      en: 'From Covadonga to Rocroi. Each album is a chapter, and each song a documented episode.',
+    },
+  },
+  battles: [
+    { name: { es: 'Covadonga', en: 'Covadonga' }, year: 722 },
+    { name: { es: 'Las Navas de Tolosa', en: 'Las Navas de Tolosa' }, year: 1212 },
+    { name: { es: 'Granada', en: 'Granada' }, year: 1492 },
+    { name: { es: 'Tenochtitlan', en: 'Tenochtitlan' }, year: 1521 },
+    { name: { es: 'Pavía', en: 'Pavia' }, year: 1525 },
+    { name: { es: 'Lepanto', en: 'Lepanto' }, year: 1571 },
+    { name: { es: 'Empel', en: 'Empel' }, year: 1585 },
+    { name: { es: 'Rocroi', en: 'Rocroi' }, year: 1643 },
+  ],
 
   process: [
     { es: 'Fuentes históricas', en: 'Historical sources' },

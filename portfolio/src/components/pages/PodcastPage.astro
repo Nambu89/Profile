@@ -3,6 +3,7 @@
 // Portada del podcast, una sola plantilla para /podcast y /en/podcast. Solo pinta
 // episodios publicados (aprobados y con audio); sin ellos, un estado vacío con el feed.
 import Base from '../../layouts/Base.astro';
+import PageHeader from '../PageHeader.astro';
 import PodcastPlayer from '../PodcastPlayer.astro';
 import PodcastSubscribe from '../PodcastSubscribe.astro';
 import type { Lang } from '../../i18n/ui.ts';
@@ -43,22 +44,17 @@ const eventLabel = (entry: EpisodeEntry) =>
 	<link slot="head" rel="alternate" type="application/rss+xml" title={PODCAST_NAME} href={feedUrl} />
 
 	<main id="main" class="podcast">
-		<header class="podcast__header">
+		<PageHeader eyebrow={t('podcast.kicker')} title={PODCAST_NAME} titleLang="es" subtitle={t('podcast.subtitle')}>
 			<img class="podcast__cover" src={PODCAST_COVER} width="160" height="160" alt="" />
-			<div>
-				<p class="podcast__kicker">{t('podcast.kicker')}</p>
-				<h1 class="podcast__title" lang="es">{PODCAST_NAME}</h1>
-				<p class="podcast__subtitle">{t('podcast.subtitle')}</p>
-				<p class="podcast__lang">{t('podcast.languageNote')}</p>
-			</div>
-		</header>
+		</PageHeader>
+		<p class="podcast__lang">{t('podcast.languageNote')}</p>
 
 		<PodcastSubscribe lang={lang} feedUrl={feedUrl} />
 
 		{latest ? (
 			<section class="podcast__section" aria-labelledby="podcast-latest">
-				<h2 id="podcast-latest">{t('podcast.latest')}</h2>
-				<article class="podcast-latest">
+				<h2 id="podcast-latest" class="reveal">{t('podcast.latest')}</h2>
+				<article class="podcast-latest fx-card reveal">
 					<p class="podcast__meta">
 						{meta(latest)}
 						{eventLabel(latest) && <span class="podcast__badge">{eventLabel(latest)}</span>}
@@ -84,10 +80,10 @@ const eventLabel = (entry: EpisodeEntry) =>
 
 		{older.length > 0 && (
 			<section class="podcast__section" aria-labelledby="podcast-archive">
-				<h2 id="podcast-archive">{t('podcast.archive')}</h2>
-				<ol class="podcast__archive">
+				<h2 id="podcast-archive" class="reveal">{t('podcast.archive')}</h2>
+				<ol class="podcast__archive reveal-stagger">
 					{older.map((entry) => (
-						<li class="podcast-card">
+						<li class="podcast-card fx-card">
 							<p class="podcast__meta">
 								{meta(entry)}
 								{entry.data.audio && <> · {formatDuration(entry.data.audio.duration)}</>}
@@ -108,21 +104,15 @@ const eventLabel = (entry: EpisodeEntry) =>
 </Base>
 
 <style>
-	.podcast { max-width: 52rem; margin: 0 auto; padding: 4rem 1.5rem; }
-	.podcast__header {
-		display: flex;
-		gap: 1.5rem;
-		align-items: flex-start;
-		margin-bottom: 2rem;
-	}
+	.podcast { max-width: 52rem; margin: 0 auto; padding: 0 1.5rem 4rem; }
 	.podcast__cover {
-		flex: none;
-		width: 8rem;
-		height: 8rem;
+		display: block;
+		width: 9rem;
+		height: 9rem;
 		border-radius: var(--radius-brand);
 		border: 1px solid var(--veil-10);
+		box-shadow: 0 18px 50px -12px var(--color-accent-electric-glow);
 	}
-	.podcast__kicker,
 	.podcast__meta {
 		font-family: var(--font-mono);
 		font-size: var(--text-xs);
@@ -131,10 +121,7 @@ const eventLabel = (entry: EpisodeEntry) =>
 		color: var(--color-accent-electric-text);
 		margin: 0 0 0.5rem;
 	}
-	.podcast__header > div { flex: 1; min-width: 0; }
-	.podcast__title { margin: 0 0 0.75rem; font-size: var(--text-4xl); line-height: 1.05; }
-	.podcast__subtitle { color: var(--color-text-secondary); margin: 0 0 0.5rem; }
-	.podcast__lang { color: var(--color-text-muted); font-size: var(--text-sm); margin: 0; }
+	.podcast__lang { color: var(--color-text-muted); font-size: var(--text-sm); margin: -1rem 0 2rem; }
 
 	.podcast__section { margin-bottom: 3rem; }
 	.podcast__section > h2 { font-size: var(--text-xl); margin: 0 0 1rem; }
@@ -194,8 +181,7 @@ const eventLabel = (entry: EpisodeEntry) =>
 	.podcast-card__count { margin: 0; font-size: var(--text-sm); color: var(--color-text-muted); }
 
 	@media (max-width: 600px) {
-		.podcast { padding: 2.5rem 1rem; }
-		.podcast__header { flex-direction: column; gap: 1rem; }
+		.podcast { padding: 0 1rem 2.5rem; }
 		.podcast__cover { width: 6rem; height: 6rem; }
 		.podcast-latest { padding: 1.25rem 1rem; }
 		.podcast-latest__title { font-size: var(--text-xl); }

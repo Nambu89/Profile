@@ -205,3 +205,76 @@
     navigation: none;
   }
 }
+
+/* Igual que .reveal, pero para cada hijo de una lista o rejilla: cada tarjeta
+   aparece cuando entra ella, así que el escalonado sale solo al bajar. */
+@supports (animation-timeline: view()) {
+	@media (prefers-reduced-motion: no-preference) {
+		.reveal-stagger > * {
+			animation-name: reveal-in;
+			animation-timing-function: linear;
+			animation-fill-mode: both;
+			animation-timeline: view();
+			animation-range: entry 0% entry 35%;
+		}
+	}
+}
+
+/* Tarjeta con luz: el mismo efecto que las de casos (CaseCard.astro), para
+   reutilizarlo en el resto de páginas. Foco que sigue al cursor (--mx/--my los
+   pone public/scripts/motion.js; sin JS se queda centrado) y borde de luz que
+   gira al pasar por encima o al enfocar algo dentro. Los colores se cambian
+   con --fx-glow, --fx-ring-a y --fx-ring-b (Hierro Hispano los pone en oro). */
+@property --fx-angle {
+	syntax: '<angle>';
+	inherits: false;
+	initial-value: 0deg;
+}
+
+.fx-card {
+	--mx: 50%;
+	--my: 50%;
+	position: relative;
+	isolation: isolate;
+	transition: border-color var(--duration-normal) var(--ease-out-expo);
+}
+.fx-card:hover,
+.fx-card:focus-within {
+	border-color: var(--veil-20);
+}
+.fx-card::before,
+.fx-card::after {
+	content: '';
+	position: absolute;
+	border-radius: inherit;
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity var(--duration-normal) var(--ease-out-expo);
+}
+.fx-card::before {
+	inset: 0;
+	z-index: -1;
+	background: radial-gradient(480px circle at var(--mx) var(--my), var(--fx-glow, var(--color-accent-electric-glow)), transparent 45%);
+}
+.fx-card::after {
+	inset: -1px;
+	padding: 1px;
+	background: conic-gradient(from var(--fx-angle), transparent 0deg, var(--fx-ring-a, var(--color-accent-electric)) 80deg, var(--fx-ring-b, var(--color-accent)) 160deg, transparent 240deg);
+	-webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+	-webkit-mask-composite: xor;
+	mask-composite: exclude;
+}
+.fx-card:hover::before,
+.fx-card:hover::after,
+.fx-card:focus-within::after {
+	opacity: 1;
+}
+@keyframes fx-spin {
+	to { --fx-angle: 360deg; }
+}
+@media (prefers-reduced-motion: no-preference) {
+	.fx-card:hover::after,
+	.fx-card:focus-within::after {
+		animation: fx-spin 5s linear infinite;
+	}
+}
