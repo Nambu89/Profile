@@ -9,13 +9,14 @@
 
 	var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-	// 1. Foco de luz que sigue al cursor en las tarjetas de casos. Solo con
-	//    ratón: en táctil no hay hover. Un listener delegado y como mucho una
-	//    escritura por fotograma.
-	if (window.matchMedia('(pointer: fine)').matches && document.querySelector('.case-card')) {
+	// 1. Foco de luz que sigue al cursor en las tarjetas de casos y en las que
+	//    llevan .fx-card (perfil, podcast). Solo con ratón: en táctil no hay
+	//    hover. Un listener delegado y como mucho una escritura por fotograma.
+	var LIT = '.case-card, .fx-card';
+	if (window.matchMedia('(pointer: fine)').matches && document.querySelector(LIT)) {
 		var frame = 0;
 		document.addEventListener('pointermove', function (e) {
-			var card = e.target instanceof Element ? e.target.closest('.case-card') : null;
+			var card = e.target instanceof Element ? e.target.closest(LIT) : null;
 			if (!card || frame) return;
 			frame = requestAnimationFrame(function () {
 				frame = 0;

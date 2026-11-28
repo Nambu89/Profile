@@ -1,0 +1,153 @@
+---
+// portfolio/src/components/PageHeader.astro
+//
+// Cabecera común de las páginas interiores (casos, perfil, podcast): antetítulo,
+// título grande con un punto en el color de acento, subtítulo y el mismo fondo
+// de puntos y luz que el hero de la portada, pero quieto y más bajo.
+//
+// El título entra subiendo detrás de una máscara (solo transform, sin opacidad,
+// para no retrasar el LCP). El subtítulo no se anima. Con movimiento reducido
+// todo se pinta en su estado final. Lo que vaya en el slot (la portada del
+// podcast, por ejemplo) se coloca a la izquierda del texto.
+interface Props {
+	eyebrow?: string;
+	title: string;
+	subtitle?: string;
+	titleLang?: string;
+}
+
+const { eyebrow, title, subtitle, titleLang } = Astro.props;
+const hasMedia = Astro.slots.has('default');
+---
+
+<header class:list={['page-head', { 'page-head--media': hasMedia }]}>
+	<div class="page-head__bg" aria-hidden="true">
+		<span class="page-head__dots"></span>
+		<span class="page-head__blob"></span>
+	</div>
+	{hasMedia && <div class="page-head__media"><slot /></div>}
+	<div class="page-head__text">
+		{eyebrow && <p class="page-head__eyebrow">{eyebrow}</p>}
+		<h1 class="page-head__title" lang={titleLang}>
+			<span class="page-head__line"><span>{title}<span class="page-head__dot" aria-hidden="true">.</span></span></span>
+		</h1>
+		{subtitle && <p class="page-head__subtitle">{subtitle}</p>}
+	</div>
+</header>
+
+<style>
+	.page-head {
+		position: relative;
+		isolation: isolate;
+		padding: var(--space-3xl) 0 var(--space-2xl);
+		margin-bottom: var(--space-xl);
+	}
+	.page-head--media {
+		display: flex;
+		gap: 1.75rem;
+		align-items: center;
+	}
+
+	/* Fondo: la rejilla de puntos y una mancha de luz, como el hero. */
+	.page-head__bg {
+		position: absolute;
+		inset: -2rem 0 0;
+		z-index: -1;
+		pointer-events: none;
+		opacity: var(--fx-aurora-opacity);
+	}
+	.page-head__dots {
+		position: absolute;
+		inset: 0;
+		background-image: radial-gradient(var(--veil-08) 1px, transparent 1px);
+		background-size: 28px 28px;
+		mask-image: radial-gradient(ellipse 70% 80% at 60% 40%, #000 20%, transparent 75%);
+		-webkit-mask-image: radial-gradient(ellipse 70% 80% at 60% 40%, #000 20%, transparent 75%);
+	}
+	.page-head__blob {
+		position: absolute;
+		/* Degradado radial en vez de blur(): igual de suave, sin bordes
+		   recortados y sin coste de filtro. La caja queda dentro de la
+		   cabecera, así que no crea scroll lateral. */
+		top: -160px;
+		right: 0;
+		width: min(560px, 90vw);
+		aspect-ratio: 1;
+		background: radial-gradient(closest-side, var(--color-accent-electric-glow), transparent);
+	}
+
+	.page-head__media { flex: none; }
+	.page-head__text { min-width: 0; }
+
+	.page-head__eyebrow {
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: var(--color-accent-electric-text);
+		margin: 0 0 0.75rem;
+	}
+
+	.page-head__title {
+		font-size: var(--text-5xl);
+		line-height: 1;
+		letter-spacing: -0.03em;
+		margin: 0 0 1rem;
+	}
+	/* La máscara de la línea: el texto sube desde abajo sin verse fuera. */
+	.page-head__line {
+		display: block;
+		overflow: hidden;
+		padding-bottom: 0.08em;
+	}
+	/* El degradado va en el span que se mueve: background-clip: text no
+	   atraviesa un inline-block con transform si se pone en el h1. */
+	.page-head__line > span {
+		display: inline-block;
+		background: linear-gradient(100deg, var(--color-text-primary) 35%, var(--color-text-secondary));
+		-webkit-background-clip: text;
+		background-clip: text;
+		color: transparent;
+	}
+	.page-head__dot {
+		color: var(--color-accent-electric-text);
+		-webkit-text-fill-color: var(--color-accent-electric-text);
+	}
+
+	.page-head__subtitle {
+		max-width: 46rem;
+		margin: 0;
+		font-size: var(--text-lg);
+		line-height: 1.6;
+		color: var(--color-text-secondary);
+	}
+
+	@keyframes page-head-rise {
+		from { transform: translateY(105%); }
+		to { transform: none; }
+	}
+	@keyframes page-head-in {
+		from { opacity: 0; transform: translateY(0.75rem); }
+		to { opacity: 1; transform: none; }
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.page-head__line > span {
+			animation: page-head-rise 0.9s var(--ease-out-expo) both;
+		}
+		.page-head__eyebrow,
+		.page-head__media {
+			animation: page-head-in 0.6s var(--ease-out-quart) both;
+		}
+		.page-head__media { animation-delay: 0.15s; }
+	}
+
+	@media (max-width: 600px) {
+		.page-head { padding: var(--space-2xl) 0 var(--space-xl); }
+		.page-head--media {
+			flex-direction: column;
+			align-items: flex-start;
+			gap: 1rem;
+		}
+	}
+</style>

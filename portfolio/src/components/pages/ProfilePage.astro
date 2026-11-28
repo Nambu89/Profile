@@ -5,6 +5,7 @@
 // solo eligen el idioma. Reconocimientos va primero: el Microsoft MVP es la
 // credencial que más pesa y antes quedaba a cuatro pantallas de scroll.
 import Base from '../../layouts/Base.astro';
+import PageHeader from '../PageHeader.astro';
 import Schema from '../Schema.astro';
 import {
   personalInfo,
@@ -52,17 +53,13 @@ const PILLAR_KEYS = ['leadership.pillar1', 'leadership.pillar2', 'leadership.pil
 <Base lang={lang} altPath={meta.altPath} title={meta.title} description={meta.description}>
   <Schema slot="head" type="profile" lang={lang} />
   <main id="main" class="profile">
-    <header class="profile__header">
-      <p class="profile__eyebrow">{personalInfo.title}</p>
-      <h1>{t('nav.profile')}</h1>
-      <p class="profile__subtitle">{t('about.subtitle')}</p>
-    </header>
+    <PageHeader eyebrow={personalInfo.title} title={t('nav.profile')} subtitle={t('about.subtitle')} />
 
     <section class="profile__section" aria-labelledby="awards-heading">
-      <h2 id="awards-heading">{t('awards.title')}</h2>
-      <ul class="certifications-list">
+      <h2 id="awards-heading" class="reveal">{t('awards.title')}</h2>
+      <ul class="certifications-list reveal-stagger">
         {awards.map((award) => (
-          <li class="certification certification--award">
+          <li class="certification certification--award fx-card">
             {award.badgeUrl && (
               <img class="certification__badge certification__badge--award" src={award.badgeUrl} alt="" width="64" height="64" loading="lazy" decoding="async" />
             )}
@@ -80,12 +77,13 @@ const PILLAR_KEYS = ['leadership.pillar1', 'leadership.pillar2', 'leadership.pil
     </section>
 
     <section class="profile__section" aria-labelledby="journey-heading">
-      <h2 id="journey-heading">{t('journey.title')}</h2>
+      <h2 id="journey-heading" class="reveal">{t('journey.title')}</h2>
       <p class="profile__section-subtitle">{t('journey.subtitle')}</p>
 
-      <div class="journey-list">
+      <div class="journey-list reveal-stagger">
         {experiences.map((exp) => (
-          <article class="journey-card">
+          <article class="journey-card fx-card">
+            <span class="journey-card__dot" aria-hidden="true"></span>
             <p class="journey-card__period">{formatPeriod(exp)}</p>
             <h3 class="journey-card__role">{exp.role[lang]}</h3>
             <p class="journey-card__company">{exp.company}</p>
@@ -120,10 +118,10 @@ const PILLAR_KEYS = ['leadership.pillar1', 'leadership.pillar2', 'leadership.pil
     </section>
 
     <section class="profile__section" aria-labelledby="skills-heading">
-      <h2 id="skills-heading">{t('skills.title')}</h2>
+      <h2 id="skills-heading" class="reveal">{t('skills.title')}</h2>
       <p class="profile__section-subtitle">{t('skills.subtitle')}</p>
 
-      <div class="skills-groups">
+      <div class="skills-groups reveal-stagger">
         {skillGroups.map((group) => (
           <article class="skills-group">
             <h3>{t(`skills.${group.category}`)}</h3>
@@ -141,9 +139,9 @@ const PILLAR_KEYS = ['leadership.pillar1', 'leadership.pillar2', 'leadership.pil
 
 
     <section class="profile__section" aria-labelledby="certifications-heading">
-      <h2 id="certifications-heading">{t('skills.certifications')}</h2>
+      <h2 id="certifications-heading" class="reveal">{t('skills.certifications')}</h2>
 
-      <ul class="certifications-list">
+      <ul class="certifications-list reveal-stagger">
         {certifications.map((cert) => (
           <li class="certification">
             {cert.badgeUrl && (
@@ -163,19 +161,22 @@ const PILLAR_KEYS = ['leadership.pillar1', 'leadership.pillar2', 'leadership.pil
     </section>
 
     <section class="profile__section" aria-labelledby="leadership-heading">
-      <h2 id="leadership-heading">{t('leadership.title')}</h2>
+      <h2 id="leadership-heading" class="reveal">{t('leadership.title')}</h2>
       <p class="profile__section-subtitle">{t('leadership.subtitle')}</p>
       <p class="profile__intro">{t('leadership.intro')}</p>
 
       {enablementTracks.map((track) => (
-        <article class="enablement-track">
+        <article class="enablement-track fx-card reveal">
           <h3>{track.title[lang]}</h3>
           <p class="enablement-track__description">{track.description[lang]}</p>
 
           {track.metrics && track.metrics.length > 0 && (
             <ul class="enablement-track__metrics">
               {track.metrics.map((m) => (
-                <li><strong>{m.value}</strong><span>{m.label[lang]}</span></li>
+                <li>
+                  <strong><span class="sr-only">{m.value}</span><span aria-hidden="true" data-count>{m.value}</span></strong>
+                  <span>{m.label[lang]}</span>
+                </li>
               ))}
             </ul>
           )}
@@ -188,7 +189,7 @@ const PILLAR_KEYS = ['leadership.pillar1', 'leadership.pillar2', 'leadership.pil
       ))}
 
       <h3 class="profile__pillars-title">{t('leadership.pillarsTitle')}</h3>
-      <ul class="profile__pillars">
+      <ul class="profile__pillars reveal-stagger">
         {PILLAR_KEYS.map((key) => <li>{t(key)}</li>)}
       </ul>
     </section>
@@ -199,27 +200,7 @@ const PILLAR_KEYS = ['leadership.pillar1', 'leadership.pillar2', 'leadership.pil
   .profile {
     max-width: 60rem;
     margin: 0 auto;
-    padding: 4rem 1.5rem 6rem;
-  }
-
-  .profile__header {
-    margin-bottom: 3.5rem;
-  }
-  .profile__eyebrow {
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    color: var(--color-accent-electric-text);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-  }
-  .profile__header h1 {
-    font-size: var(--text-3xl);
-    margin: 0.5rem 0 0.75rem;
-  }
-  .profile__subtitle {
-    color: var(--color-text-secondary);
-    font-size: var(--text-lg);
-    max-width: 45rem;
+    padding: 0 1.5rem 6rem;
   }
 
   .profile__section {
@@ -242,11 +223,57 @@ const PILLAR_KEYS = ['leadership.pillar1', 'leadership.pillar2', 'leadership.pil
     margin-bottom: 2rem;
   }
 
-  /* Journey */
+  /* Journey: línea del tiempo. Una guía vertical a la izquierda que se va
+     rellenando de luz al bajar (CSS con animation-timeline, sin JS) y un punto
+     por puesto. Sin soporte o con movimiento reducido, la guía sale entera. */
   .journey-list {
+    --spine-x: 0.45rem;
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: 1.5rem;
+    padding-left: 2.25rem;
+  }
+  .journey-list::before,
+  .journey-list::after {
+    content: '';
+    position: absolute;
+    top: 0.5rem;
+    bottom: 0.5rem;
+    left: var(--spine-x);
+    width: 2px;
+    border-radius: 2px;
+  }
+  .journey-list::before { background: var(--veil-10); }
+  .journey-list::after {
+    background: linear-gradient(var(--color-accent-electric), var(--color-accent));
+    transform-origin: top;
+  }
+  @keyframes journey-fill {
+    from { transform: scaleY(0); }
+    to { transform: scaleY(1); }
+  }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .journey-list::after {
+        animation-name: journey-fill;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: view();
+        animation-range: entry 40% exit 60%;
+      }
+    }
+  }
+  .journey-card__dot {
+    position: absolute;
+    top: 1.85rem;
+    left: calc(var(--spine-x) - 2.25rem - 0.3rem);
+    width: calc(0.6rem + 2px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--color-bg-primary);
+    border: 2px solid var(--color-accent-electric-text);
+    box-shadow: 0 0 0 4px var(--color-bg-primary), 0 0 14px var(--color-accent-electric-glow);
   }
   .journey-card {
     padding: 1.5rem;

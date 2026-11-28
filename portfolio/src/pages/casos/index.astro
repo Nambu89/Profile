@@ -2,6 +2,7 @@
 // portfolio/src/pages/casos/index.astro
 import Base from '../../layouts/Base.astro';
 import CaseCard from '../../components/CaseCard.astro';
+import PageHeader from '../../components/PageHeader.astro';
 import { getCases } from '../../lib/cases.ts';
 import { useTranslations } from '../../i18n/utils.ts';
 
@@ -15,15 +16,16 @@ const cases = await getCases(lang);
   title="Casos enterprise — Fernando Prada"
   description="Arquitecturas de IA enterprise en producción: sistemas multiagente, gobierno de BI, automatización documental y compliance."
 >
-  <main id="main">
-    <h1>{t('nav.cases')}</h1>
-    <div class="cases-grid">
+  <main id="main" class="container cases-page">
+    <PageHeader eyebrow={t('enterprise.title')} title={t('nav.cases')} subtitle={t('cases.subtitle')} />
+    <div class="cases-grid reveal-stagger">
       {cases.map((entry) => <CaseCard entry={entry} lang={lang} />)}
     </div>
   </main>
 </Base>
 
 <style>
+  .cases-page { padding-bottom: var(--space-4xl); }
   .cases-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
