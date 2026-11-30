@@ -207,7 +207,7 @@ const HEADER = `# Fernando Prada
 
 ## About
 
-Fernando Prada is an AI Architect and Tech Lead based in Zaragoza, Spain, currently working at Devoteam. Over 8 years of professional experience. His career path is unique: from the Spanish Armed Forces, via a Master's in Data Science & AI (Nuclio Digital School, September 2023 to April 2024), to enterprise AI architecture. He designs enterprise AI architectures — multi-agent systems, retrieval-augmented generation (RAG) pipelines, document automation and AI governance platforms — and leads them into production, with a focus on traceability, security and industrialisation. His technical stack spans Microsoft Foundry, Azure OpenAI, Microsoft Agent Framework, LangChain, LangGraph, Semantic Kernel, FastAPI, React, TypeScript and Terraform. He has been a Microsoft Most Valuable Professional (MVP) in the Python category since November 2026, and holds the Microsoft Azure AI Engineer Associate and the Anthropic Claude Certified Architect – Foundations certifications.
+Fernando Prada is an AI Architect and Tech Lead based in Zaragoza, Spain, currently working at Devoteam. Over 8 years of professional experience. His career path is unique: from the Spanish Armed Forces, via a Master's in Data Science & AI (Nuclio Digital School, September 2023 to April 2024), to enterprise AI architecture. He designs enterprise AI architectures — multi-agent systems, retrieval-augmented generation (RAG) pipelines, document automation and AI governance platforms — and leads them into production, with a focus on traceability, security and industrialisation. His technical stack spans Microsoft Foundry, Azure OpenAI, Microsoft Agent Framework, LangChain, LangGraph, Semantic Kernel, FastAPI, React, TypeScript and Terraform. He has been a Microsoft Most Valuable Professional (MVP) in the Python category since November 2026, and holds the Microsoft Azure AI Apps and Agents Developer Associate (AI-103) and the Anthropic Claude Certified Architect – Foundations certifications.
 
 ## Key Links
 
@@ -269,7 +269,7 @@ const PRESS_AND_CONTACT = `## Press
 
 ## Certifications
 
-- Azure AI Engineer Associate (Microsoft, Dec 2025)
+- Azure AI Apps and Agents Developer Associate (Microsoft, AI-103, Nov 2026)
 - Generative AI with Azure OpenAI & Semantic Kernel (Microsoft Applied Skills, Jan 2026)
 - NLP with Azure AI Language (Microsoft Applied Skills, Jan 2026)
 - Azure AI Fundamentals (Microsoft, Jul 2025)
