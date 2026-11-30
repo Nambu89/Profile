@@ -38,7 +38,7 @@ export const marqueeHighlights: LocalizedString[] = [
     { es: 'RAG', en: 'RAG' },
     { es: 'Microsoft Foundry', en: 'Microsoft Foundry' },
     { es: 'Claude Certified Architect', en: 'Claude Certified Architect' },
-    { es: 'Azure AI Engineer', en: 'Azure AI Engineer' },
+    { es: 'Azure AI Apps & Agents', en: 'Azure AI Apps & Agents' },
     { es: 'Gobierno de IA', en: 'AI governance' },
 ];
 
@@ -654,11 +654,11 @@ export const certifications: Certification[] = [
         featured: true
     },
     {
-        id: 'ai-102',
-        name: 'Azure AI Engineer Associate',
+        id: 'ai-103',
+        name: 'Azure AI Apps and Agents Developer Associate',
         issuer: 'Microsoft',
-        date: { es: 'Diciembre 2025', en: 'December 2025' },
-        credentialUrl: 'https://learn.microsoft.com/api/credentials/share/es-es/FernandoPrada-9858/B2807D412F82FE43?sharingId',
+        date: { es: 'Noviembre 2026', en: 'November 2026' },
+        credentialUrl: 'https://learn.microsoft.com/en-us/users/fernandoprada-9858/credentials/1723946f828d32df',
         featured: true
     },
     {
