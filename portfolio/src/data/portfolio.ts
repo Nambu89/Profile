@@ -659,6 +659,7 @@ export const certifications: Certification[] = [
         issuer: 'Microsoft',
         date: { es: 'Noviembre 2026', en: 'November 2026' },
         credentialUrl: 'https://learn.microsoft.com/en-us/users/fernandoprada-9858/credentials/1723946f828d32df',
+        badgeUrl: '/badges/azure-ai-apps-agents-developer-associate.webp',
         featured: true
     },
     {
