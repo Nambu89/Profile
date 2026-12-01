@@ -2,23 +2,26 @@
 // portfolio/src/pages/guias/browser-automation-o-computer-use.astro
 import Base from '../../layouts/Base.astro';
 import GuidePage from '../../components/GuidePage.astro';
+import Content from '../../guides/es/browser-automation-o-computer-use.mdx';
 import Schema from '../../components/Schema.astro';
 
 const lang = 'es' as const;
 const guide = {
   title: "¿Browser Automation o Computer Use?",
-  description: "Guía gratis en PDF: las dos herramientas de Microsoft Foundry para que un agente use una web o una aplicación sin API. Cómo funciona cada una, qué riesgos tiene y cuándo usarla.",
+  description: "Las dos herramientas de Microsoft Foundry para que un agente use una web o una aplicación sin API. Cómo funciona cada una, qué riesgos tiene y cuándo usarla.",
   lead: "Browser Automation lee la página por dentro y ya está disponible de forma general. Computer Use mira capturas de pantalla, también maneja aplicaciones de escritorio y sigue en preview. Cómo funciona cada una, qué necesitas, sus límites y los riesgos que avisa Microsoft.",
   pdf: '/guias/guia-browser-automation-o-computer-use.pdf',
   cover: '/guias/browser-automation-o-computer-use.webp',
   pages: 8,
   sizeKb: 204,
   datePublished: '2026-11-24',
-  contents: ["El problema: un portal sin API", "Browser Automation: cómo funciona", "Browser Automation: lo que pide y sus límites", "Computer Use: cómo funciona", "Computer Use: los riesgos que avisa Microsoft", "Comparativa cara a cara", "La chuleta para decidir"],
+  related: [],
   sources: [{"name": "Microsoft Learn: Browser Automation tool", "url": "https://learn.microsoft.com/azure/foundry/agents/how-to/tools/browser-automation"}, {"name": "Microsoft Learn: computer use tool (preview)", "url": "https://learn.microsoft.com/azure/foundry/agents/how-to/tools/computer-use"}],
 };
 ---
 <Base lang={lang} altPath="/en/guides/browser-automation-or-computer-use/" title={`${guide.title} — Fernando Prada`} description={guide.description}>
   <Schema slot="head" type="guide" lang={lang} data={guide} />
-  <GuidePage lang={lang} {...guide} />
+  <GuidePage lang={lang} {...guide}>
+    <Content />
+  </GuidePage>
 </Base>

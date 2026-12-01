@@ -1,0 +1,60 @@
+## The short answer
+
+- **Prompt Agent**: the default. If configuration covers the case, stay here.
+- **Hosted Agent**: your own code, your own protocols, control over CPU and memory, or long-running stateful jobs.
+- **Responses API**: if the agent already lives in your application, call the Responses API directly, without storing it in Foundry.
+
+## The two ways: configure or code
+
+**Prompt Agent.** You pick the model, write the instructions and add tools. Foundry runs it: no code of your own to maintain and no containers.
+
+**Hosted Agent.** Your code and your framework in a container (or a .zip that Foundry turns into an image). Foundry runs it with its own endpoint, scaling and identity.
+
+Both support the same capabilities: tools (OpenAPI, MCP, A2A…), memory and identity. What changes is who writes and operates the logic.
+
+## Prompt Agent: pure configuration
+
+| | |
+| --- | --- |
+| Created in | The Foundry portal, the SDK, the REST API or azd. |
+| Code | None to maintain: Foundry runs the agent. |
+| Compute | Managed by Foundry, scales with requests. |
+| Cost | Model calls and tool usage. |
+| Extra | Copilot harness (preview) for multi-step flows with tools and files. |
+| Best for | Getting started fast and production agents without custom orchestration. |
+
+## Hosted Agent: your code, managed
+
+- **Frameworks**: Agent Framework, LangGraph, OpenAI Agents SDK, Anthropic Agent SDK or your own code, in Python or C#.
+- **The same tools**: OpenAPI, MCP, A2A, Code Interpreter, Web Search, Azure AI Search, Browser Automation and more, connected through a Toolbox. Foundry memory (preview) too.
+- **What Foundry provides**: endpoint, scaling, its own Entra identity, session state and observability. Responses and Invocations protocols for webhooks or other formats.
+
+## How each Hosted Agent session runs
+
+| | |
+| --- | --- |
+| Isolation | Each session in its own sandbox, isolated at virtual-machine level. |
+| Files | $HOME and /files persist between turns. |
+| Idle | It shuts down after 2 min to 4 h (15 min by default) and restores its state when it comes back. |
+| Retention | The session is deleted after 30 days without use. |
+| Sizes | Per session: 0.5 vCPU and 1 GiB, 1 vCPU and 2 GiB, or 2 vCPU and 4 GiB. |
+| Cost | Inference and tools, plus the CPU and memory of active sessions. |
+
+## For architects: network, regions and sizing
+
+- **Private networking**: Prompt Agents use a small fixed pool of IPs. Each Hosted Agent session consumes an IP from your subnet: Microsoft recommends a /24 for production (/27 at minimum).
+- **Regions**: Hosted Agents are available in 31 regions, including Spain Central, West Europe, France Central and Sweden Central.
+- **Sizing**: if peaks go above 70% of what is allocated, move to the next size; if they stay well below, go down a size to pay less.
+
+## Side by side
+
+| | Prompt Agent | Hosted Agent |
+| --- | --- | --- |
+| Created with | Portal, SDK, REST or azd | Your framework or your code |
+| Code | None | Your logic |
+| Compute | Managed | Managed container |
+| Tools | Added to the agent | The same, via Toolbox |
+| Memory | Memory store (preview) | Memory store (preview) |
+| Identity | Entra | Entra, one per agent |
+| Cost | Inference and tools | The same, plus compute |
+| Best for | Getting started and production without your own code | Your code and your orchestration |

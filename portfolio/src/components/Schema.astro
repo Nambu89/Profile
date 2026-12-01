@@ -187,24 +187,31 @@ if (props.type === 'person') {
     ],
   };
 } else if (props.type === 'guide') {
+  // La guía es un artículo en HTML (en el idioma de la página) con su PDF,
+  // siempre en castellano, como material asociado.
   const g = props.data;
   node = {
     '@context': 'https://schema.org',
-    '@type': 'DigitalDocument',
+    '@type': 'Article',
     '@id': `${canonical}#guide`,
-    name: g.title,
+    headline: g.title,
     description: g.description,
     url: canonical,
-    // La guía está escrita en castellano aunque la ficha sea /en.
-    inLanguage: 'es',
-    encodingFormat: 'application/pdf',
-    numberOfPages: g.pages,
+    inLanguage: lang,
     datePublished: g.datePublished,
-    isAccessibleForFree: true,
-    contentUrl: new URL(g.pdf, Astro.site).href,
+    dateModified: g.datePublished,
     image: new URL(g.cover, Astro.site).href,
+    isAccessibleForFree: true,
     author: { '@id': personId },
     publisher: { '@id': personId },
+    associatedMedia: {
+      '@type': 'DigitalDocument',
+      name: g.title,
+      encodingFormat: 'application/pdf',
+      inLanguage: 'es',
+      numberOfPages: g.pages,
+      contentUrl: new URL(g.pdf, Astro.site).href,
+    },
   };
 } else if (props.type === 'videos') {
   const { shorts } = props.data;

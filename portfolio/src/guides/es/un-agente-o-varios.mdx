@@ -1,0 +1,56 @@
+## La respuesta corta
+
+- **Un agente**: dominio acotado, prisa o presupuesto ajustado. Despliégalo con sus herramientas e itera.
+- **Prototipo comparativo**: si no está claro, prueba las dos arquitecturas contra métricas definidas.
+- **Varios agentes**: solo con límites duros de seguridad, cumplimiento u organización. Agentes aislados, con acceso acotado y contratos claros entre ellos.
+
+## Las dos opciones: uno que lo hace todo o varios especialistas
+
+**Un solo agente.** Toda la lógica, el contexto y las herramientas en un mismo agente. Es más fácil de construir, da menos trabajo de operación y se comporta de forma más predecible.
+
+**Varios agentes.** Cada agente se encarga de una parte del proceso. Ganas modularidad, separación de responsabilidades y escalabilidad, pero necesitas coordinarlos y orquestarlos.
+
+## Lo que cuesta cada agente de más
+
+| Factor | Qué pasa al añadir agentes |
+| --- | --- |
+| Latencia | Cada traspaso entre agentes añade espera, y se va sumando en cada salto. |
+| Estado | Hay que mantener y sincronizar el contexto entre agentes. |
+| Operación | Cada agente necesita su propio prompt, su monitorización y su depuración. |
+| Seguridad | Más credenciales que gestionar y más puntos por los que viajan los datos. |
+| Coste | Cada agente procesa su propio contexto, y la comunicación crece con el número de agentes. |
+
+## Empieza con varios solo en tres casos
+
+1. **Cruzas límites de seguridad o cumplimiento.** Datos con distinta clasificación que deben procesarse por separado. El ejemplo de Microsoft: un agente prepara la transacción y otro la valida.
+2. **Hay varios equipos.** Cada equipo mantiene su propio agente, con su conocimiento y su ritmo de despliegue.
+3. **Va a crecer.** Si la hoja de ruta pasa de tres a cinco funciones distintas, sepáralo pronto para no rehacerlo después.
+
+## Si no es ninguno de los tres, prueba primero con uno
+
+- **Roles**: que haya roles distintos no obliga a tener varios agentes.
+- **Prisa**: un prototipo con un agente valida la idea antes y con menos esfuerzo.
+- **Coste**: un solo agente gasta menos tokens y hace menos llamadas.
+- **Datos**: muchos problemas de volumen son de recuperación (troceado, índices), no de arquitectura.
+- **Demanda**: mide antes, porque la coordinación puede comerse lo que ganas en paralelo.
+- **Formatos**: empieza con un modelo multimodal antes de separar por texto, imagen o audio.
+
+## La trampa: tres roles no son tres agentes
+
+Planificador, revisor y ejecutor pueden ser el mismo agente. Microsoft propone probar antes:
+
+- Cambiar de rol con el prompt.
+- Prompts condicionales según la tarea.
+- Permisos de herramientas por rol.
+- Contexto filtrado según el rol.
+
+Pasa a varios solo si las pruebas muestran límites que no arreglas con prompts, con mejor recuperación o con políticas.
+
+## Si vas a varios, orquesta con flujos y no a mano
+
+Encadenar agentes a mano crea conexiones frágiles. Microsoft recomienda flujos de trabajo que aporten:
+
+- **Coordinación**: ejecución secuencial, en paralelo o condicional.
+- **Estado**: contexto que se conserva al pasar de un agente a otro.
+- **Ramificación**: enviar cada petición al agente adecuado, o a una persona.
+- **Transparencia**: ver por dónde pasa la información, para depurar y auditar.
