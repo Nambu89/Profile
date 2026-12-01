@@ -646,13 +646,23 @@ export const awards: Award[] = [
 
 export const certifications: Certification[] = [
     {
+        id: 'claude-architect-professional',
+        name: 'Claude Certified Architect – Professional',
+        issuer: 'Anthropic',
+        date: { es: 'Diciembre 2026', en: 'December 2026' },
+        credentialUrl: 'https://www.credly.com/badges/36f0bd04-f4cd-466b-a63f-311e8dc4f8fb/public_url',
+        badgeUrl: '/badges/claude-certified-architect-professional.webp',
+        featured: true
+    },
+    {
         id: 'claude-architect-foundations',
         name: 'Claude Certified Architect – Foundations',
         issuer: 'Anthropic',
         date: { es: 'Septiembre 2026', en: 'September 2026' },
         credentialUrl: 'https://www.credly.com/badges/b7211b72-943c-4bf2-a5c7-02ee05f59000/public_url',
         badgeUrl: '/badges/claude-certified-architect-foundations.webp',
-        featured: true
+        // Superada por la Professional: sigue en el perfil, fuera del hero.
+        featured: false
     },
     {
         id: 'ai-103',

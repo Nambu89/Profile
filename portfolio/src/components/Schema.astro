@@ -106,6 +106,8 @@ function personNode() {
     // Perfiles donde también aparece: ayudan a buscadores e IAs a unir las piezas.
     sameAs: [
       ...socialLinks.filter((link) => link.id !== 'email').map((link) => link.url),
+      // Perfil público de Microsoft MVP.
+      'https://mvp.microsoft.com/es-ES/MVP/profile/48879a40-dd08-4786-990d-0e1c12471470',
       'https://sessionize.com/fernando-prada',
       'https://mstechgeeks.com/author/fernando-prada/',
     ],
