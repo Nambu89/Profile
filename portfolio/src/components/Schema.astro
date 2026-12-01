@@ -205,7 +205,9 @@ if (props.type === 'person') {
     author: { '@id': personId },
     publisher: { '@id': personId },
     associatedMedia: {
-      '@type': 'DigitalDocument',
+      // MediaObject para que associatedMedia y contentUrl cuadren con el
+      // vocabulario; DigitalDocument dice que es un documento.
+      '@type': ['MediaObject', 'DigitalDocument'],
       name: g.title,
       encodingFormat: 'application/pdf',
       inLanguage: 'es',
