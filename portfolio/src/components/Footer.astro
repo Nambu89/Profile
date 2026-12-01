@@ -17,20 +17,20 @@ const homeHref = lang === 'en' ? '/en/' : '/';
 // extraerla a src/lib/: esa carpeta está fuera de alcance en esta tarea.
 const NAV_LINKS = lang === 'en'
   ? [
-      { key: 'nav.cases', href: '/en/cases' },
-      { key: 'nav.profile', href: '/en/profile' },
-      { key: 'nav.talks', href: '/en/talks' },
-      { key: 'nav.videos', href: '/en/videos' },
-      { key: 'nav.guide', href: '/en/guides' },
-      { key: 'nav.articles', href: '/en/articles' },
+      { key: 'nav.cases', href: '/en/cases/' },
+      { key: 'nav.profile', href: '/en/profile/' },
+      { key: 'nav.talks', href: '/en/talks/' },
+      { key: 'nav.videos', href: '/en/videos/' },
+      { key: 'nav.guide', href: '/en/guides/' },
+      { key: 'nav.articles', href: '/en/articles/' },
     ]
   : [
-      { key: 'nav.cases', href: '/casos' },
-      { key: 'nav.profile', href: '/perfil' },
-      { key: 'nav.talks', href: '/charlas' },
-      { key: 'nav.videos', href: '/videos' },
-      { key: 'nav.guide', href: '/guias' },
-      { key: 'nav.articles', href: '/articulos' },
+      { key: 'nav.cases', href: '/casos/' },
+      { key: 'nav.profile', href: '/perfil/' },
+      { key: 'nav.talks', href: '/charlas/' },
+      { key: 'nav.videos', href: '/videos/' },
+      { key: 'nav.guide', href: '/guias/' },
+      { key: 'nav.articles', href: '/articulos/' },
     ];
 
 // Verificada: misma URL que ya usan index.astro y en/index.astro (ver sus
@@ -75,7 +75,7 @@ const year = new Date().getFullYear();
   </div>
 
   <div class="footer__bottom">
-    <p>&copy; {year} {personalInfo.name}. {t('contact.rights')}</p>
+    <p>&copy; {year} {personalInfo.fullName}. {t('contact.rights')}</p>
   </div>
 </footer>
 

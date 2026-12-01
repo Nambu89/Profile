@@ -23,7 +23,7 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = useTranslations(lang);
-const casesHref = lang === 'en' ? '/en/cases' : '/casos';
+const casesHref = lang === 'en' ? '/en/cases/' : '/casos/';
 
 // Credenciales del hero: el MVP primero (es la que más pesa) y después las
 // certificaciones destacadas con enlace verificable. Salen de
@@ -45,7 +45,7 @@ const badges = certifications
   <div class="container">
     <div class="hero__grid">
       <div class="hero__content">
-        <p class="hero__who">{personalInfo.name} · {t('hero.title')}</p>
+        <p class="hero__who">{personalInfo.fullName} · {t('hero.title')}</p>
         <!-- El titular es una frase y no el nombre (decisión de Fernando, 28 nov
              2026): el nombre sigue en el antetítulo, en el <title> y en el
              schema. Cada línea sube desde su propia máscara; los espacios

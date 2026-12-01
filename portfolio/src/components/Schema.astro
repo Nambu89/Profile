@@ -10,7 +10,8 @@
 // JSON.parse, así que el escapado es inocuo para quien consuma el JSON-LD.
 import type { Lang } from '../i18n/ui.ts';
 import { useTranslations } from '../i18n/utils.ts';
-import { personalInfo, socialLinks, certifications, awards } from '../data/portfolio.ts';
+import profileImage from '../assets/profile.webp';
+import { personalInfo, socialLinks, certifications, awards, experiences } from '../data/portfolio.ts';
 import type { Short, SpeakingEvent } from '../types';
 
 export interface SchemaArticleData {
@@ -72,19 +73,41 @@ const origin = new URL(canonical).origin;
 const personId = `${origin}/#fernando-prada`;
 const homeUrl = new URL(lang === 'en' ? '/en/' : '/', Astro.site).href;
 
+// Temas en los que hay casos, guías o charlas publicados en la web.
+const KNOWS_ABOUT = {
+  es: ['Agentes de IA', 'Sistemas multiagente', 'RAG', 'Microsoft Foundry', 'Foundry Agent Service', 'Copilot Studio', 'Gobierno de IA', 'AI Act', 'Power BI', 'Microsoft Fabric', 'Python'],
+  en: ['AI agents', 'Multi-agent systems', 'RAG', 'Microsoft Foundry', 'Foundry Agent Service', 'Copilot Studio', 'AI governance', 'EU AI Act', 'Power BI', 'Microsoft Fabric', 'Python'],
+} as const;
+
+const currentJob = experiences.find((exp) => exp.endDate === null);
+
 /** Nodo Person completo, reutilizado en 'person' (grafo de la home) y 'profile' (mainEntity). */
 function personNode() {
   return {
     '@type': 'Person',
     '@id': personId,
-    name: personalInfo.name,
+    // El nombre completo, con tilde, igual que en LinkedIn: es lo que une la
+    // web con el resto de perfiles. El corto queda como alias para quien
+    // busque «Fernando Prada».
+    name: personalInfo.fullName,
+    alternateName: personalInfo.name,
+    givenName: 'Fernando',
+    familyName: 'Prada Gorgé',
     jobTitle: personalInfo.title,
-    description: t('hero.subtitle'),
+    description: `${t('hero.mvpLabel')} · ${t('hero.subtitle')}`,
+    image: new URL(profileImage.src, Astro.site).href,
     email: `mailto:${personalInfo.email}`,
     url: homeUrl,
+    address: { '@type': 'PostalAddress', addressLocality: 'Zaragoza', addressCountry: 'ES' },
+    // El empleo principal en curso (el primero sin fecha de fin). Los demás
+    // en curso, como la docencia, van anonimizados y no son una organización.
+    ...(currentJob ? { worksFor: { '@type': 'Organization', name: currentJob.company } } : {}),
+    knowsAbout: KNOWS_ABOUT[lang],
     // Perfiles donde también aparece: ayudan a buscadores e IAs a unir las piezas.
     sameAs: [
       ...socialLinks.filter((link) => link.id !== 'email').map((link) => link.url),
+      // Perfil público de Microsoft MVP.
+      'https://mvp.microsoft.com/es-ES/MVP/profile/48879a40-dd08-4786-990d-0e1c12471470',
       'https://sessionize.com/fernando-prada',
       'https://mstechgeeks.com/author/fernando-prada/',
     ],
@@ -113,7 +136,8 @@ if (props.type === 'person') {
       {
         '@type': 'WebSite',
         '@id': `${origin}/#website`,
-        name: personalInfo.name,
+        name: personalInfo.fullName,
+        alternateName: personalInfo.name,
         url: origin,
         inLanguage: lang,
         author: { '@id': personId },

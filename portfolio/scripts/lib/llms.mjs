@@ -24,7 +24,7 @@ import { SITE_ORIGIN, buildLlmsArticlesSection, buildLlmsTalksSection, upsertLas
  * every caller. Keep the two in sync if the URL scheme ever changes.
  */
 export function caseUrl(lang, slug) {
-  return lang === 'en' ? `${SITE_ORIGIN}/en/cases/${slug}` : `${SITE_ORIGIN}/casos/${slug}`;
+  return lang === 'en' ? `${SITE_ORIGIN}/en/cases/${slug}/` : `${SITE_ORIGIN}/casos/${slug}/`;
 }
 
 // ---------------------------------------------------------------------------
@@ -187,14 +187,14 @@ export function buildCasesIndexSection(cases) {
     const enUrl = caseUrl('en', c.slug);
     return (
       `- **${c.title}** (${c.sector}): ${c.description} ` +
-      `Case study: ${esUrl} · Markdown: ${esUrl}.md · English: ${enUrl}`
+      `Case study: ${esUrl} · Markdown: ${esUrl.replace(/\/$/, '')}.md · English: ${enUrl}`
     );
   });
   return [
     '## Case Studies',
     '',
     'Client names are withheld; sector, problem, architecture, metrics and impact are public. ' +
-      'Every case study — Spanish or English — has a markdown twin: append `.md` to its URL for a ' +
+      'Every case study — Spanish or English — has a markdown twin: drop the trailing slash and append `.md` for a ' +
       'clean, DOM-free version built for language models (e.g. `/casos/<slug>.md`, `/en/cases/<slug>.md`).',
     '',
     ...lines,
@@ -207,28 +207,28 @@ const HEADER = `# Fernando Prada
 
 ## About
 
-Fernando Prada is an AI Architect and Tech Lead based in Zaragoza, Spain, currently working at Devoteam. Over 8 years of professional experience. His career path is unique: from the Spanish Armed Forces, via a Master's in Data Science & AI (Nuclio Digital School, September 2023 to April 2024), to enterprise AI architecture. He designs enterprise AI architectures — multi-agent systems, retrieval-augmented generation (RAG) pipelines, document automation and AI governance platforms — and leads them into production, with a focus on traceability, security and industrialisation. His technical stack spans Microsoft Foundry, Azure OpenAI, Microsoft Agent Framework, LangChain, LangGraph, Semantic Kernel, FastAPI, React, TypeScript and Terraform. He has been a Microsoft Most Valuable Professional (MVP) in the Python category since November 2026, and holds the Microsoft Azure AI Apps and Agents Developer Associate (AI-103) and the Anthropic Claude Certified Architect – Foundations certifications.
+Fernando Prada is an AI Architect and Tech Lead based in Zaragoza, Spain, currently working at Devoteam. Over 8 years of professional experience. His career path is unique: from the Spanish Armed Forces, via a Master's in Data Science & AI (Nuclio Digital School, September 2023 to April 2024), to enterprise AI architecture. He designs enterprise AI architectures — multi-agent systems, retrieval-augmented generation (RAG) pipelines, document automation and AI governance platforms — and leads them into production, with a focus on traceability, security and industrialisation. His technical stack spans Microsoft Foundry, Azure OpenAI, Microsoft Agent Framework, LangChain, LangGraph, Semantic Kernel, FastAPI, React, TypeScript and Terraform. He has been a Microsoft Most Valuable Professional (MVP) in the Python category since November 2026, and holds the Microsoft Azure AI Apps and Agents Developer Associate (AI-103) and the Anthropic Claude Certified Architect – Professional and Foundations certifications.
 
 ## Key Links
 
 - [Portfolio](${SITE_ORIGIN}): Personal portfolio — architecture, career and enterprise AI case studies
-- [Case Studies](${SITE_ORIGIN}/casos): 12 anonymized enterprise AI case studies, each with a markdown twin
+- [Case Studies](${SITE_ORIGIN}/casos/): 12 anonymized enterprise AI case studies, each with a markdown twin
 - [Enterprise AI](${SITE_ORIGIN}/#enterprise): Featured case studies on the homepage
-- [Projects](${SITE_ORIGIN}/#projects): Own AI SaaS products in production
-- [Profile](${SITE_ORIGIN}/perfil): Career journey, skills, awards (Microsoft MVP), certifications and leadership/enablement work
-- [Talks](${SITE_ORIGIN}/charlas): Conference talks and confirmed speaking engagements
-- [Videos](${SITE_ORIGIN}/videos): Short vertical videos (YouTube Shorts) on Microsoft Foundry, Copilot and AI agents
-- [Hierro Hispano](${SITE_ORIGIN}/hierro-hispano): Personal cultural project — the History of Spain turned into epic heavy metal, with historical research and AI as a production tool. Three albums on Spotify: La Reconquista, La Forja de un Imperio (August 2026) and Que lo cuente Europa (November 2026)
-- [Guides](${SITE_ORIGIN}/guias): Free PDF guides (Spanish) on AI agents in Microsoft
-- [Guide: Where should I build my agent?](${SITE_ORIGIN}/guias/donde-construyo-mi-agente): Free PDF (Spanish) comparing Agent Builder, Copilot Studio, Microsoft Foundry and GPUs/containers
-- [Guide: One agent or many?](${SITE_ORIGIN}/guias/un-agente-o-varios): Free PDF (Spanish) on when to split an AI agent into several, per Microsoft's Cloud Adoption Framework
-- [Guide: Browser Automation or Computer Use?](${SITE_ORIGIN}/guias/browser-automation-o-computer-use): Free PDF (Spanish) comparing the two Microsoft Foundry tools for agents that operate websites and apps without an API
-- [Guide: Prompt Agent or Hosted Agent?](${SITE_ORIGIN}/guias/prompt-agent-o-hosted-agent): Free PDF (Spanish) comparing the two agent types in Microsoft Foundry Agent Service
+- [Projects](${SITE_ORIGIN}/#projects): Own AI products, live and archived
+- [Profile](${SITE_ORIGIN}/perfil/): Career journey, skills, awards (Microsoft MVP), certifications and leadership/enablement work
+- [Talks](${SITE_ORIGIN}/charlas/): Conference talks and confirmed speaking engagements
+- [Videos](${SITE_ORIGIN}/videos/): Short vertical videos (YouTube Shorts) on Microsoft Foundry, Copilot and AI agents
+- [Hierro Hispano](${SITE_ORIGIN}/hierro-hispano/): Personal cultural project — the History of Spain turned into epic heavy metal, with historical research and AI as a production tool. Three albums on Spotify: La Reconquista, La Forja de un Imperio (August 2026) and Que lo cuente Europa (November 2026)
+- [Guides](${SITE_ORIGIN}/guias/): Free PDF guides (Spanish) on AI agents in Microsoft
+- [Guide: Where should I build my agent?](${SITE_ORIGIN}/guias/donde-construyo-mi-agente/): Free PDF (Spanish) comparing Agent Builder, Copilot Studio, Microsoft Foundry and GPUs/containers
+- [Guide: One agent or many?](${SITE_ORIGIN}/guias/un-agente-o-varios/): Free PDF (Spanish) on when to split an AI agent into several, per Microsoft's Cloud Adoption Framework
+- [Guide: Browser Automation or Computer Use?](${SITE_ORIGIN}/guias/browser-automation-o-computer-use/): Free PDF (Spanish) comparing the two Microsoft Foundry tools for agents that operate websites and apps without an API
+- [Guide: Prompt Agent or Hosted Agent?](${SITE_ORIGIN}/guias/prompt-agent-o-hosted-agent/): Free PDF (Spanish) comparing the two agent types in Microsoft Foundry Agent Service
 - [Contact](${SITE_ORIGIN}/#contact): Get in touch or schedule a call
 
 ## Products
 
-- [Impuestify](https://impuestify.com): AI-powered tax assistant that helps users navigate Spanish tax obligations using RAG and multi-agent systems (CoordinatorAgent, TaxAgent, PayslipAgent), running on Azure with an agent on Microsoft Foundry. Compliant with EU AI Act and GDPR. 95%+ accuracy on verified tax queries.
+- Impuestify: Archived (closed, no longer live). AI-powered tax assistant that helped users navigate Spanish tax obligations using RAG and multi-agent systems (CoordinatorAgent, TaxAgent, PayslipAgent), ran on Azure with an agent on Microsoft Foundry. Compliant with EU AI Act and GDPR. 95%+ accuracy on verified tax queries.
 - [OpoGuardia](https://github.com/Nambu89/AI_Exam_Assistant): Archived (no longer live; source on GitHub). Intelligent exam preparation platform for Spanish civil service exams (oposiciones de Guardia Civil) with AI-generated adaptive practice tests, RAG-powered tutoring, and multi-tenant support for academies. 60% reported reduction in preparation time while it was live.`;
 
 const WORKSHOPS = `## Workshops & Enablement

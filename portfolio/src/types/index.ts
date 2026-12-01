@@ -15,7 +15,10 @@ export type LocalizedString = { es: string; en: string };
 // =========================================
 
 export interface PersonalInfo {
+  /** Nombre corto, el de la marca: menú, pie y sufijo de los títulos. */
   name: string;
+  /** Nombre completo, con tilde, como en LinkedIn. Va en el schema, la home y el perfil. */
+  fullName: string;
   /** Título profesional, igual en ambos idiomas a propósito. */
   title: string;
   location: string;

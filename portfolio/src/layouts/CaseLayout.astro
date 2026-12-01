@@ -31,7 +31,7 @@ const breadcrumbAncestors = [
 // casos" de la home). casesIndexPath de arriba SÍ la lleva a propósito: lo
 // consume Schema.astro para construir una URL absoluta y ahí sí debe
 // coincidir con el canonical real de /casos.
-const casesLinkPath = lang === 'en' ? '/en/cases' : '/casos';
+const casesLinkPath = lang === 'en' ? '/en/cases/' : '/casos/';
 
 // Acoplamiento cero con las fichas: si existe src/diagrams/<slug>.astro se
 // monta, y si no, la página se sirve igual. Así los 7 diagramas pueden ir

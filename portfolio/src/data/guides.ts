@@ -7,7 +7,7 @@ import type { Guide } from '../types';
 
 export const guides: Guide[] = [
     {
-        path: { es: '/guias/prompt-agent-o-hosted-agent', en: '/en/guides/prompt-agent-or-hosted-agent' },
+        path: { es: '/guias/prompt-agent-o-hosted-agent/', en: '/en/guides/prompt-agent-or-hosted-agent/' },
         title: { es: '¿Prompt Agent o Hosted Agent?', en: 'Prompt Agent or Hosted Agent?' },
         summary: {
             es: 'Los dos tipos de agente de Microsoft Foundry: configurar o traer tu propio código. Qué te da cada uno, cuánto cuesta, cómo afecta a tu red y cuándo dar el salto.',
@@ -18,7 +18,7 @@ export const guides: Guide[] = [
         datePublished: '2026-12-01',
     },
     {
-        path: { es: '/guias/browser-automation-o-computer-use', en: '/en/guides/browser-automation-or-computer-use' },
+        path: { es: '/guias/browser-automation-o-computer-use/', en: '/en/guides/browser-automation-or-computer-use/' },
         title: { es: '¿Browser Automation o Computer Use?', en: 'Browser Automation or Computer Use?' },
         summary: {
             es: 'Las dos herramientas de Microsoft Foundry para que un agente use una web o una aplicación sin API: cómo funciona cada una, sus límites y los riesgos que avisa Microsoft.',
@@ -29,7 +29,7 @@ export const guides: Guide[] = [
         datePublished: '2026-11-24',
     },
     {
-        path: { es: '/guias/un-agente-o-varios', en: '/en/guides/one-agent-or-many' },
+        path: { es: '/guias/un-agente-o-varios/', en: '/en/guides/one-agent-or-many/' },
         title: { es: '¿Un agente o varios?', en: 'One agent or many?' },
         summary: {
             es: 'Cuándo partir tu agente en varios: el precio de cada agente de más, los tres casos en los que Microsoft recomienda empezar con varios y la trampa de los roles.',
@@ -40,7 +40,7 @@ export const guides: Guide[] = [
         datePublished: '2026-11-17',
     },
     {
-        path: { es: '/guias/donde-construyo-mi-agente', en: '/en/guides/where-to-build-my-agent' },
+        path: { es: '/guias/donde-construyo-mi-agente/', en: '/en/guides/where-to-build-my-agent/' },
         title: { es: '¿Dónde construyo mi agente?', en: 'Where should I build my agent?' },
         summary: {
             es: 'Agent Builder, Copilot Studio, Microsoft Foundry o GPU con contenedores: cuándo elegir cada camino y cómo validar la decisión.',

@@ -9,7 +9,7 @@ export function slugOf(entry: CaseEntry): string {
 }
 
 export function casePath(lang: Lang, slug: string): string {
-  return lang === 'en' ? `/en/cases/${slug}` : `/casos/${slug}`;
+  return lang === 'en' ? `/en/cases/${slug}/` : `/casos/${slug}/`;
 }
 
 export async function getCases(lang: Lang): Promise<CaseEntry[]> {

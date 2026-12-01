@@ -21,6 +21,7 @@ import type {
 
 export const personalInfo: PersonalInfo = {
     name: 'Fernando Prada',
+    fullName: 'Fernando Prada Gorgé',
     title: 'AI Architect & Tech Lead',
     location: 'Zaragoza, España',
     email: 'fernandopradagorge@gmail.com'
@@ -333,12 +334,12 @@ export const projects: Project[] = [
             en: 'Intelligent Tax Assistant'
         },
         description: {
-            es: 'Plataforma de asistencia fiscal con IA que utiliza RAG y sistemas multi-agente para responder consultas sobre normativa española. Cumple con AI Act y RGPD.',
-            en: 'AI-powered tax assistance platform that uses RAG and multi-agent systems to answer questions about Spanish tax regulations. Compliant with the AI Act and GDPR.'
+            es: 'Plataforma de asistencia fiscal con IA que usaba RAG y sistemas multi-agente para responder consultas sobre normativa española, con AI Act y RGPD desde el diseño.',
+            en: 'AI-powered tax assistance platform that used RAG and multi-agent systems to answer questions about Spanish tax regulations, with the AI Act and GDPR built in from the design.'
         },
         longDescription: {
-            es: 'Impuestify es un asistente fiscal completo, ya migrado a Azure, con un agente en Microsoft Foundry que combina sistemas de recuperación de información (RAG) y una arquitectura multi-agente. Diseñado con seguridad enterprise desde el inicio: defensa en profundidad contra ataques LLM, cumplimiento normativo europeo y protección de datos sensibles.',
-            en: 'Impuestify is a complete tax assistant, now migrated to Azure, with an agent on Microsoft Foundry that combines retrieval-augmented generation (RAG) and a multi-agent architecture. Designed with enterprise security from the start: defense in depth against LLM attacks, European regulatory compliance, and protection of sensitive data.'
+            es: 'Impuestify fue un asistente fiscal completo, migrado a Azure, con un agente en Microsoft Foundry que combinaba sistemas de recuperación de información (RAG) y una arquitectura multi-agente. Diseñado con seguridad enterprise desde el inicio: defensa en profundidad contra ataques LLM, cumplimiento normativo europeo y protección de datos sensibles.',
+            en: 'Impuestify was a complete tax assistant, migrated to Azure, with an agent on Microsoft Foundry that combined retrieval-augmented generation (RAG) and a multi-agent architecture. Designed with enterprise security from the start: defense in depth against LLM attacks, European regulatory compliance, and protection of sensitive data.'
         },
         technologies: ['FastAPI', 'React', 'Azure', 'Microsoft Foundry', 'Turso', 'Redis', 'Llama Guard', 'Multi-Agent Framework'],
         features: [
@@ -351,8 +352,8 @@ export const projects: Project[] = [
             'RAG con embeddings semánticos sobre normativa fiscal',
             'Cache semántico para optimización de costes'
         ],
-        liveUrl: 'https://impuestify.com',
-        status: 'production',
+        // Cerrado: sin enlace a la app (ya no está en línea).
+        status: 'archived',
         highlighted: true,
         category: 'ai',
 
@@ -645,13 +646,23 @@ export const awards: Award[] = [
 
 export const certifications: Certification[] = [
     {
+        id: 'claude-architect-professional',
+        name: 'Claude Certified Architect – Professional',
+        issuer: 'Anthropic',
+        date: { es: 'Diciembre 2026', en: 'December 2026' },
+        credentialUrl: 'https://www.credly.com/badges/36f0bd04-f4cd-466b-a63f-311e8dc4f8fb/public_url',
+        badgeUrl: '/badges/claude-certified-architect-professional.webp',
+        featured: true
+    },
+    {
         id: 'claude-architect-foundations',
         name: 'Claude Certified Architect – Foundations',
         issuer: 'Anthropic',
         date: { es: 'Septiembre 2026', en: 'September 2026' },
         credentialUrl: 'https://www.credly.com/badges/b7211b72-943c-4bf2-a5c7-02ee05f59000/public_url',
         badgeUrl: '/badges/claude-certified-architect-foundations.webp',
-        featured: true
+        // Superada por la Professional: sigue en el perfil, fuera del hero.
+        featured: false
     },
     {
         id: 'ai-103',

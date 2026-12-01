@@ -5,6 +5,9 @@ import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
   site: 'https://fernandopradagorge.dev',
+  // Todas las URLs con barra final, igual que el canonical y el sitemap. El
+  // guardián postbuild scripts/check-links.mjs comprueba los enlaces.
+  trailingSlash: 'always',
   integrations: [react(), mdx(), sitemap()],
   i18n: {
     defaultLocale: 'es',

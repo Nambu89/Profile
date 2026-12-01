@@ -13,6 +13,7 @@ import '../components/ui/ThemeToggle.css';
 import spaceGrotesk from '@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2?url';
 import jetbrainsMono from '@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2?url';
 import { useTranslations } from '../i18n/utils.ts';
+import { personalInfo } from '../data/portfolio.ts';
 import { FerBotIsland } from '../components/islands/FerBotIsland';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
@@ -94,7 +95,7 @@ const t = useTranslations(lang);
 
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="author" content="Fernando Prada" />
+    <meta name="author" content={personalInfo.fullName} />
     <meta name="robots" content={noindex ? "noindex, nofollow" : "index, follow, max-snippet:-1, max-image-preview:large"} />
     <link rel="canonical" href={canonical} />
     <link rel="alternate" hreflang="es" href={esHref} />
@@ -104,7 +105,7 @@ const t = useTranslations(lang);
     <!-- Open Graph + X: sin esto, un enlace compartido en LinkedIn sale sin
          imagen ni descripción. -->
     <meta property="og:type" content={ogType} />
-    <meta property="og:site_name" content="Fernando Prada" />
+    <meta property="og:site_name" content={personalInfo.fullName} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
