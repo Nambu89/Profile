@@ -2,23 +2,26 @@
 // portfolio/src/pages/en/guides/browser-automation-or-computer-use.astro
 import Base from '../../../layouts/Base.astro';
 import GuidePage from '../../../components/GuidePage.astro';
+import Content from '../../../guides/en/browser-automation-o-computer-use.mdx';
 import Schema from '../../../components/Schema.astro';
 
 const lang = 'en' as const;
 const guide = {
   title: "Browser Automation or Computer Use?",
-  description: "Free PDF guide: the two Microsoft Foundry tools that let an agent use a website or an app without an API. How each one works, its risks and when to use it.",
-  lead: "Browser Automation reads the page from the inside and is generally available. Computer Use looks at screenshots, also drives desktop apps and is still in preview. How each one works, what you need, its limits and the risks Microsoft warns about. The guide itself is in Spanish.",
+  description: "The two Microsoft Foundry tools that let an agent use a website or an app without an API. How each one works, its risks and when to use it.",
+  lead: "Browser Automation reads the page from the inside and is generally available. Computer Use looks at screenshots, also drives desktop apps and is still in preview. How each one works, what you need, its limits and the risks Microsoft warns about. The PDF version is in Spanish.",
   pdf: '/guias/guia-browser-automation-o-computer-use.pdf',
   cover: '/guias/browser-automation-o-computer-use.webp',
   pages: 8,
   sizeKb: 204,
   datePublished: '2026-11-24',
-  contents: ["The problem: a portal with no API", "Browser Automation: how it works", "Browser Automation: requirements and limits", "Computer Use: how it works", "Computer Use: the risks Microsoft warns about", "Side-by-side comparison", "The cheat sheet to decide"],
+  related: [],
   sources: [{"name": "Microsoft Learn: Browser Automation tool", "url": "https://learn.microsoft.com/azure/foundry/agents/how-to/tools/browser-automation"}, {"name": "Microsoft Learn: computer use tool (preview)", "url": "https://learn.microsoft.com/azure/foundry/agents/how-to/tools/computer-use"}],
 };
 ---
 <Base lang={lang} altPath="/guias/browser-automation-o-computer-use/" title={`${guide.title} — Fernando Prada`} description={guide.description}>
   <Schema slot="head" type="guide" lang={lang} data={guide} />
-  <GuidePage lang={lang} {...guide} />
+  <GuidePage lang={lang} {...guide}>
+    <Content />
+  </GuidePage>
 </Base>

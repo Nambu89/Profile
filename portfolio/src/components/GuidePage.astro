@@ -1,9 +1,12 @@
 ---
 // portfolio/src/components/GuidePage.astro
-// Ficha de descarga de una guía en PDF (/guias/... y /en/guides/...). 0 JS:
-// el botón es un enlace con `download` al PDF servido desde public/guias/.
-// Los Shorts y los posts enlazan aquí en vez de pedir que te escriban por
-// privado: la descarga es inmediata y no hay datos personales de por medio.
+// Página de una guía (/guias/... y /en/guides/...). El texto completo va en
+// HTML (src/guides/{es,en}/<slug>.mdx, por el slot) y el PDF queda como
+// descarga. Antes la ficha solo tenía la portada y un índice: ~130 palabras,
+// demasiado poco para que Google la indexe. 0 JS: el botón es un enlace con
+// `download` al PDF servido desde public/guias/.
+import { getCases, casePath, slugOf } from '../lib/cases.ts';
+import { personalInfo } from '../data/portfolio.ts';
 import type { Lang } from '../i18n/ui.ts';
 import { useTranslations } from '../i18n/utils.ts';
 
@@ -15,34 +18,67 @@ interface Props {
   cover: string;
   pages: number;
   sizeKb: number;
-  contents: string[];
+  /** ISO yyyy-mm-dd */
+  datePublished: string;
   sources: Array<{ name: string; url: string }>;
+  /** Slugs de casos relacionados (los mismos en ES y EN). */
+  related?: string[];
 }
 
-const { lang, title, lead, pdf, cover, pages, sizeKb, contents, sources } = Astro.props;
+const { lang, title, lead, pdf, cover, pages, sizeKb, datePublished, sources, related = [] } = Astro.props;
 const t = useTranslations(lang);
+const guidesHref = lang === 'en' ? '/en/guides/' : '/guias/';
+const dateLabel = new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'es-ES', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+  .format(new Date(`${datePublished}T00:00:00Z`));
+const cases = (await getCases(lang)).filter((c) => related.includes(slugOf(c)));
 ---
 <main id="main" class="guide-page">
-  <div class="guide-page__grid">
+  <nav class="guide-page__breadcrumb" aria-label={t('a11y.breadcrumb')}>
+    <a href={guidesHref}>{t('nav.guide')}</a>
+    <span aria-hidden="true"> / </span>
+    <span aria-current="page">{title}</span>
+  </nav>
+  <header class="guide-page__grid">
     <img class="guide-page__cover" src={cover} alt={`${t('guide.coverAlt')}: ${title}`} width="720" height="900" />
     <div class="guide-page__body">
       <p class="guide-page__kicker">{t('guide.kicker')}</p>
       <h1>{title}</h1>
       <p class="guide-page__lead">{lead}</p>
+      <p class="guide-page__byline">
+        {t('guide.by')} <a href={lang === 'en' ? '/en/profile/' : '/perfil/'}>{personalInfo.fullName}</a>, Microsoft MVP ·{' '}
+        <time datetime={datePublished}>{dateLabel}</time>
+      </p>
       <a class="guide-page__download" href={pdf} download>
         {t('guide.download')} <span>PDF · {pages} {t('guide.pages')} · {sizeKb} KB</span>
       </a>
       <p class="guide-page__free">{t('guide.free')}</p>
-      <h2>{t('guide.inside')}</h2>
-      <ul class="guide-page__contents">
-        {contents.map((item) => <li>{item}</li>)}
-      </ul>
-      <h2>{t('guide.sources')}</h2>
-      <ul class="guide-page__sources">
-        {sources.map((s) => <li><a href={s.url} target="_blank" rel="noopener noreferrer">{s.name} ↗</a></li>)}
-      </ul>
     </div>
-  </div>
+  </header>
+
+  <article class="guide-page__article">
+    <slot />
+  </article>
+
+  {cases.length > 0 && (
+    <section class="guide-page__related" aria-labelledby="guide-related">
+      <h2 id="guide-related">{t('guide.related')}</h2>
+      <ul>
+        {cases.map((c) => (
+          <li>
+            <a href={casePath(lang, slugOf(c))}>{c.data.title}</a>
+            <p>{c.data.description}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <section class="guide-page__sources-wrap" aria-labelledby="guide-sources">
+    <h2 id="guide-sources">{t('guide.sources')}</h2>
+    <ul class="guide-page__sources">
+      {sources.map((s) => <li><a href={s.url} target="_blank" rel="noopener noreferrer">{s.name} ↗</a></li>)}
+    </ul>
+  </section>
 </main>
 
 <style>
@@ -105,11 +141,134 @@ const t = useTranslations(lang);
     color: var(--color-text-muted);
     font-size: var(--text-sm);
   }
+  .guide-page__breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 0.5ch;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 2rem;
+    min-width: 0;
+  }
+  .guide-page__breadcrumb a { color: var(--color-text-secondary); }
+  .guide-page__breadcrumb a:hover { color: var(--color-accent-electric-text); }
+  .guide-page__breadcrumb [aria-current="page"] {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .guide-page__byline {
+    margin: -1rem 0 2rem;
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+  .guide-page__byline a { color: var(--color-text-secondary); }
+  .guide-page__byline a:hover { color: var(--color-accent-electric-text); }
+
+  /* El texto de la guía llega por el slot (MDX): los estilos con ámbito de
+     Astro no le alcanzan, de ahí el :global dentro del contenedor. Columna
+     de lectura de ~70 caracteres. */
+  .guide-page__article {
+    max-width: 46rem;
+    margin: 4rem 0 0;
+    color: var(--color-text-secondary);
+    font-size: var(--text-base);
+    line-height: 1.7;
+  }
+  .guide-page__article :global(h2) {
+    font-size: var(--text-xl);
+    color: var(--color-text-primary);
+    margin: 3rem 0 1rem;
+    scroll-margin-top: 6rem;
+  }
+  .guide-page__article :global(h2:first-child) {
+    margin-top: 0;
+  }
+  .guide-page__article :global(p),
+  .guide-page__article :global(ul),
+  .guide-page__article :global(ol) {
+    margin: 0 0 1.25rem;
+  }
+  .guide-page__article :global(ul),
+  .guide-page__article :global(ol) {
+    padding-left: 1.25rem;
+  }
+  .guide-page__article :global(li + li) {
+    margin-top: 0.5rem;
+  }
+  .guide-page__article :global(strong) {
+    color: var(--color-text-primary);
+  }
+  /* La respuesta corta, destacada: es lo primero que busca quien llega. */
+  .guide-page__article :global(h2:first-child + ul) {
+    border-left: 3px solid var(--color-accent-electric);
+    padding: 1rem 1.25rem 1rem 2.25rem;
+    background: var(--veil-05);
+    border-radius: 0 var(--radius-brand) var(--radius-brand) 0;
+  }
+  /* Tablas: hacen scroll dentro de su caja en móvil, nunca la página. */
+  .guide-page__article :global(table) {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+    margin: 0 0 1.5rem;
+    font-size: var(--text-sm);
+  }
+  .guide-page__article :global(th),
+  .guide-page__article :global(td) {
+    text-align: left;
+    vertical-align: top;
+    padding: 0.6rem 1rem 0.6rem 0;
+    border-bottom: 1px solid var(--veil-10);
+  }
+  .guide-page__article :global(th) {
+    color: var(--color-text-primary);
+    font-weight: 600;
+  }
+  .guide-page__article :global(td:first-child) {
+    color: var(--color-text-primary);
+    font-weight: 500;
+    min-width: 7rem;
+  }
+  .guide-page__article :global(thead:not(:has(th:not(:empty)))) {
+    display: none;
+  }
+
   .guide-page h2 {
     font-size: var(--text-lg);
     margin: 0 0 0.75rem;
   }
-  .guide-page__contents,
+  .guide-page__related,
+  .guide-page__sources-wrap {
+    max-width: 46rem;
+    margin-top: 3.5rem;
+  }
+  .guide-page__related ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1rem;
+  }
+  .guide-page__related li {
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--veil-10);
+    border-radius: var(--radius-brand);
+  }
+  .guide-page__related a {
+    color: var(--color-accent-electric-text);
+    font-weight: 600;
+  }
+  .guide-page__related p {
+    margin: 0.35rem 0 0;
+    color: var(--color-text-secondary);
+    font-size: var(--text-sm);
+    line-height: 1.6;
+  }
   .guide-page__sources {
     margin: 0 0 2rem;
     padding-left: 1.25rem;

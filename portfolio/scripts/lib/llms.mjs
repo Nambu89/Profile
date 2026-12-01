@@ -219,11 +219,11 @@ Fernando Prada is an AI Architect and Tech Lead based in Zaragoza, Spain, curren
 - [Talks](${SITE_ORIGIN}/charlas/): Conference talks and confirmed speaking engagements
 - [Videos](${SITE_ORIGIN}/videos/): Short vertical videos (YouTube Shorts) on Microsoft Foundry, Copilot and AI agents
 - [Hierro Hispano](${SITE_ORIGIN}/hierro-hispano/): Personal cultural project — the History of Spain turned into epic heavy metal, with historical research and AI as a production tool. Three albums on Spotify: La Reconquista, La Forja de un Imperio (August 2026) and Que lo cuente Europa (November 2026)
-- [Guides](${SITE_ORIGIN}/guias/): Free PDF guides (Spanish) on AI agents in Microsoft
-- [Guide: Where should I build my agent?](${SITE_ORIGIN}/guias/donde-construyo-mi-agente/): Free PDF (Spanish) comparing Agent Builder, Copilot Studio, Microsoft Foundry and GPUs/containers
-- [Guide: One agent or many?](${SITE_ORIGIN}/guias/un-agente-o-varios/): Free PDF (Spanish) on when to split an AI agent into several, per Microsoft's Cloud Adoption Framework
-- [Guide: Browser Automation or Computer Use?](${SITE_ORIGIN}/guias/browser-automation-o-computer-use/): Free PDF (Spanish) comparing the two Microsoft Foundry tools for agents that operate websites and apps without an API
-- [Guide: Prompt Agent or Hosted Agent?](${SITE_ORIGIN}/guias/prompt-agent-o-hosted-agent/): Free PDF (Spanish) comparing the two agent types in Microsoft Foundry Agent Service
+- [Guides](${SITE_ORIGIN}/guias/): Guides on AI agents in Microsoft, full text in Spanish (/guias/) and English (/en/guides/), plus a free PDF in Spanish
+- [Guide: Where should I build my agent?](${SITE_ORIGIN}/guias/donde-construyo-mi-agente/): Comparing Agent Builder, Copilot Studio, Microsoft Foundry and GPUs/containers
+- [Guide: One agent or many?](${SITE_ORIGIN}/guias/un-agente-o-varios/): When to split an AI agent into several, per Microsoft's Cloud Adoption Framework
+- [Guide: Browser Automation or Computer Use?](${SITE_ORIGIN}/guias/browser-automation-o-computer-use/): Comparing the two Microsoft Foundry tools for agents that operate websites and apps without an API
+- [Guide: Prompt Agent or Hosted Agent?](${SITE_ORIGIN}/guias/prompt-agent-o-hosted-agent/): Comparing the two agent types in Microsoft Foundry Agent Service
 - [Contact](${SITE_ORIGIN}/#contact): Get in touch or schedule a call
 
 ## Products

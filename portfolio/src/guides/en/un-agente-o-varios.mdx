@@ -1,0 +1,56 @@
+## The short answer
+
+- **One agent**: narrow domain, tight deadline or tight budget. Deploy it with its tools and iterate.
+- **Comparative prototype**: if it is not clear, test both architectures against defined metrics.
+- **Several agents**: only with hard security, compliance or organisational boundaries. Isolated agents, with scoped access and clear contracts between them.
+
+## The two options: one that does everything, or several specialists
+
+**A single agent.** All the logic, context and tools in one agent. It is easier to build, takes less operational work and behaves more predictably.
+
+**Several agents.** Each agent owns one part of the process. You gain modularity, separation of concerns and scalability, but you have to coordinate and orchestrate them.
+
+## What every extra agent costs
+
+| Factor | What happens when you add agents |
+| --- | --- |
+| Latency | Every hand-off between agents adds waiting time, and it adds up with each hop. |
+| State | Context has to be kept and synchronised across agents. |
+| Operations | Each agent needs its own prompt, monitoring and debugging. |
+| Security | More credentials to manage and more places the data travels through. |
+| Cost | Each agent processes its own context, and communication grows with the number of agents. |
+
+## Start with several only in three cases
+
+1. **You cross security or compliance boundaries.** Data with different classifications that must be processed separately. Microsoft's example: one agent prepares the transaction and another validates it.
+2. **Several teams are involved.** Each team maintains its own agent, with its own knowledge and release pace.
+3. **It is going to grow.** If the roadmap goes from three to five distinct functions, split early so you do not have to rebuild later.
+
+## If none of the three applies, test with one first
+
+- **Roles**: having different roles does not require several agents.
+- **Speed**: a single-agent prototype validates the idea sooner and with less effort.
+- **Cost**: a single agent uses fewer tokens and makes fewer calls.
+- **Data**: many volume problems are retrieval problems (chunking, indexes), not architecture problems.
+- **Demand**: measure first, because coordination can eat up what you gain from parallelism.
+- **Formats**: start with a multimodal model before splitting by text, image or audio.
+
+## The trap: three roles are not three agents
+
+Planner, reviewer and executor can be the same agent. Microsoft suggests trying these first:
+
+- Switch roles through the prompt.
+- Conditional prompts depending on the task.
+- Tool permissions per role.
+- Context filtered by role.
+
+Move to several agents only if testing shows limits you cannot fix with prompts, better retrieval or policies.
+
+## If you go multi-agent, orchestrate with workflows, not by hand
+
+Chaining agents by hand creates brittle connections. Microsoft recommends workflows that provide:
+
+- **Coordination**: sequential, parallel or conditional execution.
+- **State**: context that is kept when moving from one agent to the next.
+- **Routing**: sending each request to the right agent, or to a person.
+- **Transparency**: seeing where the information flows, to debug and audit.

@@ -1,0 +1,56 @@
+## The short answer
+
+- **Is there an API?** Use it. These two tools are for when there isn't one.
+- **Is it web?** Browser Automation: GA, a managed browser, and a person can take control.
+- **Desktop, or nothing to read?** Computer Use, in preview, on an isolated machine and with human approval.
+
+## The problem: a portal with no API
+
+Your agent has to fill in a form or pull data from a website with no API. Foundry has two tools for that, and they work in very different ways:
+
+1. **Browser Automation** reads the page structure (its DOM) and acts on its fields and buttons.
+2. **Computer Use** looks at screenshots and moves a virtual mouse and keyboard.
+
+## Browser Automation: reads the page from the inside
+
+| | |
+| --- | --- |
+| Status | Generally available (GA). |
+| Browser | Remote and managed in Playwright Workspaces: you do not install a browser or Playwright. |
+| Models | The GPT models you have deployed in the project. |
+| Live View | You watch the browser session live while the agent works. |
+| Take control | A person can step into the session before the agent carries on. |
+| Regions | West Europe, Switzerland North, East US, West US 3, Australia East, East Asia and Japan East. |
+
+## Browser Automation: what it needs and its limits
+
+- **What you need**: a Playwright Workspace resource, a connection in your Foundry project and least-privilege permissions for the project's managed identity.
+- **Where not to use it**: on pages that ask for credentials, payments or other sensitive actions. Use it only with trusted sites.
+- **What breaks it**: the page changing its layout or flow, and highly dynamic web apps, which may not render properly.
+
+## Computer Use: looks at the screen and acts
+
+| | |
+| --- | --- |
+| Status | Preview: no SLA and not recommended for production. |
+| Model | computer-use-preview, limited access: you have to apply for it. |
+| How it acts | Screenshot, action, screenshot… Your application executes each action it proposes. |
+| Scope | The browser and desktop applications too. |
+| Regions | East US 2, Sweden Central and South India. |
+
+## Computer Use: the risks Microsoft warns about
+
+1. **Prompt injection.** Text that appears on screen can try to change what the agent does.
+2. **Isolated machine.** Use it on a virtual machine or an isolated environment, with no access to sensitive data or critical resources.
+3. **Human approval.** When there are pending safety checks, a person must approve them before it carries on.
+
+## Side by side
+
+| | Browser Automation | Computer Use |
+| --- | --- | --- |
+| Understands | The page structure (DOM) | Screenshots |
+| Acts through | Actions on the page | Virtual mouse and keyboard |
+| Interface | Browser | Browser and desktop |
+| Model | GPT models | computer-use-preview |
+| Infrastructure | Playwright Workspace | Your isolated environment |
+| Status | GA | Preview |

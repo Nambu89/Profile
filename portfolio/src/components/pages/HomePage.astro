@@ -12,6 +12,7 @@ import ProjectCard from '../ProjectCard.astro';
 import Schema from '../Schema.astro';
 import { getFeaturedCases } from '../../lib/cases.ts';
 import { projects } from '../../data/portfolio.ts';
+import { sortedGuides } from '../../data/guides.ts';
 import { hierroHispano } from '../../data/hierroHispano.ts';
 import { useTranslations } from '../../i18n/utils.ts';
 import type { Lang } from '../../i18n/ui.ts';
@@ -28,6 +29,7 @@ const META = {
     description: 'Microsoft MVP, AI Architect y Tech Lead. Sistemas multiagente, RAG, Microsoft Foundry y gobierno de IA enterprise en producción.',
     casesHref: '/casos/',
     hierroHref: '/hierro-hispano/',
+    guidesHref: '/guias/',
   },
   en: {
     altPath: '/',
@@ -35,6 +37,7 @@ const META = {
     description: 'Microsoft MVP, AI Architect and Tech Lead. Multi-agent systems, RAG, Microsoft Foundry and enterprise AI governance in production.',
     casesHref: '/en/cases/',
     hierroHref: '/en/hierro-hispano/',
+    guidesHref: '/en/guides/',
   },
 } as const;
 const meta = META[lang];
@@ -99,6 +102,26 @@ const statementWords = t('home.statement').split(/\s+/);
           ))}
         </div>
         <a class="home-section__footer-link" href={meta.casesHref}>{t('enterprise.moreCases')} →</a>
+      </div>
+    </section>
+
+    <!-- Enlaza cada guía desde la home con su pregunta como texto: así Google
+         y quien llega ven que existen sin pasar por el menú. -->
+    <section class="home-section reveal" id="guides" aria-labelledby="guides-title">
+      <div class="container">
+        <header class="home-section__header">
+          <h2 id="guides-title">{t('home.guides.title')}</h2>
+          <p class="home-section__subtitle">{t('home.guides.subtitle')}</p>
+        </header>
+        <ul class="guides-grid">
+          {sortedGuides().map((g) => (
+            <li class="guide-teaser fx-card">
+              <h3><a href={g.path[lang]}>{g.title[lang]}</a></h3>
+              <p>{g.summary[lang]}</p>
+            </li>
+          ))}
+        </ul>
+        <a class="home-section__footer-link" href={meta.guidesHref}>{t('home.guides.more')} →</a>
       </div>
     </section>
 
@@ -247,6 +270,55 @@ const statementWords = t('home.statement').split(/\s+/);
     color: var(--color-text-secondary);
     font-size: var(--text-base);
     margin: 0;
+  }
+
+  .guides-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+  /* Dos columnas: con cuatro guías, el auto-fill dejaba una sola en la
+     segunda fila. */
+  @media (min-width: 48rem) {
+    .guides-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  .guide-teaser {
+    position: relative;
+    padding: 1.5rem;
+    background: var(--color-bg-card);
+    border: 1px solid var(--veil-10);
+    border-radius: var(--radius-brand);
+  }
+  .guide-teaser h3 {
+    font-size: var(--text-lg);
+    margin: 0 0 0.5rem;
+  }
+  .guide-teaser a {
+    color: var(--color-text-primary);
+    text-decoration: none;
+  }
+  /* Toda la tarjeta es clicable, pero el enlace sigue siendo solo el título
+     (lo que lee un lector de pantalla y lo que indexa Google). */
+  .guide-teaser a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  .guide-teaser a:hover,
+  .guide-teaser a:focus-visible {
+    color: var(--color-accent-electric-text);
+  }
+  .guide-teaser p {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: var(--text-sm);
+    line-height: 1.6;
   }
 
   .projects-grid {

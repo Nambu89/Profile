@@ -1,0 +1,74 @@
+## La respuesta corta
+
+- **Agent Builder**: para ti o tu equipo, preguntas y respuestas.
+- **Copilot Studio**: procesos de negocio, conectores, poco código.
+- **Microsoft Foundry**: tu lógica, tu modelo, integración profunda.
+- **GPU y contenedores**: tu propio modelo y control de todo el stack.
+
+## Antes de construir: dos preguntas que te ahorran meses
+
+1. **¿De verdad necesitas un agente?** Si la tarea no necesita razonar, puede que te baste con código o con un modelo sin agente.
+2. **¿Ya existe un agente que lo haga?** Researcher en Microsoft 365 Copilot, los agentes de GitHub Copilot, de Fabric, de Dynamics 365 o de Security Copilot. Si uno cumple, adóptalo.
+
+## Si hay que construir: cuatro caminos
+
+De menos código y más rápido a más código y más control:
+
+| Camino | Tipo | Dónde vive |
+| --- | --- | --- |
+| Agent Builder | Sin código | Dentro de Microsoft 365 Copilot |
+| Copilot Studio | Bajo código | SaaS de bajo código |
+| Microsoft Foundry | Pro-code | PaaS: declarativo o con tu código |
+| GPU y contenedores | Control total | Tu infraestructura, tu modelo |
+
+## Agent Builder: sin código, dentro de Microsoft 365 Copilot
+
+Elígelo cuando:
+
+- El agente es para ti o para un equipo pequeño.
+- Solo tiene que responder preguntas con el conocimiento de tu organización.
+- Te basta con describirlo en lenguaje natural y que respete los permisos de cada usuario en Microsoft 365.
+
+Ejemplos de Microsoft: FAQ de un proyecto, documentación de producto, onboarding.
+
+## Copilot Studio: bajo código, SaaS
+
+Elígelo cuando:
+
+- Es para un departamento, toda la organización o clientes externos.
+- Hay flujos de varios pasos, aprobaciones o conectores con sistemas fuera de Microsoft 365.
+- Necesitas gobierno serio: entornos de desarrollo, prueba y producción, roles y analítica.
+- Lo construye negocio, sin un equipo de desarrollo detrás.
+
+Ejemplos de Microsoft: soporte con tickets, help desk de IT, asistente comercial con CRM.
+
+## Microsoft Foundry: PaaS, declarativo o pro-code
+
+Elígelo cuando:
+
+- Quieres elegir el modelo: OpenAI, Anthropic, Meta, Mistral y más.
+- Necesitas tu propia lógica: hosted agents con Agent Framework, LangGraph o tu código, y workflows multiagente.
+- Integras a fondo: MCP, OpenAPI, memoria gestionada y red privada en el setup estándar.
+- Pero no quieres gestionar máquinas ni Kubernetes.
+
+Si empiezas: un agente de prompt, con instrucciones, modelo y herramientas, sin código ni infraestructura. Se puede publicar en Microsoft 365 y Teams.
+
+## GPU y contenedores: control total del stack
+
+Elígelo cuando:
+
+- Quieres servir tu propio modelo en vez de usar los endpoints de Foundry.
+- El cumplimiento te exige aislamiento estricto, red privada o configuraciones de modelo a medida.
+- Tienes equipo para operarlo. Aquí el escalado y la red son tuyos.
+
+Para modelos pequeños, Container Apps con GPU serverless. Para modelos grandes, AKS con clústeres de GPU.
+
+## No tienes que elegir solo uno
+
+Se combinan: Copilot Studio puede usar modelos de Foundry y llamar a agentes de Foundry como agentes conectados, y un agente de Foundry se publica en Microsoft 365 Copilot y Teams.
+
+Valídalo antes de decidir:
+
+1. Prototipos de una a dos semanas por opción.
+2. Si el bajo código cumple los requisitos funcionales y de seguridad, quédate ahí.
+3. Empieza con un solo agente. Pasa a varios solo si de verdad hace falta.
