@@ -11,7 +11,7 @@ Fernando Prada is an AI Architect and Tech Lead based in Zaragoza, Spain, curren
 - [Portfolio](https://fernandopradagorge.dev): Personal portfolio — architecture, career and enterprise AI case studies
 - [Case Studies](https://fernandopradagorge.dev/casos/): 12 anonymized enterprise AI case studies, each with a markdown twin
 - [Enterprise AI](https://fernandopradagorge.dev/#enterprise): Featured case studies on the homepage
-- [Projects](https://fernandopradagorge.dev/#projects): Own AI SaaS products in production
+- [Projects](https://fernandopradagorge.dev/#projects): Own AI products, live and archived
 - [Profile](https://fernandopradagorge.dev/perfil/): Career journey, skills, awards (Microsoft MVP), certifications and leadership/enablement work
 - [Talks](https://fernandopradagorge.dev/charlas/): Conference talks and confirmed speaking engagements
 - [Videos](https://fernandopradagorge.dev/videos/): Short vertical videos (YouTube Shorts) on Microsoft Foundry, Copilot and AI agents
@@ -25,7 +25,7 @@ Fernando Prada is an AI Architect and Tech Lead based in Zaragoza, Spain, curren
 
 ## Products
 
-- [Impuestify](https://impuestify.com): AI-powered tax assistant that helps users navigate Spanish tax obligations using RAG and multi-agent systems (CoordinatorAgent, TaxAgent, PayslipAgent), running on Azure with an agent on Microsoft Foundry. Compliant with EU AI Act and GDPR. 95%+ accuracy on verified tax queries.
+- Impuestify: Archived (closed, no longer live). AI-powered tax assistant that helped users navigate Spanish tax obligations using RAG and multi-agent systems (CoordinatorAgent, TaxAgent, PayslipAgent), ran on Azure with an agent on Microsoft Foundry. Compliant with EU AI Act and GDPR. 95%+ accuracy on verified tax queries.
 - [OpoGuardia](https://github.com/Nambu89/AI_Exam_Assistant): Archived (no longer live; source on GitHub). Intelligent exam preparation platform for Spanish civil service exams (oposiciones de Guardia Civil) with AI-generated adaptive practice tests, RAG-powered tutoring, and multi-tenant support for academies. 60% reported reduction in preparation time while it was live.
 
 ## Case Studies
