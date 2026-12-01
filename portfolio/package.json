@@ -7,7 +7,7 @@
     "dev": "astro dev",
     "prebuild": "node scripts/copy-voice-worklets.mjs && node scripts/fetch-articles.mjs && node scripts/fetch-talks.mjs && node scripts/fetch-shorts-status.mjs && node scripts/guard-i18n.mjs && node scripts/build-llms.mjs",
     "build": "astro check && astro build",
-    "postbuild": "node scripts/check-csp.mjs",
+    "postbuild": "node scripts/check-csp.mjs && node scripts/check-links.mjs",
     "preview": "astro preview",
     "narrations": "node scripts/generate-narrations.mjs",
     "lint": "eslint .",

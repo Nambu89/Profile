@@ -23,7 +23,7 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = useTranslations(lang);
-const casesHref = lang === 'en' ? '/en/cases' : '/casos';
+const casesHref = lang === 'en' ? '/en/cases/' : '/casos/';
 
 // Credenciales del hero: el MVP primero (es la que más pesa) y después las
 // certificaciones destacadas con enlace verificable. Salen de

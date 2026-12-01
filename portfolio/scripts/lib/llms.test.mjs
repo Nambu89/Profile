@@ -43,8 +43,8 @@ Plataforma SaaS B2B sobre Azure AI Foundry con 19 agentes persistentes.
 `;
 
 test('caseUrl builds es/en case URLs matching src/lib/cases.ts casePath()', () => {
-  assert.equal(caseUrl('es', 'ai-compliance-saas'), 'https://fernandopradagorge.dev/casos/ai-compliance-saas');
-  assert.equal(caseUrl('en', 'ai-compliance-saas'), 'https://fernandopradagorge.dev/en/cases/ai-compliance-saas');
+  assert.equal(caseUrl('es', 'ai-compliance-saas'), 'https://fernandopradagorge.dev/casos/ai-compliance-saas/');
+  assert.equal(caseUrl('en', 'ai-compliance-saas'), 'https://fernandopradagorge.dev/en/cases/ai-compliance-saas/');
 });
 
 test('parseCaseFrontmatter extracts scalars, inline arrays, booleans, numbers and dates', () => {
@@ -122,7 +122,7 @@ test('formatCaseTwin includes title, sector/type, metrics, the full narrative bo
   assert.ok(out.includes('- Over 50 real analyses and pilots run'));
   assert.ok(out.includes('## Stack'));
   assert.ok(out.includes('Azure AI Foundry, Multi-Agent, Python'));
-  assert.ok(out.includes('Full case study: https://fernandopradagorge.dev/en/cases/ai-compliance-saas'));
+  assert.ok(out.includes('Full case study: https://fernandopradagorge.dev/en/cases/ai-compliance-saas/'));
   assert.ok(out.includes('Updated: 2026-07-18'));
 });
 
@@ -131,7 +131,7 @@ test('formatCaseTwin uses Spanish labels and the /casos URL for lang=es', () => 
   assert.ok(out.includes('## Métricas'));
   assert.ok(out.includes('## Impacto'));
   assert.ok(out.includes('## Stack'));
-  assert.ok(out.includes('Ficha completa: https://fernandopradagorge.dev/casos/ai-compliance-saas'));
+  assert.ok(out.includes('Ficha completa: https://fernandopradagorge.dev/casos/ai-compliance-saas/'));
 });
 
 const CASES = [
@@ -145,9 +145,9 @@ test('buildCasesIndexSection sorts by order and links each case with its markdow
   const complianceIdx = out.indexOf('Compliance SaaS platform');
   const migrationIdx = out.indexOf('Analytics migration platform');
   assert.ok(complianceIdx !== -1 && migrationIdx !== -1 && complianceIdx < migrationIdx, 'order:1 case must appear before order:2');
-  assert.ok(out.includes('Case study: https://fernandopradagorge.dev/casos/ai-compliance-saas'));
+  assert.ok(out.includes('Case study: https://fernandopradagorge.dev/casos/ai-compliance-saas/'));
   assert.ok(out.includes('Markdown: https://fernandopradagorge.dev/casos/ai-compliance-saas.md'));
-  assert.ok(out.includes('English: https://fernandopradagorge.dev/en/cases/ai-compliance-saas'));
+  assert.ok(out.includes('English: https://fernandopradagorge.dev/en/cases/ai-compliance-saas/'));
   assert.equal(out.split('\n').filter((l) => l.startsWith('- **')).length, 2);
 });
 

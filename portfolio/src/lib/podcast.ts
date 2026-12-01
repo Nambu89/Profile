@@ -44,8 +44,8 @@ export function episodeSlug(entry: EpisodeEntry): string {
 }
 
 export function podcastPath(lang: Lang, slug?: string): string {
-	const base = lang === 'en' ? '/en/podcast' : '/podcast';
-	return slug ? `${base}/${slug}` : base;
+	const base = lang === 'en' ? '/en/podcast/' : '/podcast/';
+	return slug ? `${base}${slug}/` : base;
 }
 
 /** "12 min" o "1 h 5 min". */

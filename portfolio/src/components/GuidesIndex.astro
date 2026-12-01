@@ -23,7 +23,7 @@ const items = sortedGuides();
   <ul class="guides__list">
     {items.map((g) => (
       <li class="guide-card">
-        <a class="guide-card__link" href={`${g.path[lang]}/`}>
+        <a class="guide-card__link" href={g.path[lang]}>
           <img src={g.cover} alt="" width="720" height="900" loading="lazy" decoding="async" />
           <div class="guide-card__body">
             <h2>{g.title[lang]}</h2>

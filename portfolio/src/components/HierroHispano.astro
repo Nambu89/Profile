@@ -38,7 +38,7 @@ const en = lang === 'en';
 // navegador descarga un archivo estático y nunca toca la API ni la key.
 const narrations = narrationsData as Record<string, { file: string } | undefined>;
 
-const profileHref = en ? '/en/profile' : '/perfil';
+const profileHref = en ? '/en/profile/' : '/perfil/';
 // Enlace real del repositorio (portfolio.ts). Si no hubiera LinkedIn, el CTA
 // cae al ancla de contacto de la home en vez de inventar una URL.
 const linkedin = socialLinks.find((l) => l.id === 'linkedin')?.url;
