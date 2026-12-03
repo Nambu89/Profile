@@ -12,6 +12,8 @@ import type { Lang } from '../i18n/ui.ts';
 import { useTranslations } from '../i18n/utils.ts';
 import profileImage from '../assets/profile.webp';
 import { personalInfo, socialLinks, certifications, awards, experiences } from '../data/portfolio.ts';
+import { talkEvents } from '../data/talkEvents.ts';
+import { toEventNode } from '../../scripts/lib/event-schema.mjs';
 import type { Short, SpeakingEvent } from '../types';
 
 export interface SchemaArticleData {
@@ -242,25 +244,27 @@ if (props.type === 'person') {
   };
 } else {
   const { events } = props.data;
+  // Event completo por evento; los que no tienen ubicación conocida se quedan
+  // fuera (ver scripts/lib/event-schema.mjs y src/data/talkEvents.ts).
+  const ctx = {
+    performer: { '@type': 'Person', '@id': personId, name: personalInfo.fullName, url: homeUrl },
+    image: new URL('/og-image.jpg', Astro.site).href,
+  };
+  const eventNodes = events
+    .map((event) => toEventNode(event, talkEvents[event.id], {
+      ...ctx,
+      description: t('talks.eventDescription').replace('{event}', event.name),
+    }))
+    .filter((n): n is NonNullable<typeof n> => n !== null);
   node = {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
     '@id': `${canonical}#events`,
     name: t('talks.title'),
-    itemListElement: events.map((event, i) => ({
+    itemListElement: eventNodes.map((item, i) => ({
       '@type': 'ListItem',
       position: i + 1,
-      item: {
-        '@type': 'Event',
-        name: event.name,
-        startDate: event.startDate,
-        endDate: event.endDate,
-        ...(event.website ? { url: event.website } : {}),
-        ...(event.location ? { location: { '@type': 'Place', name: event.location } } : {}),
-        eventStatus: 'https://schema.org/EventScheduled',
-        eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
-        performer: { '@id': personId },
-      },
+      item,
     })),
   };
 }
