@@ -6,6 +6,7 @@ import Base from '../../layouts/Base.astro';
 import PageHeader from '../PageHeader.astro';
 import Schema from '../Schema.astro';
 import { ogImage } from '../../lib/og.ts';
+import podcastSources from '../../data/podcast-sources.json';
 import PodcastPlayer from '../PodcastPlayer.astro';
 import PodcastSubscribe from '../PodcastSubscribe.astro';
 import type { Lang } from '../../i18n/ui.ts';
@@ -32,6 +33,8 @@ const t = useTranslations(lang);
 const episodes = await getPublishedEpisodes();
 const [latest, ...older] = episodes;
 const feedUrl = new URL('/podcast/feed.xml', Astro.site).href;
+// Las mismas fuentes que lee scripts/podcast-draft.mjs: la lista no se escribe a mano.
+const sourceNames = [...new Set(podcastSources.sources.map((s) => s.name))];
 
 const meta = (entry: EpisodeEntry) =>
 	`${t('podcast.episode')} ${entry.data.number} · ${formatDay(entry.data.weekFrom, lang)} – ${formatDay(entry.data.weekTo, lang)}`;
@@ -105,11 +108,30 @@ const eventLabel = (entry: EpisodeEntry) =>
 				</ol>
 			</section>
 		)}
+
+		<section class="podcast__section podcast__about" aria-labelledby="podcast-about">
+			<h2 id="podcast-about" class="reveal">{t('podcast.about')}</h2>
+			<p>{t('podcast.about1')}</p>
+			<p>{t('podcast.about2')}</p>
+			<p>{t('podcast.aboutSources').replace('{n}', String(sourceNames.length))}</p>
+			<ul class="podcast__sources">
+				{sourceNames.map((name) => <li>{name}</li>)}
+			</ul>
+		</section>
 	</main>
 </Base>
 
 <style>
 	.podcast { max-width: 52rem; margin: 0 auto; padding: 0 1.5rem 4rem; }
+	.podcast__about p { color: var(--color-text-secondary); line-height: 1.7; margin: 0 0 1rem; }
+	.podcast__sources { display: flex; flex-wrap: wrap; gap: 0.5rem; list-style: none; padding: 0; margin: 0; }
+	.podcast__sources li {
+		padding: 0.25rem 0.75rem;
+		border: 1px solid var(--veil-10);
+		border-radius: 999px;
+		font-size: var(--text-sm);
+		color: var(--color-text-secondary);
+	}
 	.podcast__cover {
 		display: block;
 		width: 9rem;

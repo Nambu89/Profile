@@ -17,7 +17,7 @@ stack: [Microsoft Foundry, Agent Service, Agent Framework, MCP, Cosmos DB, Azure
 keywords: [agentic ITSM, Microsoft Foundry hosted agents, Microsoft Agent Framework, MCP, OAuth on-behalf-of, IT self-service AI, agent evaluation, pass^k]
 featured: false
 order: 8
-updated: 2026-11-25
+updated: 2026-12-03
 ---
 
 ## The problem
@@ -38,6 +38,22 @@ Before writing any code I reviewed the topology with three roles: security, cost
 
 An in-house benchmark compares several models by completed tasks and tool-call efficiency, with pass^k evaluation and calibration. The model that wins is the one that gets the job done, not the newest one.
 
+## Timeline, team and way of working
+
+Kickoff was on 3 November 2026, with a ten-week timeline. I own the architecture and technical leadership at a little over half time, with a junior engineer alongside. Before starting I analysed the client's assessment, produced the estimate and prepared the infrastructure and permissions request.
+
+To build fast without losing control I use my own agentic development system with Claude Code: a project-manager agent, 11 specialists, hooks that run the tests, evaluations as the definition of done and a cross-review with Codex. More than 3,600 tests are green today.
+
+## Platform stack
+
+Microsoft Foundry Agent Service with hosted agents, Microsoft Agent Framework and the MCP SDK. Serverless Cosmos DB, keyless Azure AI Search, Key Vault, Application Insights and Log Analytics. Azure DevOps with workload identity federation, azd and uv to deploy a Python 3.13 package. The development infrastructure costs about $120-180 a month, models excluded.
+
+## Status
+
+The first delivery is on the main branch and the second version of the employee agent is deployed. Integration with the client's front end is under way; the MCP contract for its backend is still to be closed.
+
 ## What I take away
 
 Action confirmations have to live in code, and data is separated from instructions in code: with the Responses API, prompt-level spotlighting is not enough.
+
+Two platform lessons as well: Anthropic models in Foundry must go through Marketplace (CSP subscriptions do not qualify) and are only available as global deployments; and before committing to a model, check its retirement date.

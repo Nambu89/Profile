@@ -53,6 +53,7 @@ const dateFormatter = new Intl.DateTimeFormat(lang, { year: 'numeric', month: 'l
         <div class="short-card__body">
           <span class="short-card__topic">{s.topic[lang]}</span>
           <h2 class="short-card__title">{s.title[lang]}</h2>
+          <p class="short-card__desc">{s.description[lang]}</p>
           <p class="short-card__meta">
             <time datetime={s.publishAt}>{dateFormatter.format(new Date(s.publishAt))}</time>
             <span aria-hidden="true"> · </span>
@@ -179,6 +180,13 @@ const dateFormatter = new Intl.DateTimeFormat(lang, { year: 'numeric', month: 'l
     color: var(--color-accent-electric-text);
     text-transform: uppercase;
     letter-spacing: 0.06em;
+  }
+  .short-card__desc {
+    margin: 0;
+    padding: 0 1.25rem;
+    font-size: var(--text-sm);
+    line-height: 1.6;
+    color: var(--color-text-secondary);
   }
   .short-card__title {
     margin: 0;

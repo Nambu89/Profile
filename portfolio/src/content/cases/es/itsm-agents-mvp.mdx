@@ -17,7 +17,7 @@ stack: [Microsoft Foundry, Agent Service, Agent Framework, MCP, Cosmos DB, Azure
 keywords: [agentic ITSM, Microsoft Foundry hosted agents, Microsoft Agent Framework, MCP, OAuth on-behalf-of, IT self-service AI, agent evaluation, pass^k]
 featured: false
 order: 8
-updated: 2026-11-25
+updated: 2026-12-03
 ---
 
 ## El problema
@@ -38,6 +38,22 @@ Antes de escribir código revisé la topología con tres papeles: seguridad, cos
 
 Un benchmark propio compara varios modelos por tareas completadas y por eficiencia en las llamadas a herramientas, con evaluación pass^k y calibración. El modelo que gana es el que resuelve, no el más nuevo.
 
+## Plazo, equipo y forma de trabajo
+
+El arranque fue el 3 de noviembre de 2026, con un plazo de diez semanas. Llevo la arquitectura y el liderazgo técnico con algo más de media jornada y un perfil junior a mi lado. Antes de empezar analicé el *assessment* del cliente, hice la estimación y preparé la petición de infraestructura y permisos.
+
+Para construir rápido sin perder control uso un sistema de desarrollo agéntico propio con Claude Code: un agente que hace de jefe de proyecto, 11 especialistas, *hooks* que pasan las pruebas, evaluaciones como criterio de «hecho» y una revisión cruzada con Codex. Hoy hay más de 3.600 pruebas en verde.
+
+## Stack de la plataforma
+
+Microsoft Foundry Agent Service con agentes alojados, Microsoft Agent Framework y el SDK de MCP. Cosmos DB *serverless*, Azure AI Search sin claves, Key Vault, Application Insights y Log Analytics. Azure DevOps con federación de identidad, azd y uv para desplegar un paquete de Python 3.13. La infraestructura de desarrollo cuesta unos 120-180 $ al mes sin contar los modelos.
+
+## Estado
+
+La primera entrega está en la rama principal y la segunda versión del agente de empleados, desplegada. La integración con el front del cliente avanza; falta cerrar el contrato MCP de su backend.
+
 ## Lo que me llevo
 
 Las confirmaciones de acciones tienen que vivir en código, y los datos se separan de las instrucciones en código: con la API Responses, el *spotlighting* por prompt no basta.
+
+Y dos lecciones de plataforma: los modelos de Anthropic en Foundry exigen pasar por Marketplace (las suscripciones CSP no valen) y solo existen en despliegue global; y antes de comprometer un modelo hay que mirar su fecha de retirada.
