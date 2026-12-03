@@ -9,6 +9,8 @@
 
 /** Las etiquetas <img> del HTML que no llevan atributo alt. */
 export function imgsWithoutAlt(html) {
-	const tags = String(html).match(/<img\b[^>]*>/gi) ?? [];
-	return tags.filter((tag) => !/\salt(\s*=|[\s/>])/i.test(tag));
+	// Un `>` dentro de un valor entrecomillado no cierra la etiqueta.
+	const tags = String(html).match(/<img\b(?:[^>"']|"[^"]*"|'[^']*')*>/gi) ?? [];
+	// Se vacían los valores antes de buscar el atributo: title="... alt ..." no cuenta.
+	return tags.filter((tag) => !/\salt(\s*=|[\s/>])/i.test(tag.replace(/"[^"]*"|'[^']*'/g, '""')));
 }

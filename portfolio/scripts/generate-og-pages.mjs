@@ -28,7 +28,8 @@ const escape = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': 
 
 /** Lo justo del frontmatter YAML: valores de una línea, con o sin comillas. */
 function frontmatter(file) {
-	const text = readFileSync(file, 'utf8');
+	// En Windows el checkout puede traer CRLF.
+	const text = readFileSync(file, 'utf8').replace(/\r\n?/g, '\n');
 	const block = /^---\n([\s\S]*?)\n---/.exec(text)?.[1] ?? '';
 	const data = {};
 	for (const line of block.split('\n')) {

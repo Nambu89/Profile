@@ -11,6 +11,12 @@ test('alt con texto, alt vacío y alt a secas cuentan como alt', () => {
 	assert.deepEqual(imgsWithoutAlt(html), []);
 });
 
+test('un alt dentro del valor de otro atributo no vale', () => {
+	assert.equal(imgsWithoutAlt('<img src="/d.webp" title="Example alt text">').length, 1);
+	assert.equal(imgsWithoutAlt('<img title="a > b" src="/d.webp">').length, 1);
+	assert.deepEqual(imgsWithoutAlt('<img title="a > b" alt="x">'), []);
+});
+
 test('data-alt o un alt dentro de otro atributo no valen', () => {
 	assert.equal(imgsWithoutAlt('<img src="/a.webp" data-alt="x">').length, 1);
 	assert.equal(imgsWithoutAlt('<img src="/salt.webp">').length, 1);
