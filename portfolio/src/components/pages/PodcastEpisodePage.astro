@@ -5,6 +5,8 @@
 // en la versión EN (lang="es"); los títulos de las fuentes son los originales.
 import Base from '../../layouts/Base.astro';
 import PodcastPlayer from '../PodcastPlayer.astro';
+import Schema from '../Schema.astro';
+import { ogImage } from '../../lib/og.ts';
 import type { Lang } from '../../i18n/ui.ts';
 import { useTranslations } from '../../i18n/utils.ts';
 import {
@@ -12,6 +14,7 @@ import {
 	PODCAST_MUSIC,
 	PODCAST_NAME,
 	episodeSlug,
+	podcastSeriesSchema,
 	formatDay,
 	highlightsOf,
 	othersOf,
@@ -19,7 +22,9 @@ import {
 	type EpisodeEntry,
 	type EpisodeSource,
 } from '../../lib/podcast.ts';
+import { getCases, casePath, slugOf } from '../../lib/cases.ts';
 import { transcriptBlocks } from '../../../scripts/lib/podcast.mjs';
+import { rankByText } from '../../../scripts/lib/related.mjs';
 
 interface Props {
 	lang: Lang;
@@ -37,6 +42,13 @@ const groups: Array<{ key: EpisodeSource['group']; label: string; items: Episode
 ];
 const blocks = transcriptBlocks(entry.body ?? '');
 const feedUrl = new URL('/podcast/feed.xml', Astro.site).href;
+// Casos con tecnologías que salen en las noticias del episodio: enlace interno
+// del episodio al resto de la web, y al revés para quien llega por el podcast.
+const relatedCases = rankByText(
+	[data.title, ...data.sources.map((s) => `${s.title} ${s.headline ?? ''} ${s.line ?? ''}`)].join(' '),
+	(await getCases(lang)).map((c) => ({ id: slugOf(c), terms: c.data.stack, title: c.data.title })),
+);
+const guidesHref = lang === 'en' ? '/en/guides/' : '/guias/';
 const eventLabel = data.event ? t('podcast.eventBadge').replace('{event}', data.event) : null;
 ---
 <Base
@@ -45,14 +57,30 @@ const eventLabel = data.event ? t('podcast.eventBadge').replace('{event}', data.
 	title={`${data.title} · ${PODCAST_NAME} #${data.number}`}
 	description={t(data.dialogue ? 'podcast.metaDescription' : 'podcast.metaDescriptionSolo')}
 	ogType="article"
+	ogImage={ogImage(`/og/podcast/${slug}.jpg`, ogImage(`/og/${lang}/podcast.jpg`))}
 >
 	<link slot="head" rel="alternate" type="application/rss+xml" title={PODCAST_NAME} href={feedUrl} />
+	{data.audio && (
+		<Schema
+			slot="head"
+			type="podcastEpisode"
+			lang={lang}
+			data={{
+				series: podcastSeriesSchema(t('podcast.metaDescription')),
+				number: data.number,
+				title: data.title,
+				headlines: highlights.map((s) => s.headline ?? s.title),
+				datePublished: data.publishedAt ?? data.date,
+				audio: data.audio,
+			}}
+		/>
+	)}
 
 	<main id="main" class="episode">
 		<a class="episode__back" href={podcastPath(lang)}><span aria-hidden="true">←</span> {t('podcast.back')}</a>
 
 		<header class="episode__header">
-			<img class="episode__cover" src={PODCAST_COVER} width="96" height="96" alt="" />
+			<img class="episode__cover" src={PODCAST_COVER} width="96" height="96" alt={t('podcast.coverAlt')} />
 			<div>
 				<p class="episode__meta">
 					<span lang="es">{PODCAST_NAME}</span> · {t('podcast.episode')} {data.number} · {formatDay(data.weekFrom, lang)} – {formatDay(data.weekTo, lang)}
@@ -118,6 +146,17 @@ const eventLabel = data.event ? t('podcast.eventBadge').replace('{event}', data.
 				</div>
 			</details>
 		)}
+
+		<nav class="episode__section" aria-labelledby="episode-related">
+			<h2 id="episode-related">{t('podcast.related')}</h2>
+			<p class="episode__hint">{t('podcast.relatedIntro')}</p>
+			<ul class="episode__news">
+				{relatedCases.map((c) => (
+					<li><a href={casePath(lang, c.id)}>{c.title}</a></li>
+				))}
+				<li><a href={guidesHref}>{t('podcast.relatedGuides')}</a></li>
+			</ul>
+		</nav>
 	</main>
 </Base>
 

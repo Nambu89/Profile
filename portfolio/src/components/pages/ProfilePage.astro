@@ -61,7 +61,7 @@ const PILLAR_KEYS = ['leadership.pillar1', 'leadership.pillar2', 'leadership.pil
         {awards.map((award) => (
           <li class="certification certification--award fx-card">
             {award.badgeUrl && (
-              <img class="certification__badge certification__badge--award" src={award.badgeUrl} alt="" width="64" height="64" loading="lazy" decoding="async" />
+              <img class="certification__badge certification__badge--award" src={award.badgeUrl} alt={t('img.badgeAlt').replace('{name}', award.name)} width="64" height="64" loading="lazy" decoding="async" />
             )}
             <span class="certification__name">
               {award.url ? (
@@ -145,7 +145,7 @@ const PILLAR_KEYS = ['leadership.pillar1', 'leadership.pillar2', 'leadership.pil
         {certifications.map((cert) => (
           <li class="certification">
             {cert.badgeUrl && (
-              <img class="certification__badge" src={cert.badgeUrl} alt="" width="40" height="40" loading="lazy" decoding="async" />
+              <img class="certification__badge" src={cert.badgeUrl} alt={t('img.badgeAlt').replace('{name}', cert.name)} width="40" height="40" loading="lazy" decoding="async" />
             )}
             <span class="certification__name">
               {cert.credentialUrl ? (

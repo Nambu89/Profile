@@ -63,7 +63,7 @@ const badges = certifications
           <ul class="hero__creds" aria-label={t('hero.credentials')}>
             <li>
               <a class="hero__cred hero__cred--mvp" href={mvp.url} target="_blank" rel="noopener noreferrer">
-                {mvp.badgeUrl && <img src={mvp.badgeUrl} alt="" width="40" height="40" decoding="async" />}
+                {mvp.badgeUrl && <img src={mvp.badgeUrl} alt={t('img.badgeAlt').replace('{name}', mvp.name)} width="40" height="40" decoding="async" />}
                 <span class="hero__cred-text">
                   <strong>{t('hero.mvpLabel')}</strong>
                   <span>{t('hero.mvpDetail')}</span>
@@ -74,7 +74,7 @@ const badges = certifications
               <li>
                 <a class="hero__cred" href={b.credentialUrl} target="_blank" rel="noopener noreferrer">
                   {b.badgeUrl ? (
-                    <img src={b.badgeUrl} alt="" width="32" height="32" decoding="async" />
+                    <img src={b.badgeUrl} alt={t('img.badgeAlt').replace('{name}', b.name)} width="32" height="32" decoding="async" />
                   ) : (
                     <span class="hero__cred-icon" aria-hidden="true">
                       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

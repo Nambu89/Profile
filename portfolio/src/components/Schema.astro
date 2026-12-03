@@ -1,6 +1,6 @@
 ---
 // portfolio/src/components/Schema.astro
-// Emite `<script type="application/ld+json">` para seis tipos de página.
+// Emite `<script type="application/ld+json">` para ocho tipos de página.
 // Pensado para insertarse en el slot "head" de Base.astro (o de CaseLayout,
 // que ya lo reenvía): `<Schema slot="head" type="..." lang={lang} ... />`.
 //
@@ -12,6 +12,10 @@ import type { Lang } from '../i18n/ui.ts';
 import { useTranslations } from '../i18n/utils.ts';
 import profileImage from '../assets/profile.webp';
 import { personalInfo, socialLinks, certifications, awards, experiences } from '../data/portfolio.ts';
+import { talkEvents } from '../data/talkEvents.ts';
+import { ogImage } from '../lib/og.ts';
+import { toEventNode } from '../../scripts/lib/event-schema.mjs';
+import { isoDuration } from '../../scripts/lib/podcast.mjs';
 import type { Short, SpeakingEvent } from '../types';
 
 export interface SchemaArticleData {
@@ -42,6 +46,25 @@ export interface SchemaGuideData {
   datePublished: string;
 }
 
+export interface SchemaPodcastSeriesData {
+  name: string;
+  description: string;
+  /** Rutas relativas a la raíz del sitio. */
+  cover: string;
+  feed: string;
+}
+
+export interface SchemaPodcastEpisodeData {
+  series: SchemaPodcastSeriesData;
+  number: number;
+  title: string;
+  /** Los titulares del episodio: son su resumen, en castellano como el audio. */
+  headlines: string[];
+  /** ISO yyyy-mm-dd */
+  datePublished: string;
+  audio: { url: string; bytes: number; duration: number };
+}
+
 export interface SchemaVideosData {
   /** Solo los ya publicados: un VideoObject de un vídeo privado no se indexa. */
   shorts: Short[];
@@ -53,7 +76,9 @@ type Props =
   | { type: 'article'; lang: Lang; data: SchemaArticleData }
   | { type: 'talks'; lang: Lang; data: SchemaTalksData }
   | { type: 'videos'; lang: Lang; data: SchemaVideosData }
-  | { type: 'guide'; lang: Lang; data: SchemaGuideData };
+  | { type: 'guide'; lang: Lang; data: SchemaGuideData }
+  | { type: 'podcastSeries'; lang: Lang; data: SchemaPodcastSeriesData }
+  | { type: 'podcastEpisode'; lang: Lang; data: SchemaPodcastEpisodeData };
 
 // Astro tipa Astro.props automáticamente a partir de Props, pero solo cuando
 // es un `interface`; con un type alias en unión discriminada el checker lo
@@ -215,6 +240,50 @@ if (props.type === 'person') {
       contentUrl: new URL(g.pdf, Astro.site).href,
     },
   };
+} else if (props.type === 'podcastSeries' || props.type === 'podcastEpisode') {
+  // El audio es siempre en castellano, también en /en/podcast: inLanguage 'es'.
+  // La serie tiene un @id fijo (la portada en castellano) para que los episodios
+  // de las dos lenguas apunten al mismo programa.
+  const series = props.type === 'podcastSeries' ? props.data : props.data.series;
+  const seriesUrl = new URL('/podcast/', Astro.site).href;
+  const seriesRef = { '@type': 'PodcastSeries', '@id': `${seriesUrl}#series`, name: series.name, url: seriesUrl };
+  const author = { '@type': 'Person', '@id': personId, name: personalInfo.fullName, url: homeUrl };
+  const image = new URL(series.cover, Astro.site).href;
+  if (props.type === 'podcastSeries') {
+    node = {
+      '@context': 'https://schema.org',
+      ...seriesRef,
+      description: series.description,
+      inLanguage: 'es',
+      image,
+      author,
+      webFeed: new URL(series.feed, Astro.site).href,
+    };
+  } else {
+    const ep = props.data;
+    node = {
+      '@context': 'https://schema.org',
+      '@type': 'PodcastEpisode',
+      '@id': `${canonical}#episode`,
+      name: ep.title,
+      description: ep.headlines.length > 0 ? `${ep.headlines.join('. ')}.` : series.description,
+      url: canonical,
+      episodeNumber: ep.number,
+      datePublished: ep.datePublished,
+      duration: isoDuration(ep.audio.duration),
+      inLanguage: 'es',
+      image,
+      author,
+      partOfSeries: seriesRef,
+      associatedMedia: {
+        '@type': 'AudioObject',
+        contentUrl: ep.audio.url,
+        encodingFormat: 'audio/mpeg',
+        contentSize: `${ep.audio.bytes}`,
+        duration: isoDuration(ep.audio.duration),
+      },
+    };
+  }
 } else if (props.type === 'videos') {
   const { shorts } = props.data;
   node = {
@@ -242,25 +311,27 @@ if (props.type === 'person') {
   };
 } else {
   const { events } = props.data;
+  // Event completo por evento; los que no tienen ubicación conocida se quedan
+  // fuera (ver scripts/lib/event-schema.mjs y src/data/talkEvents.ts).
+  const ctx = {
+    performer: { '@type': 'Person', '@id': personId, name: personalInfo.fullName, url: homeUrl },
+    image: new URL(ogImage(`/og/${lang}/talks.jpg`), Astro.site).href,
+  };
+  const eventNodes = events
+    .map((event) => toEventNode(event, talkEvents[event.id], {
+      ...ctx,
+      description: t('talks.eventDescription').replace('{event}', event.name),
+    }))
+    .filter((n): n is NonNullable<typeof n> => n !== null);
   node = {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
     '@id': `${canonical}#events`,
     name: t('talks.title'),
-    itemListElement: events.map((event, i) => ({
+    itemListElement: eventNodes.map((item, i) => ({
       '@type': 'ListItem',
       position: i + 1,
-      item: {
-        '@type': 'Event',
-        name: event.name,
-        startDate: event.startDate,
-        endDate: event.endDate,
-        ...(event.website ? { url: event.website } : {}),
-        ...(event.location ? { location: { '@type': 'Place', name: event.location } } : {}),
-        eventStatus: 'https://schema.org/EventScheduled',
-        eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
-        performer: { '@id': personId },
-      },
+      item,
     })),
   };
 }

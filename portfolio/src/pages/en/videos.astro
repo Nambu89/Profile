@@ -5,6 +5,7 @@ import ShortsGrid from '../../components/ShortsGrid.astro';
 import Schema from '../../components/Schema.astro';
 import { publishedShorts } from '../../data/shorts.ts';
 import { useTranslations } from '../../i18n/utils.ts';
+import { ogImage } from '../../lib/og.ts';
 
 const lang = 'en' as const;
 const t = useTranslations(lang);
@@ -12,6 +13,7 @@ const shorts = publishedShorts();
 ---
 <Base
   lang={lang}
+  ogImage={ogImage('/og/en/videos.jpg')}
   altPath="/videos/"
   title="Videos — Fernando Prada"
   description="Shorts by Fernando Prada on Microsoft Foundry, Copilot and AI agents: one idea per video, explained with diagrams."

@@ -6,6 +6,7 @@ import talksData from '../data/talks.json';
 import type { TalksData } from '../types';
 import { useTranslations } from '../i18n/utils.ts';
 import { safeHttpUrl } from '../../scripts/lib/safe-url.mjs';
+import { ogImage } from '../lib/og.ts';
 
 const lang = 'es' as const;
 const t = useTranslations(lang);
@@ -24,6 +25,7 @@ const dateFormatter = new Intl.DateTimeFormat(lang, { year: 'numeric', month: 'l
 ---
 <Base
   lang={lang}
+  ogImage={ogImage('/og/es/talks.jpg')}
   altPath="/en/talks/"
   title="Charlas — Fernando Prada"
   description="Charlas y sesiones técnicas de Fernando Prada sobre sistemas multiagente, Microsoft Foundry e IA enterprise."
