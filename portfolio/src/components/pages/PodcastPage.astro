@@ -45,7 +45,7 @@ const eventLabel = (entry: EpisodeEntry) =>
 
 	<main id="main" class="podcast">
 		<PageHeader eyebrow={t('podcast.kicker')} title={PODCAST_NAME} titleLang="es" subtitle={t('podcast.subtitle')}>
-			<img class="podcast__cover" src={PODCAST_COVER} width="160" height="160" alt="" />
+			<img class="podcast__cover" src={PODCAST_COVER} width="160" height="160" alt={t('podcast.coverAlt')} />
 		</PageHeader>
 		<p class="podcast__lang">{t('podcast.languageNote')}</p>
 

@@ -52,7 +52,7 @@ const eventLabel = data.event ? t('podcast.eventBadge').replace('{event}', data.
 		<a class="episode__back" href={podcastPath(lang)}><span aria-hidden="true">←</span> {t('podcast.back')}</a>
 
 		<header class="episode__header">
-			<img class="episode__cover" src={PODCAST_COVER} width="96" height="96" alt="" />
+			<img class="episode__cover" src={PODCAST_COVER} width="96" height="96" alt={t('podcast.coverAlt')} />
 			<div>
 				<p class="episode__meta">
 					<span lang="es">{PODCAST_NAME}</span> · {t('podcast.episode')} {data.number} · {formatDay(data.weekFrom, lang)} – {formatDay(data.weekTo, lang)}

@@ -38,7 +38,7 @@ const dateFormatter = new Intl.DateTimeFormat(lang, { year: 'numeric', month: 'l
           >
             <img
               src={`/shorts/${s.youtubeId}.webp`}
-              alt=""
+              alt={t('videos.thumbAlt').replace('{title}', s.title[lang])}
               width="540"
               height="960"
               loading="lazy"
