@@ -5,6 +5,7 @@
 import Base from '../../layouts/Base.astro';
 import PageHeader from '../PageHeader.astro';
 import Schema from '../Schema.astro';
+import { ogImage } from '../../lib/og.ts';
 import PodcastPlayer from '../PodcastPlayer.astro';
 import PodcastSubscribe from '../PodcastSubscribe.astro';
 import type { Lang } from '../../i18n/ui.ts';
@@ -42,6 +43,7 @@ const eventLabel = (entry: EpisodeEntry) =>
 	altPath={podcastPath(lang === 'en' ? 'es' : 'en')}
 	title={`${PODCAST_NAME} — Fernando Prada`}
 	description={t('podcast.metaDescription')}
+	ogImage={ogImage(`/og/${lang}/podcast.jpg`)}
 >
 	<link slot="head" rel="alternate" type="application/rss+xml" title={PODCAST_NAME} href={feedUrl} />
 	<Schema slot="head" type="podcastSeries" lang={lang} data={podcastSeriesSchema(t('podcast.metaDescription'))} />

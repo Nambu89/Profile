@@ -13,6 +13,7 @@ import { useTranslations } from '../i18n/utils.ts';
 import profileImage from '../assets/profile.webp';
 import { personalInfo, socialLinks, certifications, awards, experiences } from '../data/portfolio.ts';
 import { talkEvents } from '../data/talkEvents.ts';
+import { ogImage } from '../lib/og.ts';
 import { toEventNode } from '../../scripts/lib/event-schema.mjs';
 import { isoDuration } from '../../scripts/lib/podcast.mjs';
 import type { Short, SpeakingEvent } from '../types';
@@ -314,7 +315,7 @@ if (props.type === 'person') {
   // fuera (ver scripts/lib/event-schema.mjs y src/data/talkEvents.ts).
   const ctx = {
     performer: { '@type': 'Person', '@id': personId, name: personalInfo.fullName, url: homeUrl },
-    image: new URL('/og-image.jpg', Astro.site).href,
+    image: new URL(ogImage(`/og/${lang}/talks.jpg`), Astro.site).href,
   };
   const eventNodes = events
     .map((event) => toEventNode(event, talkEvents[event.id], {

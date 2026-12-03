@@ -5,6 +5,7 @@ import Schema from '../components/Schema.astro';
 import { personalInfo } from '../data/portfolio.ts';
 import type { CaseEntry } from '../lib/cases.ts';
 import { slugOf, casePath } from '../lib/cases.ts';
+import { ogImage } from '../lib/og.ts';
 import type { Lang } from '../i18n/ui.ts';
 import { useTranslations } from '../i18n/utils.ts';
 
@@ -50,7 +51,7 @@ const moduloDiagrama = modulosDiagrama[`../diagrams/${slug}.astro`];
 const Diagrama = moduloDiagrama?.default;
 const pasosDiagrama = moduloDiagrama?.steps ?? 0;
 ---
-<Base lang={lang} altPath={casePath(altLang, slug)} title={`${title} — Fernando Prada`} description={description}>
+<Base lang={lang} altPath={casePath(altLang, slug)} title={`${title} — Fernando Prada`} description={description} ogImage={ogImage(`/og/${lang}/cases/${slug}.jpg`)}>
   <Schema
     slot="head"
     type="article"

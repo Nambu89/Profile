@@ -54,6 +54,7 @@ Profile/
 - `npm run build`: `prebuild` (scripts de datos + guardián i18n + llms.txt) → `astro check && astro build` → `postbuild` (guardián de la CSP)
 - `npm test`: tests de `scripts/lib/*.test.mjs` y `src/i18n/*.test.mjs` con `node --test`
 - `node generate-og-image.mjs`: regenera `public/og-image.jpg` (necesita Playwright)
+- `node scripts/generate-og-pages.mjs`: regenera las imágenes OG por página en `public/og/` (podcast y cada episodio, charlas, vídeos, cada caso en ES y EN). Lánzalo al añadir un caso, cambiar un título o publicar un episodio; sin imagen propia, la página usa `og-image.jpg` (y un episodio, la del podcast)
 
 Los scripts de prebuild **no rompen el build** si una fuente externa falla: conservan el snapshot commiteado. La excepción es `guard-i18n.mjs`, que **sí** lo rompe si un caso no tiene paridad ES/EN o si hay castellano en `content/cases/en/`.
 

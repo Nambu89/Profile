@@ -6,6 +6,7 @@
 import Base from '../../layouts/Base.astro';
 import PodcastPlayer from '../PodcastPlayer.astro';
 import Schema from '../Schema.astro';
+import { ogImage } from '../../lib/og.ts';
 import type { Lang } from '../../i18n/ui.ts';
 import { useTranslations } from '../../i18n/utils.ts';
 import {
@@ -47,6 +48,7 @@ const eventLabel = data.event ? t('podcast.eventBadge').replace('{event}', data.
 	title={`${data.title} · ${PODCAST_NAME} #${data.number}`}
 	description={t(data.dialogue ? 'podcast.metaDescription' : 'podcast.metaDescriptionSolo')}
 	ogType="article"
+	ogImage={ogImage(`/og/podcast/${slug}.jpg`, ogImage(`/og/${lang}/podcast.jpg`))}
 >
 	<link slot="head" rel="alternate" type="application/rss+xml" title={PODCAST_NAME} href={feedUrl} />
 	{data.audio && (
