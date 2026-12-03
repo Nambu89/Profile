@@ -5,6 +5,7 @@
 // en la versión EN (lang="es"); los títulos de las fuentes son los originales.
 import Base from '../../layouts/Base.astro';
 import PodcastPlayer from '../PodcastPlayer.astro';
+import Schema from '../Schema.astro';
 import type { Lang } from '../../i18n/ui.ts';
 import { useTranslations } from '../../i18n/utils.ts';
 import {
@@ -12,6 +13,7 @@ import {
 	PODCAST_MUSIC,
 	PODCAST_NAME,
 	episodeSlug,
+	podcastSeriesSchema,
 	formatDay,
 	highlightsOf,
 	othersOf,
@@ -47,6 +49,21 @@ const eventLabel = data.event ? t('podcast.eventBadge').replace('{event}', data.
 	ogType="article"
 >
 	<link slot="head" rel="alternate" type="application/rss+xml" title={PODCAST_NAME} href={feedUrl} />
+	{data.audio && (
+		<Schema
+			slot="head"
+			type="podcastEpisode"
+			lang={lang}
+			data={{
+				series: podcastSeriesSchema(t('podcast.metaDescription')),
+				number: data.number,
+				title: data.title,
+				headlines: highlights.map((s) => s.headline ?? s.title),
+				datePublished: data.publishedAt ?? data.date,
+				audio: data.audio,
+			}}
+		/>
+	)}
 
 	<main id="main" class="episode">
 		<a class="episode__back" href={podcastPath(lang)}><span aria-hidden="true">←</span> {t('podcast.back')}</a>

@@ -842,3 +842,12 @@ export function podcastAppLinks(feedUrl, title, { spotifyUrl } = {}) {
 		},
 	];
 }
+
+/** Duración ISO 8601 para schema.org (PodcastEpisode.duration): 603 -> 'PT10M3S'. */
+export function isoDuration(seconds) {
+	const total = Math.max(0, Math.round(Number(seconds) || 0));
+	const h = Math.floor(total / 3600);
+	const m = Math.floor((total % 3600) / 60);
+	const s = total % 60;
+	return `PT${h ? `${h}H` : ''}${m ? `${m}M` : ''}${s || total === 0 ? `${s}S` : ''}`;
+}

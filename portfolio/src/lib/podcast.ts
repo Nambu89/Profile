@@ -29,6 +29,11 @@ export const PODCAST_MUSIC = {
 	licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
 } as const;
 
+/** Datos de la serie para el JSON-LD (Schema.astro, tipos podcastSeries y podcastEpisode). */
+export function podcastSeriesSchema(description: string) {
+	return { name: PODCAST_NAME, description, cover: PODCAST_COVER, feed: '/podcast/feed.xml' };
+}
+
 /**
  * Solo los episodios aprobados y con audio. Un borrador mergeado sin audio todavía
  * (la narración tarda unos minutos tras el merge) no aparece hasta que se publica.

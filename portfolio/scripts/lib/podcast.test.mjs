@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import {
 	AI_DISCLOSURE,
+	isoDuration,
 	DIALOGUE_DISCLOSURE,
 	DIALOGUE_OPENING,
 	DIALOGUE_TAGS,
@@ -563,4 +564,11 @@ test('voiceTempo y voiceArgs: recorta las pausas largas y solo estira la voz si 
 	assert.deepEqual(slow.filter((_, i) => slow[i - 1] === '-i'), ['v.mp3']);
 	assert.equal(slow.at(-1), 'v.wav');
 	assert.throws(() => voiceArgs({ input: 'v', output: 'w', tempo: 2 }), /Tempo/);
+});
+
+test('isoDuration da la duración ISO 8601 que pide schema.org', () => {
+	assert.equal(isoDuration(603), 'PT10M3S');
+	assert.equal(isoDuration(600), 'PT10M');
+	assert.equal(isoDuration(3725), 'PT1H2M5S');
+	assert.equal(isoDuration(0), 'PT0S');
 });
