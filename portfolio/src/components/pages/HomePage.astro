@@ -10,7 +10,8 @@ import Marquee from '../Marquee.astro';
 import CaseCard from '../CaseCard.astro';
 import ProjectCard from '../ProjectCard.astro';
 import Schema from '../Schema.astro';
-import { getFeaturedCases } from '../../lib/cases.ts';
+import { getCases, casePath, slugOf } from '../../lib/cases.ts';
+import { getPublishedEpisodes, podcastPath } from '../../lib/podcast.ts';
 import { projects } from '../../data/portfolio.ts';
 import { sortedGuides } from '../../data/guides.ts';
 import { hierroHispano } from '../../data/hierroHispano.ts';
@@ -20,7 +21,14 @@ import type { Lang } from '../../i18n/ui.ts';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
-const featuredCases = await getFeaturedCases(lang);
+const allCases = await getCases(lang);
+const featuredCases = allCases.filter((e) => e.data.featured);
+// El resto de casos, enlazados uno a uno desde la home con su título: sin esto
+// solo se llegaba a ellos desde /casos/ y Google los veía como páginas huérfanas.
+const otherCases = allCases.filter((e) => !e.data.featured);
+const [latestEpisode] = await getPublishedEpisodes();
+// El título del episodio va en castellano también en /en: se marca con lang="es".
+const [podcastTextBefore, podcastTextAfter = ''] = t('home.explore.podcastText').split('{title}');
 
 const META = {
   es: {
@@ -29,6 +37,9 @@ const META = {
     title: 'Fernando Prada Gorgé · Arquitecto de IA · Microsoft MVP',
     description: 'Microsoft MVP, AI Architect y Tech Lead. Sistemas multiagente, RAG, Microsoft Foundry y gobierno de IA enterprise en producción.',
     casesHref: '/casos/',
+    videosHref: '/videos/',
+    talksHref: '/charlas/',
+    articlesHref: '/articulos/',
     hierroHref: '/hierro-hispano/',
     guidesHref: '/guias/',
   },
@@ -37,6 +48,9 @@ const META = {
     title: 'Fernando Prada Gorgé · AI Architect · Microsoft MVP',
     description: 'Microsoft MVP, AI Architect and Tech Lead. Multi-agent systems, RAG, Microsoft Foundry and enterprise AI governance in production.',
     casesHref: '/en/cases/',
+    videosHref: '/en/videos/',
+    talksHref: '/en/talks/',
+    articlesHref: '/en/articles/',
     hierroHref: '/en/hierro-hispano/',
     guidesHref: '/en/guides/',
   },
@@ -102,6 +116,19 @@ const statementWords = t('home.statement').split(/\s+/);
             </div>
           ))}
         </div>
+        {otherCases.length > 0 && (
+          <>
+            <h3 class="home-section__subheading reveal">{t('enterprise.otherCases')}</h3>
+            <ul class="guides-grid">
+              {otherCases.map((entry) => (
+                <li class="guide-teaser fx-card">
+                  <h3><a href={casePath(lang, slugOf(entry))}>{entry.data.title}</a></h3>
+                  <p>{entry.data.sector} · {entry.data.type}</p>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
         <a class="home-section__footer-link" href={meta.casesHref}>{t('enterprise.moreCases')} →</a>
       </div>
     </section>
@@ -123,6 +150,39 @@ const statementWords = t('home.statement').split(/\s+/);
           ))}
         </ul>
         <a class="home-section__footer-link" href={meta.guidesHref}>{t('home.guides.more')} →</a>
+      </div>
+    </section>
+
+    <!-- Podcast, vídeos, charlas y artículos enlazados desde la home con texto
+         descriptivo (antes solo estaban en el menú). -->
+    <section class="home-section reveal" id="explore" aria-labelledby="explore-title">
+      <div class="container">
+        <header class="home-section__header">
+          <h2 id="explore-title">{t('home.explore.title')}</h2>
+          <p class="home-section__subtitle">{t('home.explore.subtitle')}</p>
+        </header>
+        <ul class="guides-grid">
+          <li class="guide-teaser fx-card">
+            <h3><a href={podcastPath(lang)}>{t('home.explore.podcast')}</a></h3>
+            {latestEpisode ? (
+              <p>{podcastTextBefore}<span lang="es">{latestEpisode.data.title}</span>{podcastTextAfter}</p>
+            ) : (
+              <p>{t('podcast.subtitle')}</p>
+            )}
+          </li>
+          <li class="guide-teaser fx-card">
+            <h3><a href={meta.videosHref}>{t('home.explore.videos')}</a></h3>
+            <p>{t('videos.intro')}</p>
+          </li>
+          <li class="guide-teaser fx-card">
+            <h3><a href={meta.talksHref}>{t('home.explore.talks')}</a></h3>
+            <p>{t('talks.intro')}</p>
+          </li>
+          <li class="guide-teaser fx-card">
+            <h3><a href={meta.articlesHref}>{t('home.explore.articles')}</a></h3>
+            <p>{t('home.explore.articlesText')}</p>
+          </li>
+        </ul>
       </div>
     </section>
 
@@ -271,6 +331,11 @@ const statementWords = t('home.statement').split(/\s+/);
     color: var(--color-text-secondary);
     font-size: var(--text-base);
     margin: 0;
+  }
+
+  .home-section__subheading {
+    font-size: var(--text-lg);
+    margin: 3rem 0 1.25rem;
   }
 
   .guides-grid {

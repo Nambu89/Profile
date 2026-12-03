@@ -4,7 +4,8 @@ import Base from './Base.astro';
 import Schema from '../components/Schema.astro';
 import { personalInfo } from '../data/portfolio.ts';
 import type { CaseEntry } from '../lib/cases.ts';
-import { slugOf, casePath } from '../lib/cases.ts';
+import { slugOf, casePath, getCases } from '../lib/cases.ts';
+import { rankByTerms } from '../../scripts/lib/related.mjs';
 import { ogImage } from '../lib/og.ts';
 import type { Lang } from '../i18n/ui.ts';
 import { useTranslations } from '../i18n/utils.ts';
@@ -13,6 +14,13 @@ interface Props { entry: CaseEntry; lang: Lang }
 const { entry, lang } = Astro.props;
 const { title, sector, type, description, metrics, impact, stack, updated } = entry.data;
 const slug = slugOf(entry);
+// Enlaces cruzados: los casos que más tecnologías comparten con este. Si no
+// comparte ninguna (p. ej. el de Copilot Studio), los destacados.
+const otherCases = (await getCases(lang))
+  .map((c) => ({ id: slugOf(c), terms: c.data.stack, title: c.data.title, sector: c.data.sector, featured: c.data.featured }))
+  .filter((c) => c.id !== slug);
+const byStack = rankByTerms(stack, otherCases);
+const related = byStack.length > 0 ? byStack : otherCases.filter((c) => c.featured).slice(0, 3);
 const altLang: Lang = lang === 'es' ? 'en' : 'es';
 const t = useTranslations(lang);
 
@@ -120,6 +128,17 @@ const pasosDiagrama = moduloDiagrama?.steps ?? 0;
       )}
     </div>
 
+    {related.length > 0 && (
+      <nav class="case__related" aria-labelledby="case-related-title">
+        <h2 id="case-related-title">{t(byStack.length > 0 ? 'enterprise.related' : 'enterprise.otherCases')}</h2>
+        {byStack.length > 0 && <p>{t('enterprise.relatedIntro')}</p>}
+        <ul>
+          {related.map((r) => (
+            <li><a href={casePath(lang, r.id)}>{r.title}</a> <span>{r.sector}</span></li>
+          ))}
+        </ul>
+      </nav>
+    )}
   </main>
 
   {Diagrama && (
@@ -280,6 +299,13 @@ const pasosDiagrama = moduloDiagrama?.steps ?? 0;
      por defecto y quedaban enormes junto a los de la narrativa. */
   .case__impact h2,
   .case__stack h2 { font-size: var(--text-xl); margin: 2.5rem 0 1rem; }
+  .case__related { margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--veil-10); }
+  .case__related h2 { font-size: var(--text-xl); margin: 0 0 0.5rem; }
+  .case__related p { color: var(--color-text-secondary); margin: 0 0 1rem; }
+  .case__related ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.75rem; }
+  .case__related a { color: var(--color-text-primary); font-weight: 600; }
+  .case__related a:hover, .case__related a:focus-visible { color: var(--color-accent-electric-text); }
+  .case__related span { display: block; color: var(--color-text-muted); font-size: var(--text-sm); }
   .case__impact ul { padding-left: 1.25rem; }
   .case__impact li { color: var(--color-text-secondary); margin-bottom: 0.5rem; }
   .case__stack ul { display: flex; flex-wrap: wrap; gap: 0.5rem; list-style: none; padding: 0; }

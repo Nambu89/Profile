@@ -22,7 +22,9 @@ import {
 	type EpisodeEntry,
 	type EpisodeSource,
 } from '../../lib/podcast.ts';
+import { getCases, casePath, slugOf } from '../../lib/cases.ts';
 import { transcriptBlocks } from '../../../scripts/lib/podcast.mjs';
+import { rankByText } from '../../../scripts/lib/related.mjs';
 
 interface Props {
 	lang: Lang;
@@ -40,6 +42,13 @@ const groups: Array<{ key: EpisodeSource['group']; label: string; items: Episode
 ];
 const blocks = transcriptBlocks(entry.body ?? '');
 const feedUrl = new URL('/podcast/feed.xml', Astro.site).href;
+// Casos con tecnologías que salen en las noticias del episodio: enlace interno
+// del episodio al resto de la web, y al revés para quien llega por el podcast.
+const relatedCases = rankByText(
+	[data.title, ...data.sources.map((s) => `${s.title} ${s.headline ?? ''} ${s.line ?? ''}`)].join(' '),
+	(await getCases(lang)).map((c) => ({ id: slugOf(c), terms: c.data.stack, title: c.data.title })),
+);
+const guidesHref = lang === 'en' ? '/en/guides/' : '/guias/';
 const eventLabel = data.event ? t('podcast.eventBadge').replace('{event}', data.event) : null;
 ---
 <Base
@@ -137,6 +146,17 @@ const eventLabel = data.event ? t('podcast.eventBadge').replace('{event}', data.
 				</div>
 			</details>
 		)}
+
+		<nav class="episode__section" aria-labelledby="episode-related">
+			<h2 id="episode-related">{t('podcast.related')}</h2>
+			<p class="episode__hint">{t('podcast.relatedIntro')}</p>
+			<ul class="episode__news">
+				{relatedCases.map((c) => (
+					<li><a href={casePath(lang, c.id)}>{c.title}</a></li>
+				))}
+				<li><a href={guidesHref}>{t('podcast.relatedGuides')}</a></li>
+			</ul>
+		</nav>
 	</main>
 </Base>
 

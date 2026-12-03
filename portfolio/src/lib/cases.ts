@@ -16,9 +16,3 @@ export async function getCases(lang: Lang): Promise<CaseEntry[]> {
   const all = await getCollection('cases', (e) => e.id.startsWith(`${lang}/`));
   return all.sort((a, b) => a.data.order - b.data.order);
 }
-
-// Sin uso en este plan: lo consume la home de la fase 3. Se incluye aquí porque
-// es una línea sobre getCases y separarlo obligaría a tocar este archivo otra vez.
-export async function getFeaturedCases(lang: Lang): Promise<CaseEntry[]> {
-  return (await getCases(lang)).filter((e) => e.data.featured);
-}
