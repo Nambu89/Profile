@@ -56,3 +56,9 @@ test('organizer y offers solo con datos reales', () => {
     assert.equal(node.offers.price, 0);
     assert.equal(node.offers.priceCurrency, 'EUR');
 });
+
+test('presencial con la ciudad a mano y sin ciudad en Sessionize usa esa ciudad como nombre', () => {
+    const node = toEventNode(base, { attendance: 'offline', addressLocality: 'Zaragoza', addressCountry: 'ES' }, ctx);
+    assert.equal(node.location.name, 'Zaragoza');
+    assert.equal(node.location.address.addressCountry, 'ES');
+});

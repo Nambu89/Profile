@@ -3,6 +3,7 @@
 import Base from '../layouts/Base.astro';
 import Schema from '../components/Schema.astro';
 import talksData from '../data/talks.json';
+import { eventPlace, visibleEvents } from '../data/talkEvents.ts';
 import type { TalksData } from '../types';
 import { useTranslations } from '../i18n/utils.ts';
 import { safeHttpUrl } from '../../scripts/lib/safe-url.mjs';
@@ -16,7 +17,9 @@ const t = useTranslations(lang);
 // exit 0) ante Sessionize caído y conserva el snapshot anterior, así que
 // talks/events pueden legítimamente venir vacíos: cada bloque se guarda
 // detrás de un `.length > 0`.
-const { talks, events, profileUrl: rawProfileUrl } = talksData as TalksData;
+const { talks, events: allEvents, profileUrl: rawProfileUrl } = talksData as TalksData;
+// Fuera los que Sessionize da por confirmados pero no se dieron (talkEvents.ts).
+const events = visibleEvents(allEvents);
 // El snapshot se conserva tal cual si Sessionize falla: se filtra aquí, al
 // pintar el enlace, para que un esquema que no sea http(s) nunca llegue al href.
 const profileUrl = safeHttpUrl(rawProfileUrl);
@@ -66,7 +69,7 @@ const dateFormatter = new Intl.DateTimeFormat(lang, { year: 'numeric', month: 'l
                   event.name
                 )}
               </span>
-              {event.location && <span class="talk-event__location">{event.location}</span>}
+              {eventPlace(event, t('talks.online')) && <span class="talk-event__location">{eventPlace(event, t('talks.online'))}</span>}
             </li>
           ))}
         </ul>

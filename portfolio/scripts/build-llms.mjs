@@ -78,7 +78,16 @@ async function main() {
   const articles = Array.isArray(articlesRaw) ? articlesRaw : [];
 
   const talksData = await readJsonSafe(resolve(ROOT, 'src/data/talks.json'), {});
-  const { talks = [], events = [], profileUrl = '' } = talksData ?? {};
+  const { talks = [], events: allEvents = [], profileUrl = '' } = talksData ?? {};
+  // Mismo filtro que /charlas: fuera los eventos marcados `hidden` en talkEvents.ts
+  // (Node >= 22.18 importa .ts sin flags). Si falla, se listan todos.
+  let events = allEvents;
+  try {
+    const { visibleEvents } = await import('../src/data/talkEvents.ts');
+    events = visibleEvents(allEvents);
+  } catch (err) {
+    console.warn(`[build-llms] talkEvents.ts no cargó, sin filtrar eventos: ${err instanceof Error ? err.message : err}`);
+  }
 
   const updatedIso = new Date().toISOString().slice(0, 10);
 
