@@ -6,13 +6,12 @@
 // Solo datos reales confirmados por Fernando. Un evento sin entrada aquí y sin
 // ciudad en Sessionize se queda fuera del JSON-LD (ver scripts/lib/event-schema.mjs).
 //
-// Pendientes de confirmar (TODO Fernando): modalidad, lugar u organizador de
-//   - 22946 Global Azure 2026
-//   - 24218 Tenerife Summer Sessions 2026
-//   - 21928 Tenerife Winter Sessions 2026
-// y organizador y entradas de 25222 (Azure Tour Zaragoza) y 21296 (NetCoreConf Madrid).
+// Pendientes de confirmar (TODO Fernando): sitio exacto y organizador de
+// 22946 Global Azure 2026, y organizador y entradas del resto.
 
 export interface TalkEventExtra {
+  /** true si Sessionize lo da como confirmado pero Fernando no llegó a ir: no sale en la web. */
+  hidden?: boolean;
   /** 'offline' presencial, 'online' solo emisión, 'mixed' las dos. */
   attendance?: 'offline' | 'online' | 'mixed';
   /** Nombre del sitio (auditorio, campus...). */
@@ -32,4 +31,25 @@ export interface TalkEventExtra {
   offers?: { price: number; priceCurrency: string; url: string; availability?: string; validFrom?: string };
 }
 
-export const talkEvents: Record<string, TalkEventExtra> = {};
+// Confirmado por Fernando el 4 dic 2026.
+export const talkEvents: Record<string, TalkEventExtra> = {
+  // Global Azure 2026: presencial en Zaragoza.
+  '22946': { attendance: 'offline', addressLocality: 'Zaragoza', addressCountry: 'ES' },
+  // Tenerife Summer y Winter Sessions 2026: online.
+  '24218': { attendance: 'online' },
+  '21928': { attendance: 'online' },
+  // NetCoreConf Madrid 2025: no fue (va a la de Barcelona).
+  '21296': { hidden: true },
+};
+
+/** Lo que se pinta como lugar: la ciudad de Sessionize, la de aquí u «online». */
+export function eventPlace(event: { id: string; location: string }, onlineLabel: string): string {
+  const extra = talkEvents[event.id];
+  if (extra?.attendance === 'online') return onlineLabel;
+  return event.location || extra?.addressLocality || '';
+}
+
+/** Los eventos de Sessionize menos los marcados como `hidden`. */
+export function visibleEvents<T extends { id: string }>(events: T[]): T[] {
+  return events.filter((e) => !talkEvents[e.id]?.hidden);
+}

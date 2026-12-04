@@ -63,7 +63,7 @@ export function toEventNode(event, extra = {}, ctx) {
         if (!address) return null;
         locations.push({
             '@type': 'Place',
-            name: extra.venue ?? event.location ?? address.addressLocality,
+            name: extra.venue || event.location || address.addressLocality,
             address
         });
     }
