@@ -21,6 +21,7 @@ Fernando Prada is an AI Architect and Tech Lead based in Zaragoza, Spain, curren
 - [Guide: One agent or many?](https://fernandopradagorge.dev/guias/un-agente-o-varios/): When to split an AI agent into several, per Microsoft's Cloud Adoption Framework
 - [Guide: Browser Automation or Computer Use?](https://fernandopradagorge.dev/guias/browser-automation-o-computer-use/): Comparing the two Microsoft Foundry tools for agents that operate websites and apps without an API
 - [Guide: Prompt Agent or Hosted Agent?](https://fernandopradagorge.dev/guias/prompt-agent-o-hosted-agent/): Comparing the two agent types in Microsoft Foundry Agent Service
+- [Guide: Your first Hosted Agent in Foundry](https://fernandopradagorge.dev/guias/tu-primer-hosted-agent/): Deploying a Python Hosted Agent to Microsoft Foundry with azd, step by step, with an Azure cost estimator as the example
 - [Contact](https://fernandopradagorge.dev/#contact): Get in touch or schedule a call
 
 ## Products
@@ -93,7 +94,6 @@ Conference talks. Full speaker profile: [Sessionize](https://sessionize.com/fern
 - [Tenerife Summer Sessions 2026](https://www.youtube.com/@GuarandingaTECH) — 2026-07-04
 - [Global Azure 2026](https://www.meetup.com/virtualdevshow/events/312478870/) — 2026-04-16
 - [Tenerife Winter Sessions 2026](https://www.youtube.com/@GuarandingaTECH) — 2026-02-07
-- [NetCoreConf Madrid 2025](https://netcoreconf.com/) — 2025-11-14, Pozuelo de Alarcón, Spain
 
 ## Articles
 
@@ -132,4 +132,4 @@ Technical articles in Spanish published on [MSTechGeeks](https://mstechgeeks.com
 - Location: Zaragoza, Spain
 - Booking: https://cal.com/fernando-prada-s6nq1v/30min
 
-# Last updated: 2026-12-01
+# Last updated: 2026-12-05

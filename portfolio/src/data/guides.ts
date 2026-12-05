@@ -7,6 +7,17 @@ import type { Guide } from '../types';
 
 export const guides: Guide[] = [
     {
+        path: { es: '/guias/tu-primer-hosted-agent/', en: '/en/guides/your-first-hosted-agent/' },
+        title: { es: 'Tu primer Hosted Agent en Foundry', en: 'Your first Hosted Agent in Foundry' },
+        summary: {
+            es: 'Del código en Python al agente desplegado con azd: requisitos, la API de precios de Azure, los comandos en orden, trazas, versiones y los errores que me encontré.',
+            en: 'From Python code to a deployed agent with azd: prerequisites, the Azure prices API, the commands in order, traces, versions and the errors I ran into.',
+        },
+        cover: '/guias/tu-primer-hosted-agent.webp',
+        pages: 8,
+        datePublished: '2026-12-09',
+    },
+    {
         path: { es: '/guias/prompt-agent-o-hosted-agent/', en: '/en/guides/prompt-agent-or-hosted-agent/' },
         title: { es: '¿Prompt Agent o Hosted Agent?', en: 'Prompt Agent or Hosted Agent?' },
         summary: {
