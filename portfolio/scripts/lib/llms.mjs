@@ -224,6 +224,7 @@ Fernando Prada is an AI Architect and Tech Lead based in Zaragoza, Spain, curren
 - [Guide: One agent or many?](${SITE_ORIGIN}/guias/un-agente-o-varios/): When to split an AI agent into several, per Microsoft's Cloud Adoption Framework
 - [Guide: Browser Automation or Computer Use?](${SITE_ORIGIN}/guias/browser-automation-o-computer-use/): Comparing the two Microsoft Foundry tools for agents that operate websites and apps without an API
 - [Guide: Prompt Agent or Hosted Agent?](${SITE_ORIGIN}/guias/prompt-agent-o-hosted-agent/): Comparing the two agent types in Microsoft Foundry Agent Service
+- [Guide: Your first Hosted Agent in Foundry](${SITE_ORIGIN}/guias/tu-primer-hosted-agent/): Deploying a Python Hosted Agent to Microsoft Foundry with azd, step by step, with an Azure cost estimator as the example
 - [Contact](${SITE_ORIGIN}/#contact): Get in touch or schedule a call
 
 ## Products

@@ -1,0 +1,75 @@
+## La respuesta corta
+
+- **La regla**: el modelo interpreta y el código calcula. Si el modelo no puede escribir un precio, tampoco puede inventárselo.
+- **El camino**: `azd ai agent run` en local, `azd provision` para crear los recursos y `azd deploy` para subir el agente a Foundry.
+- **Lo que más tiempo quita**: los permisos. Ser Owner no te deja llamar al modelo; hace falta el rol Foundry User.
+
+Esta guía acompaña al [vídeo paso a paso](https://youtu.be/3DXyV6-1xic) y al [repositorio del agente](https://github.com/Nambu89/estimador-azure-foundry), un estimador de costes de Azure que forma parte del Calendario de Adviento Tecnológico 2026.
+
+## La idea: el modelo interpreta, el código calcula
+
+1. **El modelo entiende la pregunta.** Decide qué servicios hacen falta y en qué región, con la búsqueda de Microsoft Learn por MCP. No escribe ni un precio.
+2. **`buscar_precios` consulta la API.** Pregunta a la Azure Retail Prices API por servicio, región y SKU, y devuelve los medidores con su `meter_id`.
+3. **`calcular_estimacion` hace las cuentas.** Solo recibe `meter_id` y cantidad. El precio lo pone el código, con `Decimal`.
+
+## Lo que tienes que tener listo
+
+| | |
+| --- | --- |
+| Suscripción | Con cuota para el modelo en tu región. Yo uso Sweden Central. |
+| Proyecto | De Foundry, con un modelo desplegado desde Modelos. |
+| Roles | Owner en el grupo de recursos para crear el proyecto, o Foundry Project Manager si ya existe. |
+| Trazas | Application Insights conectado antes de la primera llamada remota. |
+| azd | 1.37 o superior, con `azd ext install azure.ai.agents`. |
+| Python | 3.13 o superior (Foundry ejecuta 3.13 y 3.14). |
+
+## La API de precios: cinco cosas antes de llamarla
+
+- **Sin claves**: es pública y no pide autenticación (`prices.azure.com/api/retail/prices`).
+- **Paginada**: devuelve como mucho 1.000 registros por llamada. Sigue `NextPageLink` hasta el final.
+- **Mayúsculas**: desde la versión 2023-01-01-preview, los filtros distinguen mayúsculas: «Virtual Machines» funciona y «virtual machines» no.
+- **Moneda**: la base es USD. Con `currencyCode='EUR'` te da euros, pero Microsoft avisa de que lo que no es USD es orientativo.
+- **Precio**: `retailPrice` es el precio de lista, sin descuentos. Y mira `unitOfMeasure`: hora, día o GB al mes.
+
+## Los comandos, en orden
+
+```bash
+# 1. Probar en local (abre el inspector)
+azd ai agent run
+# 2. Ver qué se va a crear, sin gastar
+azd provision --preview
+# 3. Crear los recursos
+azd provision
+# 4. Subir el agente en modo código
+azd deploy
+# 5. Preguntarle y ver cómo está
+azd ai agent invoke "Web para 2.000 usuarios..."
+azd ai agent show
+azd ai agent monitor --follow
+```
+
+¿Todo de una vez? `azd up` hace provision y deploy seguidos.
+
+## En producción: trazas, versiones y coste
+
+- **Trazas**: en Seguimientos ves cada llamada a herramienta, los tiempos y los tokens. Tras la primera respuesta remota, comprueba que la traza se ha guardado.
+- **Versiones**: cada despliegue de código nuevo crea una versión. El endpoint sigue a la última; si no quieres que una prueba llegue a tus usuarios, fija la versión.
+- **Coste**: el cómputo se libera tras el tiempo de inactividad, 15 minutos por defecto y configurable de 2 a 240. El modelo se paga por token, y cada vuelta del bucle de herramientas reenvía el contexto.
+
+## Errores que me encontré
+
+| Síntoma | Causa | Arreglo |
+| --- | --- | --- |
+| Eres Owner y el modelo da 401 o 403 | Owner solo da permisos de plano de control | Rol Foundry User para ti y para la identidad del proyecto |
+| 401 o 403 al probar en local | Coge tu sesión de az de otro tenant | `AZURE_TOKEN_CREDENTIALS=AzureDeveloperCliCredential` |
+| 429 con muy pocos tokens | Sin límite, Azure reserva el máximo de salida | `max_tokens` en las opciones del agente |
+| 429 en el bucle de herramientas | Cada vuelta reenvía todo el historial | Solo `microsoft_docs_search` |
+| «Function failed» en una herramienta | Las listas de objetos llegan como `dict` | Validar con `model_validate` |
+| Precios a 0 en euros | 4 decimales fuera de USD | Recalcular desde USD |
+| SQL 30 veces más barato | Se cobra por día, no por hora | Pasar hora, día y año a horas del mes |
+
+## Si solo te quedas con esto
+
+- **Precios**: que los ponga el código, nunca el modelo. El modelo elige servicios; las cuentas, en Python.
+- **Permisos**: ser Owner no te deja llamar al modelo; hace falta Foundry User.
+- **Limpieza**: si azd creó el proyecto, `azd down` borra el grupo de recursos entero. Léelo dos veces antes de decir que sí.

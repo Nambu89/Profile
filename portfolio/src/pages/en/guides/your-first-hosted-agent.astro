@@ -1,0 +1,27 @@
+---
+// portfolio/src/pages/en/guides/your-first-hosted-agent.astro
+import Base from '../../../layouts/Base.astro';
+import GuidePage from '../../../components/GuidePage.astro';
+import Content from '../../../guides/en/tu-primer-hosted-agent.mdx';
+import Schema from '../../../components/Schema.astro';
+
+const lang = 'en' as const;
+const guide = {
+  title: "Your first Hosted Agent in Foundry",
+  description: "How to deploy a Python Hosted Agent to Microsoft Foundry with azd: prerequisites, the Azure prices API, the commands in order, traces, versions and the usual errors.",
+  lead: "From Python code to a deployed agent with azd, using an Azure cost estimator that doesn't make prices up. The model interprets and the code calculates. What to have ready, five things about the prices API, the commands in order, what to watch in production and the errors I ran into along the way. The PDF version is in Spanish.",
+  pdf: '/guias/guia-tu-primer-hosted-agent.pdf',
+  cover: '/guias/tu-primer-hosted-agent.webp',
+  pages: 8,
+  sizeKb: 96,
+  datePublished: '2026-12-09',
+  related: [],
+  sources: [{"name": "Microsoft Learn: Quickstart: Deploy your first hosted agent", "url": "https://learn.microsoft.com/azure/foundry/agents/quickstarts/quickstart-hosted-agent"}, {"name": "Microsoft Learn: Deploy a hosted agent from source code", "url": "https://learn.microsoft.com/azure/foundry/agents/how-to/deploy-hosted-agent-code"}, {"name": "Microsoft Learn: Manage hosted agents", "url": "https://learn.microsoft.com/azure/foundry/agents/how-to/manage-hosted-agent"}, {"name": "Microsoft Learn: Host Microsoft Agent Framework agents as Foundry hosted agents", "url": "https://learn.microsoft.com/azure/foundry/how-to/develop/framework-hosted-agents"}, {"name": "Microsoft Learn: Azure Retail Prices overview", "url": "https://learn.microsoft.com/rest/api/cost-management/retail-prices/azure-retail-prices"}, {"name": "GitHub: Nambu89/estimador-azure-foundry", "url": "https://github.com/Nambu89/estimador-azure-foundry"}],
+};
+---
+<Base lang={lang} altPath="/guias/tu-primer-hosted-agent/" title={`${guide.title} — Fernando Prada`} description={guide.description}>
+  <Schema slot="head" type="guide" lang={lang} data={guide} />
+  <GuidePage lang={lang} {...guide}>
+    <Content />
+  </GuidePage>
+</Base>
