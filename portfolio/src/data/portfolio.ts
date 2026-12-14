@@ -40,6 +40,7 @@ export const marqueeHighlights: LocalizedString[] = [
     { es: 'Microsoft Foundry', en: 'Microsoft Foundry' },
     { es: 'Claude Certified Architect', en: 'Claude Certified Architect' },
     { es: 'Azure AI Apps & Agents', en: 'Azure AI Apps & Agents' },
+    { es: 'GitHub Agentic AI Developer', en: 'GitHub Agentic AI Developer' },
     { es: 'Gobierno de IA', en: 'AI governance' },
 ];
 
@@ -645,6 +646,16 @@ export const awards: Award[] = [
 // =========================================
 
 export const certifications: Certification[] = [
+    {
+        id: 'github-agentic-ai-developer',
+        name: 'GitHub Certified: Agentic AI Developer',
+        issuer: 'GitHub',
+        date: { es: 'Diciembre 2026', en: 'December 2026' },
+        // Examen GH-600, emitida en Microsoft Learn (válida hasta dic 2027).
+        credentialUrl: 'https://learn.microsoft.com/en-us/users/fernandoprada-9858/credentials/5e266eaa4388ba4a',
+        badgeUrl: '/badges/github-agentic-ai-developer.webp',
+        featured: true
+    },
     {
         id: 'claude-architect-professional',
         name: 'Claude Certified Architect – Professional',

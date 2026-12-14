@@ -207,7 +207,7 @@ const HEADER = `# Fernando Prada
 
 ## About
 
-Fernando Prada is an AI Architect and Tech Lead based in Zaragoza, Spain, currently working at Devoteam. Over 8 years of professional experience. His career path is unique: from the Spanish Armed Forces, via a Master's in Data Science & AI (Nuclio Digital School, September 2023 to April 2024), to enterprise AI architecture. He designs enterprise AI architectures — multi-agent systems, retrieval-augmented generation (RAG) pipelines, document automation and AI governance platforms — and leads them into production, with a focus on traceability, security and industrialisation. His technical stack spans Microsoft Foundry, Azure OpenAI, Microsoft Agent Framework, LangChain, LangGraph, Semantic Kernel, FastAPI, React, TypeScript and Terraform. He has been a Microsoft Most Valuable Professional (MVP) in the Python category since November 2026, and holds the Microsoft Azure AI Apps and Agents Developer Associate (AI-103) and the Anthropic Claude Certified Architect – Professional and Foundations certifications.
+Fernando Prada is an AI Architect and Tech Lead based in Zaragoza, Spain, currently working at Devoteam. Over 8 years of professional experience. His career path is unique: from the Spanish Armed Forces, via a Master's in Data Science & AI (Nuclio Digital School, September 2023 to April 2024), to enterprise AI architecture. He designs enterprise AI architectures — multi-agent systems, retrieval-augmented generation (RAG) pipelines, document automation and AI governance platforms — and leads them into production, with a focus on traceability, security and industrialisation. His technical stack spans Microsoft Foundry, Azure OpenAI, Microsoft Agent Framework, LangChain, LangGraph, Semantic Kernel, FastAPI, React, TypeScript and Terraform. He has been a Microsoft Most Valuable Professional (MVP) in the Python category since November 2026, and holds the GitHub Certified: Agentic AI Developer (GH-600), the Microsoft Azure AI Apps and Agents Developer Associate (AI-103) and the Anthropic Claude Certified Architect – Professional and Foundations certifications.
 
 ## Key Links
 
@@ -270,6 +270,9 @@ const PRESS_AND_CONTACT = `## Press
 
 ## Certifications
 
+- GitHub Certified: Agentic AI Developer (GitHub, GH-600, Dec 2026)
+- Claude Certified Architect – Professional (Anthropic, Dec 2026)
+- Claude Certified Architect – Foundations (Anthropic, Sep 2026)
 - Azure AI Apps and Agents Developer Associate (Microsoft, AI-103, Nov 2026)
 - Generative AI with Azure OpenAI & Semantic Kernel (Microsoft Applied Skills, Jan 2026)
 - NLP with Azure AI Language (Microsoft Applied Skills, Jan 2026)
