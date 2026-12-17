@@ -104,13 +104,24 @@ Responde SOLO con un objeto JSON con esta forma exacta, donde speaker es "Fernan
  "others": [{"id": "n2", "line": "una frase"}],
  "outro": [{"speaker": "Fernando", "text": "turno"}]}`;
 
+/**
+ * Día en que sale el episodio: el viernes siguiente a `now` (o el mismo día si ya es
+ * viernes), en UTC y como AAAA-MM-DD. El borrador se genera el jueves para revisarlo y
+ * publicarlo antes, pero el episodio es el del viernes.
+ */
+export function airDate(now = new Date()) {
+	const day = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+	day.setUTCDate(day.getUTCDate() + ((5 - day.getUTCDay() + 7) % 7));
+	return day.toISOString().slice(0, 10);
+}
+
 /** Ids estables para que el LLM se refiera a cada noticia sin copiar URLs. */
 export function withIds(items) {
 	return items.slice(0, MAX_ITEMS_FOR_LLM).map((item, index) => ({ ...item, id: `n${index + 1}` }));
 }
 
 /** Mensajes para chat/completions. Las noticias van como JSON dentro de una etiqueta, nunca mezcladas con las reglas. */
-export function buildMessages(items, { episodeNumber, from, to, event = null }) {
+export function buildMessages(items, { episodeNumber, from, to, event = null, published = null }) {
 	const payload = items.map((item) => ({
 		id: item.id,
 		fuente: item.sourceName,
@@ -125,7 +136,7 @@ export function buildMessages(items, { episodeNumber, from, to, event = null }) 
 		{ role: 'system', content: systemPrompt(event ? HIGHLIGHTS.event : HIGHLIGHTS.normal, event) },
 		{
 			role: 'user',
-			content: `Episodio ${episodeNumber}. Semana del ${from.slice(0, 10)} al ${to.slice(0, 10)}.\n<noticias>\n${data}\n</noticias>`,
+			content: `Episodio ${episodeNumber}. Semana del ${from.slice(0, 10)} al ${to.slice(0, 10)}.${published ? ` Se publica el ${published}: si decís «hoy», es ese día.` : ''}\n<noticias>\n${data}\n</noticias>`,
 		},
 	];
 }

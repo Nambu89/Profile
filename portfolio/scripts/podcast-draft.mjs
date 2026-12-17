@@ -30,6 +30,7 @@ import { fileURLToPath } from 'node:url';
 import { dedupe, inWindow, isAboutAi, parseFeed } from './lib/feeds.mjs';
 import {
 	activeEvent,
+	airDate,
 	buildMessages,
 	dialogueSections,
 	episodeFileName,
@@ -145,9 +146,10 @@ const number = nextEpisodeNumber(readdirSync(outDir));
 const withIdItems = withIds(items);
 if (withIdItems.length < items.length) console.log(`Se mandan al LLM las ${withIdItems.length} más recientes de ${items.length}.`);
 
-const answer = await callFoundry(buildMessages(withIdItems, { episodeNumber: number, from, to, event }));
+const published = airDate(now);
+const answer = await callFoundry(buildMessages(withIdItems, { episodeNumber: number, from, to, event, published }));
 const draft = validateDraft(extractJson(answer), withIdItems, { event });
-const markdown = renderEpisode({ number, date: to.slice(0, 10), from, to, draft, items: withIdItems, event });
+const markdown = renderEpisode({ number, date: published, from, to, draft, items: withIdItems, event });
 
 const file = join(outDir, episodeFileName(number));
 writeFileSync(file, markdown);
