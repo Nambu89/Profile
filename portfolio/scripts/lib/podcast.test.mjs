@@ -13,6 +13,7 @@ import {
 	SPEED,
 	TEMPO,
 	activeEvent,
+	airDate,
 	buildMessages,
 	dialogueRequests,
 	dialogueSections,
@@ -571,4 +572,18 @@ test('isoDuration da la duración ISO 8601 que pide schema.org', () => {
 	assert.equal(isoDuration(600), 'PT10M');
 	assert.equal(isoDuration(3725), 'PT1H2M5S');
 	assert.equal(isoDuration(0), 'PT0S');
+});
+
+test('airDate: el borrador del jueves es el episodio del viernes', () => {
+	assert.equal(airDate(new Date('2026-12-17T06:00:00Z')), '2026-12-18');
+	assert.equal(airDate(new Date('2026-12-18T06:00:00Z')), '2026-12-18');
+	assert.equal(airDate(new Date('2026-12-19T10:00:00Z')), '2026-12-25');
+	assert.equal(airDate(new Date('2026-12-31T06:00:00Z')), '2027-01-01');
+});
+
+test('buildMessages dice qué día se publica para que «hoy» sea ese día', () => {
+	const [, conFecha] = buildMessages(ITEMS, { episodeNumber: 4, from: '2026-12-10', to: '2026-12-17', published: '2026-12-18' });
+	assert.match(conFecha.content, /Se publica el 2026-12-18/);
+	const [, sinFecha] = buildMessages(ITEMS, { episodeNumber: 4, from: '2026-12-10', to: '2026-12-17' });
+	assert.doesNotMatch(sinFecha.content, /Se publica/);
 });

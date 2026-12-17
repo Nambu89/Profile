@@ -13,8 +13,9 @@ name: Podcast draft
 
 on:
   schedule:
-    # Viernes a las 06:00 UTC (07:00 en Madrid en invierno). GitHub puede retrasarlo unos minutos.
-    - cron: '0 6 * * 5'
+    # Jueves a las 06:00 UTC (07:00 en Madrid en invierno): da el día para revisar el guion y
+    # publicarlo antes del viernes, que es cuando sale el episodio. GitHub puede retrasarlo unos minutos.
+    - cron: '0 6 * * 4'
   workflow_dispatch:
     inputs:
       event:
