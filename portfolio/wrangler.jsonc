@@ -3,7 +3,8 @@
 	"name": "profile",
 	"main": "worker/entry.py",
 	"compatibility_date": "2026-12-01",
-	"compatibility_flags": ["python_workers"],
+	// Usa el SDK `workers` del propio runtime: sin él habría que empaquetarlo con pywrangler.
+	"compatibility_flags": ["python_workers", "disable_python_external_sdk"],
 	"assets": {
 		"directory": "./dist",
 		"not_found_handling": "404-page",
