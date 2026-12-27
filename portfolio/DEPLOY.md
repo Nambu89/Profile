@@ -7,7 +7,7 @@ Un mismo repo y dos despliegues, los dos desde `portfolio/`:
 | Web estática de Astro (`dist/`) | Cloudflare Workers, Worker `profile` | `fernandopradagorge.dev` |
 | FerBot (FastAPI, `api/index.py`) | Vercel | `api.fernandopradagorge.dev` |
 
-El navegador llama a FerBot directamente en su subdominio, sin proxy de Cloudflare: así el rate limit de Vercel sigue viendo la IP de cada visitante. Los MP3 del podcast también siguen en Vercel (Blob). **No borres el proyecto de Vercel.**
+El navegador llama a FerBot directamente en su subdominio, sin proxy de Cloudflare: así el rate limit de Vercel sigue viendo la IP de cada visitante. Los MP3 del podcast también siguen en Vercel (Blob). **No borres el proyecto de Vercel.** Si algún día lo haces, quita antes el registro DNS de `api`: un subdominio huérfano lo puede reclamar otro.
 
 ## Estructura del deploy
 
@@ -58,7 +58,7 @@ Worker `profile` → Settings → Build:
 
 - Root directory: `portfolio`
 - Build command: `npm ci && npm run build`
-- Deploy command: `npx wrangler deploy`
+- Deploy command: `npx wrangler@4.177.0 deploy` (versión fija: sin ella, cada build ejecutaría la última publicada con las credenciales de Cloudflare)
 
 El dominio se asigna en el panel (Settings → Domains & Routes), no en `wrangler.jsonc`. En la URL `workers.dev` FerBot no responde: solo acepta el dominio de producción.
 
