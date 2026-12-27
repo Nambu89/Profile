@@ -9,10 +9,12 @@ export function slugOf(entry: CaseEntry): string {
 }
 
 export function casePath(lang: Lang, slug: string): string {
-  return lang === 'en' ? `/en/cases/${slug}/` : `/casos/${slug}/`;
+  void lang;
+  return `/casos/${slug}/`;
 }
 
-export async function getCases(lang: Lang): Promise<CaseEntry[]> {
-  const all = await getCollection('cases', (e) => e.id.startsWith(`${lang}/`));
+export async function getCases(lang: Lang = 'es'): Promise<CaseEntry[]> {
+  void lang;
+  const all = await getCollection('cases', (e) => e.id.startsWith('es/'));
   return all.sort((a, b) => a.data.order - b.data.order);
 }

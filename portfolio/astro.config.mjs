@@ -8,12 +8,13 @@ export default defineConfig({
   // Todas las URLs con barra final, igual que el canonical y el sitemap. El
   // guardián postbuild scripts/check-links.mjs comprueba los enlaces.
   trailingSlash: 'always',
-  integrations: [react(), mdx(), sitemap()],
-  i18n: {
-    defaultLocale: 'es',
-    locales: ['es', 'en'],
-    routing: { prefixDefaultLocale: false },
-  },
+  integrations: [
+    react(),
+    mdx(),
+    sitemap({
+      filter: (page) => !page.includes('/hierro-hispano/'),
+    }),
+  ],
   vite: {
     server: {
       proxy: {

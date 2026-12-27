@@ -2,50 +2,25 @@
 import Base from '../layouts/Base.astro';
 import { useTranslations } from '../i18n/utils.ts';
 
-const es = useTranslations('es');
-const en = useTranslations('en');
+const t = useTranslations('es');
 ---
-<Base lang="es" title="404" description="404" altPath="/en/" noindex>
+<Base lang="es" title="404" description="404" noindex>
   <main id="main" class="notfound">
     <p class="notfound__code" aria-hidden="true">404</p>
 
     <div data-lang-block="es">
-      <h1 class="notfound__title">{es('notFound.title')}</h1>
-      <p class="notfound__lead">{es('notFound.lead')}</p>
-      <nav class="notfound__links" aria-label="404 ES">
-        <a href="/">{es('notFound.backHome')}</a>
-        <a href="/casos/">{es('notFound.backCases')}</a>
-        <a href="/perfil/">{es('notFound.backProfile')}</a>
-        <a href="/articulos/">{es('notFound.backArticles')}</a>
+      <h1 class="notfound__title">{t('notFound.title')}</h1>
+      <p class="notfound__lead">{t('notFound.lead')}</p>
+      <nav class="notfound__links" aria-label="Enlaces de navegación">
+        <a href="/">{t('notFound.backHome')}</a>
+        <a href="/casos/">{t('notFound.backCases')}</a>
+        <a href="/guias/">{t('nav.guide')}</a>
+        <a href="/perfil/">{t('notFound.backProfile')}</a>
+        <a href="/#contacto">{t('nav.contact')}</a>
       </nav>
-      <p class="notfound__bot">{es('notFound.askBot')}</p>
-    </div>
-
-    <div data-lang-block="en" hidden>
-      <h1 class="notfound__title">{en('notFound.title')}</h1>
-      <p class="notfound__lead">{en('notFound.lead')}</p>
-      <nav class="notfound__links" aria-label="404 EN">
-        <a href="/en/">{en('notFound.backHome')}</a>
-        <a href="/en/cases/">{en('notFound.backCases')}</a>
-        <a href="/en/profile/">{en('notFound.backProfile')}</a>
-        <a href="/en/articles/">{en('notFound.backArticles')}</a>
-      </nav>
-      <p class="notfound__bot">{en('notFound.askBot')}</p>
+      <p class="notfound__bot">{t('notFound.askBot')}</p>
     </div>
   </main>
-
-  <script is:inline>
-    // Hosting estático sirve un único 404.html. Si la ruta rota empieza por
-    // /en/, mostramos el bloque inglés; si no, el español (default sin JS).
-    (function () {
-      if (location.pathname.startsWith('/en/')) {
-        var es = document.querySelector('[data-lang-block="es"]');
-        var en = document.querySelector('[data-lang-block="en"]');
-        if (es) es.hidden = true;
-        if (en) en.hidden = false;
-      }
-    })();
-  </script>
 </Base>
 
 <style>

@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "prebuild": "node scripts/copy-voice-worklets.mjs && node scripts/build-ferbot-cv.mjs && node scripts/fetch-articles.mjs && node scripts/fetch-talks.mjs && node scripts/fetch-shorts-status.mjs && node scripts/guard-i18n.mjs && node scripts/build-llms.mjs",
+    "prebuild": "node scripts/copy-voice-worklets.mjs && node scripts/build-ferbot-cv.mjs && node scripts/fetch-articles.mjs && node scripts/fetch-talks.mjs && node scripts/fetch-shorts-status.mjs && node scripts/build-llms.mjs",
     "build": "astro check && astro build",
     "postbuild": "node scripts/check-csp.mjs && node scripts/check-links.mjs && node scripts/check-img-alt.mjs",
     "preview": "astro preview",

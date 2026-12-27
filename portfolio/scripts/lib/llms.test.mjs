@@ -42,9 +42,8 @@ Evaluar cumplimiento exigía días de revisión manual.
 Plataforma SaaS B2B sobre Azure AI Foundry con 19 agentes persistentes.
 `;
 
-test('caseUrl builds es/en case URLs matching src/lib/cases.ts casePath()', () => {
+test('caseUrl builds Spanish case URL matching src/lib/cases.ts casePath()', () => {
   assert.equal(caseUrl('es', 'ai-compliance-saas'), 'https://fernandopradagorge.dev/casos/ai-compliance-saas/');
-  assert.equal(caseUrl('en', 'ai-compliance-saas'), 'https://fernandopradagorge.dev/en/cases/ai-compliance-saas/');
 });
 
 test('parseCaseFrontmatter extracts scalars, inline arrays, booleans, numbers and dates', () => {
@@ -105,33 +104,25 @@ const CASE_DATA = {
 };
 const CASE_BODY = '## The problem\n\nDays of manual review.\n\n## The architecture\n\n19 persistent agents on Azure AI Foundry.';
 
-test('formatCaseTwin includes title, sector/type, metrics, the full narrative body, impact and stack', () => {
-  const out = formatCaseTwin(CASE_DATA, CASE_BODY, { lang: 'en', slug: 'ai-compliance-saas' });
+test('formatCaseTwin builds Spanish markdown twin for lang=es', () => {
+  const out = formatCaseTwin(CASE_DATA, CASE_BODY, { lang: 'es', slug: 'ai-compliance-saas' });
   assert.ok(out.startsWith('# Multi-agent compliance SaaS platform'));
   assert.ok(out.includes('RegTech / AI governance · B2B SaaS product'));
   assert.ok(out.includes('> Assesses AI systems against regulatory frameworks using real evidence.'));
-  assert.ok(out.includes('## Metrics'));
+  assert.ok(out.includes('## Métricas'));
   assert.ok(out.includes('- **7 min** — per assessment, was days'));
   assert.ok(out.includes('- **19** — persistent agents'));
   assert.ok(out.includes('## The problem'));
   assert.ok(out.includes('Days of manual review.'));
   assert.ok(out.includes('## The architecture'));
   assert.ok(out.includes('19 persistent agents on Azure AI Foundry.'));
-  assert.ok(out.includes('## Impact'));
+  assert.ok(out.includes('## Impacto'));
   assert.ok(out.includes('- From days to 7 minutes per assessment'));
   assert.ok(out.includes('- Over 50 real analyses and pilots run'));
   assert.ok(out.includes('## Stack'));
   assert.ok(out.includes('Azure AI Foundry, Multi-Agent, Python'));
-  assert.ok(out.includes('Full case study: https://fernandopradagorge.dev/en/cases/ai-compliance-saas/'));
-  assert.ok(out.includes('Updated: 2026-07-18'));
-});
-
-test('formatCaseTwin uses Spanish labels and the /casos URL for lang=es', () => {
-  const out = formatCaseTwin(CASE_DATA, CASE_BODY, { lang: 'es', slug: 'ai-compliance-saas' });
-  assert.ok(out.includes('## Métricas'));
-  assert.ok(out.includes('## Impacto'));
-  assert.ok(out.includes('## Stack'));
   assert.ok(out.includes('Ficha completa: https://fernandopradagorge.dev/casos/ai-compliance-saas/'));
+  assert.ok(out.includes('Actualizado: 2026-07-18'));
 });
 
 const CASES = [
@@ -147,7 +138,7 @@ test('buildCasesIndexSection sorts by order and links each case with its markdow
   assert.ok(complianceIdx !== -1 && migrationIdx !== -1 && complianceIdx < migrationIdx, 'order:1 case must appear before order:2');
   assert.ok(out.includes('Case study: https://fernandopradagorge.dev/casos/ai-compliance-saas/'));
   assert.ok(out.includes('Markdown: https://fernandopradagorge.dev/casos/ai-compliance-saas.md'));
-  assert.ok(out.includes('English: https://fernandopradagorge.dev/en/cases/ai-compliance-saas/'));
+  assert.ok(!out.includes('/en/cases/'));
   assert.equal(out.split('\n').filter((l) => l.startsWith('- **')).length, 2);
 });
 

@@ -2,7 +2,6 @@
 // portfolio/src/layouts/CaseLayout.astro
 import Base from './Base.astro';
 import Schema from '../components/Schema.astro';
-import { personalInfo } from '../data/portfolio.ts';
 import type { CaseEntry } from '../lib/cases.ts';
 import { slugOf, casePath, getCases } from '../lib/cases.ts';
 import { rankByTerms } from '../../scripts/lib/related.mjs';
@@ -10,8 +9,8 @@ import { ogImage } from '../lib/og.ts';
 import type { Lang } from '../i18n/ui.ts';
 import { useTranslations } from '../i18n/utils.ts';
 
-interface Props { entry: CaseEntry; lang: Lang }
-const { entry, lang } = Astro.props;
+interface Props { entry: CaseEntry; lang?: Lang }
+const { entry, lang = 'es' } = Astro.props;
 const { title, sector, type, description, metrics, impact, stack, updated } = entry.data;
 const slug = slugOf(entry);
 // Enlaces cruzados: los casos que más tecnologías comparten con este. Si no
@@ -21,26 +20,14 @@ const otherCases = (await getCases(lang))
   .filter((c) => c.id !== slug);
 const byStack = rankByTerms(stack, otherCases);
 const related = byStack.length > 0 ? byStack : otherCases.filter((c) => c.featured).slice(0, 3);
-const altLang: Lang = lang === 'es' ? 'en' : 'es';
 const t = useTranslations(lang);
 
-// Ancestros del breadcrumb: Home > Casos. Schema.astro añade el propio caso
-// como último eslabón (title + canonical), no hace falta repetirlo aquí.
-// Barra final obligatoria: el build emite directorios, así que el canonical
-// real de /casos es ".../casos/" (ver hreflang.test.mjs) — sin ella el
-// BreadcrumbList apuntaría a una URL que ninguna página declara como suya.
-const casesIndexPath = lang === 'en' ? '/en/cases/' : '/casos/';
+const casesIndexPath = '/casos/';
 const breadcrumbAncestors = [
-  { name: personalInfo.name, path: lang === 'en' ? '/en/' : '/' },
+  { name: t('breadcrumb.home'), path: '/' },
   { name: t('nav.cases'), path: casesIndexPath },
 ];
-
-// Enlace visible del breadcrumb: sin barra final, para ir en línea con el
-// resto de enlaces internos del sitio (Nav.astro, Footer.astro, el "Más
-// casos" de la home). casesIndexPath de arriba SÍ la lleva a propósito: lo
-// consume Schema.astro para construir una URL absoluta y ahí sí debe
-// coincidir con el canonical real de /casos.
-const casesLinkPath = lang === 'en' ? '/en/cases/' : '/casos/';
+const casesLinkPath = '/casos/';
 
 // Acoplamiento cero con las fichas: si existe src/diagrams/<slug>.astro se
 // monta, y si no, la página se sirve igual. Así los 7 diagramas pueden ir
@@ -59,7 +46,7 @@ const moduloDiagrama = modulosDiagrama[`../diagrams/${slug}.astro`];
 const Diagrama = moduloDiagrama?.default;
 const pasosDiagrama = moduloDiagrama?.steps ?? 0;
 ---
-<Base lang={lang} altPath={casePath(altLang, slug)} title={`${title} — Fernando Prada`} description={description} ogImage={ogImage(`/og/${lang}/cases/${slug}.jpg`)}>
+<Base lang={lang} title={`${title} — Fernando Prada`} description={description} ogImage={ogImage(`/og/es/cases/${slug}.jpg`)} ogType="article">
   <Schema
     slot="head"
     type="article"
@@ -73,6 +60,8 @@ const pasosDiagrama = moduloDiagrama?.steps ?? 0;
   />
   <main id="main" class="case">
     <nav class="case__breadcrumb" aria-label={t('a11y.breadcrumb')}>
+      <a href="/">{t('breadcrumb.home')}</a>
+      <span aria-hidden="true"> / </span>
       <a href={casesLinkPath}>{t('nav.cases')}</a>
       <span aria-hidden="true"> / </span>
       <span aria-current="page">{title}</span>
@@ -127,6 +116,16 @@ const pasosDiagrama = moduloDiagrama?.steps ?? 0;
         </aside>
       )}
     </div>
+
+    <section class="case__consulting" aria-labelledby="case-consulting-title">
+      <h2 id="case-consulting-title">{t('case.consultingTitle')}</h2>
+      <p>
+        {t('case.consultingText')}
+        <a href="/">{t('case.consultingHomeLink')}</a>
+        {t('case.consultingMiddle')}
+        <a href="/#contacto">{t('case.consultingContactLink')}</a>.
+      </p>
+    </section>
 
     {related.length > 0 && (
       <nav class="case__related" aria-labelledby="case-related-title">
@@ -317,4 +316,15 @@ const pasosDiagrama = moduloDiagrama?.steps ?? 0;
     border-radius: 999px;
     padding: 0.2rem 0.7rem;
   }
+  .case__consulting {
+    margin-top: 3rem;
+    padding: 1.25rem 1.5rem;
+    background: var(--color-bg-card);
+    border: 1px solid var(--veil-10);
+    border-left: 3px solid var(--color-accent-electric-text);
+    border-radius: var(--radius-brand);
+  }
+  .case__consulting h2 { font-size: var(--text-lg); margin: 0 0 0.4rem; }
+  .case__consulting p { margin: 0; color: var(--color-text-secondary); font-size: var(--text-sm); line-height: 1.6; }
+  .case__consulting a { color: var(--color-accent-electric-text); }
 </style>

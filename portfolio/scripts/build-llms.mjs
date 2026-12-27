@@ -53,26 +53,18 @@ async function readJsonSafe(path, fallback) {
 }
 
 async function main() {
-  const [esCases, enCases] = await Promise.all([readCases('es'), readCases('en')]);
+  const esCases = await readCases('es');
   if (esCases.length === 0) {
     throw new Error('No case fichas found under src/content/cases/es');
   }
-  const enBySlug = new Map(enCases.map((c) => [c.slug, c.data]));
 
-  // llms.txt is written in English (matches the rest of the file): prefer
-  // the English ficha's copy, fall back to Spanish if a translation is
-  // somehow missing (guard-i18n.mjs already runs earlier in prebuild and
-  // would have failed the build on that, so this is a belt-and-braces path).
-  const cases = esCases.map(({ slug, data }) => {
-    const en = enBySlug.get(slug);
-    return {
-      slug,
-      order: data.order,
-      title: en?.title ?? data.title,
-      sector: en?.sector ?? data.sector,
-      description: en?.description ?? data.description,
-    };
-  });
+  const cases = esCases.map(({ slug, data }) => ({
+    slug,
+    order: data.order,
+    title: data.title,
+    sector: data.sector,
+    description: data.description,
+  }));
 
   const articlesRaw = await readJsonSafe(resolve(ROOT, 'src/data/articles.json'), []);
   const articles = Array.isArray(articlesRaw) ? articlesRaw : [];

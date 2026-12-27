@@ -25,15 +25,17 @@ interface Props {
   related?: string[];
 }
 
-const { lang, title, lead, pdf, cover, pages, sizeKb, datePublished, sources, related = [] } = Astro.props;
+const { lang = 'es', title, lead, pdf, cover, pages, sizeKb, datePublished, sources, related = [] } = Astro.props;
 const t = useTranslations(lang);
-const guidesHref = lang === 'en' ? '/en/guides/' : '/guias/';
-const dateLabel = new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'es-ES', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+const guidesHref = '/guias/';
+const dateLabel = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
   .format(new Date(`${datePublished}T00:00:00Z`));
 const cases = (await getCases(lang)).filter((c) => related.includes(slugOf(c)));
 ---
 <main id="main" class="guide-page">
   <nav class="guide-page__breadcrumb" aria-label={t('a11y.breadcrumb')}>
+    <a href="/">{t('breadcrumb.home')}</a>
+    <span aria-hidden="true"> / </span>
     <a href={guidesHref}>{t('nav.guide')}</a>
     <span aria-hidden="true"> / </span>
     <span aria-current="page">{title}</span>
@@ -45,7 +47,7 @@ const cases = (await getCases(lang)).filter((c) => related.includes(slugOf(c)));
       <h1>{title}</h1>
       <p class="guide-page__lead">{lead}</p>
       <p class="guide-page__byline">
-        {t('guide.by')} <a href={lang === 'en' ? '/en/profile/' : '/perfil/'}>{personalInfo.fullName}</a>, Microsoft MVP ·{' '}
+        {t('guide.by')} <a href="/perfil/">{personalInfo.fullName}</a>, Microsoft MVP ·{' '}
         <time datetime={datePublished}>{dateLabel}</time>
       </p>
       <a class="guide-page__download" href={pdf} download>
@@ -58,6 +60,16 @@ const cases = (await getCases(lang)).filter((c) => related.includes(slugOf(c)));
   <article class="guide-page__article">
     <slot />
   </article>
+
+  <section class="guide-page__consulting" aria-labelledby="guide-consulting-title">
+    <h2 id="guide-consulting-title">{t('guide.consultingTitle')}</h2>
+    <p>
+      {t('guide.consultingText')}
+      <a href="/">{t('guide.consultingHomeLink')}</a>
+      {t('guide.consultingMiddle')}
+      <a href="/#contacto">{t('guide.consultingContactLink')}</a>.
+    </p>
+  </section>
 
   {cases.length > 0 && (
     <section class="guide-page__related" aria-labelledby="guide-related">
@@ -286,5 +298,27 @@ const cases = (await getCases(lang)).filter((c) => related.includes(slugOf(c)));
     .guide-page__cover {
       max-width: 18rem;
     }
+  }
+  .guide-page__consulting {
+    max-width: 46rem;
+    margin-top: 3rem;
+    padding: 1.25rem 1.5rem;
+    background: var(--color-bg-card);
+    border: 1px solid var(--veil-10);
+    border-left: 3px solid var(--color-accent-electric-text);
+    border-radius: var(--radius-brand);
+  }
+  .guide-page__consulting h2 {
+    font-size: var(--text-lg);
+    margin: 0 0 0.4rem;
+  }
+  .guide-page__consulting p {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: var(--text-sm);
+    line-height: 1.6;
+  }
+  .guide-page__consulting a {
+    color: var(--color-accent-electric-text);
   }
 </style>

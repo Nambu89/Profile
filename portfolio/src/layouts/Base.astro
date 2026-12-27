@@ -19,44 +19,36 @@ import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 
 interface Props {
-  lang: 'es' | 'en';
+  lang?: 'es';
   title: string;
   description: string;
-  /** Ruta equivalente en el otro idioma, para el par hreflang. */
-  altPath: string;
-  /** true en páginas que no deben indexarse (p. ej. la 404). */
-  noindex?: boolean;
+  /** true o 'follow' en páginas que no deben indexarse (404, proyecto cultural). */
+  noindex?: boolean | 'follow';
   /** Imagen para LinkedIn, X, WhatsApp... Ruta absoluta del sitio. */
   ogImage?: string;
   /** `article` en los casos; `website` en el resto. */
   ogType?: 'website' | 'article';
 }
 const {
-  lang,
+  lang = 'es',
   title,
   description,
-  altPath,
   noindex = false,
   ogImage = '/og-image.jpg',
   ogType = 'website',
 } = Astro.props;
 const ogImageUrl = new URL(ogImage, Astro.site).href;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
-
-// El canonical sale de Astro.url.pathname, que ya viene con barra final porque el
-// build emite directorios. altPath lo escribe a mano cada página, así que hay que
-// normalizarlo aquí: si el alternate apunta a /en/cases y el canonical de esa
-// página es /en/cases/, Google las ve como URLs distintas y puede descartar el
-// clúster de idiomas entero. Normalizar en el layout y no en cada página evita
-// que el error vuelva cada vez que alguien añada una ruta.
-const altNormalized = altPath.endsWith('/') ? altPath : `${altPath}/`;
-const alt = new URL(altNormalized, Astro.site).href;
-const esHref = lang === 'es' ? canonical : alt;
-const enHref = lang === 'en' ? canonical : alt;
+const robotsContent =
+  noindex === 'follow'
+    ? 'noindex, follow'
+    : noindex
+      ? 'noindex, nofollow'
+      : 'index, follow, max-snippet:-1, max-image-preview:large';
 const t = useTranslations(lang);
 ---
 <!doctype html>
-<html lang={lang}>
+<html lang="es-ES">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -96,11 +88,8 @@ const t = useTranslations(lang);
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="author" content={personalInfo.fullName} />
-    <meta name="robots" content={noindex ? "noindex, nofollow" : "index, follow, max-snippet:-1, max-image-preview:large"} />
+    <meta name="robots" content={robotsContent} />
     <link rel="canonical" href={canonical} />
-    <link rel="alternate" hreflang="es" href={esHref} />
-    <link rel="alternate" hreflang="en" href={enHref} />
-    <link rel="alternate" hreflang="x-default" href={esHref} />
 
     <!-- Open Graph + X: sin esto, un enlace compartido en LinkedIn sale sin
          imagen ni descripción. -->
@@ -113,8 +102,7 @@ const t = useTranslations(lang);
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={title} />
-    <meta property="og:locale" content={lang === 'en' ? 'en_US' : 'es_ES'} />
-    <meta property="og:locale:alternate" content={lang === 'en' ? 'es_ES' : 'en_US'} />
+    <meta property="og:locale" content="es_ES" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
@@ -236,11 +224,11 @@ const t = useTranslations(lang);
       })();
     </script>
 
-    <Nav lang={lang} altPath={altNormalized} />
+    <Nav />
 
     <slot />
 
-    <Footer lang={lang} />
+    <Footer />
 
     <!-- Foco de cursor en las tarjetas y contadores de cifras. Archivo estático
          (no inline) para que lo cubra el 'self' de la CSP. -->

@@ -66,6 +66,10 @@ function jsonLdBlocksOf(html) {
         .map((m) => m[1]);
 }
 
+function isNoindex(html) {
+    return /<meta name="robots" content="[^"]*noindex/i.test(html);
+}
+
 const distExists = existsSync(DIST);
 const pages = distExists
     ? htmlFiles(DIST).map((file) => ({ file, rel: relative(file), html: readFileSync(file, 'utf8') }))
@@ -118,16 +122,32 @@ for (const page of pages) {
         });
     });
 
-    test(`${page.rel}: su canonical aparece en el sitemap`, () => {
+    test(`${page.rel}: su canonical y presencia en sitemap respetan noindex`, () => {
         assert.ok(sitemapExists, `dist/sitemap-0.xml no existe — ${BUILD_HINT}`);
         const canonical = canonicalOf(page.html);
         assert.ok(canonical, `${page.rel}: no tiene canonical que comprobar contra el sitemap`);
-        assert.ok(
-            sitemap.includes(`<loc>${canonical}</loc>`),
-            `${page.rel}: su canonical (${canonical}) no aparece en dist/sitemap-0.xml`
-        );
+        if (isNoindex(page.html)) {
+            assert.ok(
+                !sitemap.includes(`<loc>${canonical}</loc>`),
+                `${page.rel}: es noindex pero aparece en dist/sitemap-0.xml`
+            );
+        } else {
+            assert.ok(
+                sitemap.includes(`<loc>${canonical}</loc>`),
+                `${page.rel}: su canonical (${canonical}) no aparece en dist/sitemap-0.xml`
+            );
+        }
     });
 }
+
+test('solo español: no se emiten páginas ni enlaces internos bajo /en/', () => {
+    const enPages = pages.filter((p) => p.rel.startsWith('/en/'));
+    assert.deepEqual(enPages.map((p) => p.rel), [], 'no debe generarse ninguna página bajo /en/');
+    for (const page of pages) {
+        assert.ok(!/hreflang=/i.test(page.html), `${page.rel} no debe emitir etiquetas hreflang`);
+        assert.ok(!/<a\b[^>]*href="\/en\//i.test(page.html), `${page.rel} enlaza internamente a /en/`);
+    }
+});
 
 // ---------------------------------------------------------------------------
 // Invariantes de sitio: casos en ambos idiomas + gemelos markdown + llms.txt
@@ -146,20 +166,15 @@ test('hay slugs de caso que comprobar (src/content/cases/es/*.mdx)', () => {
 });
 
 for (const slug of caseSlugs) {
-    test(`caso "${slug}": existe como HTML en ambos idiomas`, () => {
+    test(`caso "${slug}": existe como HTML en español`, () => {
         const esHtml = join(DIST, 'casos', slug, 'index.html');
-        const enHtml = join(DIST, 'en', 'cases', slug, 'index.html');
         assert.ok(existsSync(esHtml), `falta dist/casos/${slug}/index.html`);
-        assert.ok(existsSync(enHtml), `falta dist/en/cases/${slug}/index.html`);
     });
 
-    test(`caso "${slug}": existen sus gemelos markdown y no están vacíos`, () => {
+    test(`caso "${slug}": existe su gemelo markdown y no está vacío`, () => {
         const esMd = join(DIST, 'casos', `${slug}.md`);
-        const enMd = join(DIST, 'en', 'cases', `${slug}.md`);
         assert.ok(existsSync(esMd), `falta dist/casos/${slug}.md`);
-        assert.ok(existsSync(enMd), `falta dist/en/cases/${slug}.md`);
         assert.ok(readFileSync(esMd, 'utf8').trim().length > 0, `dist/casos/${slug}.md está vacío`);
-        assert.ok(readFileSync(enMd, 'utf8').trim().length > 0, `dist/en/cases/${slug}.md está vacío`);
     });
 }
 
@@ -174,7 +189,7 @@ test('dist/llms.txt existe y menciona todos los casos', () => {
 
 // --- Demos en vivo retiradas (nov 2026): las cards de proyecto ya no emiten
 // botón de demo ni <dialog>. Las APIs de demo ya no existen.
-for (const rel of ['/index.html', '/en/index.html']) {
+for (const rel of ['/index.html']) {
     test(`${rel} no emite demos en vivo de proyectos`, () => {
         const home = pages.find((p) => p.rel === rel);
         assert.ok(home, `no se encontró dist${rel} — ${BUILD_HINT}`);
