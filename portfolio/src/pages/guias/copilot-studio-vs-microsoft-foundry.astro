@@ -1,0 +1,61 @@
+---
+// portfolio/src/pages/guias/copilot-studio-vs-microsoft-foundry.astro
+import Base from '../../layouts/Base.astro';
+import GuidePage from '../../components/GuidePage.astro';
+import Content from '../../guides/es/copilot-studio-vs-microsoft-foundry.mdx';
+import Schema from '../../components/Schema.astro';
+
+const lang = 'es' as const;
+const guide = {
+  "title": "Copilot Studio frente a Microsoft Foundry: costes y arquitectura",
+  "description": "Cuándo elegir Copilot Studio conectado a Microsoft 365 y cuándo construir en Microsoft Foundry con Python, RAG propio y control de modelos.",
+  "lead": "Elegir Copilot Studio para flujos complejos de código suele disparar licencias y frustrar al equipo técnico; montar Foundry para responder dudas de Teams sobre SharePoint suele sobredimensionar el proyecto. Aquí tienes el criterio exacto.",
+  "kicker": "Comparativa técnica · Ecosistema Microsoft",
+  "cover": "/guias/copilot-studio-vs-microsoft-foundry.webp",
+  "readingMinutes": 8,
+  "datePublished": "2026-12-04",
+  "primaryEntity": {
+    "name": "Microsoft Foundry",
+    "wikidata": "https://www.wikidata.org/wiki/Q141613812"
+  },
+  "mentions": [
+    {
+      "name": "Microsoft Copilot Studio",
+      "wikidata": "https://www.wikidata.org/wiki/Q141613811"
+    },
+    {
+      "name": "Microsoft Azure",
+      "wikidata": "https://www.wikidata.org/wiki/Q725967"
+    },
+    {
+      "name": "Power BI",
+      "wikidata": "https://www.wikidata.org/wiki/Q23542287"
+    }
+  ],
+  "related": [
+    "ngo-finance-agent",
+    "itsm-agents-mvp"
+  ],
+  "relatedServices": [
+    "copilot-studio-empresas",
+    "microsoft-foundry",
+    "ia-microsoft-google-cloud"
+  ],
+  "sources": [
+    {
+      "name": "Microsoft Learn: Microsoft Copilot Studio overview",
+      "url": "https://learn.microsoft.com/en-us/microsoft-copilot-studio/fundamentals-what-is-copilot-studio"
+    },
+    {
+      "name": "Microsoft Learn: What is Microsoft Foundry",
+      "url": "https://learn.microsoft.com/en-us/azure/foundry/what-is-foundry"
+    }
+  ]
+};
+---
+<Base lang={lang} title={"Copilot Studio vs Microsoft Foundry: comparativa para PYMEs"} description={guide.description}>
+  <Schema slot="head" type="guide" lang={lang} data={guide} />
+  <GuidePage lang={lang} {...guide}>
+    <Content />
+  </GuidePage>
+</Base>

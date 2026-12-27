@@ -1,0 +1,58 @@
+---
+// portfolio/src/pages/guias/llm-open-source-empresas.astro
+import Base from '../../layouts/Base.astro';
+import GuidePage from '../../components/GuidePage.astro';
+import Content from '../../guides/es/llm-open-source-empresas.mdx';
+import Schema from '../../components/Schema.astro';
+
+const lang = 'es' as const;
+const guide = {
+  "title": "LLM open source en producción: latencia, servicio y economía",
+  "description": "Análisis técnico de latencia, tokens por segundo, fallos en tool-calling y costes reales de operar LLM open source frente a APIs gestionadas.",
+  "lead": "Autoalojar un modelo de lenguaje elimina el pago por token a terceros, pero introduce costes fijos de GPU, escalado y fiabilidad en llamadas estructuradas. Desglosamos qué métricas vigilar antes de comprometer infraestructura.",
+  "kicker": "Guía técnica · Operación LLM",
+  "cover": "/guias/llm-open-source-empresas.webp",
+  "readingMinutes": 8,
+  "datePublished": "2026-12-06",
+  "primaryEntity": {
+    "name": "Modelo extenso de lenguaje",
+    "wikidata": "https://www.wikidata.org/wiki/Q115305900"
+  },
+  "mentions": [
+    {
+      "name": "Software de código abierto",
+      "wikidata": "https://www.wikidata.org/wiki/Q1130645"
+    },
+    {
+      "name": "Arquitectura de software",
+      "wikidata": "https://www.wikidata.org/wiki/Q846636"
+    },
+    {
+      "name": "Seguridad informática",
+      "wikidata": "https://www.wikidata.org/wiki/Q3510521"
+    }
+  ],
+  "related": [],
+  "relatedServices": [
+    "ia-open-source-privada",
+    "ia-on-premise",
+    "arquitectura-sistemas-ia"
+  ],
+  "sources": [
+    {
+      "name": "vLLM Documentation: Performance and optimization metrics",
+      "url": "https://docs.vllm.ai/en/latest/"
+    },
+    {
+      "name": "OpenTelemetry: Generative AI semantic conventions",
+      "url": "https://opentelemetry.io/docs/specs/semconv/gen-ai/"
+    }
+  ]
+};
+---
+<Base lang={lang} title={"LLM open source en producción: rendimiento, GPU y coste"} description={guide.description}>
+  <Schema slot="head" type="guide" lang={lang} data={guide} />
+  <GuidePage lang={lang} {...guide}>
+    <Content />
+  </GuidePage>
+</Base>

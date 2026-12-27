@@ -1,0 +1,66 @@
+---
+// portfolio/src/pages/guias/arquitectura-agentes-ia.astro
+import Base from '../../layouts/Base.astro';
+import GuidePage from '../../components/GuidePage.astro';
+import Content from '../../guides/es/arquitectura-agentes-ia.mdx';
+import Schema from '../../components/Schema.astro';
+
+const lang = 'es' as const;
+const guide = {
+  "title": "Arquitectura de agentes de IA en producción para PYMEs",
+  "description": "Cómo diseñar capas de memoria, herramientas MCP, guardrails, evaluación y telemetría en agentes de IA para PYMEs con costes previsibles.",
+  "lead": "Plano técnico por capas para llevar agentes de IA a producción en una PYME sin caer en flujos frágiles: memoria acotada, herramientas tipadas MCP, guardrails, evaluación en CI/CD y telemetría OpenTelemetry.",
+  "kicker": "Guía técnica · Arquitectura agéntica",
+  "cover": "/guias/arquitectura-agentes-ia.webp",
+  "readingMinutes": 8,
+  "datePublished": "2026-12-18",
+  "primaryEntity": {
+    "name": "Arquitectura de software",
+    "wikidata": "https://www.wikidata.org/wiki/Q846636"
+  },
+  "mentions": [
+    {
+      "name": "Sistema multi-agente",
+      "wikidata": "https://www.wikidata.org/wiki/Q529909"
+    },
+    {
+      "name": "Seguridad informática",
+      "wikidata": "https://www.wikidata.org/wiki/Q3510521"
+    },
+    {
+      "name": "Python",
+      "wikidata": "https://www.wikidata.org/wiki/Q28865"
+    }
+  ],
+  "related": [
+    "automotive-production-agents",
+    "itsm-agents-mvp",
+    "bi-governance-agents"
+  ],
+  "relatedServices": [
+    "implementacion-sistemas-multiagente",
+    "sistemas-multiagente",
+    "arquitectura-sistemas-ia"
+  ],
+  "sources": [
+    {
+      "name": "Microsoft Cloud Adoption Framework: AI agents strategy",
+      "url": "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ai-agents/"
+    },
+    {
+      "name": "Model Context Protocol (MCP): Introduction",
+      "url": "https://modelcontextprotocol.io/introduction"
+    },
+    {
+      "name": "OpenTelemetry: Generative AI observability conventions",
+      "url": "https://opentelemetry.io/docs/specs/semconv/gen-ai/"
+    }
+  ]
+};
+---
+<Base lang={lang} title={"Arquitectura de agentes de IA en producción | PYMEs"} description={guide.description}>
+  <Schema slot="head" type="guide" lang={lang} data={guide} />
+  <GuidePage lang={lang} {...guide}>
+    <Content />
+  </GuidePage>
+</Base>

@@ -1,0 +1,66 @@
+## La respuesta corta
+
+- **Definición operativa:** El gobierno de agentes de IA fija quién responde por cada agente, con qué credenciales accede a tus datos, cuánto gasta al día y cómo se detiene.
+- **Presupuesto acotado:** Implantar estos controles en una pyme española cuesta entre 900 € y 8.500 € por fase, con un gasto mensual de API entre 50 € y 400 €.
+- **Coste auditado:** En nuestra [arquitectura multiagente para BI](/casos/bi-governance-agents/), 15 agentes coordinados funcionan con auditoría de ejecuciones a unos 0,29 EUR por informe.
+- **Límites técnicos:** Ningún agente debe usar cuentas humanas ni ejecutar acciones irreversibles sin [validación humana en el bucle](/glosario-ia/#human-in-the-loop) y medidas de [seguridad para agentes de IA](/guias/seguridad-agentes-ia/).
+
+## Qué resuelve el gobierno de agentes de IA en una pyme
+
+El gobierno de agentes de IA evita que un asistente conectado a tu correo o a tu base de datos facture cientos de euros en un fin de semana. Una pyme española de 20 a 250 empleados no necesita comités eternos ni plataformas pensadas para grandes corporaciones. Necesita reglas ejecutables en código y pasarelas de API.
+
+Un agente invoca herramientas y encadena acciones sobre sistemas reales en lugar de limitarse a responder texto. Las políticas generales y el marco legal corresponden a la [guía de gobernanza de inteligencia artificial](/guias/gobernanza-inteligencia-artificial/). Cuando el sistema pasa a ejecutar tareas operativas, aplican los controles propios de los [agentes autónomos en empresas](/guias/agentes-autonomos-ia-empresas/).
+
+El control de ejecución marca la diferencia en entornos con volumen o carga normativa. Así ocurrió en nuestro [despliegue de agentes ITSM](/casos/itsm-agents-mvp/) para 14.000 usuarios y en el [sistema de cumplimiento normativo SaaS](/casos/ai-compliance-saas/). Si ya tienes flujos activos y necesitas ordenarlos bajo un marco técnico único, el servicio de [gobierno y seguridad de IA](/servicios/gobierno-seguridad-ia/) cubre ese diseño.
+
+## Lista de verificación de 5 pilares para flotas pequeñas de agentes
+
+Una lista de verificación técnica de cinco pilares basta para gobernar flotas de entre 2 y 20 agentes en una empresa mediana. Cada control ataca un fallo habitual de producción sin bloquear el ritmo de entrega del equipo.
+
+| Pilar técnico | Objetivo operativo | Implementación mínima en pyme | Riesgo si falta |
+| :--- | :--- | :--- | :--- |
+| Inventario y dueño | Asignar responsabilidad humana a cada agente | Registro en Git con propósito, herramientas, datos y propietario | Flujos olvidados tras cambios de plantilla |
+| Identidad separada | Evitar que el agente herede permisos humanos | Cuenta de servicio propia con acceso mínimo por herramienta | Lectura o borrado masivo por inyección de instrucciones |
+| Topes de cuota | Impedir que un bucle agote el presupuesto | Límite diario en pasarela API y alertas al 70 % y 90 % | Facturas inesperadas por reintentos fuera de horario |
+| Trazas OpenTelemetry | Registrar cada llamada a herramienta y su coste | Exportar spans con ejecución, tool call, tokens y latencia | Imposibilidad de auditar incidentes ante una reclamación |
+| Kill-switch inmediato | Detener un agente en menos de un minuto | Bandera externa evaluada antes de cada acción | Redespliegues urgentes mientras el agente envía correos erróneos |
+
+Estos cinco pilares completan los filtros de entrada y salida descritos en la entrada sobre [guardrails técnicos](/glosario-ia/#guardrails). Cuando ya existen agentes en marcha sin inventario previo, una [auditoría de gobernanza de IA](/servicios/auditoria-gobernanza-ia/) permite levantar el mapa real de permisos y costes en pocos días.
+
+## Identidad separada y permisos mínimos por herramienta
+
+La identidad separada impide que un agente opere con credenciales personales de un empleado o de un administrador. Cuando un flujo reutiliza un token humano de Microsoft 365 o Google Workspace, los registros mezclan acciones manuales con decisiones automáticas. Cualquier fallo hereda entonces todos los permisos de esa persona.
+
+La solución práctica consiste en crear una cuenta de servicio por agente y dividir sus herramientas en dos niveles:
+
+- **Herramientas de solo lectura:** Consultas a bases documentales o lectura de tickets operan de forma autónoma con filtros por departamento.
+- **Herramientas de escritura o envío:** Crear facturas, actualizar el ERP o enviar correos externos exige credenciales aparte y [aprobación humana](/glosario-ia/#human-in-the-loop).
+
+Los equipos que trabajan sobre Azure encuentran estas identidades aisladas siguiendo la arquitectura de [Microsoft Foundry Agent Service](/guias/microsoft-foundry-agent-service/). Si combinas varios proveedores cloud o APIs internas antiguas, refuerza el perímetro mediante un servicio especializado de [seguridad para inteligencia artificial](/servicios/seguridad-inteligencia-artificial/) centrado en tokens y aislamiento.
+
+## Topes de gasto y control de bucles entre 50 € y 400 € al mes
+
+Los topes de gasto protegen la tesorería de una pyme cuando un agente entra en bucle o recibe tráfico anómalo. En proyectos acotados para empresas medianas, el gasto mensual en modelos y nube suele situarse entre 50 € y 400 € al mes. Superar esa cifra casi siempre indica un error de orquestación.
+
+En nuestro [caso de agentes para gobierno de BI](/casos/bi-governance-agents/), 15 agentes coordinados trabajan con un coste medio cercano a 0,29 EUR por informe gracias a la auditoría continua. Mantener ese gasto bajo control exige cuatro medidas técnicas:
+
+- **Límite de iteraciones:** Fijar un tope de entre 6 y 12 pasos por ejecución corta los bucles cuando una API devuelve errores repetidos.
+- **Enrutamiento de modelos:** Usar modelos ligeros para clasificar campos y reservar el modelo grande para la síntesis final.
+- **Cuotas en pasarela:** Configurar topes diarios por identificador de proyecto en un proxy como LiteLLM o Azure API Management.
+- **Caché de consultas:** Guardar de forma temporal respuestas repetidas sobre catálogos o políticas internas evita pagar dos veces.
+
+## Trazas OpenTelemetry y apagado de emergencia
+
+Las trazas OpenTelemetry permiten reconstruir qué herramienta invocó un agente y cuánto costó cada ejecución sin revisar logs dispersos. Usar un estándar abierto evita depender de un único proveedor de observabilidad y facilita comparar latencias entre modelos.
+
+Para respetar la normativa europea de privacidad, cada span debe registrar identificador de traza, versión del agente, herramienta y consumo de tokens. Anonimiza los datos de clientes antes de exportarlos para no duplicar información personal fuera de tus sistemas.
+
+El apagado de emergencia cierra el circuito de control. Un kill-switch fiable vive fuera del contexto del modelo, en una caché Redis o un almacén KV externo. El orquestador consulta esa bandera antes de ejecutar cada herramienta y aborta al instante si cambia a inactivo. Como [consultor de IA](/) en España, recomiendo probar este corte en preproducción antes de abrir el flujo a clientes.
+
+## Cómo implantar este gobierno sin frenar al equipo
+
+La implantación gradual del gobierno de agentes funciona mejor en dos fases cortas ligadas a métricas claras. En proyectos para pymes, cada fase se mueve entre 900 € y 8.500 € según el número de sistemas conectados.
+
+La primera semana cubre el inventario, la asignación de dueño y las cuotas diarias en la pasarela de modelos. Durante las dos semanas siguientes se separan las credenciales de lectura y escritura, se activan las trazas OpenTelemetry y se conecta el kill-switch.
+
+Este enfoque mantiene la velocidad de entrega mientras dirección gana visibilidad sobre costes y cumplimiento en una [consultoría de IA para PYMEs](/). Si necesitas revisar agentes en producción o definir estos límites antes de lanzar un piloto, solicita una valoración en el [formulario de contacto](/#contacto).

@@ -1,0 +1,61 @@
+---
+// portfolio/src/pages/guias/langgraph-en-produccion.astro
+import Base from '../../layouts/Base.astro';
+import GuidePage from '../../components/GuidePage.astro';
+import Content from '../../guides/es/langgraph-en-produccion.mdx';
+import Schema from '../../components/Schema.astro';
+
+const lang = 'es' as const;
+const guide = {
+  "title": "LangGraph para sistemas multiagente con estado persistente",
+  "description": "Cómo usar grafos cíclicos, checkpointing en PostgreSQL, pausas human-in-the-loop y control de fallos con LangGraph en proyectos de PYMEs.",
+  "lead": "LangGraph brilla cuando un flujo necesita ciclos controlados, persistencia entre sesiones y pausas humanas en procesos de horas o días. Revisamos su arquitectura en producción y cuándo añade complejidad innecesaria.",
+  "kicker": "Guía de framework · Python",
+  "cover": "/guias/langgraph-en-produccion.webp",
+  "readingMinutes": 8,
+  "datePublished": "2026-11-28",
+  "primaryEntity": {
+    "name": "LangChain",
+    "wikidata": "https://www.wikidata.org/wiki/Q117340550"
+  },
+  "mentions": [
+    {
+      "name": "Sistema multi-agente",
+      "wikidata": "https://www.wikidata.org/wiki/Q529909"
+    },
+    {
+      "name": "Python",
+      "wikidata": "https://www.wikidata.org/wiki/Q28865"
+    },
+    {
+      "name": "Arquitectura de software",
+      "wikidata": "https://www.wikidata.org/wiki/Q846636"
+    }
+  ],
+  "related": [
+    "resilient-doc-pipeline",
+    "traceable-doc-system"
+  ],
+  "relatedServices": [
+    "implementacion-sistemas-multiagente",
+    "arquitectura-sistemas-ia",
+    "sistemas-multiagente"
+  ],
+  "sources": [
+    {
+      "name": "LangGraph documentation: Overview and persistence",
+      "url": "https://langchain-ai.github.io/langgraph/"
+    },
+    {
+      "name": "LangGraph: Human-in-the-loop concepts",
+      "url": "https://langchain-ai.github.io/langgraph/concepts/human_in_the_loop/"
+    }
+  ]
+};
+---
+<Base lang={lang} title={"LangGraph en producción: grafos de estado y checkpoints"} description={guide.description}>
+  <Schema slot="head" type="guide" lang={lang} data={guide} />
+  <GuidePage lang={lang} {...guide}>
+    <Content />
+  </GuidePage>
+</Base>

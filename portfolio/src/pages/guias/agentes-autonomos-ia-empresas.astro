@@ -1,0 +1,62 @@
+---
+// portfolio/src/pages/guias/agentes-autonomos-ia-empresas.astro
+import Base from '../../layouts/Base.astro';
+import GuidePage from '../../components/GuidePage.astro';
+import Content from '../../guides/es/agentes-autonomos-ia-empresas.mdx';
+import Schema from '../../components/Schema.astro';
+
+const lang = 'es' as const;
+const guide = {
+  "title": "Agentes autónomos de IA en PYMEs: matriz de control humano",
+  "description": "Dónde delegar ejecución autónoma y dónde exigir aprobación human-in-the-loop en CRM, facturación y compliance de PYMEs sin frenar la operativa.",
+  "lead": "Un agente autónomo no debe aprobar pagos ni enviar contratos sin supervisión. Esta guía define qué operaciones pueden correr solas, cuáles exigen confirmación humana y cómo auditar cada decisión en una PYME.",
+  "kicker": "Guía técnica · Control humano",
+  "cover": "/guias/agentes-autonomos-ia-empresas.webp",
+  "readingMinutes": 7,
+  "datePublished": "2026-12-16",
+  "primaryEntity": {
+    "name": "Sistema multi-agente",
+    "wikidata": "https://www.wikidata.org/wiki/Q529909"
+  },
+  "mentions": [
+    {
+      "name": "Reglamento de Inteligencia Artificial",
+      "wikidata": "https://www.wikidata.org/wiki/Q108456694"
+    },
+    {
+      "name": "Seguridad informática",
+      "wikidata": "https://www.wikidata.org/wiki/Q3510521"
+    },
+    {
+      "name": "Inteligencia artificial",
+      "wikidata": "https://www.wikidata.org/wiki/Q11660"
+    }
+  ],
+  "related": [
+    "ngo-finance-agent",
+    "ai-assisted-grading",
+    "automotive-production-agents"
+  ],
+  "relatedServices": [
+    "sistemas-multiagente",
+    "gobierno-seguridad-ia",
+    "seguridad-inteligencia-artificial"
+  ],
+  "sources": [
+    {
+      "name": "NIST: Artificial Intelligence Risk Management Framework (AI RMF 1.0)",
+      "url": "https://www.nist.gov/itl/ai-risk-management-framework"
+    },
+    {
+      "name": "EUR-Lex: Reglamento (UE) 2024/1689 — Artículo 14 sobre supervisión humana",
+      "url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj"
+    }
+  ]
+};
+---
+<Base lang={lang} title={"Agentes autónomos de IA en empresas: límites y control"} description={guide.description}>
+  <Schema slot="head" type="guide" lang={lang} data={guide} />
+  <GuidePage lang={lang} {...guide}>
+    <Content />
+  </GuidePage>
+</Base>

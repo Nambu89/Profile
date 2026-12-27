@@ -1,0 +1,62 @@
+---
+// portfolio/src/pages/guias/gobernanza-inteligencia-artificial.astro
+import Base from '../../layouts/Base.astro';
+import GuidePage from '../../components/GuidePage.astro';
+import Content from '../../guides/es/gobernanza-inteligencia-artificial.mdx';
+import Schema from '../../components/Schema.astro';
+
+const lang = 'es' as const;
+const guide = {
+  "title": "Gobernanza de inteligencia artificial operativa para PYMEs",
+  "description": "Cómo implantar gobierno de IA en una PYME sin burocracia paralizante: roles RACI entre Dirección, DPO y tecnología, inventario de usos y revisión.",
+  "lead": "Gobernar la IA en una empresa mediana no exige crear departamentos nuevos sino asignar quién aprueba casos de uso, quién revisa privacidad de datos y cómo se mide la calidad antes de publicar.",
+  "kicker": "Guía de gobierno · Operación",
+  "cover": "/guias/gobernanza-inteligencia-artificial.webp",
+  "readingMinutes": 7,
+  "datePublished": "2026-12-15",
+  "primaryEntity": {
+    "name": "Reglamento de Inteligencia Artificial",
+    "wikidata": "https://www.wikidata.org/wiki/Q108456694"
+  },
+  "mentions": [
+    {
+      "name": "ISO/IEC 42001",
+      "wikidata": "https://www.wikidata.org/wiki/Q138351903"
+    },
+    {
+      "name": "Agencia Española de Supervisión de la Inteligencia Artificial",
+      "wikidata": "https://www.wikidata.org/wiki/Q115628752"
+    },
+    {
+      "name": "Consultoría tecnológica",
+      "wikidata": "https://www.wikidata.org/wiki/Q1540863"
+    }
+  ],
+  "related": [
+    "public-sector-ai-plan",
+    "ai-compliance-saas",
+    "bi-governance-agents"
+  ],
+  "relatedServices": [
+    "gobierno-seguridad-ia",
+    "auditoria-gobernanza-ia",
+    "certificacion-iso-42001-ia"
+  ],
+  "sources": [
+    {
+      "name": "AESIA: Guías prácticas de apoyo al Reglamento Europeo de IA",
+      "url": "https://aesia.digital.gob.es/es/guias-de-apoyo"
+    },
+    {
+      "name": "ISO: ISO/IEC 42001 Artificial intelligence management system",
+      "url": "https://www.iso.org/standard/42001"
+    }
+  ]
+};
+---
+<Base lang={lang} title={"Gobernanza de IA en producción: comité, roles y RACI"} description={guide.description}>
+  <Schema slot="head" type="guide" lang={lang} data={guide} />
+  <GuidePage lang={lang} {...guide}>
+    <Content />
+  </GuidePage>
+</Base>

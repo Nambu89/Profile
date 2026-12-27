@@ -1,0 +1,296 @@
+---
+// portfolio/src/pages/glosario-ia.astro
+import Base from '../layouts/Base.astro';
+import Schema from '../components/Schema.astro';
+import { GLOSSARY_GROUPS, glossaryTerms } from '../data/glossary.ts';
+import { useTranslations } from '../i18n/utils.ts';
+
+const lang = 'es' as const;
+const t = useTranslations(lang);
+
+const title = 'Glosario de arquitectura y gobierno de IA | Fernando Prada';
+const description =
+  'Definiciones técnicas de RAG, agentes, MCP, guardrails, prompt injection, TCO, SGIA ISO 42001 y AI Act aplicadas a PYMEs en España.';
+
+const groupedTerms = GLOSSARY_GROUPS.map((group) => ({
+  group,
+  slug: group
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, ''),
+  items: glossaryTerms.filter((term) => term.group === group),
+}));
+---
+<Base lang={lang} title={title} description={description}>
+  <Schema
+    slot="head"
+    type="glossary"
+    lang={lang}
+    data={{
+      name: 'Glosario técnico de arquitectura, agentes y gobierno de IA',
+      description,
+      terms: glossaryTerms.map((term) => ({
+        id: term.id,
+        name: term.name,
+        description: term.shortDefinition,
+        ...(term.wikidata ? { wikidata: term.wikidata } : {}),
+      })),
+    }}
+  />
+
+  <main id="main" class="glossary">
+    <nav class="glossary__breadcrumb" aria-label={t('a11y.breadcrumb')}>
+      <a href="/">{t('breadcrumb.home')}</a>
+      <span aria-hidden="true"> / </span>
+      <span aria-current="page">{t('nav.glossary')}</span>
+    </nav>
+
+    <header class="glossary__header">
+      <p class="glossary__eyebrow">Vocabulario técnico · DefinedTermSet</p>
+      <h1>Glosario de arquitectura, agentes y gobierno de IA</h1>
+      <p class="glossary__lead">
+        Dieciocho conceptos técnicos explicados sin rodeos para equipos de dirección y tecnología en PYMEs españolas,
+        con enlaces a sus guías prácticas y servicios de implementación.
+      </p>
+    </header>
+
+    <nav class="glossary__jump" aria-label="Bloques temáticos del glosario">
+      <ul class="glossary__jump-list">
+        {groupedTerms.map(({ group, slug }) => (
+          <li>
+            <a class="glossary__jump-pill" href={`#${slug}`}>{group}</a>
+          </li>
+        ))}
+      </ul>
+      <ul class="glossary__term-pills" aria-label="Acceso rápido por término">
+        {glossaryTerms.map((term) => (
+          <li>
+            <a href={`#${term.id}`}>#{term.id}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    {groupedTerms.map(({ group, slug, items }) => (
+      <section class="glossary__section" id={slug} aria-labelledby={`heading-${slug}`}>
+        <h2 id={`heading-${slug}`}>{group}</h2>
+        <div class="glossary__grid">
+          {items.map((term) => (
+            <article class="glossary__card fx-card" id={term.id}>
+              <p class="glossary__term-id">#{term.id}</p>
+              <h3>{term.name}</h3>
+              <p class="glossary__def">{term.shortDefinition}</p>
+              <p class="glossary__takeaway">
+                <strong>Impacto en PYMEs:</strong> {term.pymeTakeaway}
+              </p>
+              <ul class="glossary__links">
+                <li>
+                  <span>Servicio:</span>{' '}
+                  <a href={term.relatedService.href}>{term.relatedService.label}</a>
+                </li>
+                {term.relatedGuides.map((guide) => (
+                  <li>
+                    <span>Guía:</span>{' '}
+                    <a href={guide.href}>{guide.label}</a>
+                  </li>
+                ))}
+              </ul>
+            </article>
+          ))}
+        </div>
+      </section>
+    ))}
+
+    <section class="glossary__consulting" aria-labelledby="glossary-consulting-title">
+      <h2 id="glossary-consulting-title">{t('guide.consultingTitle')}</h2>
+      <p>
+        Revisa el catálogo de <a href="/servicios/">servicios de consultoría IA</a>, explora las{' '}
+        <a href="/guias/">36 guías técnicas</a>, vuelve al enfoque principal como{' '}
+        <a href="/">consultor de inteligencia artificial para PYMEs</a> o escribe en{' '}
+        <a href="/#contacto">el formulario de contacto</a>.
+      </p>
+    </section>
+  </main>
+</Base>
+
+<style>
+  .glossary {
+    max-width: 64rem;
+    margin: 0 auto;
+    padding: 3rem 1.5rem 6rem;
+  }
+  .glossary__breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 0.5ch;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 2rem;
+  }
+  .glossary__breadcrumb a {
+    color: var(--color-text-secondary);
+  }
+  .glossary__breadcrumb a:hover {
+    color: var(--color-accent-electric-text);
+  }
+  .glossary__eyebrow {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-accent-electric-text);
+    margin: 0 0 0.6rem;
+  }
+  .glossary__header h1 {
+    font-size: var(--text-3xl);
+    margin: 0 0 0.85rem;
+  }
+  .glossary__lead {
+    color: var(--color-text-secondary);
+    font-size: var(--text-lg);
+    line-height: 1.6;
+    max-width: 62ch;
+    margin: 0;
+  }
+  .glossary__jump {
+    margin: 2rem 0 3rem;
+    padding: 1.25rem;
+    background: var(--color-bg-card);
+    border: 1px solid var(--veil-10);
+    border-radius: var(--radius-brand);
+  }
+  .glossary__jump-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    list-style: none;
+    margin: 0 0 0.9rem;
+    padding: 0;
+  }
+  .glossary__jump-pill {
+    display: inline-block;
+    padding: 0.45rem 0.85rem;
+    border-radius: var(--radius-brand);
+    background: var(--veil-08);
+    border: 1px solid var(--veil-20);
+    color: var(--color-text-primary);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .glossary__jump-pill:hover,
+  .glossary__jump-pill:focus-visible {
+    border-color: var(--color-accent-electric-text);
+    color: var(--color-accent-electric-text);
+  }
+  .glossary__term-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .glossary__term-pills a {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--color-accent-electric-text);
+    padding: 0.2rem 0.5rem;
+    border-radius: var(--radius-sm);
+    background: var(--veil-05);
+    text-decoration: none;
+  }
+  .glossary__term-pills a:hover {
+    text-decoration: underline;
+  }
+  .glossary__section {
+    margin-top: 3rem;
+    scroll-margin-top: 5.5rem;
+  }
+  .glossary__section h2 {
+    font-size: var(--text-xl);
+    margin: 0 0 1.25rem;
+  }
+  .glossary__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 28rem), 1fr));
+    gap: 1.25rem;
+  }
+  .glossary__card {
+    padding: 1.35rem;
+    background: var(--color-bg-card);
+    border: 1px solid var(--veil-10);
+    border-radius: var(--radius-brand);
+    scroll-margin-top: 6rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+  .glossary__term-id {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--color-accent-electric-text);
+    margin: 0;
+  }
+  .glossary__card h3 {
+    font-size: var(--text-lg);
+    margin: 0;
+  }
+  .glossary__def {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: var(--text-sm);
+    line-height: 1.6;
+  }
+  .glossary__takeaway {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: var(--text-sm);
+    line-height: 1.55;
+    padding-top: 0.55rem;
+    border-top: 1px solid var(--veil-10);
+  }
+  .glossary__takeaway strong {
+    color: var(--color-text-primary);
+  }
+  .glossary__links {
+    list-style: none;
+    margin: auto 0 0;
+    padding: 0.65rem 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+  }
+  .glossary__links a {
+    color: var(--color-accent-electric-text);
+    font-weight: 500;
+  }
+  .glossary__consulting {
+    margin-top: 3.5rem;
+    padding: 1.25rem 1.5rem;
+    background: var(--color-bg-card);
+    border: 1px solid var(--veil-10);
+    border-left: 3px solid var(--color-accent-electric-text);
+    border-radius: var(--radius-brand);
+  }
+  .glossary__consulting h2 {
+    font-size: var(--text-lg);
+    margin: 0 0 0.4rem;
+  }
+  .glossary__consulting p {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: var(--text-sm);
+    line-height: 1.6;
+  }
+  .glossary__consulting a {
+    color: var(--color-accent-electric-text);
+  }
+</style>

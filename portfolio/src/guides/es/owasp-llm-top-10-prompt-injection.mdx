@@ -1,0 +1,72 @@
+## La respuesta corta
+
+- **Foco de riesgo:** El estándar OWASP LLM Top 10 concentra el impacto real en prompt injection, salidas sin validar, permisos excesivos de herramientas y fugas en índices vectoriales.
+- **Controles técnicos:** Blindar un asistente exige validación de esquema con Pydantic, DLP previo al prompt, ACL en el índice vectorial y red teaming en CI/CD.
+- **Presupuesto acotado:** Una pyme en España implanta estas defensas en fases de 900 € a 8.500 €, manteniendo el gasto API y cloud de 50 € a 400 €/mes.
+- **Prueba verificada:** Casos reales como [el sistema multiagente en automoción](/casos/automotive-production-agents/) superan los 1.600 tests automáticos y aíslan rastreadores antes de abrir acceso a usuarios.
+
+## Por qué el OWASP Top 10 for LLM exige controles en código
+
+El listado OWASP Top 10 for LLM parte de una limitación técnica básica: un modelo procesa instrucciones y datos en el mismo flujo de tokens. Si proteges un asistente solo con reglas escritas en el system prompt, un texto manipulado puede anularlas.
+
+En producción, el [prompt injection](/glosario-ia/#prompt-injection) entra por dos vías. La inyección directa ocurre cuando un usuario redacta órdenes en el chat para saltar restricciones. La inyección indirecta es más sigilosa: llega escondida en un PDF de proveedor, un correo de soporte o una web rastreada que el sistema indexa automáticamente.
+
+Desde una [consultoría de IA para PYMEs](/), la regla práctica consiste en sacar la seguridad del prompt y llevarla al código. Cada entrada se depura antes de salir hacia el modelo, los fragmentos recuperados pasan filtros de permisos y toda respuesta atraviesa validadores deterministas.
+
+Así evitas contratar plataformas diseñadas para grandes multinacionales. Combinando [arquitectura de sistemas de IA](/servicios/arquitectura-sistemas-ia/) y [seguridad para inteligencia artificial](/servicios/seguridad-inteligencia-artificial/), una empresa mediana contiene estos fallos con un gasto API de 50 € a 400 €/mes.
+
+## Qué riesgos del OWASP LLM Top 10 cubre cada artefacto técnico
+
+Aplicar el estándar `owasp llm top 10` en producción exige asignar cada riesgo a una pieza verificable del repositorio. Sin un artefacto concreto que falle en pruebas automáticas, las revisiones de seguridad quedan olvidadas tras el primer lanzamiento.
+
+Esta tabla relaciona los siete riesgos prioritarios del OWASP LLM Top 10 con sus artefactos técnicos y criterios de control:
+
+| Riesgo OWASP LLM Top 10 | Vector habitual en pyme | Artefacto técnico de defensa | Verificación técnica |
+| --- | --- | --- | --- |
+| LLM01 Prompt Injection | Órdenes ocultas en PDF o correos | Separación de contexto y red teaming en CI/CD | Suite adversaria en verde antes de desplegar |
+| LLM02 Sensitive Information Disclosure | Envío de DNI o IBAN al modelo externo | DLP previo al prompt en backend propio | Cero datos personales en trazas salientes |
+| LLM05 Improper Output Handling | Salida ejecutada como SQL o HTML | Preservación de esquema Pydantic estricto | Rechazo de respuestas fuera de contrato |
+| LLM06 Excessive Agency | Agente borrando o enviando sin permiso | Listas blancas de herramientas y confirmación | Invocaciones sin permiso bloqueadas en test |
+| LLM07 System Prompt Leakage | Extracción de reglas o rutas internas | Secretos fuera del prompt y [guardrails](/glosario-ia/#guardrails) | Escaneo de cadenas protegidas en salida |
+| LLM08 Vector and Embedding Weaknesses | Acceso cruzado entre áreas en RAG | ACL en índice vectorial previa al top-k | Consultas cruzadas con cero resultados |
+| LLM10 Unbounded Consumption | Bucles de agente disparando la factura | Cuotas por sesión y límite de pasos | Gasto estable de 50 € a 400 €/mes |
+
+Este mapa enlaza la [arquitectura RAG empresarial](/guias/arquitectura-rag-empresas/) con las pautas de [seguridad en agentes de IA](/guias/seguridad-agentes-ia/). De ese modo bloqueas la mayoría de incidentes antes de que el modelo ejecute acciones externas.
+
+## Cómo implantar los cuatro artefactos de defensa en tu pila actual
+
+Implantar los cuatro artefactos técnicos del OWASP LLM Top 10 no exige reescribir tu aplicación actual. Cada pieza actúa sobre un punto exacto de la petición en Python o Node, sin multiplicar el coste por token.
+
+### Preservación de esquema Pydantic para salidas y herramientas
+
+Toda salida del modelo debe tratarse como entrada externa no fiable. En lugar de interpretar texto libre, obliga al modelo a responder bajo un contrato JSON verificado con Pydantic en modo estricto (`extra="forbid"`).
+
+Acotar campos mediante enumeraciones (`Literal`), patrones de texto y rangos numéricos frena la manipulación de parámetros. Si una inyección intenta consultar otra tabla o alterar el destinatario de un correo, el validador rechaza la llamada antes de tocar tu ERP o tu CRM. En proyectos como [el sistema documental con trazabilidad por cita](/casos/traceable-doc-system/), este contrato exige además devolver identificadores exactos de fuente en cada respuesta.
+
+### DLP previo al prompt antes de llamar al modelo
+
+Ningún dato personal ni secreto operativo debe salir hacia una API externa sin filtrado previo en tu servidor. Antes de enviar la petición al modelo, ejecuta una pasarela determinista de prevención de pérdida de datos (DLP) con reglas para España (DNI, NIE, CIF, IBAN, teléfonos) y detección local de entidades.
+
+Cuando la pasarela detecta información sensible, sustituye el valor por un marcador neutro como `[IBAN_1]` o bloquea el envío si halla tokens de acceso o contraseñas. Así reduces exposición legal sin depender de la obediencia del prompt.
+
+### ACL en índice vectorial por rol y departamento
+
+El fallo más habitual en buscadores internos ocurre al indexar carpetas de SharePoint o Google Drive en una única colección sin permisos. Pedir al modelo en el prompt que oculte nóminas o contratos a ciertos perfiles falla ante preguntas indirectas.
+
+Aplica las listas de control de acceso (ACL) dentro de la consulta al motor vectorial mediante metadatos (`tenant_id`, `department`, `role`, `visibility`). El filtro se resuelve con la sesión del usuario antes de calcular el top-k, impidiendo que un fragmento restringido entre al contexto. Separa además las fuentes internas verificadas de los adjuntos externos sin revisar.
+
+### Red teaming en CI/CD como puerta de despliegue
+
+Un ajuste menor en las instrucciones de un agente puede abrir una brecha resuelta semanas atrás. Integrar pruebas adversarias en tu pipeline de CI/CD convierte la seguridad en una comprobación repetible en cada pull request.
+
+Prepara una batería de entre 80 y 200 casos propios: intentos de extraer el prompt de sistema, documentos con texto oculto, llamadas con argumentos inválidos y saltos entre departamentos. En [el despliegue multiagente de automoción](/casos/automotive-production-agents/), sostener más de 1.600 tests automáticos y aislamiento de rastreadores permitió detectar desviaciones antes de pasar a producción. Si falla un solo caso crítico, el despliegue queda bloqueado.
+
+## Cuánto cuesta blindar un sistema de IA y cómo priorizar el presupuesto
+
+Priorizar el presupuesto de seguridad según el `owasp llm top 10` permite avanzar por fases claras sin copiar programas pensados para grandes corporaciones. Un diagnóstico inicial sobre un asistente o prototipo existente suele moverse entre 900 € y 2.200 €, revisando exposición de datos, permisos de herramientas y aislamiento vectorial.
+
+Si el sistema ya atiende usuarios reales, implantar esquemas Pydantic, pasarela DLP, ACL vectorial y red teaming en CI/CD encaja en fases de 2.500 € a 8.500 € según integraciones. Al ejecutarse en tu backend con código determinista, estos controles evitan llamadas extra a modelos revisores y mantienen la factura de nube y API entre 50 € y 400 €/mes.
+
+Estas piezas técnicas también facilitan las auditorías internas o de clientes. Puedes ampliar este trabajo con [gobierno y seguridad de IA](/servicios/gobierno-seguridad-ia/), aplicar guías de [gobierno operativo de agentes](/guias/gobierno-agentes-ia/) y alinear controles con un [marco de gobernanza de inteligencia artificial](/guias/gobernanza-inteligencia-artificial/) europeo.
+
+Si ya operas un asistente RAG o un agente conectado a herramientas de negocio, comparte tu arquitectura actual en el [formulario de contacto](/#contacto) para definir qué defensas implantar primero.

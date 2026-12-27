@@ -1,0 +1,58 @@
+---
+// portfolio/src/pages/guias/microsoft-foundry-vs-vertex-ai.astro
+import Base from '../../layouts/Base.astro';
+import GuidePage from '../../components/GuidePage.astro';
+import Content from '../../guides/es/microsoft-foundry-vs-vertex-ai.mdx';
+import Schema from '../../components/Schema.astro';
+
+const lang = 'es' as const;
+const guide = {
+  "title": "Microsoft Foundry frente a Google Cloud Vertex AI en PYMEs",
+  "description": "Comparativa técnica neutral entre Microsoft Foundry en Azure y Vertex AI en Google Cloud: identidad IAM, redes privadas, residencia UE y portabilidad.",
+  "lead": "Para una PYME europea, elegir entre Microsoft Foundry y Google Cloud Vertex AI depende menos del catálogo de modelos y más de dónde viven tus datos, cómo gestionas identidades y qué portabilidad conservas con estándares abiertos como MCP.",
+  "kicker": "Comparativa técnica · Multicloud",
+  "cover": "/guias/microsoft-foundry-vs-vertex-ai.webp",
+  "readingMinutes": 8,
+  "datePublished": "2026-12-03",
+  "primaryEntity": {
+    "name": "Google Cloud Platform",
+    "wikidata": "https://www.wikidata.org/wiki/Q17054505"
+  },
+  "mentions": [
+    {
+      "name": "Microsoft Foundry",
+      "wikidata": "https://www.wikidata.org/wiki/Q141613812"
+    },
+    {
+      "name": "Vertex AI",
+      "wikidata": "https://www.wikidata.org/wiki/Q59904785"
+    },
+    {
+      "name": "Microsoft Azure",
+      "wikidata": "https://www.wikidata.org/wiki/Q725967"
+    }
+  ],
+  "related": [],
+  "relatedServices": [
+    "ia-microsoft-google-cloud",
+    "microsoft-foundry",
+    "google-cloud-vertex-ai"
+  ],
+  "sources": [
+    {
+      "name": "Microsoft Learn: What is Microsoft Foundry",
+      "url": "https://learn.microsoft.com/en-us/azure/foundry/what-is-foundry"
+    },
+    {
+      "name": "Google Cloud: Vertex AI platform overview",
+      "url": "https://cloud.google.com/vertex-ai/docs/start/introduction-unified-platform"
+    }
+  ]
+};
+---
+<Base lang={lang} title={"Microsoft Foundry vs Google Cloud Vertex AI: comparativa"} description={guide.description}>
+  <Schema slot="head" type="guide" lang={lang} data={guide} />
+  <GuidePage lang={lang} {...guide}>
+    <Content />
+  </GuidePage>
+</Base>

@@ -1,0 +1,66 @@
+## La respuesta corta
+
+- **Ollama:** cubre portátiles de desarrollo y equipos de 1 a 3 personas con modelos IA locales en GGUF sin configurar dependencias.
+- **llama.cpp server:** encaja en servidores Linux con CPU potente o una GPU modesta cuando buscas control directo de capas y memoria.
+- **vLLM:** resuelve la producción multiusuario con PagedAttention, continuous batching y salidas JSON estructuradas para agentes.
+- **Presupuesto en PYMEs:** una implantación por fases va de 900 € a 8.500 €, frente a un gasto en APIs de 50 € a 400 €/mes.
+
+## ¿Qué diferencia a Ollama, llama.cpp server y vLLM al ejecutar modelos IA locales?
+
+Elegir un motor para ejecutar modelos IA locales determina cuántas peticiones atiende tu servidor a la vez y cuánta VRAM desaprovecha cada consulta. Aunque los tres exponen una API compatible con OpenAI (`/v1/chat/completions`), cada motor responde a una etapa distinta del ciclo técnico.
+
+Ollama empaqueta `llama.cpp` dentro de un demonio en Go con descarga directa de archivos GGUF. Permite levantar un [LLM open source](/glosario-ia/#llm-open-source) en pocos minutos, aunque añade abstracciones que limitan el ajuste fino en servidores compartidos.
+
+`llama-server`, el servidor HTTP oficial de `llama.cpp`, elimina esa capa intermedia. Te deja ajustar el reparto de capas entre RAM y GPU, los hilos de CPU y los slots paralelos. En el extremo de mayor carga concurrente está [vLLM](/glosario-ia/#vllm), un motor en Python y CUDA pensado para servidores Linux dedicados con gestión paginada de memoria. Si aún estás evaluando familias de pesos, revisa antes nuestra guía sobre [modelos abiertos para entorno corporativo](/guias/modelos-ia-open-source-empresas/).
+
+| Criterio técnico | Ollama | llama.cpp server (`llama-server`) | vLLM |
+| :--- | :--- | :--- | :--- |
+| Concurrencia simultánea | Baja (`OLLAMA_NUM_PARALLEL`, cola secuencial por defecto) | Media mediante slots fijos (`-np`) con continuous batching | Alta con continuous batching dinámico a nivel de iteración |
+| Soporte de tool-calling en JSON | Disponible en modelos compatibles según plantilla | Disponible mediante gramáticas GBNF y `--jinja` | Nativo con parsers por familia y decodificación guiada por JSON Schema |
+| Memoria KV-cache | Asignación lineal por cada slot paralelo | Reserva contigua por slot; admite caché cuantizada (`-ctk`/`-ctv`) | PagedAttention por bloques bajo demanda sin fragmentación |
+| Despliegue en servidor Linux | Binario oficial con `systemd` o Docker | Binario C++ ligero o Docker sin dependencias de Python | Contenedor Docker oficial o entorno Python CUDA/ROCm con `systemd` |
+| Formato y cuantización | GGUF (Q4_K_M, Q8_0 y variantes) | GGUF (Q2 a Q8, IQ y FP16) directo desde Hugging Face | Safetensors, FP8, AWQ, GPTQ y bitsandbytes |
+| Licencia oficial | MIT | MIT | Apache 2.0 |
+| Escenario recomendado | Desarrollo local, prototipos y tareas en cola | Servidor único con GPU ajustada o inferencia híbrida CPU/GPU | Producción multiusuario, agentes con herramientas y APIs internas |
+
+## ¿Cuándo basta Ollama o llama.cpp y cuándo necesitas vLLM en producción?
+
+Pasar de Ollama o `llama.cpp` a vLLM depende de la concurrencia real y de la exigencia de tus integraciones. Un equipo reducido que lanza consultas puntuales trabaja con soltura sobre `llama-server`.
+
+Ollama encaja en el portátil del desarrollador y en entornos de pruebas donde cambias de modelo cada semana. También resuelve procesos nocturnos en cola, como clasificar albaranes o resumir actas, donde esperar unos segundos extra no frena a ningún usuario.
+
+`llama-server` gana terreno cuando despliegas en Linux con una GPU de 16 GB o 24 GB de VRAM y necesitas exprimir el formato GGUF. Puedes descargar parte de las capas en GPU, fijar cuatro slots paralelos y aplicar gramáticas GBNF para garantizar JSON válido sin instalar PyTorch.
+
+Necesitas vLLM cuando varios departamentos o microservicios consultan el modelo al mismo tiempo. Su planificador procesa peticiones que llegan en instantes distintos dentro del mismo lote y publica métricas nativas para Prometheus en `/metrics`. Si tus agentes encadenan llamadas a un ERP o CRM, su tool-calling estructurado evita errores de parseo en una [arquitectura de sistemas de IA](/servicios/arquitectura-sistemas-ia/). Para ampliar criterios de adopción por caso de uso, consulta la guía de [LLMs open source en la empresa](/guias/llm-open-source-empresas/).
+
+## ¿Cómo dimensionar VRAM, memoria KV-cache y concurrencia en servidor Linux?
+
+Dimensionar un servidor Linux para modelos IA locales exige sumar tres bloques: pesos del modelo, memoria KV-cache activa y margen del controlador gráfico. Muchos equipos compran hardware mirando solo el tamaño del archivo en disco y agotan la VRAM en cuanto dos usuarios suben documentos largos a la vez.
+
+La fórmula de partida para calcular la VRAM total es directa:
+
+`VRAM requerida = Peso cuantizado + (Sesiones simultáneas × Contexto activo × KV-cache por token) + 1,5 GB de margen CUDA`
+
+Un modelo de 8 mil millones de parámetros cuantizado en 4 bits ronda los 5 GB en pesos. Si diez empleados consultan expedientes con 16.000 tokens de contexto simultáneo, la KV-cache consume más VRAM que los propios pesos.
+
+Esa diferencia de gestión decide la estabilidad bajo carga. En `llama-server`, los slots reservan memoria de forma más estática, por lo que conviene acotar `--ctx-size` y `-np` o cuantizar la KV-cache a Q8_0. En vLLM, PagedAttention asigna bloques pequeños conforme crece cada respuesta y evita reservar memoria ociosa. Esta eficiencia se nota de inmediato al conectar el motor a [sistemas RAG en entorno on-premise](/guias/rag-on-premise/).
+
+Antes de comprar hardware físico, aplica una regla de TCO adaptada a PYMEs en España. Si gastas de 50 € a 400 €/mes en APIs externas sin exigir aislamiento físico, pagar por token cuesta menos que amortizar una GPU dedicada y su soporte. Puedes contrastar los números en la comparativa entre [modelos abiertos frente a APIs propietarias](/guias/llm-open-source-vs-api-propietaria/).
+
+## ¿Qué arquitectura de despliegue y seguridad exige una PYME en España?
+
+Desplegar modelos IA locales en una PYME o empresa mediana en España exige aislar el motor de inferencia dentro de la red corporativa. Exponer el puerto 11434 de Ollama o el puerto 8000 de vLLM sin autenticación permite a cualquier equipo de la red consumir GPU o provocar caídas de servicio.
+
+Una arquitectura segura en servidor Linux se apoya en tres capas ligeras:
+
+1. Aísla la ejecución con Docker (NVIDIA Container Toolkit) o un servicio `systemd` sin privilegios que escuche solo en `127.0.0.1`.
+2. Coloca Nginx o Caddy como proxy inverso con TLS interno, autenticación por token Bearer por aplicación y límites de tamaño de petición.
+3. Guarda los pesos verificados por hash en un directorio de solo lectura para impedir descargas externas automáticas en producción.
+
+Revisa también las dos licencias que intervienen en todo proyecto: la del motor (MIT en Ollama y `llama.cpp`, Apache 2.0 en vLLM) y la de los pesos del modelo elegido. Que el motor use licencia permisiva no anula las cláusulas comerciales propias de cada familia de pesos. Cuando manejas datos sujetos al RGPD o al AI Act, apoya el proyecto en un [despliegue de IA on-premise](/servicios/ia-on-premise/) o en una [infraestructura de IA open source privada](/servicios/ia-open-source-privada/).
+
+## Cómo planificar el paso de desarrollo local a producción sin sobredimensionar
+
+Migrar un prototipo de modelos IA locales desde desarrollo hasta producción funciona mejor cuando mantienes un único contrato de API desde el primer día. Si tus aplicaciones llaman siempre a `/v1/chat/completions` leyendo la URL base desde variables de entorno, cambiar de Ollama a `llama-server` o vLLM no obliga a reescribir integraciones.
+
+En PYMEs y empresas medianas en España, trabajar por fases acotadas de 900 € a 8.500 € evita comprar hardware caro antes de comprobar el uso real. Empieza validando extracción de datos y tool-calling en desarrollo con Ollama. Mide los picos de concurrencia durante un piloto interno de dos semanas y decide entonces entre `llama-server` o vLLM en Linux. Si necesitas validar tu arquitectura junto a un [consultor de IA](/), explica tu caso en el [formulario de contacto](/#contacto).

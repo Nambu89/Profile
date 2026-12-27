@@ -1,0 +1,79 @@
+## La respuesta corta
+
+- **Cuándo compensa:** Un LLM open source resulta rentable con tráfico estable o datos privados, planificando fases de 900 € a 8.500 € junto a una [consultoría de IA para PYMEs](/).
+- **Motor de servicio:** Sirve el modelo con [vLLM](/glosario-ia/#vllm) o llama.cpp detrás de un proxy inverso, nunca expuesto directo a las aplicaciones.
+- **Economía GPU:** La factura depende de las horas de GPU encendida y la concurrencia real, lo que marca el [TCO de tu infraestructura](/glosario-ia/#tco-ia) entre 50 € y 400 €/mes.
+- **Licencias comerciales:** Elige pesos bajo Apache 2.0 o MIT para evitar límites de usuarios activos o condiciones de marca en integraciones internas.
+
+## Cuándo compensa un LLM open source frente a una API comercial
+
+Un LLM open source en producción compensa cuando tu empresa exige control total sobre dónde residen los prompts o necesita costes mensuales predecibles. Si tu equipo solo lanza consultas esporádicas sin datos confidenciales, una API comercial sale más barata porque evitas pagar por horas de servidor ocioso.
+
+En una PYME o empresa mediana en España, el punto de inflexión llega al automatizar tareas recurrentes como clasificar correos o extraer datos de facturas. Antes de elegir proveedor o máquina, conviene revisar las diferencias económicas entre [modelos abiertos frente a APIs propietarias](/guias/llm-open-source-vs-api-propietaria/).
+
+Para proteger el presupuesto, divide el proyecto en fases acotadas de 900 € a 8.500 € y fija un techo mensual de 50 € a 400 € en cómputo. Ese enfoque valida la utilidad real antes de asumir una infraestructura de [IA open source privada](/servicios/ia-open-source-privada/). También te ayudará a elegir qué familia de [modelos abiertos para empresa](/guias/modelos-ia-open-source-empresas/) rinde mejor en español con tu hardware.
+
+## Arquitectura de servicio para un modelo autoalojado en producción
+
+La arquitectura de un servicio LLM autoalojado separa la capa HTTP del motor de inferencia para proteger la GPU y estabilizar la latencia. Conectar aplicaciones directo al motor provoca bloqueos rápidos en cuanto coinciden varios prompts extensos.
+
+Un despliegue ordenado en producción reparte el tráfico en cuatro capas independientes:
+
+1. **Proxy inverso con TLS:** Nginx o Caddy gestionan certificados, validan cabeceras de acceso y ajustan los timeouts de streaming SSE.
+2. **Control de cuotas por usuario:** Un gateway aplica límites de peticiones por minuto (RPM) y tokens por minuto (TPM) según el departamento o cliente.
+3. **Motor de inferencia con batching continuo:** vLLM o llama.cpp agrupan peticiones simultáneas para aprovechar la VRAM sin frenar a otros usuarios.
+4. **Decodificación guiada por gramática:** El motor restringe los tokens de salida a un esquema JSON válido en la primera pasada.
+
+Si conectas este servicio con bases de datos o ERPs, encaja dentro de una [arquitectura de sistemas de IA](/servicios/arquitectura-sistemas-ia/) desacoplada. Cuando la normativa impide que los datos salgan de tu edificio, el mismo esquema opera como [IA on-premise](/servicios/ia-on-premise/).
+
+### Reverse proxy y rate limiting por usuario
+
+El proxy inverso centraliza el acceso y añade un identificador (`X-Request-ID`) en cada llamada para auditar incidencias. Con streaming por Server-Sent Events debes desactivar el buffering en Nginx o Caddy para entregar cada token al instante.
+
+El rate limiting debe controlar tokens por minuto además de peticiones por minuto. Un único script que envía contextos de 24.000 tokens consume mucha más VRAM que diez consultas breves. Limitar el consumo por credencial interna impide que un proceso automático bloquee al resto de la oficina.
+
+### Gramáticas JSON restringidas para integraciones fiables
+
+Las gramáticas JSON restringidas evitan fallos de formato cuando el modelo alimenta bases de datos o ERPs. Motores como vLLM integran XGrammar o Outlines para convertir un JSON Schema en una máscara de tokens permitidos.
+
+En lugar de pedir en el prompt que devuelva solo JSON y reintentar si añade texto extra, la máscara bloquea cualquier carácter ajeno al esquema. Así eliminas reintentos costosos, reduces la latencia efectiva y contienes el gasto de GPU.
+
+## Cómo medir TTFT, TPS y saturación antes de escalar hardware
+
+Medir el tiempo hasta el primer token (TTFT) y los tokens por segundo (TPS) evita contratar GPUs caras cuando el cuello de botella reside en los prompts. Estas cuatro métricas del endpoint `/metrics` de vLLM muestran la salud del servicio en Prometheus:
+
+- **TTFT (Time To First Token):** Tiempo desde que entra la petición hasta el primer token generado, condicionado por la longitud del prompt y la cola.
+- **TPS (Tokens Per Second) e ITL:** Caudal de generación y pausa entre tokens consecutivos, responsables de que un chat interno responda con fluidez.
+- **Uso de memoria KV cache:** Porcentaje de VRAM ocupado por contextos activos; acercarse al límite fuerza expulsiones y retrasa respuestas.
+- **Tiempo de espera en cola:** Segundos que permanece detenida una llamada antes de entrar en GPU, señal directa de falta de concurrencia.
+
+En búsquedas documentales internas, los fragmentos recuperados inflan el prompt y disparan el TTFT. Ajustar el tamaño de bloque en un flujo de [RAG on-premise](/guias/rag-on-premise/) reduce más la espera que ampliar hardware. Para redacción o resúmenes individuales, evalúa también ejecutar [modelos locales en equipos de oficina](/guias/modelos-ia-locales-empresas/) sin coste cloud.
+
+## Cálculo de coste GPU por hora activa y licencias open source
+
+El coste operativo de un LLM open source depende de las horas en que la GPU permanece encendida y de su almacenamiento NVMe asociado. Presupuestar un servidor activo las 720 horas del mes distorsiona la comparación económica frente a una API comercial.
+
+Para estimar tu gasto real en infraestructura, aplica esta fórmula mensual:
+
+`Coste mensual = (Tarifa GPU/hora × Horas activas/mes) + Almacenamiento NVMe + Red y observabilidad`
+
+En España, una jornada de oficina habitual requiere unas 9 o 10 horas activas durante 22 días laborables, cerca de 200 horas al mes. Programar el apagado nocturno o escalar a cero fuera de horario mantiene los despliegues cloud entre 50 € y 400 €/mes para equipos medianos.
+
+| Opción de despliegue | Residencia de datos | Concurrencia y latencia | Coste operativo PYME | Carga de mantenimiento |
+| --- | --- | --- | --- | --- |
+| Servidor local en oficina | Total dentro de red propia | Estable para 1 a 10 usuarios | Amortización equipo y electricidad | Alta en drivers y copias |
+| GPU cloud con horario | Región europea definida | Escalable según tarjeta alquilada | 50 € a 400 €/mes por uso activo | Media en contenedores y alertas |
+| Endpoint open-weight gestionado | Según política del proveedor | Variable según tráfico compartido | Pago exacto por token consumido | Baja en rotación de credenciales |
+
+En el plano legal, verifica la licencia oficial de los pesos antes de pasar a producción. Modelos bajo Apache 2.0 o MIT (como variantes de Mistral o Qwen 2.5) autorizan uso comercial y modificación interna sin límite de usuarios. Otras licencias comunitarias, como Llama Community License, permiten uso comercial hasta 700 millones de usuarios activos mensuales, pero exigen atribución visible y respetar sus reglas de nomenclatura.
+
+## Qué necesitas definir antes de iniciar un piloto en tu empresa
+
+Acotar el volumen diario, la privacidad y el presupuesto por fase permite validar un LLM open source sin comprometer recursos técnicos innecesarios. Antes de alquilar GPU o comprar servidores, documenta cuatro datos operativos junto a dirección y sistemas:
+
+- **Volumen en hora punta:** Número máximo de peticiones simultáneas previstas durante la franja laboral de mayor actividad.
+- **Longitud media de contexto:** Tamaño aproximado en tokens de los correos, contratos o fragmentos documentales adjuntos en cada llamada.
+- **Frontera de privacidad:** Confirmación legal sobre si los datos admiten un cloud europeo sin retención de logs o exigen servidor físico propio.
+- **Criterio de evaluación:** Umbral de precisión y latencia que debe superar la fase piloto antes de autorizar el paso a producción.
+
+Si necesitas dimensionar la arquitectura o validar costes reales en España, escríbenos en el [formulario de contacto](/#contacto). Allí podrás tratar tu caso directo con un [consultor de IA](/).

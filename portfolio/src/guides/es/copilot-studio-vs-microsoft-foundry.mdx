@@ -1,0 +1,69 @@
+## La respuesta corta
+
+- **Copilot Studio:** encaja cuando necesitas publicar rápido en Microsoft Teams o Microsoft 365 con conectores estándar y poco mantenimiento de código.
+- **Microsoft Foundry:** resulta necesario si tu equipo exige control sobre los modelos, flujos RAG propios, evaluación automática o agentes hospedados.
+- **Coste en pymes:** las fases de implantación acotadas suelen moverse entre 900 € y 8.500 €, con un consumo mensual de nube entre 50 € y 400 €/mes.
+- **Patrón híbrido:** puedes dejar Copilot Studio como interfaz conversacional en Teams y delegar el razonamiento y los datos en agentes de Foundry vía API o MCP.
+
+## Qué separa a Copilot Studio de Microsoft Foundry
+
+La comparativa copilot studio vs foundry parte de una diferencia de capa técnica en el ecosistema Microsoft. Copilot Studio es una plataforma SaaS de bajo código pensada para crear asistentes y conectarlos con Microsoft Teams, SharePoint o Power Automate. Microsoft Foundry es el entorno de ingeniería en Azure para diseñar, evaluar y operar aplicaciones de IA con código propio.
+
+Desde el lienzo visual de un [servicio de Copilot Studio para empresas](/servicios/copilot-studio-empresas/) configuras tópicos, derivaciones y conectores en pocos días. Cuando el caso pide troceado documental a medida, índices en Azure AI Search o pruebas automáticas sobre prompts, conviene pasar a una [implantación con Microsoft Foundry](/servicios/microsoft-foundry/).
+
+Si aún evalúas dónde ubicar tu primer caso, revisa la guía sobre [dónde construir tu agente de IA](/guias/donde-construyo-mi-agente/) y los [fundamentos de Azure AI Foundry](/guias/azure-ai-foundry/). Los proyectos reales muestran esa frontera con claridad. Un asistente acotado encaja en el formato de [agente financiero para una ONG en Copilot Studio](/casos/ngo-finance-agent/). En cambio, los despliegues exigentes piden ingeniería dedicada, como en los [agentes ITSM para 14.000 usuarios](/casos/itsm-agents-mvp/) o en el sistema de [agentes de gobierno para BI](/casos/bi-governance-agents/).
+
+## Licenciamiento, control técnico y TCO en una pyme española
+
+El coste de Copilot Studio frente a Microsoft Foundry sigue dos lógicas de facturación distintas que condicionan el presupuesto de una pyme en España. Muchas empresas miran solo la cuota inicial sin calcular el [coste total de propiedad de la IA](/glosario-ia/#tco-ia) a doce meses. Ese cálculo incluye el volumen mensual de consultas, el almacenamiento documental y el mantenimiento.
+
+Copilot Studio factura por paquetes de mensajes o capacidad en Power Platform, además de integrarse con licencias de Microsoft 365 Copilot según el canal. Facilita la compra si ya tienes Microsoft 365, aunque penaliza flujos verbosos con muchas llamadas internas por consulta.
+
+Microsoft Foundry factura en Azure por consumo directo de infraestructura. Pagas por tokens de entrada y salida, cómputo de contenedores y búsqueda vectorial. Para una pyme española, un [consultor de IA](/) acota cada fase entre 900 € y 8.500 €. Si evitas llamadas redundantes, el gasto mensual en nube y API se mantiene entre 50 € y 400 €/mes.
+
+| Criterio | Copilot Studio | Microsoft Foundry |
+| --- | --- | --- |
+| Enfoque principal | Bajo código en Power Platform y M365 | Ingeniería de código, APIs y modelos en Azure |
+| Licenciamiento | Capacidad de mensajes o licencias M365 | Pago por consumo de tokens, cómputo e índices |
+| Control de RAG | Plantillas guiadas y base gestionada | Control total de chunking, embeddings y búsqueda |
+| Canales | Nativo en Teams, web y entorno M365 | Endpoints REST, servidores MCP y SDK propios |
+| Observabilidad | Analítica básica de sesiones y tópicos | Trazas OpenTelemetry y evaluación automatizada |
+| Encaje en pymes | Rápido en asistentes departamentales | Predecible entre 50 € y 400 €/mes con carga media |
+
+## El papel de Foundry Agent Service y la comparación con otras nubes
+
+Microsoft Foundry amplía su margen técnico cuando necesitas procesos largos o herramientas privadas mediante [el servicio de agentes de Microsoft Foundry](/guias/microsoft-foundry-agent-service/). A diferencia de un flujo visual con tiempos de espera cortos, un [agente hospedado](/glosario-ia/#hosted-agent) conserva el hilo, ejecuta código en Python o TypeScript y respeta las redes privadas de Azure.
+
+Para empresas que combinan Microsoft con Google Workspace o BigQuery surge la duda de qué nube priorizar. Nuestra [comparativa entre Microsoft Foundry y Vertex AI](/guias/microsoft-foundry-vs-vertex-ai/) detalla esa decisión por capacidades y consumo. Si operas en ambos entornos, una estrategia de [IA en Microsoft y Google Cloud](/servicios/ia-microsoft-google-cloud/) despliega cada agente junto a sus datos y su sistema de identidad.
+
+## Matriz híbrida: Microsoft Teams en Copilot Studio con agentes en Foundry
+
+La arquitectura híbrida une la adopción inmediata de Copilot Studio en Microsoft Teams con la capacidad técnica y el gobierno de datos de Microsoft Foundry. Muchas pymes descartan Foundry al principio porque no quieren programar una interfaz web propia. Al mismo tiempo, el buscador estándar de Copilot Studio falla al cruzar tablas SQL, PDFs extensos o reglas de negocio estrictas.
+
+Separar la interfaz de usuario de la capa de razonamiento resuelve ambos límites sin disparar el presupuesto. Copilot Studio actúa como puerta de entrada en Teams y gestiona la sesión del empleado con Microsoft Entra ID. Ante una petición compleja, Copilot Studio consulta a un agente en Foundry por API REST tras Azure API Management o mediante un servidor MCP.
+
+| Capa del sistema | Responsable | Conexión técnica | Qué resuelve en una pyme |
+| --- | --- | --- | --- |
+| Canal y chat | Copilot Studio en Teams | Despliegue nativo M365 | Cero desarrollo frontend y uso inmediato |
+| Identidad | Microsoft Entra ID | OAuth 2.0 y SSO | Mantiene permisos por usuario sin secretos fijos |
+| Integración | Conector propio o MCP | HTTPS REST o protocolo MCP | Desacopla el chat de la lógica de negocio |
+| Orquestación y RAG | Microsoft Foundry | Agentes y Azure AI Search | Controla chunking, citas exactas y tokens |
+| Auditoría y gasto | Azure Monitor y Foundry | Logs y métricas por hilo | Mide coste por área entre 50 € y 400 €/mes |
+
+En este esquema conviene vigilar dos detalles operativos. El doble salto entre Teams, Copilot Studio y Foundry añade latencia, así que los flujos síncronos deben responder en pocos segundos. Si una tarea tarda más, Copilot Studio confirma la recepción en el chat y Foundry avisa al terminar. También conviene centralizar prompts y pruebas únicamente en Foundry para evitar lógica duplicada.
+
+## Cómo elegir según tu equipo, tus datos y tu fase de proyecto
+
+La elección entre Copilot Studio, Microsoft Foundry o el modelo híbrido depende de tres factores: dónde viven los datos, quién mantiene la solución y qué canal usa la plantilla. Sobredimensionar el despliegue encarece los primeros meses sin retorno. Elegir una opción demasiado rígida obliga a reescribir el sistema cuando llegan requisitos de precisión.
+
+Quédate solo con Copilot Studio cuando el asistente responda dudas sobre manuales en SharePoint, abra tickets sencillos y no mantengas repositorios de código propios.
+
+Despliega Microsoft Foundry directamente cuando el agente deba integrarse en tu ERP, en un portal web de clientes o en procesos automáticos fuera de Teams. También aplica si necesitas modelos abiertos, salidas JSON estrictas o baterías de evaluación automáticas.
+
+Adopta la matriz híbrida cuando los empleados ya trabajan en Teams, pero los datos residen en bases SQL, APIs heredadas o catálogos técnicos complejos.
+
+## Pasos para dimensionar el proyecto sin desvíos de presupuesto
+
+Dimensionar un proyecto entre Copilot Studio y Microsoft Foundry exige medir el volumen real de consultas antes de comprometer licencias anuales. En una empresa mediana española, conviene empezar por uno o dos procesos con retorno claro. Estima primero el consumo mensual entre 50 € y 400 €/mes y arranca con un diagnóstico o piloto acotado entre 900 € y 8.500 €.
+
+Un servicio de [consultoría de IA para PYMEs](/) independiente te ayuda a validar si basta con Copilot Studio, si necesitas Foundry o si el puente híbrido por API y MCP reduce el riesgo técnico. Si quieres revisar tu arquitectura y estimar licencias y plazos para tu caso, escríbenos desde el [formulario de contacto](/#contacto).

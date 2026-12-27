@@ -1,0 +1,58 @@
+---
+// portfolio/src/pages/guias/modelos-ia-locales-empresas.astro
+import Base from '../../layouts/Base.astro';
+import GuidePage from '../../components/GuidePage.astro';
+import Content from '../../guides/es/modelos-ia-locales-empresas.mdx';
+import Schema from '../../components/Schema.astro';
+
+const lang = 'es' as const;
+const guide = {
+  "title": "Modelos de IA locales: Ollama en desarrollo o vLLM en producción",
+  "description": "Cuándo basta Ollama cuantizado para un portátil técnico y cuándo exige vLLM con batching continuo, memoria GPU y balanceo para varios empleados.",
+  "lead": "Probar un modelo local en un equipo con Ollama es sencillo; servirlo a 15 usuarios simultáneos sin colas ni cortes exige otra ingeniería. Comparamos formatos cuantizados, concurrencia real con vLLM y límites de hardware para PYMEs.",
+  "kicker": "Guía técnica · Inferencia local",
+  "cover": "/guias/modelos-ia-locales-empresas.webp",
+  "readingMinutes": 7,
+  "datePublished": "2026-12-13",
+  "primaryEntity": {
+    "name": "Modelo extenso de lenguaje",
+    "wikidata": "https://www.wikidata.org/wiki/Q115305900"
+  },
+  "mentions": [
+    {
+      "name": "Software de código abierto",
+      "wikidata": "https://www.wikidata.org/wiki/Q1130645"
+    },
+    {
+      "name": "Arquitectura de software",
+      "wikidata": "https://www.wikidata.org/wiki/Q846636"
+    },
+    {
+      "name": "Python",
+      "wikidata": "https://www.wikidata.org/wiki/Q28865"
+    }
+  ],
+  "related": [],
+  "relatedServices": [
+    "ia-on-premise",
+    "ia-open-source-privada",
+    "arquitectura-sistemas-ia"
+  ],
+  "sources": [
+    {
+      "name": "vLLM Documentation: Architecture and PagedAttention",
+      "url": "https://docs.vllm.ai/en/latest/"
+    },
+    {
+      "name": "Hugging Face: Open LLM quantization and serving guides",
+      "url": "https://huggingface.co/docs"
+    }
+  ]
+};
+---
+<Base lang={lang} title={"Modelos de IA locales en empresa: Ollama vs vLLM"} description={guide.description}>
+  <Schema slot="head" type="guide" lang={lang} data={guide} />
+  <GuidePage lang={lang} {...guide}>
+    <Content />
+  </GuidePage>
+</Base>

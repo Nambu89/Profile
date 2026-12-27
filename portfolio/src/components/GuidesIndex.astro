@@ -1,6 +1,6 @@
 ---
 // portfolio/src/components/GuidesIndex.astro
-// Índice de guías técnicas y descargables en /guias/.
+// Índice completo de las 36 guías técnicas y descargables en /guias/, todas con portada WebP y fecha única.
 import { sortedGuides } from '../data/guides.ts';
 import type { Lang } from '../i18n/ui.ts';
 import { useTranslations } from '../i18n/utils.ts';
@@ -11,7 +11,65 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = useTranslations(lang);
-const items = sortedGuides();
+const allItems = sortedGuides();
+const dateFormatter = new Intl.DateTimeFormat('es-ES', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
+const RAW_SECTIONS = [
+  {
+    id: 'arquitectura',
+    title: 'Arquitectura IA, RAG y criterio de compra',
+    desc: 'Diseño RAG en producción y checklist de contratación para PYMEs sin sobredimensionar plataforma.',
+    serviceHref: '/servicios/arquitectura-sistemas-ia/',
+    serviceLabel: 'Arquitectura de sistemas de IA',
+    items: allItems.filter((g) => g.pillar === 'arquitectura'),
+  },
+  {
+    id: 'multiagente',
+    title: 'Sistemas multiagente y frameworks',
+    desc: 'Orquestación en producción, límites de autonomía, Microsoft Agent Framework y LangGraph para PYMEs.',
+    serviceHref: '/servicios/sistemas-multiagente/',
+    serviceLabel: 'Sistemas multiagente en producción',
+    items: allItems.filter((g) => g.pillar === 'multiagente'),
+  },
+  {
+    id: 'cloud',
+    title: 'Microsoft Foundry, Copilot Studio y Google Cloud Vertex AI',
+    desc: 'Comparativas técnicas, despliegue con azd y arquitectura en Azure y GCP con costes previsibles.',
+    serviceHref: '/servicios/ia-microsoft-google-cloud/',
+    serviceLabel: 'IA en Microsoft y Google Cloud',
+    items: allItems.filter((g) => g.pillar === 'cloud'),
+  },
+  {
+    id: 'opensource',
+    title: 'IA open source y despliegue privado on-premise',
+    desc: 'Planos técnicos, licencias, motores vLLM frente a Ollama y cálculo TCO objetivo frente a APIs propietarias.',
+    serviceHref: '/servicios/ia-open-source-privada/',
+    serviceLabel: 'IA privada con código abierto',
+    items: allItems.filter((g) => g.pillar === 'opensource'),
+  },
+  {
+    id: 'gobierno',
+    title: 'Gobierno, seguridad OWASP, ISO 42001 y AI Act',
+    desc: 'Mínimo privilegio en agentes, defensas frente a inyección de prompts, guías AESIA, roles RACI y SGIA.',
+    serviceHref: '/servicios/gobierno-seguridad-ia/',
+    serviceLabel: 'Gobierno y seguridad de IA',
+    items: allItems.filter((g) => g.pillar === 'gobierno'),
+  },
+].filter((sec) => sec.items.length > 0);
+
+let runningIndex = 0;
+const PILLAR_SECTIONS = RAW_SECTIONS.map((sec) => ({
+  ...sec,
+  items: sec.items.map((item) => {
+    const globalIndex = runningIndex++;
+    return { item, globalIndex };
+  }),
+}));
 ---
 <main id="main" class="guides">
   <nav class="guides__breadcrumb" aria-label={t('a11y.breadcrumb')}>
@@ -25,38 +83,65 @@ const items = sortedGuides();
     <p class="guides__intro">{t('guides.intro')}</p>
   </header>
 
-  <ul class="guides__list">
-    {items.map((g, index) => {
-      const badgeLabel = g.pages
-        ? `PDF · ${g.pages} ${t('guide.pages')} · ${t('guides.free')}`
-        : (g.badge?.[lang] ?? 'Guía técnica · Lectura web');
-      return (
-        <li class:list={['guide-card', { 'guide-card--editorial': !g.cover }]}>
-          <a
-            class:list={['guide-card__link', { 'guide-card__link--editorial': !g.cover }]}
-            href={g.path[lang]}
-          >
-            {g.cover && (
-              <img
-                src={g.cover}
-                alt={`${t('guide.coverAlt')}: ${g.title[lang]}`}
-                width="720"
-                height="900"
-                loading={index < 2 ? 'eager' : 'lazy'}
-                fetchpriority={index === 0 ? 'high' : undefined}
-                decoding="async"
-              />
-            )}
-            <div class="guide-card__body">
-              <h2>{g.title[lang]}</h2>
-              <p>{g.summary[lang]}</p>
-              <span class="guide-card__meta">{badgeLabel}</span>
-            </div>
-          </a>
-        </li>
-      );
-    })}
-  </ul>
+  <nav class="guides__jump" aria-label="Áreas temáticas de guías">
+    <ul>
+      {PILLAR_SECTIONS.map((sec) => (
+        <li><a href={`#${sec.id}`}>{sec.title} ({sec.items.length})</a></li>
+      ))}
+      <li><a href="/glosario-ia/">Glosario IA</a></li>
+    </ul>
+  </nav>
+
+  {PILLAR_SECTIONS.map((sec) => (
+    <section class="guides__section" id={sec.id} aria-labelledby={`heading-${sec.id}`}>
+      <header class="guides__section-head">
+        <h2 id={`heading-${sec.id}`} class="guides__section-title">{sec.title}</h2>
+        <p class="guides__section-desc">
+          {sec.desc} <a href={sec.serviceHref}>{sec.serviceLabel} →</a>
+        </p>
+      </header>
+      <ul class="guides__list">
+        {sec.items.map(({ item: g, globalIndex }) => {
+          const badgeLabel = g.pages
+            ? `PDF · ${g.pages} ${t('guide.pages')} · ${t('guides.free')}`
+            : (g.badge?.[lang] ?? 'Guía técnica · Lectura web');
+          const dateLabel = dateFormatter.format(new Date(`${g.datePublished}T00:00:00Z`));
+          return (
+            <li class="guide-card">
+              <a class="guide-card__link" href={g.path[lang]}>
+                {g.cover && (
+                  <img
+                    src={g.cover}
+                    alt={`${t('guide.coverAlt')}: ${g.title[lang]}`}
+                    width="720"
+                    height="900"
+                    loading={globalIndex < 2 ? 'eager' : 'lazy'}
+                    fetchpriority={globalIndex === 0 ? 'high' : undefined}
+                    decoding="async"
+                  />
+                )}
+                <div class="guide-card__body">
+                  <h3>{g.title[lang]}</h3>
+                  <p>{g.summary[lang]}</p>
+                  <span class="guide-card__meta">
+                    {badgeLabel} · <time datetime={g.datePublished}>{dateLabel}</time>
+                  </span>
+                </div>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  ))}
+
+  <section class="guides__glossary-box" aria-labelledby="guides-glossary-title">
+    <h2 id="guides-glossary-title">Glosario técnico de referencia</h2>
+    <p>
+      Si buscas una definición rápida de RAG, MCP, vLLM, TCO, guardrails, prompt injection o SGIA ISO 42001, consulta el{' '}
+      <a href="/glosario-ia/">glosario de arquitectura y gobierno de IA</a>.
+    </p>
+  </section>
 
   <section class="guides__consulting" aria-labelledby="guides-consulting-title">
     <h2 id="guides-consulting-title">{t('guide.consultingTitle')}</h2>
@@ -90,7 +175,7 @@ const items = sortedGuides();
   .guides__breadcrumb a { color: var(--color-text-secondary); }
   .guides__breadcrumb a:hover { color: var(--color-accent-electric-text); }
   .guides__header {
-    margin-bottom: 2.5rem;
+    margin-bottom: 1.75rem;
   }
   .guides__header h1 {
     font-size: var(--text-3xl);
@@ -99,8 +184,58 @@ const items = sortedGuides();
   .guides__intro {
     color: var(--color-text-secondary);
     font-size: var(--text-lg);
-    max-width: 60ch;
+    max-width: 62ch;
     line-height: 1.6;
+  }
+  .guides__jump {
+    margin-bottom: 2.5rem;
+  }
+  .guides__jump ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .guides__jump a {
+    display: inline-block;
+    padding: 0.4rem 0.8rem;
+    border-radius: var(--radius-brand);
+    background: var(--color-bg-card);
+    border: 1px solid var(--veil-10);
+    color: var(--color-text-secondary);
+    font-size: var(--text-xs);
+    font-family: var(--font-mono);
+    text-decoration: none;
+  }
+  .guides__jump a:hover,
+  .guides__jump a:focus-visible {
+    border-color: var(--color-accent-electric-text);
+    color: var(--color-accent-electric-text);
+  }
+  .guides__section {
+    margin-top: 3rem;
+    scroll-margin-top: 5.5rem;
+  }
+  .guides__section:first-of-type {
+    margin-top: 0;
+  }
+  .guides__section-head {
+    margin-bottom: 1.1rem;
+  }
+  .guides__section-title {
+    font-size: var(--text-xl);
+    margin: 0 0 0.4rem;
+  }
+  .guides__section-desc {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: var(--text-sm);
+    line-height: 1.6;
+  }
+  .guides__section-desc a {
+    color: var(--color-accent-electric-text);
   }
   .guides__list {
     list-style: none;
@@ -130,10 +265,6 @@ const items = sortedGuides();
     color: inherit;
     text-decoration: none;
   }
-  .guide-card__link--editorial {
-    grid-template-columns: 1fr;
-    align-content: space-between;
-  }
   .guide-card__link:focus-visible {
     outline: 2px solid var(--color-accent-electric);
     outline-offset: -2px;
@@ -148,7 +279,7 @@ const items = sortedGuides();
     flex-direction: column;
     height: 100%;
   }
-  .guide-card h2 {
+  .guide-card h3 {
     font-size: var(--text-lg);
     margin: 0 0 0.5rem;
     color: var(--color-text-primary);
@@ -165,9 +296,6 @@ const items = sortedGuides();
       gap: 1rem;
       padding: 1rem;
     }
-    .guide-card__link--editorial {
-      grid-template-columns: 1fr;
-    }
   }
   .guide-card__meta {
     margin-top: auto;
@@ -175,24 +303,28 @@ const items = sortedGuides();
     font-size: var(--text-xs);
     color: var(--color-accent-electric-text);
   }
+  .guides__glossary-box,
   .guides__consulting {
-    margin-top: 3rem;
+    margin-top: 2.5rem;
     padding: 1.25rem 1.5rem;
     background: var(--color-bg-card);
     border: 1px solid var(--veil-10);
     border-left: 3px solid var(--color-accent-electric-text);
     border-radius: var(--radius-brand);
   }
+  .guides__glossary-box h2,
   .guides__consulting h2 {
     font-size: var(--text-lg);
     margin: 0 0 0.4rem;
   }
+  .guides__glossary-box p,
   .guides__consulting p {
     margin: 0;
     color: var(--color-text-secondary);
     font-size: var(--text-sm);
     line-height: 1.6;
   }
+  .guides__glossary-box a,
   .guides__consulting a {
     color: var(--color-accent-electric-text);
   }

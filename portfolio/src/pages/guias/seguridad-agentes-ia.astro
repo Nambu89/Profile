@@ -1,0 +1,61 @@
+---
+// portfolio/src/pages/guias/seguridad-agentes-ia.astro
+import Base from '../../layouts/Base.astro';
+import GuidePage from '../../components/GuidePage.astro';
+import Content from '../../guides/es/seguridad-agentes-ia.mdx';
+import Schema from '../../components/Schema.astro';
+
+const lang = 'es' as const;
+const guide = {
+  "title": "Seguridad en agentes de IA: permisos, herramientas y riesgos",
+  "description": "Cómo blindar agentes de IA en PYMEs: mínimo privilegio por herramienta, sandbox aislado, control RBAC en RAG y freno a acciones destructivas.",
+  "lead": "Dar credenciales administrativas a un agente conectado a correo o documentos externos multiplica el impacto de cualquier fallo o ataque. Detallamos los controles técnicos para acotar permisos, aislar ejecuciones y aprobar operaciones sensibles.",
+  "kicker": "Guía de seguridad · Agentes IA",
+  "cover": "/guias/seguridad-agentes-ia.webp",
+  "readingMinutes": 8,
+  "datePublished": "2026-12-22",
+  "primaryEntity": {
+    "name": "Seguridad informática",
+    "wikidata": "https://www.wikidata.org/wiki/Q3510521"
+  },
+  "mentions": [
+    {
+      "name": "Inyección de prompt",
+      "wikidata": "https://www.wikidata.org/wiki/Q116737628"
+    },
+    {
+      "name": "Sistema multi-agente",
+      "wikidata": "https://www.wikidata.org/wiki/Q529909"
+    },
+    {
+      "name": "Arquitectura de software",
+      "wikidata": "https://www.wikidata.org/wiki/Q846636"
+    }
+  ],
+  "related": [
+    "automotive-production-agents",
+    "ai-compliance-saas"
+  ],
+  "relatedServices": [
+    "seguridad-inteligencia-artificial",
+    "gobierno-seguridad-ia",
+    "implementacion-sistemas-multiagente"
+  ],
+  "sources": [
+    {
+      "name": "OWASP GenAI Security Project: Top 10 for LLM Applications",
+      "url": "https://genai.owasp.org/llm-top-10/"
+    },
+    {
+      "name": "Microsoft Learn: Responsible AI and agent security controls",
+      "url": "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ai-agents/"
+    }
+  ]
+};
+---
+<Base lang={lang} title={"Seguridad en agentes de IA: mínimo privilegio y sandbox"} description={guide.description}>
+  <Schema slot="head" type="guide" lang={lang} data={guide} />
+  <GuidePage lang={lang} {...guide}>
+    <Content />
+  </GuidePage>
+</Base>

@@ -1,0 +1,73 @@
+## La respuesta corta
+
+- **Obligación principal:** El [Reglamento Europeo de Inteligencia Artificial](/glosario-ia/#ai-act) exige clasificar cada sistema por nivel de riesgo, registrar su trazabilidad y mantener supervisión humana efectiva antes de usarlo en producción.
+- **Impacto en PYMEs:** Casi todas las empresas medianas españolas operan como desplegadoras al integrar APIs comerciales, aunque asumen deberes de proveedor si modifican modelos o los reetiquetan.
+- **Presupuesto realista:** Una empresa mediana resuelve el diagnóstico inicial y los controles técnicos por fases de 900 a 5.500 €, con un gasto operativo cloud de 50 a 400 €/mes.
+- **Evidencia auditable:** Cumplir la norma se demuestra con registros inmutables de prompts, pruebas de sesgo, avisos al usuario y un [sistema de gestión de IA](/glosario-ia/#sgia) documentado.
+
+## Qué exige el reglamento de inteligencia artificial a una PYME en España
+
+El reglamento de inteligencia artificial regula cada sistema según el riesgo que genera sobre la seguridad y los derechos de las personas. Muchas pymes creen que la norma afecta solo a los fabricantes de modelos fundacionales. En la práctica ocurre lo contrario.
+
+Si tu empresa usa un software de selección de personal, un modelo de scoring crediticio o un asistente conectado a datos internos, asumes obligaciones directas como responsable del despliegue. En España, la supervisión recae sobre la Agencia Española de Supervisión de la Inteligencia Artificial. Puedes revisar sus criterios en nuestro análisis sobre [cumplimiento técnico ante la AESIA](/guias/guias-aesia-cumplimiento-ia/).
+
+Las compañías de 15 a 250 empleados no necesitan programas multinacionales con comités permanentes. Un enfoque proporcional permite implantar controles reales mediante fases cerradas de trabajo. En proyectos de [consultoría de IA para PYMEs](/), la prioridad consiste en ordenar los flujos activos sin frenar la operativa comercial.
+
+Junto a la clasificación técnica, la norma exige formar al personal que opera herramientas de inteligencia artificial. Capacitar al equipo sobre alucinaciones y manejo de datos confidenciales cubre ese requisito. Para estructurar esta base, conviene apoyarse en servicios de [gobierno y seguridad en IA](/servicios/gobierno-seguridad-ia/).
+
+## Matriz de riesgos del AI Act traducida a artefactos técnicos
+
+La clasificación de riesgo del AI Act solo sirve cuando se traduce a entregables concretos en tu código y tu infraestructura. Un PDF jurídico guardado en una carpeta compartida no detiene una fuga de datos ni aporta trazabilidad ante una inspección.
+
+La siguiente tabla convierte cada categoría legal en artefactos técnicos verificables en producción.
+
+| Categoría de riesgo | Casos frecuentes en PYMEs | Obligación principal del AI Act | Artefacto técnico auditable |
+| --- | --- | --- | --- |
+| Riesgo inaceptable (prohibido) | Puntuación social de clientes, inferencia emocional laboral, manipulación de conducta | Prohibición absoluta de desarrollo y uso en la UE | Lista de exclusión en catálogo interno y bloqueo en revisión técnica |
+| Alto riesgo (Anexo III) | Criba de currículums, evaluación crediticia, triaje sanitario o acceso a ayudas | Gestión de riesgos, trazabilidad, supervisión humana y conformidad | Ficha de sistema, logs inmutables, tests de sesgo y anulación manual |
+| Transparencia limitada (Art. 50) | Chatbots web, asistentes de voz, generación de imágenes o textos sintéticos | Avisar de interacción con IA y marcar contenido sintético | Aviso visible en primer turno y metadatos C2PA o marca de agua |
+| Modelos GPAI (uso general) | Consumo de APIs comerciales o modelos abiertos ajustados con datos propios | Documentación técnica, propiedad intelectual y resumen de entrenamiento | Ficha de modelo, control de versiones de API, filtro PII y DPA firmado |
+
+### Cuándo pasa una empresa mediana de desplegadora a proveedora
+
+Una pyme que contrata una API externa actúa como desplegadora. Sin embargo, el artículo 25 del reglamento transfiere las obligaciones completas de fabricante si concurre alguna de estas condiciones:
+
+1. Comercializas un sistema de alto riesgo bajo tu propia marca o nombre comercial.
+2. Cambias la finalidad prevista de una herramienta existente hasta convertirla en un caso de alto riesgo.
+3. Modificas de forma sustancial el comportamiento del modelo mediante ajuste fino o reentrenamiento profundo.
+
+Documentar este límite técnico y contractual evita asumir por descuido procesos de conformidad pensados para fabricantes de software.
+
+## Arquitectura técnica de cumplimiento con presupuesto acotado
+
+El diseño técnico para cumplir la norma en una empresa mediana parte de un inventario único de modelos, conectores y flujos automatizados. En lugar de pagar licencias corporativas costosas, basta con instrumentar los puntos de paso de tu infraestructura actual.
+
+Una fase de adecuación bien acotada se mueve entre 1.200 y 5.500 € según el número de sistemas en producción. El gasto recurrente en nube para conservar registros, filtrar datos personales y lanzar evaluaciones periódicas oscila entre 50 y 400 €/mes.
+
+La arquitectura operativa se organiza en cuatro capas técnicas concretas:
+
+- Capa de registro y trazabilidad. Cada llamada guarda marca temporal, versión de modelo, prompt, usuario y respuesta. En el proyecto de [sistema documental con trazabilidad verificable](/casos/traceable-doc-system/), este registro permitió auditar qué fuente originó cada salida.
+- Capa de anonimización previa. Un middleware intercepta NIF, teléfonos o datos bancarios antes de enviarlos a APIs externas y reduce la exposición legal.
+- Capa de control en flujos autónomos. Cuando un agente opera sobre un ERP o CRM, necesita permisos mínimos y aprobación humana en acciones sensibles. Revisa estos patrones en la guía sobre [arquitectura de agentes autónomos](/guias/agentes-autonomos-ia-empresas/).
+- Capa de verificación continua. Los sistemas activos exigen pruebas recurrentes ante cambios de versión en APIs. Un ejemplo es la [plataforma RegTech multiagente para el AI Act](/casos/ai-compliance-saas/), construida con 23 agentes para validar evidencias regulatorias.
+
+La experiencia del [plan municipal de adopción de IA](/casos/public-sector-ai-plan/) muestra que ordenar primero el inventario evita retrasos en compras públicas. Si ya operas modelos sin documentar, inicia una [auditoría de gobernanza de IA](/servicios/auditoria-gobernanza-ia/) antes de escalar nuevos casos de uso.
+
+## Encaje entre el AI Act, la norma ISO 42001 y la AESIA
+
+La integración del AI Act con ISO/IEC 42001 aprovecha un mismo trabajo técnico para cumplir la ley y demostrar rigor ante clientes B2B. Ambas referencias comparten el análisis de riesgos, la calidad del dato y la trazabilidad.
+
+El reglamento fija las exigencias legales y las sanciones. La norma internacional define políticas, roles y auditorías internas dentro de un sistema replicable. Contrasta ambos enfoques en la [guía técnica sobre ISO 42001](/guias/iso-42001-guia-tecnica/) y en el [marco de gobernanza para IA](/guias/gobernanza-inteligencia-artificial/).
+
+Estos controles abren puertas en licitaciones sin esperar inspecciones. Si necesitas preparar evidencias antes de una evaluación externa, revisa el servicio de [preparación para la certificación ISO 42001](/servicios/certificacion-iso-42001-ia/).
+
+## Plan de implantación en cuatro fases para cumplir el AI Act
+
+Una secuencia en cuatro fases evita detener tus proyectos de automatización mientras cierras las brechas legales y técnicas del reglamento.
+
+1. Inventario y triaje de riesgo. Lista todas las herramientas con IA activas, incluidos asistentes SaaS, APIs y scripts internos. Asigna a cada sistema su categoría del AI Act y tu rol legal.
+2. Diagnóstico técnico y ajustes inmediatos. Añade avisos en chatbots, configura filtros de datos personales y verifica los acuerdos de tratamiento de datos. Un diagnóstico inicial cuesta entre 900 y 2.200 €.
+3. Instrumentación de logs y supervisión humana. Incorpora trazabilidad versionada en el código, define umbrales de revisión manual y documenta procedimientos de parada en sistemas sensibles.
+4. Validación y seguimiento periódico. Ejecuta pruebas trimestrales de calidad, actualiza las fichas técnicas tras cada cambio de modelo y conserva evidencias listas para clientes o inspectores.
+
+Si quieres aterrizar este plan sobre tus sistemas actuales con alcance cerrado, revisa los servicios de un [consultor de IA](/). Cuando tengas identificados tus casos de uso prioritarios, solicita una valoración inicial desde el [formulario de contacto](/#contacto).

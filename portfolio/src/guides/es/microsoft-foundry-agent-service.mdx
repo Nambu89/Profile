@@ -1,0 +1,62 @@
+## La respuesta corta
+
+- **Qué resuelve:** Microsoft Foundry Agent Service ejecuta agentes con estado, memoria de conversación y llamadas a herramientas dentro de un proyecto gestionado en Azure.
+- **Cuándo compensa:** resulta rentable en PYMEs cuando necesitas auditoría, identidad en Entra ID y aislamiento de red que un script simple no cubre.
+- **Presupuesto real:** una implantación acotada oscila entre 2.500 € y 6.500 € en fase piloto, con un gasto cloud mensual habitual de 50 € a 400 €.
+- **Requisito técnico:** operar sin exposición pública exige Managed Identity, Private Endpoints, un AI Gateway intermedio y cuotas por proyecto desde el primer despliegue.
+
+## Qué aporta Microsoft Foundry Agent Service frente a un script con el SDK
+
+Microsoft Foundry Agent Service centraliza la ejecución de agentes en Azure para evitar que programes desde cero la persistencia de hilos o el control de herramientas.
+
+Muchos equipos empiezan con un script en Python que llama al modelo y guarda el historial en memoria. Ese patrón sirve en local, pero falla cuando entran usuarios concurrentes o accesos a sistemas internos, obligando a mantener colas y permisos a mano.
+
+Sobre [la plataforma de IA de Azure](/guias/azure-ai-foundry/), el servicio de agentes incluye de serie hilos persistentes, invocación controlada de herramientas, recuperación documental y trazabilidad de cada paso. Si buscas aterrizar esta base en tu empresa, en nuestro servicio de [implantación de Microsoft Foundry](/servicios/microsoft-foundry/) estructuramos el proyecto desde el repositorio hasta producción.
+
+Conviene distinguir también cuándo basta una definición declarativa y cuándo hace falta código propio en contenedor, como explicamos al comparar [agente declarativo o alojado](/guias/prompt-agent-o-hosted-agent/). Un agente declarativo cubre flujos rápidos con instrucciones y búsqueda documental. Un [agente alojado en contenedor](/glosario-ia/#hosted-agent) ejecuta tu propio runtime cuando necesitas librerías privadas o lógica determinista previa, tal como detallamos en la guía de [tu primer agente alojado](/guias/tu-primer-hosted-agent/).
+
+Para conectar estos agentes con aplicaciones internas sin incrustar credenciales en los prompts, puedes exponer herramientas mediante un [servidor con protocolo MCP](/glosario-ia/#mcp) con permisos trazables.
+
+## Arquitectura de red e identidad para operar sin endpoints públicos
+
+Operar Microsoft Foundry Agent Service en producción exige cerrar el acceso público de red y eliminar secretos estáticos en el código. Muchas PYMEs despliegan el proyecto con los valores por defecto y guardan tokens en archivos de configuración locales. Ese atajo funciona el primer día, pero bloquea cualquier revisión de seguridad cuando el agente consulta nóminas o tickets reales.
+
+El siguiente cuadro resume la topología mínima para aislar identidad, red, consumo y límites por proyecto en Azure.
+
+| Capa de control | Recurso en Azure | Configuración recomendada en producción | Riesgo operativo que neutraliza |
+| --- | --- | --- | --- |
+| Identidad de ejecución | Managed Identity y Entra ID | Activar identidad administrada por proyecto con roles RBAC mínimos sobre almacenamiento y búsqueda | Elimina secretos compartidos y rotación manual de credenciales |
+| Despliegue continuo | Federated Credentials (OIDC) | Conectar GitHub Actions mediante tokens temporales sin secretos almacenados | Impide filtraciones de acceso administrativo desde repositorios |
+| Perímetro de red | Private Endpoints y VNet | Desactivar acceso público en Foundry, Storage, Key Vault y AI Search con Private DNS | Evita tráfico por internet y peticiones externas a datos privados |
+| Gobierno de inferencia | AI Gateway sobre APIM | Enrutar llamadas a modelos con límites de tokens por minuto y caché de respuestas | Frena picos de factura por bucles infinitos o abusos |
+| Aislamiento de entornos | Proyectos y cuotas TPM | Separar proyectos de prueba y producción con topes estrictos de capacidad | Evita que experimentos locales consuman la cuota en vivo |
+
+Tras 100 horas de talleres de Foundry, Terraform y OIDC, declarar Private Endpoints y roles RBAC desde el inicio evita rehacer la red después. Nuestro servicio de [seguridad para sistemas de inteligencia artificial](/servicios/seguridad-inteligencia-artificial/) audita este diseño de red y permisos antes de abrir el entorno a usuarios reales.
+
+Al situar Azure API Management delante de los modelos, cada proyecto recibe una cuota independiente de tokens por minuto. Si un agente entra en bucle al consultar un ERP caído, el gateway corta el exceso antes de disparar la factura y centraliza el consumo por área.
+
+## Cuándo elegir Agent Service frente a Copilot Studio o Vertex AI
+
+Decidir entre Microsoft Foundry Agent Service, herramientas de bajo código o plataformas equivalentes en Google Cloud depende de dónde residen tus datos y quién mantendrá el sistema.
+
+Cuando solo necesitas asistentes sencillos en Teams sobre documentos de SharePoint sin escribir código, una herramienta visual resuelve el caso más rápido. En nuestra [comparativa entre Copilot Studio y Microsoft Foundry](/guias/copilot-studio-vs-microsoft-foundry/) detallamos cuándo el licenciamiento por mensajes deja de compensar y conviene pasar a infraestructura pro-code.
+
+Agent Service aporta ventaja en cuanto exiges control sobre versiones de modelos, enrutamiento multiagente, límites de red y trazabilidad técnica. En nuestro proyecto de [agentes ITSM para 14.000 usuarios](/casos/itsm-agents-mvp/), separar el triaje y la validación humana evitó errores en incidencias reales. En la arquitectura de [15 agentes para gobierno de BI](/casos/bi-governance-agents/), dividir funciones por dominio mantuvo las reglas estables cuando cambiaron los esquemas de datos.
+
+La alternativa de Google Cloud cobra sentido cuando tu analítica y tus servicios ya operan en BigQuery o Cloud Run. En esos casos valoramos ambas plataformas dentro de nuestra práctica de [arquitectura de IA en Microsoft y Google Cloud](/servicios/ia-microsoft-google-cloud/) para no duplicar tráfico ni costes entre nubes.
+
+## Presupuesto acotado por fases y coste operativo para PYMEs en España
+
+Implantar Microsoft Foundry Agent Service en una PYME o empresa mediana en España no exige presupuestos multinacionales si acotas el alcance por entregas. Contratar meses de desarrollo abierto antes de validar el cuello de botella real suele inflar el coste sin retorno claro.
+
+Con una [consultoría de IA para PYMEs](/) orientada a fases cerradas, el diagnóstico técnico y diseño de red parte de 900 € a 2.200 €. La fase piloto, que conecta un flujo productivo con identidad gestionada y pruebas automatizadas, oscila entre 2.500 € y 6.500 €. Cuando el alcance coordina varios agentes sobre ERP o sistemas internos de ticketing, la implantación alcanza hasta 8.500 €.
+
+En operación diaria, el gasto cloud y de APIs se sitúa entre 50 € y 400 € al mes para volúmenes habituales de empresa mediana. Esa horquilla cubre consumo de tokens, instancias ajustadas de AI Search, almacenamiento de índices y tráfico privado mediante AI Gateway.
+
+Esta arquitectura sobra si solo necesitas resumir documentos sueltos a la semana sin integrarlos en procesos internos, donde desplegar Private Endpoints y APIM añade mantenimiento innecesario.
+
+## Lista de control antes de pasar el primer agente a producción
+
+Preparar Microsoft Foundry Agent Service para usuarios reales obliga a verificar cuatro puntos técnicos antes de abrir el tráfico interno. Primero, selecciona una región europea en Azure con disponibilidad del modelo elegido y activa alertas de gasto desde el primer día. Segundo, provisiona el proyecto, los Private Endpoints y las identidades en Terraform con OIDC para evitar cambios manuales. Tercero, restringe los permisos de cada herramienta o servidor MCP al mínimo necesario y envía trazas a Application Insights. Cuarto, define una batería de casos de prueba antes de actualizar versiones de modelo.
+
+Si quieres validar la topología de red o ajustar el presupuesto de tu caso antes de construir, escríbeme mediante el [formulario de contacto](/#contacto).

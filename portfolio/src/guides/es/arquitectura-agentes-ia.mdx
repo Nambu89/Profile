@@ -1,0 +1,78 @@
+## La respuesta corta
+
+- **Cinco capas obligatorias:** separa estado persistente, contratos MCP tipados, guardrails de entrada y salida, evaluador dorado en CI/CD y trazas OpenTelemetry por paso.
+- **Presupuesto acotado para PYME:** una fase de diseño o despliegue multiagente cuesta entre 2.500 € y 8.500 €, con 50 € a 400 €/mes de gasto operativo cloud.
+- **Determinismo en código:** fija las transiciones y la validación de esquemas fuera del modelo para evitar bucles o escrituras erróneas.
+- **Pruebas antes que demos:** un sistema fiable exige regresiones automáticas, como los más de 1.600 tests de [dos agentes en producción en automoción](/casos/automotive-production-agents/).
+
+## ¿Por qué fallan los prototipos de agentes cuando pasan a producción?
+
+La mayoría de prototipos de arquitectura de agentes de IA fallan en producción porque delegan el control de ejecución completo al modelo de lenguaje. En una demo con tres preguntas limpias, un script con acceso a varias APIs responde bien. Con usuarios reales, datos incompletos o una API lenta, el agente entra en bucle o inventa parámetros.
+
+Una empresa mediana en España no necesita diez microservicios para validar un caso de uso. Necesita aislar el razonamiento del modelo respecto a las reglas deterministas del negocio. Al pasar de una [arquitectura RAG para empresas](/guias/arquitectura-rag-empresas/) a un flujo que modifica un ERP, el riesgo cambia. Consultar un PDF solo lee datos, pero emitir un pedido altera sistemas reales.
+
+En proyectos de [consultoría de IA para PYMEs](/), el fallo habitual es llevar un cuaderno de pruebas a producción sin contratos ni techos de gasto. Definir una [arquitectura de sistemas de IA](/servicios/arquitectura-sistemas-ia/) antes de escribir prompts evita rehacer la integración a las pocas semanas.
+
+## Blueprint de 5 capas para una arquitectura de agentes de IA fiable
+
+Una arquitectura de agentes de IA preparada para operar en empresa divide el sistema en cinco capas desacopladas con responsabilidades claras. Cada capa resuelve un fallo que los frameworks por sí solos no cubren.
+
+### 1. Capa de estado y memoria persistente
+
+El progreso de una tarea nunca debe depender únicamente de la memoria RAM del proceso. Esta capa guarda en base de datos relacional cada paso ejecutado, las respuestas de las APIs y el punto exacto de reanudación tras un corte de red.
+
+Separar la sesión activa del historial a largo plazo evita que la ventana de contexto crezca sin límite. Revisa cómo gestionar checkpoints en [un orquestador de agentes de IA](/guias/orquestador-agentes-ia/) antes de añadir más memoria vectorial.
+
+### 2. Herramientas tipadas con contratos MCP
+
+Cada integración con CRM, ERP o base de datos se expone mediante contratos estrictos bajo el protocolo [MCP (Model Context Protocol)](/glosario-ia/#mcp). El agente no genera consultas SQL libres ni recibe credenciales maestras.
+
+Cada herramienta define argumentos tipados con JSON Schema o Pydantic y errores comprensibles para el modelo. Si el ERP falla porque falta el NIF del cliente, el contrato indica qué campo pedir antes de reintentar.
+
+### 3. Guardrails de entrada y salida
+
+Los [guardrails en sistemas agénticos](/glosario-ia/#guardrails) actúan como dos barreras independientes del modelo. La entrada intercepta inyecciones ocultas en correos o adjuntos, bloquea temas fuera de dominio y enmascara datos sensibles antes de llamar al proveedor de IA.
+
+La salida valida el formato, contrasta cifras con el retorno de las herramientas y pide confirmación humana en acciones irreversibles. En la guía de [seguridad para agentes de IA](/guias/seguridad-agentes-ia/) detallamos cómo aislar permisos por usuario.
+
+### 4. Evaluador dorado en CI/CD
+
+Un ajuste menor en el prompt suele arreglar un caso y romper cuatro que funcionaban ayer. El evaluador dorado es una batería versionada de entre 40 y 150 casos reales con herramientas simuladas que corre en cada Pull Request.
+
+La batería mide selección de herramienta, extracción de parámetros y cumplimiento de seguridad. Ningún cambio pasa a producción si cae por debajo del umbral técnico.
+
+### 5. Trazas OpenTelemetry por paso
+
+Sin observabilidad por paso, un agente lento o caro resulta imposible de depurar. Instrumentar el flujo con OpenTelemetry registra cada llamada al modelo, los argumentos enviados a cada herramienta MCP, la latencia y el coste por ejecución.
+
+Cuando una API devuelve errores 429 o el modelo repite llamadas, las trazas localizan la causa en minutos. Ese registro alimenta después nuevos casos del evaluador dorado.
+
+## Fallos comunes en agentes de IA y controles arquitectónicos
+
+Los incidentes más frecuentes dentro de una arquitectura de agentes de IA en producción se repiten en casi cualquier sector. Asignar un control técnico a cada causa raíz evita apagar fuegos cuando el equipo ya depende del sistema.
+
+| Fallo común | Causa raíz | Control en las 5 capas | Criterio de verificación |
+| :--- | :--- | :--- | :--- |
+| Bucles infinitos de herramientas | Sin tope de pasos ni corte ante errores repetidos | Límite de iteraciones en estado y bloqueo de reintentos | Corte automático registrado en trazas |
+| Escrituras erróneas en ERP o CRM | Herramientas sin esquema ni validación de tipos | Contratos MCP tipados y aprobación humana | Cero llamadas fuera de esquema |
+| Fuga de datos o inyección indirecta | Documentos externos mezclados con instrucciones | Guardrails entrada/salida y permisos por rol | Batería adversarial superada en CI/CD |
+| Regresiones tras cambiar de modelo | Pruebas manuales con ejemplos optimistas | Evaluador dorado bloqueante en Pull Request | Precisión estable en herramientas |
+| Factura mensual de API disparada | Historial sin poda ni límite de contexto | Poda de estado y alertas en OpenTelemetry | Coste unitario dentro de presupuesto |
+
+## ¿Cómo dimensionar presupuesto, stack y casos reales en una PYME?
+
+Dimensionar una arquitectura de agentes de IA en una empresa mediana en España exige ajustar el alcance a un retorno medible desde el primer mes. En PYMEs, una fase de piloto o despliegue inicial cuesta entre 2.500 € y 8.500 €. El gasto mensual en APIs y nube oscila entre 50 € y 400 €.
+
+Los proyectos reales confirman que acotar el alcance pesa más que añadir modelos. En gobierno del dato, nuestro caso de [15 agentes sobre Power BI y Fabric](/casos/bi-governance-agents/) logra un coste cercano a 0,29 EUR por informe bajo supervisión. En soporte interno, el despliegue de [agentes para ITSM con 14.000 usuarios](/casos/itsm-agents-mvp/) demuestra que restringir permisos permite absorber picos sin ampliar plantilla. Y en automoción, [dos agentes en producción con más de 1.600 tests automáticos](/casos/automotive-production-agents/) prueban el valor de automatizar regresiones.
+
+Un único agente con cuatro herramientas tipadas suele superar a cinco agentes conversando entre sí. Antes de pasar a [sistemas multiagente](/servicios/sistemas-multiagente/), compara opciones en la guía de [frameworks para agentes de IA](/guias/frameworks-agentes-ia/). Reserva la [implementación de sistemas multiagente](/servicios/implementacion-sistemas-multiagente/) para procesos con permisos, memoria o modelos distintos por rol.
+
+## Próximos pasos para desplegar tu primer agente con control
+
+Poner en marcha una arquitectura de agentes de IA con garantías empieza por elegir un único proceso operativo con entradas claras y volumen recurrente.
+
+1. Audita las APIs y documentos implicados para separar consultas de solo lectura y acciones que exigen aprobación humana.
+2. Redacta un conjunto dorado de 30 o 40 casos reales antes de cerrar el prompt de sistema.
+3. Despliega el piloto con trazas OpenTelemetry activas durante dos semanas antes de abrirlo al resto de la plantilla.
+
+Si quieres validar si tu caso encaja en una primera fase acotada o necesitas apoyo de un [consultor de IA](/), cuéntame tu escenario en el [formulario de contacto](/#contacto).

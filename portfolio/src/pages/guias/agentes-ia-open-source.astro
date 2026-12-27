@@ -1,0 +1,58 @@
+---
+// portfolio/src/pages/guias/agentes-ia-open-source.astro
+import Base from '../../layouts/Base.astro';
+import GuidePage from '../../components/GuidePage.astro';
+import Content from '../../guides/es/agentes-ia-open-source.mdx';
+import Schema from '../../components/Schema.astro';
+
+const lang = 'es' as const;
+const guide = {
+  "title": "Agentes de IA open source para empresas: patrón de fiabilidad",
+  "description": "Cómo construir agentes multipaso fiables sobre modelos abiertos: validación Pydantic, reintentos acotados, contratos MCP y pruebas automáticas.",
+  "lead": "Ejecutar agentes sobre modelos de pesos abiertos requiere compensar la menor estabilidad en tool-calling con esquemas estrictos, máquinas de estado explícitas y validación automática en cada transición.",
+  "kicker": "Guía técnica · Agentes abiertos",
+  "cover": "/guias/agentes-ia-open-source.webp",
+  "readingMinutes": 8,
+  "datePublished": "2026-12-11",
+  "primaryEntity": {
+    "name": "Sistema multi-agente",
+    "wikidata": "https://www.wikidata.org/wiki/Q529909"
+  },
+  "mentions": [
+    {
+      "name": "Software de código abierto",
+      "wikidata": "https://www.wikidata.org/wiki/Q1130645"
+    },
+    {
+      "name": "LangChain",
+      "wikidata": "https://www.wikidata.org/wiki/Q117340550"
+    },
+    {
+      "name": "Python",
+      "wikidata": "https://www.wikidata.org/wiki/Q28865"
+    }
+  ],
+  "related": [],
+  "relatedServices": [
+    "ia-open-source-privada",
+    "implementacion-sistemas-multiagente",
+    "ia-on-premise"
+  ],
+  "sources": [
+    {
+      "name": "Model Context Protocol (MCP): Architecture and tools specification",
+      "url": "https://modelcontextprotocol.io/introduction"
+    },
+    {
+      "name": "LangGraph documentation: Agent orchestration patterns",
+      "url": "https://langchain-ai.github.io/langgraph/"
+    }
+  ]
+};
+---
+<Base lang={lang} title={"Agentes de IA open source en empresas: control y fiabilidad"} description={guide.description}>
+  <Schema slot="head" type="guide" lang={lang} data={guide} />
+  <GuidePage lang={lang} {...guide}>
+    <Content />
+  </GuidePage>
+</Base>

@@ -1,0 +1,68 @@
+## La respuesta corta
+
+- **Definición práctica:** La gobernanza de inteligencia artificial ordena quién aprueba cada sistema, qué datos entran al modelo y cómo se corrigen fallos.
+- **Regla operativa:** Un modelo ligero clasifica riesgos en menos de treinta minutos por caso de uso, evitando comités semanales que frenan entregas.
+- **Presupuesto acotado:** Implantar inventario, controles y documentación base cuesta entre 1.200 € y 5.500 € por fase, con un gasto cloud mensual entre 50 € y 400 €.
+- **Encaje normativo:** Un único registro técnico cubre exigencias del [Reglamento europeo de IA](/glosario-ia/#ai-act), guías de la AESIA y auditorías bajo un [sistema de gestión de IA](/glosario-ia/#sgia).
+
+## Qué es la gobernanza de inteligencia artificial aplicada a una PYME
+
+La gobernanza de inteligencia artificial establece las reglas de decisión, control de datos y supervisión humana sobre cada modelo en producción. En una PYME española, ese marco evita la burocracia multinacional y descarta manuales extensos que nadie consulta.
+
+El desorden empieza cuando distintos equipos conectan APIs comerciales o asistentes internos a carpetas compartidas sin supervisión. Sin inventario ni permisos, resulta imposible saber si un flujo envía datos personales fuera de Europa o si responde con información caducada.
+
+Aplicar criterio práctico significa fijar controles proporcionados al riesgo antes del despliegue. Si el equipo comercial resume notas internas sin datos personales, la validación dura horas. Si un agente filtra currículums o responde facturas, exige trazabilidad completa y un responsable asignado. Desde nuestra [consultoría de IA para PYMEs](/) integramos estas reglas junto a la arquitectura técnica en el servicio de [gobierno y seguridad de IA](/servicios/gobierno-seguridad-ia/).
+
+## Matriz RACI para aprobar sistemas de IA sin frenar entregas
+
+Una matriz RACI para gobernanza de inteligencia artificial reparte quién ejecuta, aprueba, asesora y recibe aviso en cada decisión sobre un modelo. En lugar de crear comités nuevos, asigna funciones sobre cuatro perfiles que ya existen en casi cualquier empresa mediana.
+
+| Actividad de gobierno | Dirección | Responsable Técnico IA | Legal o DPO | Área de Negocio |
+| :--- | :--- | :--- | :--- | :--- |
+| Priorizar caso de uso y presupuesto | A | C | I | R |
+| Clasificar riesgo en AI Act y RGPD | I | C | A | R |
+| Validar datos de entrada y anonimización | I | R | A | C |
+| Medir precisión, sesgos y alucinaciones | I | R | C | A |
+| Autorizar el paso a producción | A | R | C | C |
+| Revisar incidentes y deriva mensual | I | R | C | A |
+| Activar parada de emergencia técnica | A | R | I | C |
+
+En la matriz, R marca quien ejecuta, A señala quien aprueba, C indica quien asesora e I corresponde a quien recibe aviso. Esta división evita el cuello de botella habitual donde Dirección revisa ajustes técnicos o desarrollo asume decisiones legales.
+
+Para mantener entregas semanales, conviene separar dos carriles de aprobación. Los flujos internos de riesgo mínimo solo requieren registro técnico y visto bueno de Negocio en 48 horas. Los sistemas con impacto en clientes, empleados o cumplimiento normativo pasan por Legal y una [auditoría de gobernanza de IA](/servicios/auditoria-gobernanza-ia/) antes de abrir tráfico. Este reparto sigue las obligaciones descritas en la guía sobre el [reglamento de inteligencia artificial para empresas](/guias/reglamento-inteligencia-artificial-empresas/).
+
+## Cómo encajan el AI Act, las guías AESIA e ISO 42001
+
+El encaje entre el AI Act, las guías de la AESIA y la norma ISO 42001 unifica la documentación para inspecciones y clientes. Muchas PYMEs duplican trabajo porque redactan anexos distintos para privacidad, seguridad informática y compras.
+
+El punto de partida es levantar un inventario real de modelos, prompts, integraciones y herramientas usadas por la plantilla. Con esa lista, cada sistema queda clasificado según las categorías detalladas en las [guías de la AESIA para cumplimiento de IA](/guias/guias-aesia-cumplimiento-ia/).
+
+Documentar el origen de los datos, la versión del modelo y las pruebas de error resuelve dos frentes. Cumples con las obligaciones europeas de transparencia y dejas lista la base si un cliente grande pide certificar procesos. Cuando aparece ese requisito en una licitación, avanzas hacia la [certificación ISO 42001 de IA](/servicios/certificacion-iso-42001-ia/) usando los controles de nuestra [guía técnica de ISO 42001](/guias/iso-42001-guia-tecnica/).
+
+## Qué controles técnicos implantar en automatizaciones y agentes
+
+Los controles técnicos de gobernanza de inteligencia artificial aseguran trazabilidad de peticiones, topes de gasto y supervisión humana en software corporativo. Las políticas escritas fallan si la arquitectura permite saltárselas.
+
+Implanta estas cuatro medidas técnicas desde el primer despliegue:
+
+- **Registro inmutable de trazas:** Guarda cada entrada, respuesta generada, versión del modelo y usuario para auditar fallos semanas después.
+- **Filtrado previo de datos sensibles:** Enmascara teléfonos, DNI o cuentas antes de consultar APIs externas y separa pruebas de producción.
+- **Límites automáticos de consumo:** Configura alertas y cortes por cuota para mantener el gasto cloud mensual entre 50 € y 400 €.
+- **Supervisión humana obligatoria:** Exige confirmación manual antes de enviar correos a clientes, cerrar incidencias críticas o editar el ERP.
+
+La experiencia en proyectos reales confirma que delimitar responsabilidades desde el diseño acelera la puesta en marcha. En el sector público, [el plan estratégico de IA municipal](/casos/public-sector-ai-plan/) con sus dos pilotos separó pruebas internas de trámites ciudadanos.
+
+Cuando la empresa pasa de un asistente aislado a flujos autónomos, el riesgo crece por las herramientas conectadas. Tanto [la plataforma de 23 agentes de compliance](/casos/ai-compliance-saas/) como [los agentes de gobierno de BI](/casos/bi-governance-agents/) limitan permisos por rol y registran cada consulta. Encontrarás más patrones de permisos y cortafuegos en la guía sobre [gobierno de agentes de IA](/guias/gobierno-agentes-ia/).
+
+## Cuándo externalizar el gobierno de IA y rangos de inversión
+
+Externalizar el arranque de la gobernanza de inteligencia artificial compensa cuando la empresa opera modelos con datos internos sin inventario ni responsable técnico. Si tu equipo solo usa copilotos ofimáticos estándar sin bases de datos propias, basta una política interna y formación breve.
+
+Cuando hay flujos en producción, cuestionarios de clientes B2B o agentes sobre el ERP, conviene trabajar por fases acotadas:
+
+- **Diagnóstico e inventario inicial:** Mapeo de herramientas activas, clasificación de riesgo, matriz RACI y hoja de ruta entre 900 € y 2.200 €.
+- **Adecuación normativa y documental:** Expediente alineado con AI Act, criterios AESIA y preparación ISO 42001 entre 1.200 € y 5.500 €.
+- **Arquitectura técnica y despliegue seguro:** Implantación de trazabilidad, filtrado de datos, guardrails y arquitectura multiagente entre 2.800 € y 8.500 €.
+- **Operación mensual posterior:** Consumo en la nube, monitorización de registros y ajustes de modelo entre 50 € y 400 € al mes.
+
+Trabajar con entregas cerradas protege la caja de una PYME frente a programas diseñados para grandes multinacionales. Si buscas un [consultor de IA](/) para revisar tu inventario actual y acotar una primera fase realista, escríbenos mediante el [formulario de contacto](/#contacto).

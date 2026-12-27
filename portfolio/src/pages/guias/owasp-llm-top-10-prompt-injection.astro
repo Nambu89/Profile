@@ -1,0 +1,61 @@
+---
+// portfolio/src/pages/guias/owasp-llm-top-10-prompt-injection.astro
+import Base from '../../layouts/Base.astro';
+import GuidePage from '../../components/GuidePage.astro';
+import Content from '../../guides/es/owasp-llm-top-10-prompt-injection.mdx';
+import Schema from '../../components/Schema.astro';
+
+const lang = 'es' as const;
+const guide = {
+  "title": "OWASP Top 10 for LLM y defensas reales contra prompt injection",
+  "description": "Mapeo técnico del OWASP Top 10 LLM para PYMEs: mitigaciones reales frente a inyección directa e indirecta de prompts, fuga de PII y pruebas CI/CD.",
+  "lead": "Una regla en el prompt del sistema no frena una inyección de instrucciones oculta en un PDF o en una web. Traducimos el OWASP Top 10 for LLM a defensas de arquitectura verificables en código y pruebas automáticas antes de desplegar.",
+  "kicker": "Guía de seguridad · OWASP LLM",
+  "cover": "/guias/owasp-llm-top-10-prompt-injection.webp",
+  "readingMinutes": 8,
+  "datePublished": "2026-11-30",
+  "primaryEntity": {
+    "name": "Inyección de prompt",
+    "wikidata": "https://www.wikidata.org/wiki/Q116737628"
+  },
+  "mentions": [
+    {
+      "name": "Seguridad informática",
+      "wikidata": "https://www.wikidata.org/wiki/Q3510521"
+    },
+    {
+      "name": "Generación aumentada por recuperación (RAG)",
+      "wikidata": "https://www.wikidata.org/wiki/Q121362277"
+    },
+    {
+      "name": "Modelo extenso de lenguaje",
+      "wikidata": "https://www.wikidata.org/wiki/Q115305900"
+    }
+  ],
+  "related": [
+    "automotive-production-agents",
+    "traceable-doc-system"
+  ],
+  "relatedServices": [
+    "seguridad-inteligencia-artificial",
+    "gobierno-seguridad-ia",
+    "arquitectura-sistemas-ia"
+  ],
+  "sources": [
+    {
+      "name": "OWASP GenAI Security Project: LLM01 Prompt Injection and Top 10",
+      "url": "https://genai.owasp.org/llm-top-10/"
+    },
+    {
+      "name": "NIST: AI Risk Management Framework Generative AI Profile",
+      "url": "https://www.nist.gov/itl/ai-risk-management-framework"
+    }
+  ]
+};
+---
+<Base lang={lang} title={"OWASP Top 10 LLM y defensas contra prompt injection"} description={guide.description}>
+  <Schema slot="head" type="guide" lang={lang} data={guide} />
+  <GuidePage lang={lang} {...guide}>
+    <Content />
+  </GuidePage>
+</Base>

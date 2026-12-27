@@ -1,0 +1,69 @@
+## La respuesta corta
+
+- **Elige Microsoft Foundry si...** operas ya con Microsoft 365, Entra ID y facturación Azure CSP, heredando permisos sin duplicar identidades.
+- **Elige Google Cloud Vertex AI si...** trabajas con Google Workspace, BigQuery o Cloud Run y necesitas frenar la exfiltración mediante perímetros de red.
+- **Presupuesto realista en PYME:** un piloto acotado cuesta entre 2.500 € y 6.500 €, con un gasto operativo mensual de 50 € a 400 €.
+- **Regla de decisión:** evita despliegues multicloud al principio y ubica tus agentes donde ya residen tus documentos y usuarios.
+
+## ¿Qué diferencia a Microsoft Foundry frente a Google Cloud Vertex AI?
+
+Microsoft Foundry y Google Cloud Vertex AI resuelven el mismo reto técnico, pero parten de planos de gobierno distintos. En una comparativa de Microsoft Foundry vs Vertex AI para PYMEs en España, la decisión rara vez depende de la calidad del modelo. La diferencia real aparece al integrar identidad corporativa, red privada y facturación.
+
+Microsoft organiza [su plataforma sobre Azure](/servicios/microsoft-foundry/) mediante proyectos conectados a Microsoft Entra ID y al acceso condicional de Microsoft 365. Puedes ampliar este enfoque en nuestra [guía técnica de Azure AI Foundry](/guias/azure-ai-foundry/) o revisar la [comparativa entre Copilot Studio y Microsoft Foundry](/guias/copilot-studio-vs-microsoft-foundry/) antes de programar.
+
+Google Cloud orienta [su ecosistema de Vertex AI](/servicios/google-cloud-vertex-ai/) hacia datos y contenedores, enlazando Cloud IAM con BigQuery, Cloud Storage y Cloud Run. Consulta la [arquitectura de referencia en Vertex AI](/guias/vertex-ai-arquitectura/) y la [guía sobre Vertex AI Agent Builder](/guias/vertex-ai-agent-builder/) para valorar sus opciones gestionadas. Un [consultor de IA](/) alinea esa elección con la capacidad de tu equipo actual.
+
+## Matriz comparativa en 7 criterios operativos
+
+Evaluar Microsoft Foundry frente a Google Cloud Vertex AI exige contrastar siete criterios operativos antes de contratar suscripciones. La tabla siguiente resume las diferencias técnicas con impacto directo en una empresa mediana.
+
+| Criterio operativo | Microsoft Foundry | Google Cloud Vertex AI |
+| --- | --- | --- |
+| Identidad corporativa | Microsoft Entra ID con RBAC y acceso condicional de Microsoft 365 | Cloud IAM y Cloud Identity federado con Google Workspace o SAML/OIDC |
+| Aislamiento de red | Azure Private Link, inyección en VNet y grupos de seguridad | VPC Service Controls y Private Service Connect contra exfiltración |
+| SDK agéntico | Foundry Agent Service con Semantic Kernel y AutoGen en Python y .NET | Google Agent Development Kit (ADK) y Agent Engine en Python y Go |
+| Soporte MCP | Conexión nativa mediante Model Context Protocol en Agent Service | Soporte oficial de servidores MCP en ADK y conectores Gemini |
+| Catálogo de modelos | OpenAI, Anthropic Claude, Meta Llama, Mistral, DeepSeek y Phi | Gemini, Anthropic Claude, Meta Llama, Mistral y modelos Gemma |
+| Facturación | Pago por token, PTUs y factura Azure MCA o CSP | Pago por token, Provisioned Throughput y factura unificada en GCP |
+| Riesgo de lock-in | Medio-alto si acoplas flujos a Copilot Studio y Assistants | Medio-alto si dependes de nodos cerrados en Agent Builder y BigQuery ML |
+
+El aislamiento de red pesa cuando procesas nóminas, contratos o historiales clínicos. En Google Cloud, [VPC Service Controls](/glosario-ia/#vpc-service-controls) crea un perímetro lógico alrededor de Vertex AI y Cloud Storage para frenar fugas hacia proyectos externos. Azure logra un aislamiento equivalente con Private Link y subredes cerradas, aunque exige configurar más reglas entre servicios.
+
+La compatibilidad con Model Context Protocol reduce la dependencia del proveedor. Si encapsulas tus consultas a ERP o CRM detrás de servidores MCP estándar, tanto Foundry Agent Service como Google ADK consumen esas funciones sin reescribir código.
+
+## Costes reales y TCO para PYMEs en España
+
+El [coste total de propiedad en IA](/glosario-ia/#tco-ia) en Microsoft Foundry o Vertex AI depende sobre todo del consumo variable de tokens y de la base vectorial elegida. En PYMEs, la factura mensual cloud suele moverse entre 50 € y 400 € si dimensionas sin capacidad ociosa.
+
+La fórmula básica para estimar ese gasto recurrente suma cuatro partidas:
+
+`TCO mensual = Consumo de tokens + Alojamiento vectorial + Red privada y registros + Mantenimiento`
+
+El pago por token resulta la opción más sensata durante el primer año. Tanto las PTUs de Azure como el Provisioned Throughput de Google exigen mínimos mensuales altos pensados para tráfico masivo. El coste semifijo depende del índice vectorial y la red. Azure AI Search o Vertex AI Vector Search aplican cuotas por hora, mientras un PostgreSQL gestionado con pgvector recorta ese gasto inicial. Los endpoints privados y el registro de trazas añaden entre 20 € y 60 € al mes.
+
+Los servicios de implantación en PYMEs se acotan por fases. Un diagnóstico con hoja de ruta cuesta entre 900 € y 2.200 €. Un piloto documental o primer agente oscila entre 2.500 € y 6.500 €, y una arquitectura multiagente integrada se sitúa entre 2.800 € y 8.500 €. El acompañamiento técnico mensual sin ampliar plantilla cuesta entre 900 € y 1.800 €/mes.
+
+## Arquitectura recomendada según tu pila tecnológica
+
+El plano técnico en Microsoft Foundry o Google Cloud Vertex AI cambia según dónde viven tus archivos y quién gestiona la nube. Forzar una nube ajena a tu directorio de usuarios duplica la carga de soporte.
+
+### Pila corporativa homogénea en Microsoft o Google
+
+Las organizaciones que ya operan sobre Microsoft 365 autentican con Entra ID y leen documentos desde SharePoint o Azure Blob Storage respetando permisos. En ese escenario, indexas en Azure AI Search o PostgreSQL Flexible con pgvector y conectas Foundry Agent Service por MCP con tu ERP.
+
+Si trabajas con Google Workspace, federas Cloud IAM y enlazas Google Drive o Cloud Storage con BigQuery o Cloud SQL. Cierras el perímetro con VPC Service Controls y ejecutas el orquestador ADK en Cloud Run o Vertex AI Agent Engine.
+
+### Pila mixta con portabilidad prioritaria
+
+Cuando conviven herramientas de Microsoft con analítica en Google Cloud, decides según la proximidad del dato que alimenta al agente. Empaquetas la lógica en un servicio Python con FastAPI y servidores MCP propios, usando Foundry o Vertex solo como pasarela de inferencia. Nuestros [servicios de IA en Microsoft y Google Cloud](/servicios/ia-microsoft-google-cloud/) ayudan a auditar esa frontera antes de desplegar.
+
+## Errores de arquitectura que conviene evitar al empezar
+
+Elegir entre Microsoft Foundry y Google Cloud Vertex AI falla casi siempre por sobredimensionar la infraestructura antes de validar el caso de uso. Evitar estos cuatro errores desde el diseño ahorra presupuesto y refactorizaciones:
+
+- **Activar capacidad reservada demasiado pronto:** contratar PTUs o Provisioned Throughput sin tráfico sostenido dispara la factura fija mensual.
+- **Mezclar cuentas personales con suscripciones corporativas:** usar credenciales individuales impide aplicar retención cero, auditoría de prompts y control de bajas.
+- **Acoplar lógica de negocio en nodos visuales:** incrustar consultas SQL en herramientas propietarias frena una futura migración entre plataformas.
+- **Abrir dos nubes en paralelo el primer trimestre:** duplicar facturación, redes y políticas solo por probar un modelo concreto multiplica el esfuerzo operativo.
+
+Una [consultoría de IA para PYMEs](/) eficaz fija primero identidad, techo de gasto y portabilidad antes de crear recursos. Si quieres evaluar qué plataforma encaja mejor con tu infraestructura y cerrar una primera fase acotada, puedes escribir mediante el [formulario de contacto](/#contacto).

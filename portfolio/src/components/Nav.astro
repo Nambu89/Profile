@@ -56,6 +56,12 @@ const EXPLORE_ITEMS = [
     icon: 'guides',
   },
   {
+    href: '/glosario-ia/',
+    title: t('nav.glossary'),
+    desc: t('nav.megaGlossaryDesc'),
+    icon: 'glossary',
+  },
+  {
     href: '/perfil/',
     title: t('nav.profile'),
     desc: t('nav.megaProfileDesc'),
@@ -180,6 +186,12 @@ const EXPLORE_ITEMS = [
                       <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z" />
                     </svg>
                   )}
+                  {item.icon === 'glossary' && (
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                      <path d="M5 4h11a3 3 0 0 1 3 3v13H7a2 2 0 0 1-2-2V4Z" />
+                      <path d="M9 8h6M9 12h6M9 16h4" />
+                    </svg>
+                  )}
                   {item.icon === 'profile' && (
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                       <circle cx="12" cy="8" r="4" />
@@ -203,7 +215,7 @@ const EXPLORE_ITEMS = [
         </ul>
       </section>
 
-      <aside class="nav__mega-aside nav__mega-cell" style="--i: 10">
+      <aside class="nav__mega-aside nav__mega-cell" style="--i: 11">
         <div>
           <p class="nav__mega-cta-eyebrow">{t('nav.megaCtaEyebrow')}</p>
           <p class="nav__mega-cta-title">{t('nav.megaCtaTitle')}</p>

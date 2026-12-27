@@ -1,0 +1,79 @@
+## La respuesta corta
+
+- **API propietaria para arrancar rápido:** Conviene cuando tu consumo mensual oscila entre 50 € y 400 € y no dispones de personal SysOps para operar GPU.
+- **Modelo abierto para volumen alto o privacidad estricta:** Compensa si la concurrencia constante encarece el pago por token o si el dato no puede salir de tu red.
+- **Arquitectura híbrida para contener el gasto:** Resuelve tareas repetitivas con un modelo ligero propio y deriva el razonamiento complejo a APIs externas.
+- **Evaluación a doce meses en cinco variables:** Comparar un llm open source vs api propietaria exige sumar tokens, concurrencia pico, coste de GPU, horas SysOps y residencia del dato.
+
+## Qué cambia al comparar un LLM open source frente a una API propietaria en una PYME
+
+Comparar un llm open source vs api propietaria exige enfrentar costes fijos contra costes variables durante doce meses. En una PYME española con fases entre 900 € y 8.500 €, la elección define el desembolso inicial y la factura mensual.
+
+Con una API comercial pagas solo por tokens procesados, sin comprar hardware ni mantener motores de inferencia. El arranque cuesta poco, aunque la factura sube de forma lineal si varios equipos automatizan documentos largos a diario.
+
+Un [LLM open source](/glosario-ia/#llm-open-source) propio invierte ese equilibrio económico. Asumes una cuota fija en servidor gráfico y operación técnica, mientras el coste adicional por consulta cae casi a cero dentro de tu capacidad instalada. Revisa la definición de [coste total de propiedad en IA](/glosario-ia/#tco-ia) y los criterios operativos de nuestra guía sobre [modelos abiertos para empresas](/guias/llm-open-source-empresas/).
+
+| Criterio operativo | LLM open source autoalojado | API propietaria comercial |
+| --- | --- | --- |
+| Estructura de coste | Fijo mensual por GPU y operación | Variable por tokens procesados |
+| Infraestructura inicial | Servidor propio o instancia GPU | Ninguna, consumo por endpoint |
+| Residencia del dato | Control total en VPC o red local | Sujeta a región y contrato del proveedor |
+| Mantenimiento técnico | Parches, CUDA, inferencia y logs | Gestionado por el proveedor |
+| Latencia bajo carga | Estable hasta saturar la VRAM | Variable según cuota y tráfico global |
+| Dependencia comercial | Baja, pesos y código portables | Alta ante cambios de tarifa o versión |
+
+## Plantilla de cálculo TCO en cinco variables para decidir con números
+
+El cálculo del coste total de propiedad de un modelo de lenguaje se apoya en cinco variables medibles antes de contratar infraestructura. Mirar solo la tarifa por millón de tokens oculta el peso del hardware y del soporte técnico necesario.
+
+```text
+TCO_API_mes = (T_in * P_in) + (T_out * P_out) + (H_sysops_api * Coste_hora) + R_res_api
+TCO_OSS_mes = C_gpu + (H_sysops_oss * Coste_hora) + R_res_oss
+```
+
+En estas ecuaciones, `P_in` y `P_out` reflejan el precio por millón de tokens de entrada y salida. El resto de variables recoge el impacto real en infraestructura, operación y normativa.
+
+| Variable del modelo | Qué mide en tu empresa | Impacto en API propietaria | Impacto en LLM open source |
+| --- | --- | --- | --- |
+| Tokens mensuales (T_in, T_out) | Contexto enviado, documentos y respuestas | Multiplica la factura mensual | Coste marginal nulo hasta saturar GPU |
+| Concurrencia pico (H_pico) | Peticiones simultáneas en hora punta | Exige subir cuota o aplicar colas | Dimensiona la VRAM necesaria |
+| Alquiler o amortización GPU (C_gpu) | Instancia cloud o equipo a 36 meses | Cero euros en hardware dedicado | Base fija mensual o amortización |
+| Horas SysOps (H_sysops) | Monitorización, parches, credenciales y copias | Mínimo, limitado a integración | Continuo en motor y observabilidad |
+| Residencia regulatoria (R_res) | Red aislada, cifrado y auditoría RGPD | Exige acuerdos DPA y región europea | Resuelto por diseño en red privada |
+
+Para aplicar esta plantilla sin sobredimensionar servidores, diseña la [arquitectura de sistemas de IA](/servicios/arquitectura-sistemas-ia/) desde tus flujos reales. Un [consultor de IA](/) para PYMEs valida si el gasto previsto encaja entre 50 € y 400 € al mes antes de comprometer infraestructura fija.
+
+## Costes ocultos que distorsionan la comparativa entre modelos abiertos y APIs
+
+Los costes ocultos en proyectos de modelos abiertos y APIs aparecen cuando el prototipo pasa a uso diario. Ignorar el consumo de memoria gráfica o las condiciones de licencia altera cualquier previsión inicial.
+
+El primer desvío presupuestario viene del crecimiento del contexto en búsquedas documentales. Enviar textos largos en cada petición multiplica `T_in` en APIs de pago por token. En servidores propios, las sesiones concurrentes con contexto extenso llenan la caché KV de la gráfica y reducen los usuarios simultáneos. Al desplegar [RAG en entorno local](/guias/rag-on-premise/), limitar el número de fragmentos recuperados reduce el gasto en ambos escenarios.
+
+La segunda partida invisible surge con el software y las licencias comerciales. Las APIs externas retiran versiones periódicamente y obligan a revalidar prompts tras cada cambio. En paralelo, los sistemas autoalojados exigen actualizar motores como vLLM u Ollama junto con controladores CUDA. Apache 2.0 y MIT permiten uso comercial abierto, mientras licencias comunitarias como Llama fijan atribución y un umbral de 700 millones de usuarios activos mensuales. Amplía estos criterios en nuestra guía de [IA open source para empresas](/guias/ia-open-source-empresas/).
+
+## Arquitectura de despliegue según tu nivel de control del dato
+
+La arquitectura de despliegue determina si un modelo abierto debe correr en nube europea privada, en servidores locales o combinado con una API externa. Elegir el encaje correcto evita pagar por tarjetas gráficas ociosas fuera del horario laboral.
+
+### Nube europea privada frente a servidor físico en oficina
+
+Contratar [IA open source privada](/servicios/ia-open-source-privada/) en una nube virtual aislada en la Unión Europea funciona bien si puedes apagar instancias GPU por la noche y los fines de semana. Evitas comprar hardware desde el inicio y mantienes los datos bajo jurisdicción europea.
+
+Cuando las políticas internas o el secreto industrial impiden enviar información fuera de la oficina, la vía adecuada es la [IA on-premise](/servicios/ia-on-premise/) sobre hardware propio. Asumes entonces la compra del equipo, el respaldo eléctrico, la refrigeración y el soporte físico durante tres años.
+
+### Patrón de enrutamiento híbrido para mantener el gasto acotado
+
+Un patrón habitual en empresas medianas divide el tráfico según la complejidad de cada tarea. Un modelo abierto de 7B a 14B parámetros resuelve extracción de facturas, etiquetado, anonimización y búsqueda interna sobre hardware modesto. Las consultas complejas de síntesis o redacción avanzada se envían a una API comercial, manteniendo el gasto conjunto entre 50 € y 400 € al mes.
+
+## Cómo validar tu decisión antes de comprometer presupuesto
+
+Validar la elección entre un modelo abierto y una API comercial exige medir tráfico real durante dos semanas antes de comprar equipos o firmar contratos anuales. Una prueba acotada sustituye las estimaciones teóricas por cifras verificables.
+
+Aplica estos cuatro pasos antes de aprobar el presupuesto definitivo:
+
+1. Registra los tokens reales de entrada y salida durante diez días laborables con un grupo reducido de usuarios.
+2. Mide la concurrencia máxima en hora punta para calcular la VRAM o las cuotas necesarias.
+3. Confirma con tu asesoría legal si tratas datos personales o secretos industriales que impidan usar endpoints externos.
+4. Contrasta las cinco variables TCO con tus horas SysOps disponibles, apoyándote en criterios claros para [elegir consultor de IA para empresas](/guias/como-elegir-consultor-ia-empresas/).
+
+Estas cifras confirman si basta un gasto variable de 50 € a 400 € al mes o si compensa invertir entre 900 € y 8.500 € en infraestructura propia. Si quieres revisar tus cinco variables y definir la opción más rentable para tu empresa, solicita una valoración en el [formulario de contacto](/#contacto).

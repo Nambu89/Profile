@@ -1,0 +1,62 @@
+---
+// portfolio/src/pages/guias/gobierno-agentes-ia.astro
+import Base from '../../layouts/Base.astro';
+import GuidePage from '../../components/GuidePage.astro';
+import Content from '../../guides/es/gobierno-agentes-ia.mdx';
+import Schema from '../../components/Schema.astro';
+
+const lang = 'es' as const;
+const guide = {
+  "title": "Gobierno de agentes de IA: identidad, límites de gasto y trazas",
+  "description": "Controles operativos para gobernar agentes en empresas: identidad por agente, límites de presupuesto por área, auditoría de herramientas y apagado.",
+  "lead": "Cuando varios departamentos despliegan asistentes y flujos agénticos, hace falta un inventario único, cuotas económicas por departamento, registro de llamadas a herramientas y un interruptor rápido ante anomalías.",
+  "kicker": "Guía técnica · Gobierno agéntico",
+  "cover": "/guias/gobierno-agentes-ia.webp",
+  "readingMinutes": 7,
+  "datePublished": "2026-12-14",
+  "primaryEntity": {
+    "name": "Sistema multi-agente",
+    "wikidata": "https://www.wikidata.org/wiki/Q529909"
+  },
+  "mentions": [
+    {
+      "name": "Seguridad informática",
+      "wikidata": "https://www.wikidata.org/wiki/Q3510521"
+    },
+    {
+      "name": "Reglamento de Inteligencia Artificial",
+      "wikidata": "https://www.wikidata.org/wiki/Q108456694"
+    },
+    {
+      "name": "Arquitectura de software",
+      "wikidata": "https://www.wikidata.org/wiki/Q846636"
+    }
+  ],
+  "related": [
+    "bi-governance-agents",
+    "itsm-agents-mvp",
+    "ai-compliance-saas"
+  ],
+  "relatedServices": [
+    "auditoria-gobernanza-ia",
+    "gobierno-seguridad-ia",
+    "seguridad-inteligencia-artificial"
+  ],
+  "sources": [
+    {
+      "name": "OpenTelemetry: Generative AI semantic conventions",
+      "url": "https://opentelemetry.io/docs/specs/semconv/gen-ai/"
+    },
+    {
+      "name": "Microsoft Cloud Adoption Framework: AI agents governance",
+      "url": "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ai-agents/"
+    }
+  ]
+};
+---
+<Base lang={lang} title={"Gobierno de agentes de IA: identidad, cuotas y auditoría"} description={guide.description}>
+  <Schema slot="head" type="guide" lang={lang} data={guide} />
+  <GuidePage lang={lang} {...guide}>
+    <Content />
+  </GuidePage>
+</Base>

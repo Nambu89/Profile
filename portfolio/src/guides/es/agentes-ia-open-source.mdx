@@ -1,0 +1,63 @@
+## La respuesta corta
+
+- **Arquitectura de control:** Los agentes de IA open source funcionan en producción cuando separas el razonamiento probabilístico del modelo de la ejecución determinista en código.
+- **Seis controles obligatorios:** Necesitas decodificación guiada por esquema, validación previa de argumentos, circuit breaker, sandboxing, idempotencia y permisos mínimos por conector.
+- **Coste acotado para PYMEs:** En España, un proyecto por fases parte de 900 € en diagnóstico y llega a 8.500 € en flujos multiagente, con gasto de 50 € a 400 €/mes.
+- **Propiedad del sistema:** Combinar pesos Apache 2.0 o MIT con un [servicio de IA open source privada](/servicios/ia-open-source-privada/) evita quedar atado a un único proveedor.
+
+## Por qué fallan los agentes de IA open source al invocar herramientas
+
+Los agentes de IA open source suelen fallar en la frontera entre el modelo de lenguaje y las APIs internas de la empresa. Un modelo abierto responde bien en texto libre, pero puede inventar un parámetro, omitir un campo obligatorio o devolver explicaciones alrededor de un JSON. Cuando el orquestador reintenta esa llamada sin freno, el bucle consume cuota, dispara la latencia y bloquea la tarea.
+
+La causa habitual está en confundir los pesos del modelo con todo el sistema agéntico. Elegir bien entre [modelos de lenguaje abiertos](/glosario-ia/#llm-open-source) mejora el seguimiento de instrucciones, como explica la guía sobre [criterios para elegir modelos de lenguaje abiertos](/guias/llm-open-source-empresas/). Aun así, la fiabilidad operativa no vive dentro de los pesos.
+
+El orquestador gobierna estados, reintentos y transiciones entre pasos. En la [comparativa de frameworks para agentes](/guias/frameworks-agentes-ia/) comprobarás que los grafos explícitos evitan bucles autónomos sin salida. Si el proceso necesita persistencia y ramificación condicional, aplica [patrones de grafos con estado en producción](/guias/langgraph-en-produccion/) desde el primer prototipo.
+
+## Checklist técnico de 6 controles de fiabilidad para tool-calling
+
+El tool-calling con agentes de IA open source requiere seis barreras técnicas antes de operar sobre facturación, inventario o datos de clientes. Cada control bloquea un modo de fallo distinto del modelo o de la infraestructura.
+
+| Control técnico | Fallo que bloquea | Mecanismo recomendado | Efecto en producción |
+| --- | --- | --- | --- |
+| Decodificación guiada por esquema | JSON roto o propiedades inventadas | Gramáticas en vLLM, XGrammar o Outlines | Garantiza sintaxis válida siempre |
+| Validación previa de argumentos | Tipos erróneos o rangos imposibles | Esquemas Pydantic o Zod antes de ejecutar | Frena peticiones corruptas sin gastar API |
+| Circuit breaker por herramienta | Bucles infinitos de reintento | Tope de pasos, fallos seguidos y timeout | Acota latencia y coste por sesión |
+| Sandboxing de ejecución | Acceso indebido a red o disco | Contenedores aislados sin usuario root | Contiene scripts o código generado |
+| Idempotencia y pausa humana | Altas o cobros duplicados | Tokens idempotentes y aprobación previa | Protege escrituras en ERP y CRM |
+| Permisos mínimos y trazas | Fuga de datos entre conectores | Alcances acotados sobre protocolo MCP | Facilita auditoría de cada llamada |
+
+La decodificación guiada por esquema restringe los tokens que el motor de inferencia muestrea en cada posición. Servidores como vLLM aplican reglas de JSON Schema para forzar salidas estructuralmente válidas. Aun con sintaxis correcta, el modelo puede enviar un identificador inexistente o un importe negativo. Por eso actúa la validación previa de argumentos en Python o TypeScript, que devuelve un error legible al modelo sin tocar el sistema destino.
+
+Un circuit breaker detiene la ejecución tras tres fallos seguidos de una herramienta o al superar el límite de pasos. Para herramientas que ejecutan código o leen archivos, el sandboxing en contenedores efímeros sin salida libre a internet impide accesos laterales. Al conectar estas capacidades mediante el [protocolo MCP](/glosario-ia/#mcp), cada conector expone únicamente los permisos estrictamente necesarios.
+
+## Qué arquitectura y licencias convienen a una empresa en España
+
+La arquitectura de los agentes de IA open source en una PYME española depende de dos variables: dónde se procesan los datos y qué licencia regula los pesos. Un equipo comercial de doce personas no requiere la misma infraestructura que una asesoría sujeta a secreto profesional.
+
+Conviene revisar dos bloques de licencias antes de conectar herramientas corporativas:
+
+- **Licencias permisivas estándar:** Pesos bajo Apache 2.0 o MIT permiten uso comercial, modificación y despliegue privado sin umbrales de facturación ni restricciones de redistribución.
+- **Licencias comunitarias con condiciones:** Ciertas familias de modelos abiertos incluyen cláusulas de atribución, límites de usuarios activos o vetos para entrenar modelos rivales.
+
+Nuestra guía sobre [adopción de IA abierta en la empresa](/guias/ia-open-source-empresas/) detalla cómo evaluar ese encaje legal y técnico. Si tu empresa admite inferencia cifrada en proveedores europeos con política de cero retención, evitarás administrar GPUs propias. Cuando los contratos o la normativa exigen que ningún dato salga de la red interna, procede un [despliegue de IA on-premise](/servicios/ia-on-premise/) en servidor dedicado. Si además varios agentes se reparten búsqueda, validación y redacción, la [implementación de sistemas multiagente](/servicios/implementacion-sistemas-multiagente/) separa responsabilidades de forma auditable.
+
+## Cómo calcular el coste total y los rangos reales para PYMEs
+
+El coste total de propiedad (TCO) de los agentes de IA open source suma inferencia mensual, cómputo del orquestador y mantenimiento de conectores. Mirar solo el precio por millón de tokens oculta el tiempo de ajuste de esquemas, pruebas de regresión y observabilidad.
+
+Para estimar el gasto recurrente mensual en producción sirve esta fórmula directa:
+
+`TCO mensual = (Tokens entrada × tarifa + Tokens salida × tarifa) + Servidor de orquestación + Observabilidad + Mantenimiento`
+
+Dentro de una [consultoría de IA para PYMEs](/), los proyectos se dividen en fases acotadas para evitar desarrollos abiertos sin retorno claro. Un diagnóstico técnico con inventario de herramientas cuesta entre 900 € y 2.200 €. Un piloto funcional sobre un flujo concreto oscila entre 2.500 € y 6.500 €. Cuando el sistema integra varios agentes y los seis controles de fiabilidad, la implantación se mueve entre 2.800 € y 8.500 €. En operación diaria, la factura mensual en nube europea o API suele situarse entre 50 € y 400 €/mes según volumen.
+
+## Qué comprobar antes de llevar un agente a producción
+
+Llevar agentes de IA open source a producción exige congelar versiones de pesos, prompts y esquemas antes de abrir el sistema al equipo. Cambiar un alias de modelo sin pruebas puede romper la generación de argumentos de un día para otro.
+
+Antes del despliegue final conviene cerrar cuatro verificaciones prácticas:
+
+- **Batería de casos límite:** Prueba al menos veinte entradas reales con datos incompletos, fechas ambiguas y errores de red para confirmar la respuesta del validador.
+- **Topes de consumo diario:** Activa alertas de gasto y límites por sesión para mantener la factura mensual dentro del tramo previsto.
+- **Entornos separados:** Aísla las credenciales de prueba de los conectores de facturación o correo hasta completar una semana de uso supervisado.
+- **Revisión técnica:** Si necesitas validar la arquitectura de tus herramientas o cerrar un presupuesto por fases, solicita una sesión mediante el [formulario de contacto](/#contacto).

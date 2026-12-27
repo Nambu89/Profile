@@ -1,0 +1,74 @@
+## La respuesta corta
+
+- **Qué exige la norma:** ISO/IEC 42001 define un [Sistema de Gestión de Inteligencia Artificial](/glosario-ia/#sgia) auditable sobre análisis de riesgos, datos, ciclo de vida y supervisión humana.
+- **Cómo se implementa en ingeniería:** Los controles del Anexo A se traducen en artefactos en Git, como fichas de modelo, manifiestos de datos, evaluaciones automáticas y registros de incidentes.
+- **Encaje regulatorio europeo:** Esta estructura técnica facilita demostrar la documentación y la gestión de riesgos que exige el [AI Act](/glosario-ia/#ai-act).
+- **Presupuesto para una PYME:** La preparación técnica previa a la auditoría externa cuesta entre 1.200 y 5.500 € en España, con un gasto de 50 a 400 €/mes en cloud y APIs.
+
+## Qué exige la norma ISO/IEC 42001 en un equipo de ingeniería
+
+La norma ISO/IEC 42001 establece el estándar internacional para gobernar sistemas de inteligencia artificial desde el diseño hasta la retirada. Publicada en 2023, usa la estructura de ISO 27001 con cláusulas de gestión de la 4 a la 10 y controles específicos en su Anexo A.
+
+Para una empresa mediana en España, cumplir el estándar no consiste en acumular documentos estáticos en carpetas compartidas. El auditor busca pruebas de que tu equipo evalúa riesgos y versiona prompts o modelos antes de pasar a producción. Un [consultor de IA](/) orientado a ingeniería traduce esas cláusulas a flujos dentro de Git y CI/CD.
+
+Conviene separar dos fases distintas en este proceso. Nuestro servicio cubre la [preparación técnica para ISO 42001](/servicios/certificacion-iso-42001-ia/) en tramos de 900 a 8.500 € según alcance, pero nunca emitimos el certificado oficial. Esa acreditación corresponde siempre a una entidad auditora independiente.
+
+## Matriz de trazabilidad entre Anexo A y evidencias en Git
+
+El Anexo A de ISO/IEC 42001 organiza los controles operativos entre los bloques A.2 y A.10. Cada control admite una prueba técnica generada por el propio código, sin hojas de cálculo desconectadas.
+
+| Cláusula o control | Qué verifica el auditor | Evidencia técnica en ingeniería | Ubicación en el proyecto |
+| --- | --- | --- | --- |
+| Cláusulas 6.1, 8.4 y Control A.5 | Impacto sobre personas y riesgos antes del despliegue | Ficha de impacto en Markdown o YAML aprobada en pull request | Git en `docs/ai-governance/` |
+| Controles A.6.1 y A.6.2 | Cambios en modelos y umbrales de calidad | Suite de evaluación en CI con bloqueo ante regresiones | Pipeline CI y `evals/` |
+| Control A.7 | Calidad, procedencia, licencias y privacidad de datos | Manifiesto de fuentes con hash SHA-256 y reglas de anonimización | Ingesta y DVC |
+| Controles A.6.2.6 y A.9 | Supervisión humana y trazabilidad de salida | Logs de inferencia con `trace_id`, fecha, versión de prompt y anulación | Telemetría OpenTelemetry |
+| Cláusula 10 y Control A.8 | Detección de fallos y acciones correctivas | Registro de incidentes ligado al commit del parche y aviso visible | Tickets y `docs/incidents/` |
+| Controles A.4 y A.10 | Proveedores LLM y condiciones de privacidad | Inventario JSON con política de retención cero verificada | `docs/vendors/ai-inventory.json` |
+
+En proyectos de [trazabilidad documental](/casos/traceable-doc-system/) y [agentes de analítica gobernados](/casos/bi-governance-agents/), cada ejecución queda ligada a una versión exacta de prompt y contexto. Ese diseño cubre buena parte del Anexo A porque el repositorio actúa como registro inmutable de cambios.
+
+## Cómo versionar fichas de modelo, datasets de evaluación y logs de incidentes
+
+La evidencia técnica que exige ISO/IEC 42001 descansa sobre tres artefactos dentro del desarrollo diario. Guardarlos en texto plano permite auditarlos con `git log` sin pagar plataformas externas.
+
+### Fichas de modelo dentro del repositorio
+
+Cada sistema en producción necesita una ficha técnica junto al código fuente en YAML o Markdown. Ese archivo recoge el identificador del modelo, el proveedor de API, la versión del prompt del sistema y las limitaciones conocidas.
+
+Cuando un desarrollador cambia de modelo o ajusta instrucciones, el cambio pasa por revisión de pares antes de entrar en `main`. El historial de commits demuestra quién aprobó el ajuste y en qué fecha.
+
+### Datasets de evaluación como puerta de calidad en CI/CD
+
+Un conjunto de evaluación en JSONL valida el comportamiento del sistema antes de cada despliegue. Incluye casos reales del negocio, preguntas fuera de dominio, formatos de salida exigidos e intentos de manipulación.
+
+Ejecutar estas pruebas frente a prompts adversarios enlaza la calidad funcional con la guía sobre [inyección de prompts y OWASP LLM](/guias/owasp-llm-top-10-prompt-injection/). Si baja la tasa de acierto fijada, el pipeline bloquea la publicación.
+
+### Logs de incidentes y trazabilidad en producción
+
+Los registros de ejecución capturan la versión de prompt aplicada, los fragmentos recuperados en búsqueda y cualquier corrección hecha por un revisor humano. Nunca deben guardar datos personales sin enmascarar cuando la normativa limita su retención.
+
+Ante una alucinación grave o una fuga de contexto, el equipo abre un ticket vinculado al identificador de traza. En arquitecturas como el [sistema SaaS de cumplimiento normativo](/casos/ai-compliance-saas/), cerrar el ciclo entre fallo detectado y prueba de regresión documenta la mejora continua de la cláusula 10.
+
+## Encaje técnico de ISO/IEC 42001 con el AI Act y la AESIA
+
+La norma ISO/IEC 42001 aporta el marco operativo para cumplir el Reglamento Europeo de Inteligencia Artificial sin inventar procesos desde cero. Aunque el estándar es voluntario y la ley europea es obligatoria, ambos exigen gestión de riesgos y trazabilidad técnica.
+
+Quien aplica el [Reglamento de IA para empresas](/guias/reglamento-inteligencia-artificial-empresas/) reutiliza las fichas de modelo y las evaluaciones de impacto como base para los anexos técnicos europeos. En España, ese trabajo encaja con las recomendaciones de las [guías de la AESIA](/guias/guias-aesia-cumplimiento-ia/) para reducir ambigüedades ante una inspección.
+
+Si tu organización parte de cero, conviene definir primero un modelo de [gobernanza de inteligencia artificial](/guias/gobernanza-inteligencia-artificial/) junto a controles de [gobierno y seguridad de IA](/servicios/gobierno-seguridad-ia/). Sobre esa base resulta directo ejecutar una [auditoría técnica de gobernanza](/servicios/auditoria-gobernanza-ia/) antes de pedir la certificación.
+
+## Costes y plan de preparación técnica para una PYME en España
+
+Preparar una PYME en España para ISO/IEC 42001 cuesta entre 1.200 y 5.500 € en ingeniería y documentación previa a la auditoría. Ese rango cubre el inventario de sistemas, las plantillas en Git, las baterías de evaluación y el simulacro interno antes de contratar a la certificadora.
+
+El gasto operativo posterior se mantiene bajo si diseñas bien la telemetría. Con tráfico moderado, almacenar logs y correr evaluaciones periódicas en CI consume entre 50 y 400 €/mes en APIs y cloud. Las tasas de la entidad acreditada se facturan aparte.
+
+Para avanzar sin frenar producto, ordena la preparación en cuatro pasos:
+
+1. Inventario de modelos, proveedores LLM, fuentes de datos y nivel de riesgo por caso de uso.
+2. Creación de fichas de modelo en Git junto a límites de uso y supervisión humana.
+3. Despliegue de evaluaciones automáticas en CI y logs de incidentes sin datos personales expuestos.
+4. Simulacro interno entre negocio e ingeniería para comprobar cada evidencia del Anexo A.
+
+Si quieres implantar estos controles con apoyo de una [consultoría de IA para PYMEs](/), podemos revisar tu repositorio actual a través del [formulario de contacto](/#contacto).

@@ -1,0 +1,61 @@
+---
+// portfolio/src/pages/guias/microsoft-foundry-agent-service.astro
+import Base from '../../layouts/Base.astro';
+import GuidePage from '../../components/GuidePage.astro';
+import Content from '../../guides/es/microsoft-foundry-agent-service.mdx';
+import Schema from '../../components/Schema.astro';
+
+const lang = 'es' as const;
+const guide = {
+  "title": "Microsoft Foundry Agent Service en producción para empresas",
+  "description": "Cómo funciona Foundry Agent Service frente a Hosted Agents: gestión de hilos, identidad Entra ID, red privada VNet y control de gasto en Azure.",
+  "lead": "Análisis técnico del runtime gestionado de agentes en Microsoft Foundry: qué resuelve Agent Service frente a desplegar tus propios contenedores Hosted Agents, cómo asegurar red privada con VNet y cómo controlar cuotas.",
+  "kicker": "Guía técnica · Microsoft Foundry",
+  "cover": "/guias/microsoft-foundry-agent-service.webp",
+  "readingMinutes": 8,
+  "datePublished": "2026-12-12",
+  "primaryEntity": {
+    "name": "Microsoft Foundry",
+    "wikidata": "https://www.wikidata.org/wiki/Q141613812"
+  },
+  "mentions": [
+    {
+      "name": "Microsoft Azure",
+      "wikidata": "https://www.wikidata.org/wiki/Q725967"
+    },
+    {
+      "name": "Seguridad informática",
+      "wikidata": "https://www.wikidata.org/wiki/Q3510521"
+    },
+    {
+      "name": "Python",
+      "wikidata": "https://www.wikidata.org/wiki/Q28865"
+    }
+  ],
+  "related": [
+    "itsm-agents-mvp",
+    "bi-governance-agents"
+  ],
+  "relatedServices": [
+    "microsoft-foundry",
+    "ia-microsoft-google-cloud",
+    "seguridad-inteligencia-artificial"
+  ],
+  "sources": [
+    {
+      "name": "Microsoft Learn: Foundry Agent Service overview",
+      "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/overview"
+    },
+    {
+      "name": "Microsoft Learn: Host agents as Foundry hosted agents",
+      "url": "https://learn.microsoft.com/en-us/azure/foundry/how-to/develop/framework-hosted-agents"
+    }
+  ]
+};
+---
+<Base lang={lang} title={"Microsoft Foundry Agent Service: arquitectura y redes VNet"} description={guide.description}>
+  <Schema slot="head" type="guide" lang={lang} data={guide} />
+  <GuidePage lang={lang} {...guide}>
+    <Content />
+  </GuidePage>
+</Base>

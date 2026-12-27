@@ -1,0 +1,58 @@
+---
+// portfolio/src/pages/guias/llm-open-source-vs-api-propietaria.astro
+import Base from '../../layouts/Base.astro';
+import GuidePage from '../../components/GuidePage.astro';
+import Content from '../../guides/es/llm-open-source-vs-api-propietaria.mdx';
+import Schema from '../../components/Schema.astro';
+
+const lang = 'es' as const;
+const guide = {
+  "title": "LLM open source frente a API propietaria: análisis TCO real",
+  "description": "Fórmula de punto de equilibrio entre GPU dedicada para LLM open source y pago por uso en API cloud para PYMEs en España, con costes ocultos.",
+  "lead": "En volúmenes bajos o moderados, alquilar una GPU dedicada cuesta bastante más cada mes que pagar por tokens a una API europea gestionada. Te mostramos el modelo de cálculo TCO para saber cuándo compensa cada modelo.",
+  "kicker": "Comparativa financiera · TCO IA",
+  "cover": "/guias/llm-open-source-vs-api-propietaria.webp",
+  "readingMinutes": 8,
+  "datePublished": "2026-12-05",
+  "primaryEntity": {
+    "name": "Software de código abierto",
+    "wikidata": "https://www.wikidata.org/wiki/Q1130645"
+  },
+  "mentions": [
+    {
+      "name": "Modelo extenso de lenguaje",
+      "wikidata": "https://www.wikidata.org/wiki/Q115305900"
+    },
+    {
+      "name": "Consultoría tecnológica",
+      "wikidata": "https://www.wikidata.org/wiki/Q1540863"
+    },
+    {
+      "name": "Arquitectura de software",
+      "wikidata": "https://www.wikidata.org/wiki/Q846636"
+    }
+  ],
+  "related": [],
+  "relatedServices": [
+    "ia-open-source-privada",
+    "ia-on-premise",
+    "arquitectura-sistemas-ia"
+  ],
+  "sources": [
+    {
+      "name": "vLLM Documentation: Production deployment considerations",
+      "url": "https://docs.vllm.ai/en/latest/"
+    },
+    {
+      "name": "EUR-Lex: Reglamento (UE) 2024/1689 de Inteligencia Artificial",
+      "url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj"
+    }
+  ]
+};
+---
+<Base lang={lang} title={"LLM open source vs API propietaria: punto de equilibrio TCO"} description={guide.description}>
+  <Schema slot="head" type="guide" lang={lang} data={guide} />
+  <GuidePage lang={lang} {...guide}>
+    <Content />
+  </GuidePage>
+</Base>

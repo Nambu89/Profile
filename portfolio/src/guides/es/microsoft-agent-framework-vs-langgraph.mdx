@@ -1,0 +1,75 @@
+## La respuesta corta
+
+- **Microsoft Agent Framework:** Conviene cuando tu empresa ya trabaja con Microsoft 365, Azure y Entra ID y busca desplegar agentes con seguridad gestionada sin mantener infraestructura propia.
+- **LangGraph:** Encaja mejor si necesitas control granular sobre ciclos y estados complejos, o si exiges portabilidad entre distintos proveedores cloud y servidores locales.
+- **Presupuesto PYME:** La puesta en marcha de sistemas multiagente en fases acotadas oscila entre 2.800 € y 8.500 €, con un gasto operativo mensual de 50 € a 400 € en APIs y cómputo.
+- **Criterio de decisión:** Elige la pila según tus restricciones de red, cumplimiento y perfil del equipo técnico, nunca por modas ni promesas de autonomía total.
+
+## Qué resuelve cada framework al orquestar agentes en producción
+
+Al comparar Microsoft Agent Framework vs LangGraph en producción, ambos resuelven el paso desde un script aislado hasta un servicio estable con memoria y control de fallos. Ninguno sustituye un buen diseño de datos, pero plantean modelos distintos de [orquestación de agentes](/glosario-ia/#orquestacion).
+
+Microsoft Agent Framework unifica Semantic Kernel y AutoGen bajo un SDK oficial de Microsoft. Apunta a equipos que definen roles y herramientas sobre un [agente alojado](/glosario-ia/#hosted-agent) en Azure, como detallamos en nuestra [guía técnica sobre Microsoft Agent Framework](/guias/microsoft-agent-framework/).
+
+LangGraph usa grafos dirigidos donde defines cada nodo y cada transición condicional. Resulta predecible si necesitas trazar qué ruta sigue una petición, según explicamos en [cómo llevar LangGraph a producción](/guias/langgraph-en-produccion/) y en la [comparativa general de frameworks de agentes](/guias/frameworks-agentes-ia/).
+
+En una pyme española, la diferencia práctica rara vez está en el modelo de lenguaje. Está en cuántas horas de ingeniería cuesta mantener identidad, trazas y caídas.
+
+## Comparativa técnica en 8 dimensiones para equipos de tamaño medio
+
+Evaluar Microsoft Agent Framework frente a LangGraph exige revisar ocho dimensiones técnicas que condicionan el mantenimiento diario y la factura mensual.
+
+| Dimensión técnica | Microsoft Agent Framework | LangGraph |
+| --- | --- | --- |
+| Modelo de ejecución | Flujos declarativos, hilos y turnos orientados a agentes colaborativos | Grafo de estados explícito con nodos, aristas condicionales y ciclos deterministas |
+| Persistencia de estado | Hilos y almacenes gestionados en Azure o conectores externos | Checkpointers propios (SQLite, Postgres, Redis) en cada paso del grafo |
+| Entra ID y RBAC | Identidad administrada nativa y acceso directo a Microsoft Graph | Sin soporte nativo; exige capa propia para OAuth, OIDC o RBAC |
+| OpenTelemetry y trazas | Emisión nativa con convenciones GenAI hacia Azure Monitor | Trazado en LangSmith y exportación OpenTelemetry configurable en código |
+| Intervención humana | Aprobaciones mediante eventos y pausas en servicios gestionados | Interrupciones nativas antes o después de cualquier nodo con reanudación exacta |
+| Portabilidad fuera de Azure | Posible en contenedores propios, perdiendo servicios del plano de control | Portabilidad completa entre AWS, Google Cloud, servidores propios y modelos locales |
+| Lenguajes y SDKs | Soporte de primer nivel en C# (.NET) y Python | Orientado a Python y TypeScript, sin soporte oficial para .NET |
+| Curva en equipo PYME | Baja para perfiles .NET o Azure; más rígida en flujos propios | Media en Python; exige disciplina al tipar estados y probar rutas |
+
+Duplicar infraestructura que ya pagas en cloud penaliza a un equipo de dos a cinco personas. Si dominas C# o administras Azure, rehacer permisos y colas sobre LangGraph consume semanas sin retorno.
+
+## Cuándo elegir Microsoft Agent Framework sobre Azure y Foundry
+
+Microsoft Agent Framework rinde más cuando la empresa ya concentra identidad corporativa y datos en Microsoft. Apoyarte en [servicios sobre Microsoft Foundry](/servicios/microsoft-foundry/) evita levantar colas o pasarelas propias.
+
+Con Entra ID y RBAC, el agente consulta expedientes heredando los permisos reales del usuario. Así impides filtraciones entre departamentos y evitas repartir tokens estáticos en tus servicios internos.
+
+El SDK emite métricas OpenTelemetry hacia Azure Monitor desde el primer día. Puedes ver esa arquitectura en nuestra guía sobre el [funcionamiento de Foundry Agent Service](/guias/microsoft-foundry-agent-service/).
+
+Esta integración reduce el código de mantenimiento en clientes reales. Así ocurre en nuestro [proyecto de agentes ITSM en Azure](/casos/itsm-agents-mvp/) y en el [despliegue de agentes en producción para automoción](/casos/automotive-production-agents/).
+
+El despliegue sobre Azure encaja con la [implementación de sistemas multiagente](/servicios/implementacion-sistemas-multiagente/) en fases de 2.500 € a 6.500 € cuando buscas gasto mensual acotado y soporte corporativo Microsoft.
+
+## Cuándo elegir LangGraph para arquitecturas agnósticas o privadas
+
+LangGraph destaca cuando evitas atarte a un proveedor cloud o necesitas modelos abiertos en servidores propios. Su grafo explícito brilla en procesos con validaciones estrictas, bifurcaciones y reintentos controlados. Cada transición queda escrita en código tipado y es fácil de depurar en local.
+
+En [soluciones de IA open source privada](/servicios/ia-open-source-privada/), LangGraph permite cambiar el motor de inferencia sin reescribir la lógica. Puedes empezar con APIs comerciales y mover carga hacia Ollama o un servidor europeo privado.
+
+Sus checkpointers guardan cada estado intermedio en PostgreSQL o Redis. Eso permite pausar aprobaciones humanas durante horas y reanudarlas en el punto exacto.
+
+Esa libertad obliga a configurar autenticación, límites de gasto, alertas OpenTelemetry y aislamiento de red. Contar con [consultoría de IA para PYMEs](/) evita improvisar esa seguridad.
+
+## Qué presupuestos y costes operativos asumir antes de decidir
+
+Adoptar Microsoft Agent Framework o LangGraph en una pyme exige separar la inversión por fases del gasto recurrente mensual.
+
+Un diagnóstico previo para validar casos de uso, calidad del dato y arquitectura cuesta entre 900 € y 2.200 €. Evita financiar agentes cuando una automatización simple basta.
+
+Construir un primer piloto productivo o sistema multiagente acotado oscila entre 2.500 € y 8.500 € según integraciones, sistemas conectados y aprobaciones humanas. Ese enfoque por fases evita comprometer presupuestos abiertos sin retorno medible.
+
+En operación, el consumo de APIs y cómputo se sitúa entre 50 € y 400 € al mes. Mantener ese rango exige enrutar tareas simples a modelos rápidos, algo que puedes dimensionar con un [consultor de IA](/).
+
+## Pasos prácticos para validar el framework en tu empresa
+
+Decidir entre Microsoft Agent Framework y LangGraph es más seguro tras probar un proceso real durante dos semanas. Una prueba corta destapa fallos de red o latencia antes de estandarizar.
+
+Revisa primero dónde residen los datos, qué requisitos de residencia geográfica tienes y cómo autentican los usuarios. Si todo vive en SharePoint y Entra ID, valida Microsoft Agent Framework sobre Foundry. Si usas PostgreSQL propio y entornos multi-cloud, arranca el piloto con LangGraph.
+
+Activa trazas OpenTelemetry e intervención humana antes de escribir datos desde el inicio. Mide veinte ejecuciones reales revisando acierto, latencia, coste y errores antes de pasar a producción.
+
+Cuando tengas claras tus restricciones y quieras contrastar arquitectura y presupuesto por fase, escríbenos mediante el [formulario de contacto](/#contacto).

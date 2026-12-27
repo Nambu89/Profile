@@ -1,0 +1,57 @@
+## La respuesta corta
+
+- **Autonomía gradual:** Un sistema con agentes autónomos de IA no arranca emitiendo pagos ni borrando registros, sino leyendo datos y preparando borradores para tu equipo.
+- **Matriz en cuatro niveles:** Separar cada tarea en solo lectura, borrador asistido, ejecución reversible o acción irreversible con firma humana reduce fallos sin frenar la operativa.
+- **Presupuesto para PYME:** Implantar por fases en España cuesta entre 900 € y 8.500 €, con un gasto operativo en nube y API de 50 € a 400 €/mes.
+- **Control verificable:** Cualquier operación con impacto económico, legal o reputacional exige validación [human-in-the-loop](/glosario-ia/#human-in-the-loop) antes de tocar sistemas de clientes o facturación.
+
+## Qué diferencia a los agentes autónomos de IA de una automatización clásica
+
+Los agentes autónomos de IA eligen qué herramienta consultar y qué paso dar según cada petición, mientras una automatización clásica repite siempre la misma secuencia fija. Si en un flujo tradicional entra una factura distinta o un correo ambiguo, la regla falla. Un agente interpreta el contexto, busca en tu ERP y redacta una propuesta de acción.
+
+Esa flexibilidad ayuda a las empresas medianas, pero añade riesgo cuando el modelo tiene permisos de escritura directos. Un error de lectura puede enviar un presupuesto equivocado o alterar fichas de clientes. Por eso, un [consultor de IA](/) empieza por fijar perímetros técnicos estrictos para cada proceso.
+
+Cuando un solo agente acumula demasiadas herramientas y reglas, conviene repartir funciones en una arquitectura [multiagente](/glosario-ia/#multiagente). Un componente coordina y otros ejecutan tareas acotadas con permisos propios, como en nuestro servicio de [sistemas multiagente](/servicios/sistemas-multiagente/). Apoyar ese reparto en un [orquestador de agentes de IA](/guias/orquestador-agentes-ia/) con límite de pasos evita bucles y mantiene el coste bajo control.
+
+## Matriz de cuatro niveles de autonomía operativa para PYMEs
+
+Repartir los permisos de los agentes autónomos de IA en cuatro niveles evita bloqueos diarios y frena fallos económicos antes de que lleguen al cliente. Cada escalón define qué ejecuta el modelo por su cuenta y qué barrera detiene una acción errónea.
+
+| Nivel de autonomía | Capacidad del agente | Procesos reales en PYME | Control humano y reversión |
+| :--- | :--- | :--- | :--- |
+| Nivel 1: Solo lectura | Consulta bases internas, resume textos y clasifica entradas sin modificar registros. | Triaje de incidencias, búsqueda técnica, resumen diario. | Token de solo lectura en ERP o CRM y bloqueo de envíos externos. |
+| Nivel 2: Borrador asistido | Prepara correos, asientos, informes o notas de evaluación en estado pendiente. | Borradores comerciales, preevaluación académica, preparación de pedidos. | Cola de revisión donde una persona confirma antes de guardar. |
+| Nivel 3: Ejecución reversible | Actualiza etiquetas, asigna tareas o cambia estados internos con historial completo. | Enrutado de tickets, alta de oportunidades, reserva interna de recursos. | Registro con identificador de cambio, límite por minuto y deshacer directo. |
+| Nivel 4: Acción irreversible | Emite pagos, aprueba gastos, envía mensajes masivos o altera contratos. | Aprobación financiera, ofertas vinculantes, bajas de clientes. | Firma human-in-the-loop mediante tarjeta interactiva en Teams o Slack. |
+
+Para ubicar un proceso basta medir el coste de un fallo y el tiempo para revertirlo. Si corregir un error exige llamar al cliente o rectificar un impuesto, la tarea va al nivel dos o al cuatro. Si el cambio queda dentro de un tablero interno con historial, puede pasar al nivel tres tras validar su acierto durante varias semanas.
+
+En proyectos reales, esta división ordena la operativa. En el [sistema de evaluación asistida](/casos/ai-assisted-grading/), con unos 200 alumnos por edición, el agente opera en nivel dos porque el tutor revisa siempre la calificación final. En el [agente financiero en Copilot Studio](/casos/ngo-finance-agent/), las operaciones sensibles pasan al nivel cuatro con aprobación nominal en Microsoft Teams. Cuando conviven varios flujos en planta, como en el despliegue de [agentes en entorno productivo de automoción](/casos/automotive-production-agents/), separar cuentas de lectura y escritura evita fallos en cascada.
+
+## Cómo proteger herramientas, credenciales y datos antes de pasar a producción
+
+Aislar las credenciales y validar cada parámetro que generan los agentes autónomos de IA impide que un texto externo manipule tus herramientas. Cuando un agente lee correos de proveedores o archivos PDF externos, ese contenido entra en el contexto del modelo y puede traer instrucciones ocultas.
+
+### Separación de credenciales y límites de ejecución
+
+Cada nivel de la matriz debe usar tokens distintos en tu infraestructura. Un agente de nivel uno nunca debe heredar la credencial de facturación aunque ambos lean el mismo servidor. Conviene también fijar un tope estricto de llamadas a herramientas por ejecución. Un límite máximo de gasto diario en la pasarela del modelo corta cualquier bucle inesperado en segundos.
+
+### Validación determinista de parámetros
+
+Antes de escribir en el CRM o el ERP, un código intermedio valida tipos, rangos y listas blancas de destinatarios. Si el modelo intenta dar un descuento indebido o escribir en otra ruta, el sistema rechaza la petición. Puedes ampliar estas defensas en la guía de [seguridad en agentes de IA](/guias/seguridad-agentes-ia/) y revisar cómo las aplicamos en el servicio de [seguridad para inteligencia artificial](/servicios/seguridad-inteligencia-artificial/).
+
+## Gobierno técnico, trazabilidad y cumplimiento AESIA en España
+
+Documentar cada ejecución de los agentes autónomos de IA permite auditar qué decidió el modelo, qué datos consultó y quién autorizó las acciones sensibles. En una empresa mediana española, esta trazabilidad funciona con un registro ordenado desde el primer piloto, sin software corporativo pesado.
+
+Cada acción de nivel tres o cuatro guarda cuatro datos en una bitácora inmutable: fecha, modelo usado, herramienta con sus parámetros e identificador del aprobador. Ese historial resuelve incidencias en minutos y sirve como evidencia ante clientes o auditorías.
+
+Operar en España implica alinear estos registros con el Reglamento europeo de IA y con los criterios locales de supervisión humana. Tienes el detalle operativo en la guía sobre [gobierno de agentes de IA](/guias/gobierno-agentes-ia/) y en las [guías de la AESIA para cumplimiento de IA](/guias/guias-aesia-cumplimiento-ia/). También puedes revisar cómo implantarlo en tu empresa desde [gobierno y seguridad de la IA](/servicios/gobierno-seguridad-ia/).
+
+## Presupuesto por fases y hoja de ruta realista en PYMEs
+
+Desplegar agentes autónomos de IA en una empresa mediana en España funciona mejor por fases cortas con alcance cerrado y costes previsibles. A diferencia de los programas para multinacionales, una PYME recupera la inversión antes si valida un proceso concreto antes de ampliar permisos.
+
+La primera fase dedica entre 900 € y 2.200 € al diagnóstico de procesos y su clasificación en la matriz. La segunda construye un piloto en nivel uno o dos por 2.500 € a 6.500 €, midiendo errores frente a la revisión humana. Cuando el flujo está maduro y requiere coordinación multiagente o aprobaciones de nivel cuatro, el despliegue completo oscila entre 2.800 € y 8.500 €.
+
+Tras el lanzamiento, el consumo en API y nube suele estar entre 50 € y 400 €/mes según el volumen. Si buscas una [consultoría de IA para PYMEs](/) adaptada a esos márgenes y sin sobrecostes de gran consultora, cuéntanos tu proceso en [el formulario de contacto](/#contacto).

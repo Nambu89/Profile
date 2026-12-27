@@ -1,0 +1,58 @@
+---
+// portfolio/src/pages/guias/ia-open-source-empresas.astro
+import Base from '../../layouts/Base.astro';
+import GuidePage from '../../components/GuidePage.astro';
+import Content from '../../guides/es/ia-open-source-empresas.mdx';
+import Schema from '../../components/Schema.astro';
+
+const lang = 'es' as const;
+const guide = {
+  "title": "IA open source en arquitectura empresarial: licencias y estrategia",
+  "description": "Diferencia entre código abierto real (Apache 2.0, MIT) y modelos de pesos abiertos con restricciones comerciales, soberanía de datos y comité técnico.",
+  "lead": "No todo modelo descargable es software libre sin condiciones. Antes de adoptar IA de pesos abiertos en una PYME conviene revisar restricciones de licencia, auditorías de seguridad de dependencias y cómo evitar dependencias opacas.",
+  "kicker": "Guía estratégica · Open source",
+  "cover": "/guias/ia-open-source-empresas.webp",
+  "readingMinutes": 8,
+  "datePublished": "2026-12-07",
+  "primaryEntity": {
+    "name": "Software de código abierto",
+    "wikidata": "https://www.wikidata.org/wiki/Q1130645"
+  },
+  "mentions": [
+    {
+      "name": "Modelo extenso de lenguaje",
+      "wikidata": "https://www.wikidata.org/wiki/Q115305900"
+    },
+    {
+      "name": "Reglamento de Inteligencia Artificial",
+      "wikidata": "https://www.wikidata.org/wiki/Q108456694"
+    },
+    {
+      "name": "Seguridad informática",
+      "wikidata": "https://www.wikidata.org/wiki/Q3510521"
+    }
+  ],
+  "related": [],
+  "relatedServices": [
+    "ia-open-source-privada",
+    "ia-on-premise",
+    "gobierno-seguridad-ia"
+  ],
+  "sources": [
+    {
+      "name": "Open Source Initiative: The Open Source AI Definition",
+      "url": "https://opensource.org/ai"
+    },
+    {
+      "name": "EUR-Lex: Reglamento (UE) 2024/1689 — modelos GPAI y exenciones abiertas",
+      "url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj"
+    }
+  ]
+};
+---
+<Base lang={lang} title={"IA open source en empresas: licencias, soberanía y riesgos"} description={guide.description}>
+  <Schema slot="head" type="guide" lang={lang} data={guide} />
+  <GuidePage lang={lang} {...guide}>
+    <Content />
+  </GuidePage>
+</Base>
