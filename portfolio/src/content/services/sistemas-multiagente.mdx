@@ -1,0 +1,73 @@
+---
+title: "Agentes de IA para PYMEs: diseño y sistemas multiagente"
+h1: "Agentes de IA para PYMEs: arquitectura multiagente"
+description: "Diseño de agentes de IA para PYMEs: cuándo mantener un agente único, cuándo dividir tareas y cómo controlar latencia y tokens en producción."
+primaryKeyword: "agentes de ia para pymes"
+eyebrow: "Sistemas multiagente"
+category: "pillar"
+order: 2
+summary: "Criterio práctico para agentes de IA en PYMEs: cuándo mantener un agente único, cuándo dividir tareas y cómo evitar sobrecostes."
+directAnswer: "Un sistema multiagente solo compensa cuando existen límites duros de seguridad, equipos independientes o flujos que superan un único contexto manejable. Dividir por roles sin criterio multiplica la latencia, los tokens y los puntos de fallo. Diseño agentes de IA para PYMEs y empresas medianas partiendo de un agente acotado y escalando a topologías coordinadas solo donde la medición lo justifica."
+primaryEntity:
+  name: "Sistema multi-agente"
+  wikidata: "https://www.wikidata.org/wiki/Q529909"
+mentions:
+  - name: "Inteligencia artificial"
+    wikidata: "https://www.wikidata.org/wiki/Q11660"
+  - name: "LangChain"
+    wikidata: "https://www.wikidata.org/wiki/Q117340550"
+  - name: "Python"
+    wikidata: "https://www.wikidata.org/wiki/Q28865"
+deliverables:
+  - "Mapa de topología de agentes con fronteras de permisos, identidad y estado compartido"
+  - "Matriz de decisión entre agente único, supervisor y grafo con estado respaldada por benchmark"
+  - "Contratos de herramientas y políticas de confirmación determinista para acciones con efecto"
+  - "Plan de despliegue incremental por retorno visible y presupuesto máximo por ejecución"
+idealFor:
+  - "PYMEs con procesos administrativos, comerciales o de soporte donde conviven datos de distinta sensibilidad"
+  - "Equipos técnicos pequeños que necesitan automatizar tareas con agentes sin disparar la factura mensual de tokens"
+notFor:
+  - "Casos que se resuelven con una automatización determinista sin modelo o con un único agente bien equipado"
+  - "Programas multiagente corporativos para grandes multinacionales con múltiples unidades de negocio"
+relatedCases: ["automotive-production-agents", "bi-governance-agents", "itsm-agents-mvp"]
+relatedGuides: ["/guias/un-agente-o-varios/", "/guias/browser-automation-o-computer-use/"]
+relatedServices: ["implementacion-sistemas-multiagente", "arquitectura-sistemas-ia", "seguridad-inteligencia-artificial"]
+indicativeRange: "2.800 € – 7.500 €"
+updated: 2026-12-27
+---
+
+## Cuándo dividir un agente único en agentes especializados
+
+Separar un flujo en varios agentes por imitar organigramas humanos suele empeorar la precisión y duplicar la factura. Como explico en la guía [¿Un agente o varios?](/guias/un-agente-o-varios/), que existan roles como planificador, ejecutor y revisor no obliga a desplegar tres servicios distintos. Un único agente con prompts condicionales y filtrado de herramientas por fase resuelve la mayoría de los casos iniciales con menos espera.
+
+La división en especialistas se justifica solo ante tres restricciones reales de ingeniería. La primera es cruzar fronteras de seguridad o privilegios: el agente que atiende a un empleado no debe compartir credenciales ni contexto con el que opera herramientas internas de administración. Así diseñé la topología del [MVP ITSM para 14.000 usuarios](/casos/itsm-agents-mvp/) y unos 245.000 tickets anuales, separando un agente de autoservicio y otro exclusivo para técnicos por mínimo privilegio.
+
+La segunda razón aparece cuando varios equipos mantienen dominios propios con ciclos de despliegue independientes. La tercera surge al superar cuatro o cinco conjuntos de herramientas incompatibles dentro de un mismo prompt, momento en que el modelo empieza a confundir parámetros. Cuando además hay sistemas heredados sin API, la decisión incluye elegir entre automatización de navegador o control de escritorio, analizado en [Browser Automation o Computer Use](/guias/browser-automation-o-computer-use/).
+
+## El sobrecoste oculto de latencia, tokens y estado
+
+Cada salto entre agentes añade tiempo de serialización, reenvío de historial y un nuevo punto donde el estado puede desincronizarse. Si un supervisor llama a cuatro especialistas de forma secuencial y cada uno relee las instrucciones completas, el consumo de tokens crece de forma cuadrática frente a un diseño monolítico.
+
+Evitar ese sobrecoste exige medir el coste unitario por tarea completada desde la fase de diseño y acotar el contexto que viaja en cada traspaso. En el [sistema de 15 agentes sobre Power BI y Fabric](/casos/bi-governance-agents/), cada agente cubre una etapa acotada del ciclo de vida: estimación, validación semántica, optimización DAX, consistencia de KPIs o diccionario de datos. Desplegado por bloques con tres victorias rápidas iniciales, redujo la validación de modelos de semanas a poco más de dos días con un coste de unos 0,29 € por informe.
+
+Para mantener esa eficiencia, el estado compartido no pasa como texto libre conversacional. Viaja como un esquema JSON estricto con los campos imprescindibles para la siguiente etapa y un límite de iteraciones impuesto en código.
+
+## Comparativa de topologías para agentes en PYMEs
+
+Elegir la arquitectura de coordinación condiciona el tiempo de respuesta que percibe el usuario y la facilidad para depurar incidentes en producción.
+
+| Topología | Cuándo encaja | Latencia y consumo de tokens | Riesgo operativo principal |
+| --- | --- | --- | --- |
+| **Agente único** | Un dominio acotado y hasta cinco herramientas claras | Mínimos; una sola ventana de contexto | Degradación del prompt si crecen las instrucciones |
+| **Router / supervisor** | Tareas diferenciadas que no requieren diálogo cruzado | Medios; el router clasifica y delega una vez | Cuello de botella y error de enrutamiento inicial |
+| **Grafo multiagente con estado** | Flujos largos con ciclos de validación y revisión | Altos; exige podar contexto y fijar tope de saltos | Bucles infinitos y pérdida de identidad entre saltos |
+
+En los [agentes de ventas y flotas de automoción](/casos/automotive-production-agents/), mantuvimos dos agentes independientes en lugar de un macrografo compartido. El flujo B2C atiende leads por WhatsApp con herramientas de catálogo, mientras el de flotas descarga pliegos en una máquina aislada que nunca habla directamente con el modelo.
+
+## Criterio de separación y paso a ingeniería
+
+Antes de dividir responsabilidades, evalúo si el fallo viene de una mala recuperación de datos o de una sobrecarga real de decisiones en el modelo. Muchas veces basta con mejorar el diseño de la base documental bajo una buena [arquitectura de sistemas de IA para PYMEs](/servicios/arquitectura-sistemas-ia/) antes de introducir orquestación distribuida.
+
+Cuando los datos y la seguridad confirman que hacen falta varios especialistas, paso el diseño a contratos ejecutables en nuestro servicio de [implementación de sistemas multiagente](/servicios/implementacion-sistemas-multiagente/). Las acciones con impacto en CRM, ERP o bases de datos se confirman siempre en código determinista, nunca confiando en una frase del prompt.
+
+Si necesitas definir la topología de agentes adecuada para tu PYME sin pagar latencias ni facturas descontroladas, cuéntame el proceso y el volumen previsto en el [formulario de contacto](/#contacto).

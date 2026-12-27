@@ -1,0 +1,76 @@
+---
+title: "Consultoría IA en Azure y Google Cloud para PYMEs"
+h1: "Consultoría IA en Microsoft Azure y Google Cloud para PYMEs"
+description: "Consultoría IA para PYMEs en Microsoft Azure y Google Cloud. Matriz de decisión, costes reales y límites técnicos antes de elegir plataforma."
+primaryKeyword: "consultoria ia azure google cloud pymes"
+eyebrow: "Plataformas Cloud IA"
+category: "pillar"
+order: 3
+summary: "Criterios de arquitectura, gobierno y coste para elegir y desplegar IA en Microsoft Azure o Google Cloud en PYMEs."
+directAnswer: "Elegir nube para agentes de IA depende de dónde viven tus datos, tu directorio de identidades y el grado de control que exige tu equipo. En el stack Microsoft aporto experiencia directa en producción, 100 horas de talleres de Foundry y Terraform y casos verificados como el ITSM de 14.000 usuarios. Para Google Cloud Vertex AI entrego arquitecturas de referencia, matrices comparativas y diseños sin atribuir despliegues previos de cliente."
+primaryEntity:
+  name: "Microsoft Azure"
+  wikidata: "https://www.wikidata.org/wiki/Q725967"
+mentions:
+  - name: "Microsoft Foundry"
+    wikidata: "https://www.wikidata.org/wiki/Q141613812"
+  - name: "Vertex AI"
+    wikidata: "https://www.wikidata.org/wiki/Q59904785"
+  - name: "Google Cloud Platform"
+    wikidata: "https://www.wikidata.org/wiki/Q17054505"
+deliverables:
+  - "Matriz de decisión técnica y de costes entre Microsoft Foundry, Copilot Studio y Google Cloud Vertex AI"
+  - "Diseño de arquitectura de red privada, identidad federada, acceso a datos y permisos de ejecución"
+  - "Prototipo comparativo de uno a dos caminos en entorno controlado antes de comprometer licencias"
+  - "Hoja de ruta de implantación, estimación de consumo mensual y criterios de salida hacia código abierto"
+idealFor:
+  - "PYMEs y empresas medianas que ya usan Microsoft 365, Azure o Google Cloud y quieren desplegar agentes con coste controlado"
+  - "Responsables técnicos que dudan entre low-code en Copilot Studio, Microsoft Foundry o un plano sobre Vertex AI"
+notFor:
+  - "Empresas que exigen servidor local sin nube pública, donde encaja IA privada on-premise"
+  - "Despliegues corporativos multinacionales con decenas de suscripciones y equipos de plataforma dedicados"
+relatedCases: ["itsm-agents-mvp", "automotive-production-agents", "bi-migration-platform"]
+relatedGuides: ["/guias/donde-construyo-mi-agente/"]
+relatedServices: ["microsoft-foundry", "copilot-studio-empresas", "google-cloud-vertex-ai"]
+indicativeRange: "1.800 € – 5.500 €"
+updated: 2026-12-27
+---
+
+## Cómo decidir entre Microsoft Azure y Google Cloud sin sesgo comercial
+
+La plataforma de IA debe ir donde ya residen tus identidades, tus datos y tu equipo de operaciones. Mover petabytes o duplicar directorios para usar un modelo concreto suele costar más que cualquier diferencia por token.
+
+Cuando la empresa opera sobre Microsoft 365, Entra ID, SharePoint o Power BI, el ecosistema Microsoft reduce la fricción de permisos desde el primer día. En ese entorno la decisión se reparte entre [Copilot Studio](/servicios/copilot-studio-empresas/) para flujos en Teams y [Microsoft Foundry](/servicios/microsoft-foundry/) cuando hace falta código Python o lógica propia.
+
+Si la compañía ya tiene su almacén analítico en BigQuery o sus cargas en Cloud Run, conviene evaluar [Google Cloud Vertex AI](/servicios/google-cloud-vertex-ai/) antes de abrir una segunda nube. Aquí aclaro el alcance real de mi práctica. Mi experiencia contrastada en clientes pertenece al stack Microsoft, como Microsoft MVP en Python con 100 horas de talleres de Foundry y Terraform y entregas en producción. En Vertex AI trabajo desde arquitectura de referencia, diseño de seguridad y evaluación comparativa, sin atribuirme despliegues previos de cliente.
+
+## Matriz de decisión técnica entre ecosistemas cloud
+
+Antes de contratar licencias o levantar suscripciones conviene cruzar seis variables técnicas que determinan la viabilidad del sistema en producción.
+
+| Criterio técnico | Microsoft Foundry (PaaS) | Copilot Studio (Low-code) | Google Cloud Vertex AI |
+| --- | --- | --- | --- |
+| Identidad de usuario | Entra ID y OAuth on-behalf-of | Entra ID nativo en M365 y Teams | IAM de GCP y Workforce Identity |
+| Aislamiento de red | VNet privada y puntos finales privados | SaaS gestionado con reglas DLP | VPC Service Controls y red privada |
+| Ejecución de lógica | Prompt o Hosted Agents en Python o C# | Flujos Power Platform y conectores | ADK en Cloud Run o Agent Builder |
+| Datos nativos | Azure AI Search, Cosmos DB, Fabric | SharePoint, Dataverse, Microsoft 365 | BigQuery, Cloud Storage, RAG Engine |
+| Regiones España o UE | Spain Central y centros en la UE | Tenant M365 UE y Power Platform | `europe-southwest1` (Madrid) y UE |
+| Dependencia | Media, mitigable con Python y MCP | Alta en flujos complejos | Media con ADK, baja en contenedores |
+
+En la guía [¿Dónde construyo mi agente?](/guias/donde-construyo-mi-agente/) detallo los cuatro escalones dentro de Microsoft y las dos preguntas previas que ahorran meses de desarrollo. Muchas iniciativas fallan por elegir el escalón incorrecto. Unas veces compran licencias SaaS para lógica compleja; otras levantan Kubernetes cuando un servicio gestionado resuelve el caso en semanas.
+
+## Experiencia real en Microsoft frente a diseño arquitectónico en GCP
+
+La diferencia entre validar un diagrama y operarlo con usuarios reales aparece en los límites de plataforma que no salen en los folletos. En [el proyecto de agentes ITSM para 14.000 usuarios](/casos/itsm-agents-mvp/), descartamos el protocolo A2A entre agentes porque todavía no propagaba la identidad del empleado hasta el backend MCP. También fijamos los modelos en la zona de datos de la UE, dejando fuera opciones disponibles solo en despliegue global.
+
+En [los agentes en producción para automoción](/casos/automotive-production-agents/) aislamos los rastreadores de licitaciones en una máquina sin acceso al modelo. Además pasamos más de 1.600 pruebas automáticas y detectamos errores funcionales que las APIs externas devolvían dentro de respuestas HTTP 200. En [la plataforma multiagente de migración BI](/casos/bi-migration-platform/) el foco fue traducir lógica analítica de Power BI y Microsoft Fabric con validación determinista posterior.
+
+Cuando un cliente compara Azure frente a Google Cloud, aplico ese mismo filtro de ingeniería. Revisamos cuotas regionales, fechas de retirada de modelos, costes fijos de red privada y portabilidad sobre protocolos abiertos como MCP. Si la decisión técnica apunta hacia GCP, entrego un plano de arquitectura detallado y una comparativa transparente de componentes, costes y controles de seguridad.
+
+## Qué ocurre con los costes ocultos y la salida a código propio
+
+El coste por token rara vez domina la factura en fase inicial. Lo que mueve el presupuesto mensual de una PYME desde el primer mes son la infraestructura mínima y las licencias por usuario. En entornos de desarrollo sobre Foundry con Cosmos DB serverless, Azure AI Search y Application Insights, la base sin consumo de modelos ronda entre 120 y 180 dólares al mes; con tráfico moderado de PYME, el gasto total en APIs y servicios suele quedarse entre 50 € y 400 € mensuales. En Copilot Studio, en cambio, los paquetes de mensajes y el licenciamiento de Microsoft 365 marcan el gasto fijo.
+
+Para evitar bloqueos de proveedor a medio plazo, encapsulo las herramientas externas tras contratos estándar como OpenAPI o MCP. También mantengo las reglas de negocio en Python desacopladas del orquestador concreto. Así, si una carga debe moverse más adelante hacia [arquitecturas multiagente propias](/servicios/sistemas-multiagente/) o hacia [IA privada open source](/servicios/ia-open-source-privada/), el núcleo del sistema se reutiliza sin reescribir la lógica de dominio.
+
+Si necesitas contrastar qué plataforma encaja con tu mapa de datos y presupuesto antes de comprometer el año, podemos revisarlo desde [el formulario de contacto](/#contacto).

@@ -1,0 +1,78 @@
+---
+title: "Gobierno de la IA y seguridad técnica para PYMEs"
+h1: "Gobierno técnico y seguridad de la IA para PYMEs"
+description: "Gobierno técnico y seguridad de IA para PYMEs: inventario de modelos, clasificación AI Act y AESIA, trazabilidad y topes de gasto en código."
+primaryKeyword: "gobierno de la ia pymes"
+eyebrow: "Gobierno y riesgo"
+category: "pillar"
+order: 5
+summary: "Controles técnicos ejecutables para PYMEs: inventario de modelos, cumplimiento AI Act y límites frente a fugas de datos o sobrecostes."
+directAnswer: "El gobierno de la IA efectivo vive en repositorios, pasarelas de acceso y registros de ejecución, no en PDFs archivados. Diseñamos inventarios técnicos de modelos y prompts, clasificación de riesgo alineada con el AI Act y la AESIA, trazabilidad completa entre entrada y salida, aprobación humana y topes de consumo en producción."
+primaryEntity:
+  name: "Reglamento de Inteligencia Artificial"
+  wikidata: "https://www.wikidata.org/wiki/Q108456694"
+mentions:
+  - name: "AESIA"
+    wikidata: "https://www.wikidata.org/wiki/Q115628752"
+  - name: "ISO/IEC 42001"
+    wikidata: "https://www.wikidata.org/wiki/Q138351903"
+  - name: "Seguridad informática"
+    wikidata: "https://www.wikidata.org/wiki/Q3510521"
+deliverables:
+  - "Registro técnico automatizado de modelos, prompts, herramientas y fuentes de datos en producción"
+  - "Matriz de clasificación de riesgo según EU AI Act y criterios operativos de la AESIA"
+  - "Arquitectura de trazabilidad de entradas, salidas, citas y costes con límites por equipo o flujo"
+  - "Flujos de aprobación humana (human-in-the-loop) para acciones con impacto legal, financiero u operativo"
+idealFor:
+  - "PYMEs con varios asistentes, copilots o automatizaciones ya en marcha sin inventario ni control de gasto"
+  - "Empresas medianas B2B que deben demostrar cumplimiento AI Act y trazabilidad ante clientes o auditorías"
+notFor:
+  - "Empresas que buscan únicamente plantillas legales genéricas sin tocar su infraestructura ni su código"
+  - "Programas globales de gobierno corporativo para grandes multinacionales con múltiples filiales"
+relatedCases:
+  - "ai-compliance-saas"
+  - "bi-governance-agents"
+  - "traceable-doc-system"
+relatedGuides: []
+relatedServices:
+  - "seguridad-inteligencia-artificial"
+  - "auditoria-gobernanza-ia"
+  - "certificacion-iso-42001-ia"
+indicativeRange: "1.800 € – 5.000 €"
+updated: 2026-12-27
+---
+
+Un documento de políticas internas no detiene una fuga de datos ni frena un agente que dispara el consumo de tokens durante el fin de semana. Cuando una empresa pasa de dos pruebas aisladas a diez flujos en producción, el gobierno de la IA debe ejecutarse en la capa técnica. Eso significa pasarelas de modelos, control de versiones de prompts, aislamiento de permisos y telemetría verificable.
+
+Desde mi práctica como [consultor de IA](/), planteo el gobierno como código y arquitectura auditable. Cada sistema queda inventariado y clasificado por nivel de riesgo según el Reglamento Europeo de IA (AI Act). Antes de abrirlo a usuarios o clientes, lo conectamos a evidencias reales del repositorio.
+
+## Del papel a los controles en código
+
+La mayoría de marcos de gobernanza fracasan porque separan el cumplimiento de la ingeniería. El área legal redacta directrices que nadie traduce a reglas de CI/CD, mientras los equipos de producto conectan APIs externas por su cuenta (shadow AI).
+
+Para cerrar esa brecha, unificamos el inventario técnico con la evaluación regulatoria. En la plataforma SaaS documentada en [este caso multiagente de compliance](/casos/ai-compliance-saas/), 23 agentes persistentes analizan código fuente, documentación y configuraciones reales. Evalúan 12 dimensiones y 193 medidas guía en unos 7 minutos. Así sustituimos cuestionarios declarativos por comprobación directa sobre artefactos del proyecto.
+
+Ese mismo principio aplica a la analítica de negocio y al dato gobernado. En [el sistema multiagente sobre Power BI y Microsoft Fabric](/casos/bi-governance-agents/), el gobierno abarca 16 modelos semánticos. Sus agentes validan la consistencia de KPIs, la seguridad RLS/OLS y el paso controlado entre entornos Dev, Test y Prod. El tiempo de validación manual bajó de semanas a poco más de dos días.
+
+## Capas de gobierno técnico y controles obligatorios
+
+No todos los casos de uso requieren el mismo nivel de fricción. Un buscador interno de manuales técnicos exige trazabilidad básica. En cambio, un sistema que filtra candidatos o redacta contratos exige supervisión humana obligatoria y registro inmutable según el AI Act y la AESIA.
+
+| Capa de gobierno | Qué controla en producción | Evidencia técnica generada | Cuándo es obligatorio |
+| --- | --- | --- | --- |
+| Inventario y versionado | Modelos, versiones de prompt, temperatura y herramientas MCP o API conectadas | Manifiesto en Git y hash de versión asociado a cada despliegue | Siempre, desde el primer piloto en preproducción |
+| Clasificación AI Act y AESIA | Categoría de riesgo, alcance de transparencia y obligaciones de supervisión | Ficha de sistema vinculada a los datos de entrada y al caso de uso | Antes de pasar a producción con empleados o terceros |
+| Trazabilidad entrada-salida | Petición del usuario, fragmentos recuperados, llamadas a herramientas y respuesta | Logs estructurados con vínculo afirmación-fuente y retención definida | Sistemas RAG, síntesis documental y decisiones asistidas |
+| Aprobación humana y límites | Topes diarios de gasto, cuotas por tenant y confirmación manual antes de escribir | Registro de quién aprobó la acción y bloqueos automáticos de presupuesto | Agentes con escritura en CRM, ERP o comunicaciones externas |
+
+La trazabilidad documental merece un capítulo aparte en sectores regulados. En [el sistema documental con trazabilidad fuerte](/casos/traceable-doc-system/), cada afirmación del resumen ejecutivo queda ligada a su documento origen dentro de expedientes de cientos de archivos. Ninguna respuesta sale sin respaldo verificable.
+
+## Cómo se conecta con seguridad, auditoría e ISO 42001
+
+El pilar de gobierno fija las reglas y el inventario. Su despliegue operativo se apoya en tres especialidades técnicas según la madurez de tu organización:
+
+- **Defensa activa de modelos y agentes**: si ya conectaste asistentes a datos privados o navegación web, conviene blindar prompts, permisos y credenciales. Esa capa se cubre en el servicio de [seguridad en inteligencia artificial](/servicios/seguridad-inteligencia-artificial/).
+- **Verificación independiente de sistemas desplegados**: cuando necesitas baterías de evaluación, revisión de logs, control de sesgos y evidencias para clientes B2B o comités de riesgos, trabajamos una [auditoría técnica de IA](/servicios/auditoria-gobernanza-ia/).
+- **Sistema de gestión certificable**: si una licitación o un cliente grande exige implantar controles de ingeniería para superar una entidad acreditada, preparamos la [certificación ISO/IEC 42001](/servicios/certificacion-iso-42001-ia/).
+
+El alcance inicial depende de cuántos modelos, repositorios y entornos cloud estén activos. Puedes revisar tu arquitectura actual y definir una hoja de ruta concreta solicitando una primera valoración a través del [formulario de contacto](/#contacto).

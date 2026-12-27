@@ -1,0 +1,159 @@
+---
+import Base from './Base.astro';
+import { useTranslations } from '../i18n/utils.ts';
+
+interface Props {
+  title: string;
+  description: string;
+  heading: string;
+  updatedLabel?: string;
+}
+
+const {
+  title,
+  description,
+  heading,
+  updatedLabel = '27 de diciembre de 2026',
+} = Astro.props;
+const t = useTranslations('es');
+---
+<Base lang="es" title={title} description={description} noindex="follow">
+  <main id="main" class="legal">
+    <nav class="legal__breadcrumb" aria-label={t('a11y.breadcrumb')}>
+      <a href="/">{t('breadcrumb.home')}</a>
+      <span aria-hidden="true"> / </span>
+      <span aria-current="page">{heading}</span>
+    </nav>
+
+    <header class="legal__header">
+      <h1>{heading}</h1>
+      <p class="legal__updated">Última actualización: <time datetime="2026-12-27">{updatedLabel}</time></p>
+    </header>
+
+    <article class="legal__article">
+      <slot />
+    </article>
+
+    <nav class="legal__nav" aria-label={t('footer.legal')}>
+      <h2>{t('footer.legal')}</h2>
+      <ul>
+        <li><a href="/aviso-legal/">{t('legal.notice')}</a></li>
+        <li><a href="/politica-de-privacidad/">{t('legal.privacy')}</a></li>
+        <li><a href="/politica-de-cookies/">{t('legal.cookies')}</a></li>
+        <li><a href="/#contacto">{t('nav.contact')}</a></li>
+      </ul>
+    </nav>
+  </main>
+</Base>
+
+<style>
+  .legal {
+    max-width: 50rem;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem 6rem;
+  }
+  .legal__breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5ch;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+    margin-bottom: 2rem;
+  }
+  .legal__breadcrumb a {
+    color: var(--color-text-secondary);
+  }
+  .legal__breadcrumb a:hover {
+    color: var(--color-accent-electric-text);
+  }
+  .legal__header {
+    padding-bottom: 1.75rem;
+    border-bottom: 1px solid var(--veil-10);
+    margin-bottom: 2.25rem;
+  }
+  .legal__header h1 {
+    font-size: var(--text-3xl);
+    margin: 0 0 0.5rem;
+  }
+  .legal__updated {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+    margin: 0;
+  }
+  .legal__article {
+    color: var(--color-text-secondary);
+    font-size: var(--text-base);
+    line-height: 1.7;
+  }
+  .legal__article :global(h2) {
+    font-size: var(--text-xl);
+    color: var(--color-text-primary);
+    margin: 2.25rem 0 0.75rem;
+  }
+  .legal__article :global(h2:first-child) {
+    margin-top: 0;
+  }
+  .legal__article :global(h3) {
+    font-size: var(--text-lg);
+    color: var(--color-text-primary);
+    margin: 1.5rem 0 0.6rem;
+  }
+  .legal__article :global(p),
+  .legal__article :global(ul) {
+    margin: 0 0 1.1rem;
+  }
+  .legal__article :global(ul) {
+    padding-left: 1.35rem;
+  }
+  .legal__article :global(li) {
+    margin-bottom: 0.4rem;
+  }
+  .legal__article :global(a) {
+    color: var(--color-accent-electric-text);
+  }
+  .legal__article :global(table) {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border-collapse: collapse;
+    margin: 1.5rem 0;
+    font-size: var(--text-sm);
+  }
+  .legal__article :global(th),
+  .legal__article :global(td) {
+    padding: 0.75rem 0.9rem;
+    border: 1px solid var(--veil-10);
+    text-align: left;
+    vertical-align: top;
+  }
+  .legal__article :global(th) {
+    background: var(--color-bg-card);
+    color: var(--color-text-primary);
+  }
+  .legal__nav {
+    margin-top: 3rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--veil-10);
+  }
+  .legal__nav h2 {
+    font-size: var(--text-lg);
+    margin: 0 0 0.85rem;
+  }
+  .legal__nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.25rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .legal__nav a {
+    color: var(--color-accent-electric-text);
+    font-size: var(--text-sm);
+  }
+</style>

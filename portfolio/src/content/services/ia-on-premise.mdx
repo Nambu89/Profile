@@ -1,0 +1,69 @@
+---
+title: "IA on-premise para PYMEs en servidores propios"
+h1: "Arquitectura de IA on-premise para PYMEs sin nube externa"
+description: "Planos de IA on-premise para PYMEs en servidores propios: vLLM, llama.cpp, cálculo de VRAM, Qdrant, pgvector, mTLS y RBAC sin llamadas externas."
+primaryKeyword: "ia on premise pymes"
+eyebrow: "Despliegue On-Premise"
+category: "specialty"
+pillarSlug: "ia-open-source-privada"
+order: 10
+summary: "Planos de arquitectura para operar LLMs y sistemas RAG en servidores propios de PYMEs, redes internas cerradas y entornos sin salida a Internet."
+directAnswer: "Diseño planos de arquitectura para ejecutar modelos de lenguaje y bases vectoriales dentro de tu red interna o servidores propios sin tráfico hacia Internet. El entregable especifica el motor de inferencia, el cálculo orientativo de VRAM y concurrencia, el almacenamiento vectorial autoalojado y el aislamiento mediante mTLS y control RBAC."
+primaryEntity:
+  name: "Arquitectura de software"
+  wikidata: "https://www.wikidata.org/wiki/Q846636"
+mentions:
+  - name: "Software de código abierto"
+    wikidata: "https://www.wikidata.org/wiki/Q1130645"
+  - name: "Modelo extenso de lenguaje"
+    wikidata: "https://www.wikidata.org/wiki/Q115305900"
+  - name: "Seguridad informática"
+    wikidata: "https://www.wikidata.org/wiki/Q3510521"
+deliverables:
+  - "Plano de red y topología para operación en intranet o entorno air-gapped"
+  - "Dimensionamiento orientativo de VRAM, ancho de banda de memoria y concurrencia"
+  - "Diseño de inferencia con vLLM o llama.cpp y almacenamiento en Qdrant o pgvector"
+  - "Especificación de cifrado mTLS entre servicios, RBAC y registro de auditoría local"
+idealFor:
+  - "PYMEs industriales, despachos profesionales, ingenierías o clínicas que operan datos confidenciales en servidores propios"
+  - "Equipos con soporte de sistemas Linux y GPU local que buscan cero dependencias de nubes externas"
+notFor:
+  - "PYMEs sin soporte de sistemas capaz de mantener Linux, drivers CUDA y certificados internos"
+  - "Grandes clústeres corporativos multinacionales o cargas esporádicas que no justifican comprar hardware dedicado"
+relatedCases: []
+relatedGuides: []
+relatedServices:
+  - "ia-open-source-privada"
+  - "seguridad-inteligencia-artificial"
+  - "arquitectura-sistemas-ia"
+indicativeRange: "2.500 € – 6.500 €"
+updated: 2026-12-27
+---
+
+Operar modelos de lenguaje dentro de un servidor propio o una red aislada requiere reemplazar servicios gestionados por componentes auditables sin telemetría saliente. Muchas imágenes de contenedores y librerías Python descargan pesos, tokenizadores o métricas de uso en tiempo de arranque si no se bloquean explícitamente. Un plano on-premise fiable parte de un registro interno de artefactos verificados por hash criptográfico y sin acceso a Internet en tiempo de ejecución.
+
+Este servicio entrega planos de arquitectura, matrices de dimensionamiento hardware y diseño de seguridad de red con total transparencia técnica. No incluye ni insinúa casos reales ni métricas de clientes en entornos on-premise propios, pues toda la documentación se construye como ingeniería de referencia reproducible por tu equipo. Si aún estás valorando si te compensa infraestructura propia frente a nube privada o APIs comerciales, revisa primero el análisis de [IA privada para PYMEs](/servicios/ia-open-source-privada/).
+
+## Motores de inferencia y dimensionamiento orientativo de VRAM
+
+La elección del motor de inferencia depende de la concurrencia simultánea y del hardware disponible en el rack. Para servidores multiusuario con tarjetas NVIDIA de centro de datos, vLLM aprovecha PagedAttention y continuous batching para atender decenas de peticiones paralelas sin desperdiciar memoria. En entornos acotados, estaciones de trabajo con CPU potente o máquinas con memoria unificada, llama.cpp y Ollama simplifican la ejecución local sacrificando rendimiento bajo alta carga concurrente.
+
+Calcular la VRAM necesaria exige sumar dos bloques distintos: el espacio estático de los pesos y la memoria dinámica del KV cache por cada sesión activa. Un modelo de 8 mil millones de parámetros en 4 bits ocupa unos 5 GB solo en pesos. Uno de 70 mil millones en FP8 supera los 70 GB y exige paralelismo tensorial entre varias GPU. A esa base hay que añadir margen para las activaciones y el historial de contexto de cada usuario conectado al mismo tiempo.
+
+| Patrón de despliegue | Hardware orientativo | Motor recomendado | Concurrencia y uso típico |
+| :--- | :--- | :--- | :--- |
+| Servidor compacto de PYME | 1 GPU de 24 GB a 48 GB VRAM | Ollama o vLLM en nodo único | Equipos pequeños, extracción batch o pruebas aisladas |
+| Servidor departamental | 2 GPU de 48 GB con interconexión directa | vLLM con tensor parallelism | Empresas medianas con modelos de 32B a 70B |
+| Clúster con balanceo | Varios nodos GPU tras proxy y cola Redis o RabbitMQ | Réplicas vLLM con router consciente de prefijos | Alta disponibilidad, separación por cargas y colas |
+
+## Almacenamiento vectorial autoalojado en Qdrant o pgvector
+
+Un sistema RAG interno necesita indexar documentos sin salir de la intranet ni abrir puertos a nubes externas. Si ya operas PostgreSQL con copias de seguridad y alta disponibilidad probadas, pgvector guarda embeddings junto a tus tablas relacionales. Así mantienes consistencia en una sola transacción. Esta opción reduce la superficie operativa porque evita introducir un motor de base de datos adicional.
+
+Si el catálogo supera millones de fragmentos o requiere filtrado complejo en tiempo real, Qdrant aporta una capa dedicada. Puedes desplegarlo en contenedor único o en clúster separado de la base transaccional. Su motor en Rust permite cuantización escalar o binaria de vectores para mantener los índices en memoria RAM con latencias predecibles. En ambos diseños conviene desplegar el modelo de embeddings en el mismo clúster interno para que ningún documento crudo cruce la red en texto claro hacia fuera.
+
+## Aislamiento con mTLS, control RBAC y cero llamadas externas
+
+El perímetro cerrado no basta si cualquier aplicación de la intranet puede consultar el motor de inferencia sin autenticación ni trazabilidad. La comunicación interna entre el gateway de aplicaciones, el motor vLLM y la base vectorial debe exigir TLS mutuo (mTLS) con certificados emitidos por tu autoridad certificadora interna. De este modo solo los servicios autorizados establecen conexión cifrada punto a punto.
+
+El acceso de los usuarios finales se gobierna integrando un proxy de inferencia conectado a tu directorio interno mediante OIDC o LDAP con reglas RBAC. Cada petición valida la identidad del empleado y propaga sus grupos hasta Qdrant o pgvector. Así el sistema RAG nunca recupera documentos de áreas restringidas. Para completar la protección frente a exfiltración o manipulación de prompts en entornos internos, consulta también las medidas de [seguridad de inteligencia artificial](/servicios/seguridad-inteligencia-artificial/). En la capa de red, el firewall bloquea todo tráfico saliente desde la subred de inferencia. El sistema funciona de modo autónomo sin conectividad externa.

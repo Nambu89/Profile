@@ -1,0 +1,72 @@
+---
+title: "IA privada para PYMEs con modelos open source"
+h1: "IA privada para PYMEs con modelos de código abierto"
+description: "Arquitectura de IA privada para PYMEs con modelos open source, análisis de TCO, soberanía del dato en España y salidas JSON sin APIs externas."
+primaryKeyword: "ia privada para pymes"
+eyebrow: "IA Privada Open Source"
+category: "pillar"
+order: 4
+summary: "Diseño de arquitecturas de IA privada para PYMEs con modelos de pesos abiertos, análisis de TCO y control real del dato."
+directAnswer: "Definimos planos de arquitectura para PYMEs y empresas medianas que necesitan desplegar modelos de pesos abiertos en tu cloud privado o infraestructura propia sin enviar datos a terceros. Entrego matrices de selección de licencias y motores de inferencia, modelos financieros de coste total frente a APIs propietarias y diseño técnico de aislamiento RAG y salidas JSON deterministas."
+primaryEntity:
+  name: "Software de código abierto"
+  wikidata: "https://www.wikidata.org/wiki/Q1130645"
+mentions:
+  - name: "Modelo extenso de lenguaje"
+    wikidata: "https://www.wikidata.org/wiki/Q115305900"
+  - name: "Reglamento de Inteligencia Artificial"
+    wikidata: "https://www.wikidata.org/wiki/Q108456694"
+  - name: "Seguridad informática"
+    wikidata: "https://www.wikidata.org/wiki/Q3510521"
+deliverables:
+  - "Plano de arquitectura técnica para despliegue en nube privada o entorno local"
+  - "Matriz de evaluación de modelos abiertos por licencia comercial, cuantización y latencia"
+  - "Modelo de coste total (TCO) comparando GPU dedicada frente a pago por token"
+  - "Especificación de aislamiento para pipelines RAG y generación de salidas estructuradas"
+idealFor:
+  - "PYMEs en España (despachos, ingenierías, salud o industria) sujetas a confidencialidad o RGPD estricto"
+  - "Equipos técnicos que necesitan costes predecibles y soberanía del dato sin enviar información a APIs externas"
+notFor:
+  - "Equipos sin soporte técnico que buscan un SaaS llave en mano sin mantenimiento"
+  - "Grandes centros de datos corporativos multinacionales o prototipos de volumen mínimo donde una API gestionada sale mucho más barata"
+relatedCases: []
+relatedGuides: []
+relatedServices:
+  - "ia-on-premise"
+  - "arquitectura-sistemas-ia"
+  - "gobierno-seguridad-ia"
+indicativeRange: "2.000 € – 5.500 €"
+updated: 2026-12-27
+---
+
+Adoptar modelos abiertos en una empresa exige separar la disponibilidad de los pesos del derecho legal a explotarlos en producción. Muchas familias publicadas como código abierto incluyen cláusulas comunitarias que limitan usuarios activos mensuales, prohíben entrenar modelos competidores o restringen sectores específicos. Un diseño serio comienza auditando la licencia real de cada modelo candidato antes de escribir una sola línea de integración.
+
+Este servicio entrega exclusivamente planos de arquitectura, matrices comparativas de modelos, análisis financiero de coste total y especificaciones de aislamiento de red. No presenta casos propios ni métricas de clientes en despliegues open source puros, sino criterios de ingeniería verificables para que tu equipo tome decisiones sin sesgo comercial.
+
+## Licencias abiertas frente a APIs propietarias y soberanía en España
+
+Las licencias Apache 2.0 y MIT permiten uso comercial, modificación y redistribución sin restricciones de facturación ni volumen de usuarios. En cambio, licencias comunitarias personalizadas imponen umbrales de usuarios o condiciones de atribución que el departamento legal debe aprobar antes del despliegue. Elegir pesos con licencia permisiva evita depender de un único proveedor si cambian las condiciones del mercado.
+
+La soberanía del dato en España se resuelve cuando el procesamiento y el almacenamiento permanecen bajo tu control jurídico y técnico. Al usar APIs externas, aunque el proveedor prometa no entrenar con tus peticiones, los datos viajan por redes de terceros y quedan sujetos a jurisdicciones o subencargados externos. Desplegar pesos abiertos en un tenant privado dentro de la Unión Europea o en tu propio centro de datos elimina esa transferencia. Si necesitas alinear este aislamiento con cumplimiento normativo y auditoría de riesgos bajo el Reglamento de Inteligencia Artificial, revisa el marco de [gobierno y seguridad de IA](/servicios/gobierno-seguridad-ia/).
+
+## Cuándo compensa pagar GPU fija frente a consumo por token
+
+El cálculo de TCO enfrenta un gasto variable lineal en APIs externas contra una inversión fija en cómputo dedicado. Pagar por token suele resultar más barato cuando el tráfico es intermitente, hay picos breves o el volumen diario no llena la capacidad mínima de una GPU alquilada. Con tráfico sostenido durante la jornada o procesamiento masivo en lote, la GPU dedicada cuesta menos. Su tarifa por hora cae por debajo de una factura equivalente en API comercial.
+
+En el presupuesto de infraestructura propia o nube privada hay que sumar conceptos que no aparecen en la tarifa por hora de máquina. Cuentan el almacenamiento rápido NVMe para pesos, el ancho de banda entre nodos, la monitorización de telemetría y las horas de ingeniería para parches y actualizaciones. La siguiente tabla resume los criterios de decisión entre los tres modelos de operación habituales.
+
+| Criterio técnico y financiero | API propietaria gestionada | Modelos abiertos en cloud privado | Despliegue local en red propia |
+| :--- | :--- | :--- | :--- |
+| Estructura de coste | Variable por millón de tokens | Fija por instancia GPU reservada | Amortización hardware, energía y soporte |
+| Residencia del dato | Región elegida sujeta a proveedor | VPC dedicada bajo tu cuenta cloud | Perímetro físico cerrado sin salida |
+| Control de versiones | El proveedor depreca modelos | Fijado por tu registro de artefactos | Control absoluto de pesos y runtime |
+| Escalado ante picos | Elástico inmediato por cuota | Autoescalado lento por arranque de GPU | Limitado al hardware ya instalado |
+| Operación requerida | Gestión de claves y límites de tasa | Mantenimiento de contenedores y GPU | Administración completa de red y sistemas |
+
+## Cuantización, privacidad de RAG y salidas estructuradas
+
+La cuantización reduce la precisión numérica de los pesos del modelo para caber en menos memoria VRAM y acelerar la generación. Pasar de FP16 a formatos de 8 bits como FP8 suele conservar casi intacta la calidad en razonamiento y seguimiento de instrucciones. Bajar a 4 bits mediante AWQ o GGUF recorta la memoria a la mitad frente a 8 bits. Conviene evaluar cada tarea crítica antes, porque esa compresión puede degradar extracción densa o código complejo.
+
+En sistemas de recuperación aumentada, el aislamiento del contexto importa tanto como el alojamiento del modelo generativo. Si el modelo de lenguaje corre en privado pero los embeddings se generan en una API externa, el contenido confidencial sigue saliendo de tu red. Tanto el modelo de vectorización como la base vectorial deben vivir en el mismo perímetro de red. Además, hay que aplicar filtros de permisos por usuario antes de inyectar fragmentos en el prompt.
+
+Las integraciones con tu ERP o CRM fallan cuando el modelo responde con texto libre en lugar de un esquema JSON válido. Para garantizar salidas estructuradas fiables con pesos abiertos, la arquitectura incorpora decodificación restringida mediante gramáticas libres de contexto o máquinas de estados finitos sobre los tokens permitidos. Así el motor de inferencia solo muestrea caracteres válidos según el JSON Schema exigido, eliminando reintentos costosos y errores de parseo en sistemas aguas abajo. Cuando el siguiente paso exige llevar esta arquitectura dentro de tu propia red sin dependencia de proveedores cloud, el plano técnico detallado se aborda en [IA on-premise](/servicios/ia-on-premise/).

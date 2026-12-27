@@ -1,0 +1,75 @@
+---
+title: "Preparación técnica ISO/IEC 42001 para PYMEs"
+h1: "Preparación técnica ISO/IEC 42001 para PYMEs"
+description: "Preparamos para PYMEs la arquitectura, registros de riesgos, controles y evidencias técnicas del SGIA ISO/IEC 42001 antes de la certificadora."
+primaryKeyword: "certificacion iso 42001 pymes"
+eyebrow: "Norma ISO 42001"
+category: "specialty"
+pillarSlug: "gobierno-seguridad-ia"
+order: 13
+summary: "Adecuación técnica para PYMEs y SaaS B2B de arquitectura, controles de ciclo de vida y evidencias para superar ISO/IEC 42001."
+directAnswer: "Preparamos tu arquitectura técnica, los registros de riesgos, los controles del ciclo de vida y las evidencias de ingeniería exigidas por un Sistema de Gestión de Inteligencia Artificial (SGIA) bajo ISO/IEC 42001. La auditoría de certificación oficial siempre la emite una entidad certificadora acreditada independiente; nuestro trabajo deja tus sistemas y repositorios listos para superarla sin fricción."
+primaryEntity:
+  name: "ISO/IEC 42001"
+  wikidata: "https://www.wikidata.org/wiki/Q138351903"
+mentions:
+  - name: "Reglamento de Inteligencia Artificial"
+    wikidata: "https://www.wikidata.org/wiki/Q108456694"
+  - name: "AESIA"
+    wikidata: "https://www.wikidata.org/wiki/Q115628752"
+  - name: "Seguridad informática"
+    wikidata: "https://www.wikidata.org/wiki/Q3510521"
+deliverables:
+  - "Análisis de brechas técnicas entre tus sistemas actuales y los requisitos del SGIA en ISO/IEC 42001"
+  - "Mapeo de cláusulas y controles del Anexo A hacia artefactos reales en Git, CI/CD y monitorización"
+  - "Registros técnicos de impacto, gestión de riesgos de IA, calidad de datos y supervisión humana"
+  - "Paquete de evidencias verificables y simulacro técnico previo a la auditoría de la entidad acreditada"
+idealFor:
+  - "PYMEs tecnológicas y proveedores SaaS B2B a los que una licitación o cliente grande exige certificar un SGIA"
+  - "Equipos pequeños que ya operan ISO 27001 y quieren integrar los controles específicos de ISO/IEC 42001 sin sobredimensionar"
+notFor:
+  - "Quienes buscan comprar un certificado emitido por el propio consultor sin intervención de una certificadora acreditada"
+  - "Grandes corporaciones multinacionales con múltiples filiales o empresas sin ningún sistema de IA real"
+relatedCases:
+  - "ai-compliance-saas"
+  - "traceable-doc-system"
+relatedGuides: []
+relatedServices:
+  - "gobierno-seguridad-ia"
+  - "auditoria-gobernanza-ia"
+  - "seguridad-inteligencia-artificial"
+indicativeRange: "2.200 € – 5.500 €"
+updated: 2026-12-27
+---
+
+Conviene aclararlo desde el principio: ninguna consultora emite certificados ISO/IEC 42001 válidos. La auditoría oficial y la emisión del certificado siempre corresponden a una entidad certificadora acreditada e independiente, cuyas tarifas en PYMEs españolas suelen situarse entre 1.000 € y 5.000 € según las jornadas de auditoría. Mi trabajo como [consultor de IA](/), dentro de la práctica de [gobierno y seguridad de la IA](/servicios/gobierno-seguridad-ia/), es preparar tus sistemas. Construimos la arquitectura, los controles de ciclo de vida y las evidencias de ingeniería que el auditor externo comprobará.
+
+Cuando una empresa intenta abordar ISO/IEC 42001 únicamente desde calidad, suele acabar con procedimientos desconectados de cómo despliega código su equipo. Luego llegan las no conformidades. El auditor pide pruebas de cómo se evalúa un prompt, cómo se registran incidencias o cómo se controla la calidad en RAG.
+
+## Cómo encaja ISO/IEC 42001 con el AI Act y la AESIA
+
+ISO/IEC 42001 define los requisitos de un Sistema de Gestión de Inteligencia Artificial (SGIA). Comparte la estructura de alto nivel de ISO 27001, lo que facilita integrarlo si ya gestionas seguridad de la información. Certificarse no sustituye automáticamente las obligaciones del Reglamento Europeo de IA (AI Act). Sin embargo, los controles de su Anexo A cubren gran parte de la disciplina que exigen Europa y la AESIA. Hablamos de inventario, evaluación de impacto, calidad de datos, trazabilidad y supervisión humana.
+
+En [la plataforma SaaS de compliance multiagente](/casos/ai-compliance-saas/) aplicamos esa lógica de evidencia continua sobre artefactos técnicos. Evaluamos código y documentación frente a 193 medidas guía en lugar de confiar en autoevaluaciones estáticas. En [el sistema documental con trazabilidad fuerte](/casos/traceable-doc-system/), cada afirmación conserva su vínculo con el documento origen. Ese patrón resuelve de raíz el requisito de explicabilidad y registro documental.
+
+## Mapeo de controles ISO/IEC 42001 a artefactos de ingeniería
+
+El auditor acreditado busca coherencia entre lo que declara tu política de IA y lo que ocurre en tus repositorios y entornos cloud. Esta tabla traduce requisitos habituales de la norma a evidencias técnicas concretas:
+
+| Ámbito de ISO/IEC 42001 | Qué exige la norma | Artefacto técnico en repositorio, CI/CD y monitorización |
+| --- | --- | --- |
+| Cláusula 6 y evaluación de impacto | Identificar riesgos y evaluar impacto antes de desplegar sistemas de IA | Ficha técnica de riesgo en Git por servicio, matriz AI Act y aprobación vía Pull Request |
+| Anexo A.5 y A.6 (Ciclo de vida) | Controlar diseño, desarrollo, pruebas, despliegue y cambios de versión | Versionado inmutable de prompts/modelos, pipelines CI/CD y puertas de evaluación automática |
+| Anexo A.7 (Datos para sistemas de IA) | Asegurar procedencia, calidad, permisos y pertinencia de los datos | Esquemas de ingestión validados, filtros de PII y reglas RBAC en índices de búsqueda |
+| Anexo A.8 (Información y transparencia) | Informar a usuarios e incluir trazabilidad de salidas y limitaciones | Avisos explícitos en interfaz, metadatos de fuentes citadas y documentación de límites |
+| Cláusula 9 y Anexo A.9 (Operación y uso) | Monitorizar rendimiento, derivas, incidentes y supervisión humana | Dashboards de latencia/coste/errores, alertas de deriva y logs de aprobación humana |
+
+## Fases de preparación antes de llamar a la certificadora
+
+Estructuramos la preparación técnica en tres bloques para evitar retrabajos con el equipo certificador:
+
+1. **Diagnóstico de brechas sobre sistemas reales**: revisamos qué flujos de IA tienes activos y qué cubre ya tu SGSI (si tienes ISO 27001). Identificamos qué controles faltan en repositorios, nube y datos. Si aún no existe evaluación previa, suele combinarse con una [auditoría técnica de IA](/servicios/auditoria-gobernanza-ia/).
+2. **Implantación de controles en arquitectura y CI/CD**: cerramos las brechas críticas junto a tu equipo de ingeniería. Aplicamos medidas de [seguridad en inteligencia artificial](/servicios/seguridad-inteligencia-artificial/) como filtrado de datos, control de acceso en RAG y pruebas automáticas antes de cada release.
+3. **Recopilación de evidencias y pre-auditoría técnica**: ordenamos los registros de ejecución, evaluaciones de impacto y actas de revisión. Después ejecutamos un simulacro técnico antes de que visite tu empresa la entidad certificadora.
+
+Si necesitas preparar un SGIA real para superar ISO/IEC 42001 sin frenar tus entregas de producto, cuéntame tu alcance actual en el [formulario de contacto](/#contacto).

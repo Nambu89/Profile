@@ -1,0 +1,287 @@
+---
+import Base from '../../layouts/Base.astro';
+import Schema from '../../components/Schema.astro';
+import {
+  getPillarServices,
+  getServices,
+  servicePath,
+  serviceSlug,
+} from '../../lib/services.ts';
+import { useTranslations } from '../../i18n/utils.ts';
+
+const t = useTranslations('es');
+const pillars = await getPillarServices();
+const allServices = await getServices();
+
+const title = 'Servicios de consultoría IA para PYMEs | Fernando Prada';
+const description =
+  'Cinco áreas de consultoría IA para PYMEs en España: arquitectura, agentes, Azure y GCP, IA privada open source y gobierno AI Act con rangos claros.';
+---
+<Base lang="es" title={title} description={description}>
+  <Schema
+    slot="head"
+    type="servicesIndex"
+    lang="es"
+    data={{
+      description,
+      items: allServices.map((s) => ({
+        name: s.data.h1,
+        url: servicePath(serviceSlug(s)),
+        description: s.data.summary,
+      })),
+    }}
+  />
+
+  <main id="main" class="services-hub">
+    <nav class="services-hub__breadcrumb" aria-label={t('a11y.breadcrumb')}>
+      <a href="/">{t('breadcrumb.home')}</a>
+      <span aria-hidden="true"> / </span>
+      <span aria-current="page">{t('nav.services')}</span>
+    </nav>
+
+    <header class="services-hub__header">
+      <p class="services-hub__eyebrow">{t('servicesIndex.eyebrow')}</p>
+      <h1>{t('servicesIndex.title')}</h1>
+      <p class="services-hub__lead">{t('servicesIndex.intro')}</p>
+    </header>
+
+    <section class="services-hub__pillars" aria-labelledby="pillars-heading">
+      <h2 id="pillars-heading">{t('servicesIndex.pillarsTitle')}</h2>
+      <ul class="services-hub__grid">
+        {pillars.map((pillar) => {
+          const slug = serviceSlug(pillar);
+          const children = allServices.filter((s) => s.data.pillarSlug === slug);
+          return (
+            <li class="services-hub__card fx-card">
+              <p class="services-hub__card-eyebrow">{pillar.data.eyebrow}</p>
+              <h3><a href={servicePath(slug)}>{pillar.data.h1}</a></h3>
+              <p class="services-hub__card-summary">{pillar.data.summary}</p>
+              <p class="services-hub__card-range">{pillar.data.indicativeRange}</p>
+              {children.length > 0 && (
+                <ul class="services-hub__children">
+                  {children.map((child) => (
+                    <li>
+                      <a href={servicePath(serviceSlug(child))}>{child.data.h1}</a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+
+    <section class="services-hub__matrix" aria-labelledby="matrix-heading">
+      <h2 id="matrix-heading">{t('servicesIndex.matrixTitle')}</h2>
+      <div class="services-hub__table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Pilar técnico</th>
+              <th>Cuándo elegirlo</th>
+              <th>Rango orientativo</th>
+            </tr>
+          </thead>
+          <tbody>
+            {pillars.map((pillar) => (
+              <tr>
+                <td><a href={servicePath(serviceSlug(pillar))}>{pillar.data.h1}</a></td>
+                <td>{pillar.data.summary}</td>
+                <td>{pillar.data.indicativeRange}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="services-hub__note">{t('pricing.note')}</p>
+    </section>
+
+    <section class="services-hub__consulting" aria-labelledby="hub-consulting-heading">
+      <h2 id="hub-consulting-heading">{t('services.consultingTitle')}</h2>
+      <p>
+        {t('services.consultingText')}{' '}
+        <a href="/">{t('services.consultingHomeLink')}</a>{' '}
+        {t('services.consultingMiddle')}{' '}
+        <a href="/#contacto">{t('services.consultingContactLink')}</a>.
+      </p>
+    </section>
+  </main>
+</Base>
+
+<style>
+  .services-hub {
+    max-width: 68rem;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem 6rem;
+  }
+  .services-hub__breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5ch;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+    margin-bottom: 2rem;
+  }
+  .services-hub__breadcrumb a {
+    color: var(--color-text-secondary);
+  }
+  .services-hub__breadcrumb a:hover {
+    color: var(--color-accent-electric-text);
+  }
+  .services-hub__header {
+    padding-bottom: 2.5rem;
+    border-bottom: 1px solid var(--veil-10);
+  }
+  .services-hub__eyebrow {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--color-accent-electric-text);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin: 0 0 0.75rem;
+  }
+  .services-hub__header h1 {
+    font-size: var(--text-3xl);
+    margin: 0 0 1rem;
+    max-width: 24ch;
+  }
+  .services-hub__lead {
+    color: var(--color-text-secondary);
+    font-size: var(--text-lg);
+    line-height: 1.65;
+    max-width: 65ch;
+    margin: 0;
+  }
+  .services-hub__pillars,
+  .services-hub__matrix {
+    margin-top: 3rem;
+  }
+  .services-hub__pillars h2,
+  .services-hub__matrix h2 {
+    font-size: var(--text-2xl);
+    margin: 0 0 1.5rem;
+  }
+  .services-hub__grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+  @media (min-width: 48rem) {
+    .services-hub__grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  .services-hub__card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    padding: 1.6rem;
+    background: var(--color-bg-card);
+    border: 1px solid var(--veil-10);
+    border-radius: var(--radius-brand);
+  }
+  .services-hub__card-eyebrow {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--color-accent-electric-text);
+    margin: 0;
+  }
+  .services-hub__card h3 {
+    font-size: var(--text-xl);
+    margin: 0;
+  }
+  .services-hub__card h3 a {
+    color: var(--color-text-primary);
+    text-decoration: none;
+  }
+  .services-hub__card h3 a:hover {
+    color: var(--color-accent-electric-text);
+  }
+  .services-hub__card-summary {
+    color: var(--color-text-secondary);
+    font-size: var(--text-sm);
+    line-height: 1.6;
+    margin: 0;
+  }
+  .services-hub__card-range {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+    margin: 0;
+  }
+  .services-hub__children {
+    margin: 0.5rem 0 0;
+    padding-top: 0.85rem;
+    padding-left: 1.1rem;
+    border-top: 1px solid var(--veil-10);
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+  .services-hub__children a {
+    color: var(--color-accent-electric-text);
+    font-size: var(--text-sm);
+    text-decoration: none;
+  }
+  .services-hub__children a:hover {
+    text-decoration: underline;
+  }
+  .services-hub__table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .services-hub__table-wrap table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-sm);
+  }
+  .services-hub__table-wrap th,
+  .services-hub__table-wrap td {
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--veil-10);
+    text-align: left;
+    vertical-align: top;
+  }
+  .services-hub__table-wrap th {
+    background: var(--color-bg-card);
+    color: var(--color-text-primary);
+  }
+  .services-hub__table-wrap td a {
+    color: var(--color-accent-electric-text);
+    font-weight: 600;
+  }
+  .services-hub__note {
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    margin: 1rem 0 0;
+    line-height: 1.5;
+  }
+  .services-hub__consulting {
+    margin-top: 3.5rem;
+    padding: 1.25rem 1.5rem;
+    background: var(--color-bg-card);
+    border: 1px solid var(--veil-10);
+    border-left: 3px solid var(--color-accent-electric-text);
+    border-radius: var(--radius-brand);
+  }
+  .services-hub__consulting h2 {
+    font-size: var(--text-lg);
+    margin: 0 0 0.4rem;
+  }
+  .services-hub__consulting p {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: var(--text-sm);
+    line-height: 1.6;
+  }
+  .services-hub__consulting a {
+    color: var(--color-accent-electric-text);
+  }
+</style>

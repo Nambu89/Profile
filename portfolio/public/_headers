@@ -11,7 +11,33 @@
   X-Robots-Tag: index, follow
 
 /hierro-hispano
-  X-Robots-Tag: noindex, follow
+  ! X-Robots-Tag
+  X-Robots-Tag: noindex, nofollow
 
 /hierro-hispano/*
+  ! X-Robots-Tag
+  X-Robots-Tag: noindex, nofollow
+
+/aviso-legal
+  ! X-Robots-Tag
+  X-Robots-Tag: noindex, follow
+
+/aviso-legal/*
+  ! X-Robots-Tag
+  X-Robots-Tag: noindex, follow
+
+/politica-de-privacidad
+  ! X-Robots-Tag
+  X-Robots-Tag: noindex, follow
+
+/politica-de-privacidad/*
+  ! X-Robots-Tag
+  X-Robots-Tag: noindex, follow
+
+/politica-de-cookies
+  ! X-Robots-Tag
+  X-Robots-Tag: noindex, follow
+
+/politica-de-cookies/*
+  ! X-Robots-Tag
   X-Robots-Tag: noindex, follow

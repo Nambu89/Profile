@@ -1,0 +1,73 @@
+---
+title: "Arquitectura en Google Cloud Vertex AI para PYMEs"
+h1: "Arquitectura de referencia en Vertex AI para PYMEs"
+description: "Planos de arquitectura en Google Cloud Vertex AI para PYMEs: Model Garden, Agent Builder, ADK en Cloud Run, RAG Engine y seguridad IAM/VPC."
+primaryKeyword: "google cloud vertex ai pymes"
+eyebrow: "Plataforma Google Cloud"
+category: "specialty"
+pillarSlug: "ia-microsoft-google-cloud"
+order: 9
+summary: "Arquitecturas de referencia, seguridad IAM/VPC y matriz técnica de componentes para construir sistemas IA en Vertex AI a escala PYME."
+directAnswer: "El servicio de consultoría en Google Cloud Vertex AI se centra en arquitecturas de referencia, evaluación comparativa frente a otras nubes y diseño de seguridad y portabilidad para PYMEs y empresas medianas cuyo núcleo de datos ya vive en GCP, Cloud Run o BigQuery. Aquí no presento casos de cliente ni métricas de despliegues previos: entrego planos técnicos, matrices de componentes, controles IAM y patrones interoperables listos para tu equipo de ingeniería."
+primaryEntity:
+  name: "Vertex AI"
+  wikidata: "https://www.wikidata.org/wiki/Q59904785"
+mentions:
+  - name: "Google Cloud Platform"
+    wikidata: "https://www.wikidata.org/wiki/Q17054505"
+  - name: "RAG"
+    wikidata: "https://www.wikidata.org/wiki/Q121362277"
+  - name: "Arquitectura de software"
+    wikidata: "https://www.wikidata.org/wiki/Q846636"
+deliverables:
+  - "Arquitectura de referencia sobre Vertex AI, BigQuery, Cloud Storage, RAG Engine y Cloud Run adaptada a tu organización"
+  - "Diseño de aislamiento de datos y permisos mediante VPC Service Controls, IAM mínimo privilegio y cuentas de servicio dedicadas"
+  - "Comparativa técnica y estimación de componentes entre Vertex AI Agent Builder, ADK en Cloud Run y Model Garden"
+  - "Especificación de interoperabilidad de herramientas y agentes mediante protocolos abiertos MCP y A2A"
+idealFor:
+  - "PYMEs con datos en BigQuery y servicios en Cloud Run que necesitan un plano técnico antes de construir en GCP"
+  - "Equipos técnicos que comparan Vertex AI frente a Microsoft Azure con criterios objetivos de coste y portabilidad"
+notFor:
+  - "Empresas que exigen referencias previas de producción ejecutadas por el consultor específicamente en Google Cloud"
+  - "Grandes corporaciones multinacionales o empresas cuyo ecosistema reside íntegramente en Microsoft 365 y Entra ID"
+relatedCases: []
+relatedGuides: []
+relatedServices: ["ia-microsoft-google-cloud", "arquitectura-sistemas-ia", "ia-open-source-privada"]
+indicativeRange: "1.800 € – 4.800 €"
+updated: 2026-12-27
+---
+
+## Por qué diseñar en Vertex AI cuando tu núcleo ya está en GCP
+
+Evaluar Google Cloud Vertex AI tiene sentido técnico cuando los datos operativos y analíticos ya residen en BigQuery, Cloud Storage o servicios desplegados en Cloud Run. Evitar copias entre nubes reduce la superficie de ataque y simplifica el linaje del dato. También aprovecha la facturación, los acuerdos de cumplimiento y las cuotas ya negociadas dentro de tu organización en Google Cloud.
+
+Para que el alcance quede claro desde el inicio, separo experiencia probada de diseño arquitectónico. Mi práctica ejecutada con clientes pertenece al stack Microsoft. En Google Cloud Vertex AI entrego arquitecturas de referencia, evaluación comparativa frente a Azure o despliegues abiertos y diseño de seguridad e interoperabilidad, sin atribuir despliegues previos ni métricas de cliente sobre GCP.
+
+Dentro de esa arquitectura de referencia conviene desacoplar tres capas técnicas. La primera es el acceso unificado a modelos mediante Model Garden. La segunda cubre la recuperación documental con RAG Engine y Vector Search sobre Cloud Storage y BigQuery. La tercera resuelve la ejecución agéntica mediante Vertex AI Agent Builder, Gemini en Vertex AI o agentes en Python con Agent Development Kit (ADK) desplegados en Cloud Run o Agent Engine.
+
+## Matriz técnica de componentes en Google Cloud Vertex AI
+
+Elegir el componente adecuado dentro de Vertex AI evita rehacer la plataforma cuando aparecen requisitos de red privada, latencia o lógica determinista en Python.
+
+| Componente GCP | Nivel de abstracción | Ventajas técnicas principales | Límites técnicos a considerar |
+| --- | --- | --- | --- |
+| Vertex AI Agent Builder | Servicio gestionado de bajo código | Arranque rápido para búsqueda interna, grounding y conectores | Menor control sobre bucles complejos y estado propio |
+| ADK en Cloud Run o Agent Engine | Pro-code en Python con contenedores | Control total de lógica, tests unitarios, streaming e integración MCP | Exige ingeniería de despliegue, sesiones y observabilidad |
+| Model Garden | Catálogo gestionado de modelos | Modelos Gemini, abiertos y de terceros tras un endpoint único | Disponibilidad dispar en Europa y límites de cuota por SKU |
+| RAG Engine y Vector Search | Indexación y recuperación gestionada | Conexión directa con Cloud Storage y BigQuery bajo control IAM | Menor flexibilidad si el documento exige chunking a medida |
+
+Para organizaciones en España y la Unión Europea conviene comprobar antes de diseñar qué modelos garantizan residencia y procesamiento en `europe-southwest1` (Madrid) o `europe-west1` (Bélgica). Algunos modelos de terceros dentro de Model Garden operan únicamente sobre endpoints globales o estadounidenses, lo que impacta en el análisis de cumplimiento normativo.
+
+## Seguridad perimetral con VPC Service Controls, IAM y portabilidad MCP/A2A
+
+El plano de seguridad en Google Cloud se apoya en aislar el perímetro antes de conectar ningún agente a datos internos. Mediante VPC Service Controls se define una frontera lógica alrededor de BigQuery, Cloud Storage y los endpoints de Vertex AI. Esa barrera impide la exfiltración hacia proyectos externos incluso ante el compromiso de una credencial o una mala configuración de salida.
+
+Cada agente desplegado en Cloud Run debe ejecutarse con su propia cuenta de servicio de mínimo privilegio y permisos granulares en IAM. Se eliminan ficheros JSON de servicio descargados y se autentica la comunicación interna mediante tokens OIDC y Workload Identity. Si el sistema responde en nombre de un usuario final, la autorización debe filtrarse antes de recuperar fragmentos en RAG Engine para no inyectar información restringida en la ventana de contexto.
+
+### Aislamiento, cuentas de servicio y estándares abiertos
+
+También conviene distinguir cuándo usar Agent Engine gestionado frente a un servicio estándar en Cloud Run. Agent Engine aporta gestión nativa de sesiones para prototipos con ADK, mientras Cloud Run ofrece control fino de red VPC, escalado a cero y compatibilidad estándar con cualquier contenedor Python o FastAPI.
+
+Para proteger la inversión técnica frente a cambios de tarifas o catálogo, diseño las herramientas internas tras servidores MCP (Model Context Protocol). El protocolo A2A queda reservado a escenarios multiagente donde los contratos de identidad y trazabilidad estén resueltos entre servicios. Mantener las reglas de dominio en Python dentro de contenedores portables permite migrar más adelante hacia [una arquitectura agnóstica de sistemas IA](/servicios/arquitectura-sistemas-ia/) o hacia [despliegues privados con software open source](/servicios/ia-open-source-privada/).
+
+Si necesitas revisar esta arquitectura de referencia para tu entorno GCP o compararla frente a Azure en [el pilar de plataformas cloud](/servicios/ia-microsoft-google-cloud/), puedes solicitar una sesión técnica desde [el formulario de contacto](/#contacto).
