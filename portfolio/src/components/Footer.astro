@@ -108,6 +108,11 @@ const year = new Date().getFullYear();
           {LEGAL_LINKS.map((link) => (
             <li><a href={link.href}>{link.label}</a></li>
           ))}
+          <li>
+            <button type="button" class="footer__legal-btn" data-open-cookie-settings>
+              {t('cookies.manage')}
+            </button>
+          </li>
         </ul>
       </nav>
     </div>
@@ -304,13 +309,27 @@ const year = new Date().getFullYear();
     margin: 0;
     padding: 0;
   }
-  .footer__legal a {
+  .footer__legal a,
+  .footer__legal-btn {
     color: var(--color-text-secondary);
     font-size: var(--text-xs);
     text-decoration: none;
   }
-  .footer__legal a:hover {
+  .footer__legal-btn {
+    padding: 0;
+    border: 0;
+    background: none;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .footer__legal a:hover,
+  .footer__legal-btn:hover,
+  .footer__legal-btn:focus-visible {
     color: var(--color-accent-electric-text);
+  }
+  .footer__legal-btn:focus-visible {
+    outline: 2px solid var(--color-accent-electric-text);
+    outline-offset: 2px;
   }
 
   @media (prefers-reduced-motion: reduce) {

@@ -1,0 +1,218 @@
+---
+// portfolio/src/components/CookieBanner.astro
+import { useTranslations } from '../i18n/utils.ts';
+import type { Lang } from '../i18n/ui.ts';
+
+interface Props {
+  lang?: Lang;
+}
+
+const { lang = 'es' } = Astro.props;
+const t = useTranslations(lang);
+---
+<aside
+  id="cookie-banner"
+  class="cookie-banner"
+  role="region"
+  aria-labelledby="cookie-banner-title"
+  hidden
+>
+  <div class="cookie-banner__body">
+    <p id="cookie-banner-title" class="cookie-banner__title">{t('cookies.title')}</p>
+    <p class="cookie-banner__text">
+      {t('cookies.body')}{' '}
+      <a href="/politica-de-cookies/" class="cookie-banner__link">{t('cookies.policyLink')}</a>.
+    </p>
+  </div>
+
+  <div id="cookie-prefs-panel" class="cookie-banner__prefs" hidden>
+    <div class="cookie-banner__pref">
+      <div>
+        <span class="cookie-banner__pref-name">{t('cookies.necessaryTitle')}</span>
+        <p class="cookie-banner__pref-desc">{t('cookies.necessaryDesc')}</p>
+      </div>
+      <span class="cookie-banner__pref-status">{t('cookies.alwaysOn')}</span>
+    </div>
+
+    <label class="cookie-banner__pref cookie-banner__pref--toggle" for="cookie-analytics-toggle">
+      <div>
+        <span class="cookie-banner__pref-name">{t('cookies.analyticsTitle')}</span>
+        <p class="cookie-banner__pref-desc">{t('cookies.analyticsDesc')}</p>
+      </div>
+      <input
+        id="cookie-analytics-toggle"
+        class="cookie-banner__checkbox"
+        type="checkbox"
+      />
+    </label>
+  </div>
+
+  <div class="cookie-banner__actions">
+    <button type="button" id="cookie-reject" class="cookie-banner__btn">
+      {t('cookies.reject')}
+    </button>
+    <button type="button" id="cookie-accept" class="cookie-banner__btn">
+      {t('cookies.accept')}
+    </button>
+    <button
+      type="button"
+      id="cookie-configure"
+      class="cookie-banner__btn cookie-banner__btn--secondary"
+      aria-expanded="false"
+      aria-controls="cookie-prefs-panel"
+    >
+      {t('cookies.configure')}
+    </button>
+    <button type="button" id="cookie-save" class="cookie-banner__btn" hidden>
+      {t('cookies.save')}
+    </button>
+  </div>
+</aside>
+
+<style>
+  .cookie-banner {
+    position: fixed;
+    left: 1.5rem;
+    bottom: 1.5rem;
+    z-index: 9998;
+    width: min(35rem, calc(100vw - 8.5rem));
+    padding: 1.15rem 1.25rem;
+    background: var(--color-bg-elevated);
+    color: var(--color-text-primary);
+    border: 1px solid var(--veil-20);
+    border-radius: var(--radius-brand);
+    box-shadow: var(--shadow-lg);
+  }
+  .cookie-banner[hidden] {
+    display: none;
+  }
+  .cookie-banner__title {
+    margin: 0 0 0.35rem;
+    font-family: var(--font-heading);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-text-primary);
+  }
+  .cookie-banner__text {
+    margin: 0;
+    font-size: var(--text-xs);
+    line-height: 1.55;
+    color: var(--color-text-secondary);
+  }
+  .cookie-banner__link {
+    color: var(--color-accent-electric-text);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .cookie-banner__prefs {
+    margin-top: 0.9rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--veil-10);
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .cookie-banner__prefs[hidden] {
+    display: none;
+  }
+  .cookie-banner__pref {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.65rem 0.75rem;
+    background: var(--color-bg-card);
+    border: 1px solid var(--veil-10);
+    border-radius: var(--radius-brand);
+  }
+  .cookie-banner__pref--toggle {
+    cursor: pointer;
+  }
+  .cookie-banner__pref-name {
+    display: block;
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--color-text-primary);
+  }
+  .cookie-banner__pref-desc {
+    margin: 0.2rem 0 0;
+    font-size: var(--text-xs);
+    line-height: 1.4;
+    color: var(--color-text-secondary);
+  }
+  .cookie-banner__pref-status {
+    flex-shrink: 0;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--color-text-muted);
+    white-space: nowrap;
+  }
+  .cookie-banner__checkbox {
+    flex-shrink: 0;
+    width: 1.15rem;
+    height: 1.15rem;
+    margin-top: 0.15rem;
+    accent-color: var(--color-accent);
+    cursor: pointer;
+  }
+  .cookie-banner__actions {
+    margin-top: 0.95rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem;
+  }
+  /* Aceptar y Rechazar comparten exactamente tamaño, borde y contraste. */
+  .cookie-banner__btn {
+    padding: 0.5rem 0.95rem;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--color-text-primary);
+    background: var(--color-bg-card);
+    border: 1px solid var(--veil-30);
+    border-radius: var(--radius-brand);
+    cursor: pointer;
+    transition: border-color var(--duration-fast) var(--ease-out-expo),
+                color var(--duration-fast) var(--ease-out-expo);
+  }
+  .cookie-banner__btn[hidden] {
+    display: none;
+  }
+  .cookie-banner__btn:hover,
+  .cookie-banner__btn:focus-visible {
+    border-color: var(--color-accent-electric-text);
+    color: var(--color-accent-electric-text);
+  }
+  .cookie-banner__btn:focus-visible,
+  .cookie-banner__link:focus-visible,
+  .cookie-banner__checkbox:focus-visible {
+    outline: 2px solid var(--color-accent-electric-text);
+    outline-offset: 2px;
+  }
+  .cookie-banner__btn--secondary {
+    margin-left: auto;
+    border-color: var(--veil-10);
+    color: var(--color-text-secondary);
+    font-weight: 500;
+  }
+
+  @media (max-width: 40rem) {
+    .cookie-banner {
+      left: 0.75rem;
+      right: 0.75rem;
+      bottom: 5rem;
+      width: auto;
+      padding: 1rem;
+    }
+    .cookie-banner__btn--secondary {
+      margin-left: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cookie-banner__btn {
+      transition: none;
+    }
+  }
+</style>
