@@ -55,7 +55,7 @@ Worker `profile` → Settings → Variables and Secrets. Las claves, como tipo *
 |--------|-------------|----------|
 | `FOUNDRY_OPENAI_ENDPOINT` / `FOUNDRY_API_KEY` | Sí | LLM y embeddings en Microsoft Foundry, endpoint `/openai/v1` (p. ej. `https://<recurso>.services.ai.azure.com/openai/v1`) |
 | `FOUNDRY_CHAT_DEPLOYMENT` / `FOUNDRY_EMBEDDING_DEPLOYMENT` | Con Foundry | Nombres de los deployments. El de embeddings tiene que aceptar `dimensions` (familia `text-embedding-3`) |
-| `GROQ_API_KEY` | Sí | Prompt Guard y moderación |
+| `GROQ_API_KEY` | Sí | Prompt Guard y moderación. Si Groq falla o no tiene cuota, modera el LLM del chat |
 | `ELEVENLABS_API_KEY` | Para la voz | Signed URL del agente de voz |
 | `ELEVENLABS_AGENT_ID` | No | Otro agente de voz |
 | `OPENAI_API_KEY` | No | Respaldo si no hay Foundry. Ojo: el tope de gasto de Foundry no cubre este camino |
