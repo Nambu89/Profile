@@ -17,6 +17,7 @@ import { personalInfo } from '../data/portfolio.ts';
 import { FerBotIsland } from '../components/islands/FerBotIsland';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
+import CookieBanner from '../components/CookieBanner.astro';
 
 interface Props {
   lang?: 'es';
@@ -84,6 +85,50 @@ const t = useTranslations(lang);
         }
       })();
     </script>
+
+    <!-- Google Tag Manager + Consent Mode v2 (modo avanzado).
+         El estado por defecto se fija en denied antes de cargar gtm.js para no
+         escribir cookies de analítica ni publicidad antes del consentimiento.
+         Si el visitante ya aceptó analítica en los últimos 12 meses, se
+         actualiza solo analytics_storage. -->
+    <script is:inline>
+      (function () {
+        window.dataLayer = window.dataLayer || [];
+        function gtag() {
+          window.dataLayer.push(arguments);
+        }
+        window.gtag = gtag;
+        gtag('consent', 'default', {
+          ad_storage: 'denied',
+          ad_user_data: 'denied',
+          ad_personalization: 'denied',
+          analytics_storage: 'denied',
+          wait_for_update: 500,
+        });
+        try {
+          var raw = localStorage.getItem('cookie_consent_v1');
+          if (raw) {
+            var saved = JSON.parse(raw);
+            var maxAgeMs = 365 * 24 * 60 * 60 * 1000;
+            if (
+              saved &&
+              saved.v === 1 &&
+              typeof saved.ts === 'number' &&
+              Date.now() - saved.ts < maxAgeMs &&
+              saved.analytics === true
+            ) {
+              gtag('consent', 'update', {
+                analytics_storage: 'granted',
+              });
+            }
+          }
+        } catch (e) {
+          /* Modo privado o JSON inválido: se mantiene denied por defecto. */
+        }
+        gtag('js', new Date());
+      })();
+    </script>
+    <script is:inline async src="https://www.googletagmanager.com/gtm.js?id=GTM-KDKSC3BX"></script>
 
     <title>{title}</title>
     <meta name="description" content={description} />
@@ -230,9 +275,12 @@ const t = useTranslations(lang);
 
     <Footer />
 
-    <!-- Foco de cursor, contadores y control accesible del mega menú. Archivos estáticos bajo 'self'. -->
+    <CookieBanner lang={lang} />
+
+    <!-- Foco de cursor, contadores, control del mega menú y preferencias de cookies. Archivos estáticos bajo 'self'. -->
     <script is:inline src="/scripts/motion.js" defer></script>
     <script is:inline src="/scripts/nav-megamenu.js" defer></script>
+    <script is:inline src="/scripts/cookie-consent.js" defer></script>
 
     <!-- Cualquier enlace con data-open-ferbot abre el chat. Si la isla aún no
          ha hidratado (client:idle), deja la petición en window y FerBot la

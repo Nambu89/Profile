@@ -3,7 +3,7 @@ import LegalLayout from '../layouts/LegalLayout.astro';
 ---
 <LegalLayout
   title="Política de cookies — Fernando Prada Gorgé"
-  description="Uso exclusivo de almacenamiento técnico (localStorage) y ausencia de cookies analíticas o publicitarias según la LSSI-CE y la AEPD."
+  description="Almacenamiento técnico (localStorage), gestión de consentimiento con Google Consent Mode v2 y cookies analíticas opcionales según la LSSI-CE y la AEPD."
   heading="Política de cookies"
 >
   <h2>1. Qué son las cookies y las tecnologías equivalentes</h2>
@@ -15,23 +15,26 @@ import LegalLayout from '../layouts/LegalLayout.astro';
     (<code>localStorage</code>).
   </p>
 
-  <h2>2. Por qué este sitio web no instala cookies analíticas ni publicitarias</h2>
+  <h2>2. Cómo gestiona este sitio el consentimiento y la medición</h2>
   <p>
-    Este sitio web no utiliza sistemas de analítica comportamental, etiquetas de seguimiento, píxeles de conversión ni
-    redes publicitarias. No se instalan cookies propias ni de terceros con fines estadísticos, comerciales o de
-    elaboración de perfiles.
+    Este sitio web carga Google Tag Manager con Google Consent Mode v2 en modo avanzado. Por defecto, antes de que
+    elijas una opción en el banner, el almacenamiento de analítica y de publicidad permanece denegado
+    (<code>denied</code>): no se crean cookies de medición ni de seguimiento publicitario. En ese estado previo, Google
+    Tag Manager puede enviar señales técnicas sin cookies para comunicar el estado del consentimiento.
   </p>
   <p>
-    De acuerdo con el artículo 22.2 de la LSSI-CE y los criterios de la Guía de la AEPD, están exentos de consentimiento
-    y de banner informativo aquellos dispositivos de almacenamiento estrictamente necesarios para prestar un servicio o
-    preferencia de interfaz solicitada expresamente por el usuario. Por ese motivo, esta web no muestra un banner de
-    aceptación de cookies.
+    No se utilizan cookies publicitarias ni elaboración de perfiles comerciales. Si pulsas <strong>Aceptar</strong> o
+    activas la casilla de analítica en <strong>Configurar</strong>, autorizas el almacenamiento de estadísticas de uso
+    (<code>analytics_storage</code>) para las etiquetas de analítica que operen a través de Google Tag Manager, como
+    Google Analytics 4 cuando esté conectado. Puedes cambiar o retirar tu elección en cualquier momento desde el enlace
+    <button type="button" class="legal-inline-btn" data-open-cookie-settings>Preferencias de cookies</button> del pie de
+    página.
   </p>
 
-  <h2>3. Inventario técnico de almacenamiento en navegador</h2>
+  <h2>3. Inventario de almacenamiento local y cookies</h2>
   <p>
-    El único dato persistente que este sitio guarda por defecto en tu navegador es la preferencia visual de tema claro u
-    oscuro mediante <code>localStorage</code> cuando utilizas el selector de tema:
+    A continuación se detallan las claves de almacenamiento técnico necesarias para la interfaz y las cookies analíticas
+    que solo pueden activarse tras tu consentimiento expreso:
   </p>
 
   <table>
@@ -50,9 +53,33 @@ import LegalLayout from '../layouts/LegalLayout.astro';
         <td><code>theme</code></td>
         <td><code>localStorage</code></td>
         <td>Propio (<code>fernandopradagorge.dev</code>)</td>
-        <td>Preferencia técnica para recordar si el visitante ha seleccionado el modo claro u oscuro de la interfaz</td>
-        <td>Persistente en el navegador hasta que el usuario cambie el ajuste o borre los datos del sitio</td>
-        <td>Exenta de consentimiento (art. 22.2 LSSI-CE y Guía AEPD: preferencia técnica de interfaz solicitada por el usuario)</td>
+        <td>Preferencia técnica para recordar si has elegido modo claro u oscuro</td>
+        <td>Persistente hasta cambiar el ajuste o borrar datos del sitio</td>
+        <td>Exenta de consentimiento (art. 22.2 LSSI-CE: preferencia técnica de interfaz)</td>
+      </tr>
+      <tr>
+        <td><code>cookie_consent_v1</code></td>
+        <td><code>localStorage</code></td>
+        <td>Propio (<code>fernandopradagorge.dev</code>)</td>
+        <td>Guarda tu decisión sobre cookies analíticas y la fecha para no repetir el aviso en cada visita</td>
+        <td>12 meses desde la última elección</td>
+        <td>Exenta de consentimiento (art. 22.2 LSSI-CE: registro técnico del consentimiento)</td>
+      </tr>
+      <tr>
+        <td><code>_ga</code></td>
+        <td>Cookie HTTP</td>
+        <td>Propio / Google Analytics 4</td>
+        <td>Distinguir usuarios de forma agregada para medir visitas y páginas consultadas cuando la analítica esté activa</td>
+        <td>Hasta 2 años (según configuración de la propiedad)</td>
+        <td>Sujeta a consentimiento previo (art. 22.2 LSSI-CE)</td>
+      </tr>
+      <tr>
+        <td><code>_ga_*</code></td>
+        <td>Cookie HTTP</td>
+        <td>Propio / Google Analytics 4</td>
+        <td>Conservar el estado de la sesión en Google Analytics 4 cuando la analítica esté activa (sufijo propio de la propiedad)</td>
+        <td>Hasta 2 años (según configuración de la propiedad)</td>
+        <td>Sujeta a consentimiento previo (art. 22.2 LSSI-CE)</td>
       </tr>
     </tbody>
   </table>
@@ -88,11 +115,16 @@ import LegalLayout from '../layouts/LegalLayout.astro';
     </li>
   </ul>
 
-  <h2>5. Cómo gestionar o eliminar el almacenamiento local y las cookies en tu navegador</h2>
+  <h2>5. Cómo retirar el consentimiento o borrar datos en tu navegador</h2>
   <p>
-    Puedes consultar, bloquear o eliminar en cualquier momento el valor <code>theme</code> guardado en
-    <code>localStorage</code> y cualquier cookie almacenada por servicios externos desde la configuración de tu
-    navegador:
+    La vía más directa para cambiar de opinión es abrir
+    <button type="button" class="legal-inline-btn" data-open-cookie-settings>Preferencias de cookies</button> desde el
+    pie de página, desactivar la analítica y guardar. Al hacerlo, se actualiza Consent Mode a denegado y el navegador
+    elimina las cookies analíticas accesibles (<code>_ga</code> y variantes <code>_ga_*</code>).
+  </p>
+  <p>
+    También puedes consultar, bloquear o eliminar en cualquier momento el almacenamiento local y las cookies desde la
+    configuración de tu navegador:
   </p>
   <ul>
     <li>
@@ -116,7 +148,24 @@ import LegalLayout from '../layouts/LegalLayout.astro';
     </li>
   </ul>
   <p>
-    Si eliminas la clave <code>theme</code> de <code>localStorage</code>, la web volverá a aplicar automáticamente el
-    tema claro u oscuro configurado en tu sistema operativo sin afectar al resto de funcionalidades.
+    Si eliminas <code>theme</code> de <code>localStorage</code>, la web volverá a seguir el tema del sistema operativo.
+    Si eliminas <code>cookie_consent_v1</code>, volverá a mostrarse el aviso de preferencias en la siguiente carga.
   </p>
 </LegalLayout>
+
+<style>
+  .legal-inline-btn {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-accent-electric-text);
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+  }
+  .legal-inline-btn:focus-visible {
+    outline: 2px solid var(--color-accent-electric-text);
+    outline-offset: 2px;
+  }
+</style>
