@@ -10,7 +10,7 @@ Sistemas multiagente, RAG y gobierno de IA enterprise en producción, sobre el s
 |-------|------------|
 | Web | Astro 7 (estático), TypeScript, CSS propio con tokens |
 | Interactividad | Una sola isla React: FerBot |
-| FerBot | Worker de Cloudflare en Python, RAG con embeddings de OpenAI, GPT-5.4 mini, moderación y Prompt Guard con Groq |
+| FerBot | Worker de Cloudflare en Python, RAG y chat con Microsoft Foundry (`gpt-oss-120b` y `text-embedding-3-large`), moderación y Prompt Guard con Groq |
 | Idiomas | Español (por defecto) e inglés |
 | Deploy | Cloudflare Workers |
 

@@ -99,13 +99,16 @@ def normalize(vector: List[float]) -> List[float]:
 
 
 async def post_json(http: HttpCall, url: str, key: str, body: dict, timeout: float) -> dict:
-	"""POST a una API compatible con OpenAI (Foundry, OpenAI o Groq). Un reintento si falla el servidor."""
+	"""POST a una API compatible con OpenAI (Foundry, OpenAI o Groq). Un reintento si falla el servidor.
+
+	Un 429 no se reintenta: repetir al instante vuelve a chocar con el mismo límite.
+	"""
 	status = 0
 	for _ in range(2):
 		status, data = await http("POST", url, {"Authorization": f"Bearer {key}"}, body, timeout)
 		if status == 200 and isinstance(data, dict):
 			return data
-		if status != 429 and status < 500:
+		if status < 500:
 			break
 	# Solo el código: el cuerpo podría traer detalles de la cuenta.
 	raise RuntimeError(f"HTTP {status} de {url.split('/')[2]}")
@@ -252,24 +255,31 @@ class FerBot:
 		return any(word in raw for word in ("malicious", "injection", "jailbreak", "unsafe", "label_1"))
 
 	async def violates_policy(self, text: str) -> bool:
-		"""Moderación (Groq). Si falla, deja pasar para no tumbar el chat."""
+		"""Moderación con Groq; si no puede (caído o sin cuota), con el modelo del chat.
+
+		Si fallan los dos, deja pasar para no tumbar el chat.
+		"""
 		if not self.settings.moderation or not text.strip():
 			return False
-		try:
-			verdict = extract_json(message_text(await post_json(self.http, GROQ_URL, self.settings.groq_key, {
-				"model": SAFEGUARD_MODEL,
-				"messages": [
-					{"role": "system", "content": MODERATION_POLICY},
-					{"role": "user", "content": text},
-				],
-				"temperature": 0,
-				"max_completion_tokens": 1024,
-				"reasoning_effort": "low",
-			}, timeout=20)))
-			return isinstance(verdict, dict) and int(verdict.get("violation", 0)) == 1
-		except Exception as error:
-			print(f"[ferbot] Moderación no disponible: {error}")
-			return False
+		body = {
+			"messages": [
+				{"role": "system", "content": MODERATION_POLICY},
+				{"role": "user", "content": text},
+			],
+			"max_completion_tokens": 1024,
+			"reasoning_effort": "low",
+		}
+		moderators = (
+			("Groq", GROQ_URL, self.settings.groq_key, {"model": SAFEGUARD_MODEL, "temperature": 0}),
+			("respaldo", f"{self.settings.llm_url}/chat/completions", self.settings.llm_key, {"model": self.settings.chat_model}),
+		)
+		for name, url, key, options in moderators:
+			try:
+				verdict = extract_json(message_text(await post_json(self.http, url, key, {**body, **options}, timeout=20)))
+				return int(verdict["violation"]) == 1
+			except Exception as error:
+				print(f"[ferbot] Moderación ({name}) no disponible: {type(error).__name__}: {error}")
+		return False
 
 	async def voice_session(self, payload: dict) -> dict:
 		"""Signed URL de un solo uso para el agente de voz. La API key no sale de aquí."""
