@@ -9,7 +9,12 @@ La web estática y FerBot son un solo Worker de Cloudflare, `profile`, que se de
 | Límite de peticiones | Durable Object `RateLimiter`, uno por ruta e IP |
 | MP3 del podcast | Todavía en Vercel Blob |
 
-`api/index.py`, `requirements.txt` y `vercel.json` siguen en el repo mientras el dominio apunte a Vercel: la misma rama funciona en los dos sitios. `vercel.json` es además la fuente de las cabeceras y los redirects.
+**Estado de la mudanza.** El dominio entra por dos rutas de Cloudflare (Workers Routes de la zona):
+
+- `fernandopradagorge.dev/*` → Worker `profile`
+- `fernandopradagorge.dev/api/*` → sin Worker: sigue en Vercel. Se borra cuando FerBot tenga sus secretos en el Worker.
+
+Para volver a Vercel basta con borrar las dos rutas: los registros DNS siguen apuntando allí. `api/index.py`, `requirements.txt` y `vercel.json` se quedan en el repo hasta apagar Vercel: el mismo código funciona en los dos sitios. `vercel.json` es además la fuente de las cabeceras y los redirects.
 
 ## Estructura del deploy
 
@@ -70,7 +75,7 @@ Worker `profile` → Settings → Build:
 - Build command: `npm ci && npm run build`
 - Deploy command: `npx wrangler@4.177.0 deploy` (versión fija: sin ella, cada build ejecutaría la última publicada con las credenciales de Cloudflare)
 
-Commits a `main` → producción. El dominio se asigna en Settings → Domains & Routes.
+Commits a `main` → producción. El dominio llega por las rutas de arriba.
 
 ## Desarrollo local
 
@@ -94,6 +99,6 @@ Y abre la home en el navegador para comprobar que FerBot responde.
 
 ## Problemas típicos
 
-- **FerBot no responde**: revisa `OPENAI_API_KEY` y `GROQ_API_KEY`, y los Function Logs del deploy. Si es un error de import, comprueba que `requirements.txt` sigue en `portfolio/`.
-- **FerBot bloquea a un usuario legítimo**: el mensaje es genérico a propósito; el motivo exacto está en los Function Logs.
+- **FerBot no responde**: mira los logs del Worker (`profile` → Observability) y que estén todos los secretos. Mientras `/api/*` siga en Vercel, los logs y las variables son los de Vercel.
+- **FerBot bloquea a un usuario legítimo**: el mensaje es genérico a propósito; el motivo exacto está en los logs.
 - **Cold starts**: la primera llamada tras un rato inactiva puede tardar 5-10 s porque genera los embeddings del CV.

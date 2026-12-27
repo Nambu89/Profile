@@ -14,5 +14,7 @@
 		"bindings": [{ "name": "RATE_LIMITER", "class_name": "RateLimiter" }]
 	},
 	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["RateLimiter"] }],
+	"workers_dev": true,
+	"preview_urls": false,
 	"observability": { "enabled": true }
 }

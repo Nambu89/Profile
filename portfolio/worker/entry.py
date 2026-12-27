@@ -10,7 +10,7 @@ from urllib.parse import urlsplit
 
 from workers import DurableObject, Response, WorkerEntrypoint, fetch
 
-from ferbot import FerBot, Settings
+from ferbot import MAX_BODY_CHARS, ApiError, FerBot, Settings
 
 HEADERS = {"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"}
 
@@ -19,7 +19,8 @@ bot = None
 
 
 async def http(method, url, headers, body, timeout):
-	options = {"method": method, "headers": {**headers, "User-Agent": "ferbot"}}
+	# Sin seguir redirecciones: las claves van en las cabeceras y no deben salir a otro host.
+	options = {"method": method, "headers": {**headers, "User-Agent": "ferbot"}, "redirect": "manual"}
 	if body is not None:
 		options["headers"]["Content-Type"] = "application/json"
 		options["body"] = json.dumps(body)
@@ -61,6 +62,12 @@ class Default(WorkerEntrypoint):
 		async def allow(key, limit, window):
 			return await self.env.RATE_LIMITER.getByName(key).hit(limit, window)
 
+		async def read_body():
+			# text() carga el cuerpo entero en memoria: los enormes se rechazan antes.
+			if int(request.headers.get("content-length") or 0) > 4 * MAX_BODY_CHARS:
+				raise ApiError(413, "Request too large")
+			return await request.text()
+
 		url = urlsplit(request.url)
 		status, data = await bot.handle(
 			method=str(request.method),
@@ -68,7 +75,7 @@ class Default(WorkerEntrypoint):
 			site_origin=f"{url.scheme}://{url.netloc}",
 			origin=request.headers.get("origin"),
 			ip=request.headers.get("cf-connecting-ip") or "",
-			read_body=request.text,
+			read_body=read_body,
 			allow=allow,
 		)
 		return Response.from_json(data, status=status, headers=HEADERS)
