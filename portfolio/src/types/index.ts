@@ -237,6 +237,8 @@ export interface Guide {
   pages?: number;
   /** Etiqueta de formato mostrada en tarjetas editoriales sin PDF. */
   badge?: LocalizedString;
+  /** Pilar temático para agrupar el índice cuando supera las guías con portada. */
+  pillar?: 'arquitectura' | 'multiagente' | 'cloud' | 'opensource' | 'gobierno';
   /** Fecha de publicación (ISO yyyy-mm-dd). Ordena el índice, la más reciente primero. */
   datePublished: string;
 }

@@ -1,0 +1,61 @@
+---
+// portfolio/src/pages/guias/microsoft-agent-framework-vs-langgraph.astro
+import Base from '../../layouts/Base.astro';
+import GuidePage from '../../components/GuidePage.astro';
+import Content from '../../guides/es/microsoft-agent-framework-vs-langgraph.mdx';
+import Schema from '../../components/Schema.astro';
+
+const lang = 'es' as const;
+const guide = {
+  "title": "Microsoft Agent Framework frente a LangGraph: qué elegir",
+  "description": "Comparativa técnica en curva de aprendizaje, portabilidad cloud, gestión de estado, Entra ID y mantenimiento para PYMEs en Azure o híbrido.",
+  "lead": "Si ya despliegas en Azure con Microsoft Foundry, Microsoft Agent Framework reduce código de integración. Si buscas portabilidad multicloud u open source on-premise con grafos complejos, LangGraph encaja mejor.",
+  "kicker": "Comparativa técnica · Frameworks",
+  "cover": "/guias/microsoft-agent-framework-vs-langgraph.webp",
+  "readingMinutes": 7,
+  "datePublished": "2026-12-02",
+  "primaryEntity": {
+    "name": "LangChain",
+    "wikidata": "https://www.wikidata.org/wiki/Q117340550"
+  },
+  "mentions": [
+    {
+      "name": "Microsoft",
+      "wikidata": "https://www.wikidata.org/wiki/Q2283"
+    },
+    {
+      "name": "Microsoft Foundry",
+      "wikidata": "https://www.wikidata.org/wiki/Q141613812"
+    },
+    {
+      "name": "Software de código abierto",
+      "wikidata": "https://www.wikidata.org/wiki/Q1130645"
+    }
+  ],
+  "related": [
+    "automotive-production-agents",
+    "itsm-agents-mvp"
+  ],
+  "relatedServices": [
+    "implementacion-sistemas-multiagente",
+    "microsoft-foundry",
+    "ia-open-source-privada"
+  ],
+  "sources": [
+    {
+      "name": "Microsoft Learn: Microsoft Agent Framework overview",
+      "url": "https://learn.microsoft.com/en-us/agent-framework/overview/agent-framework-overview"
+    },
+    {
+      "name": "LangGraph documentation: Architectural concepts",
+      "url": "https://langchain-ai.github.io/langgraph/"
+    }
+  ]
+};
+---
+<Base lang={lang} title={"Microsoft Agent Framework vs LangGraph en PYMEs"} description={guide.description}>
+  <Schema slot="head" type="guide" lang={lang} data={guide} />
+  <GuidePage lang={lang} {...guide}>
+    <Content />
+  </GuidePage>
+</Base>

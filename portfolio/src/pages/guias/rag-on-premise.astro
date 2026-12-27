@@ -1,0 +1,58 @@
+---
+// portfolio/src/pages/guias/rag-on-premise.astro
+import Base from '../../layouts/Base.astro';
+import GuidePage from '../../components/GuidePage.astro';
+import Content from '../../guides/es/rag-on-premise.mdx';
+import Schema from '../../components/Schema.astro';
+
+const lang = 'es' as const;
+const guide = {
+  "title": "RAG on-premise: arquitectura privada en red propia",
+  "description": "Plano completo de RAG on-premise para PYMEs: embeddings locales, Qdrant o PostgreSQL pgvector, inferencia vLLM, control RBAC y requisitos hardware.",
+  "lead": "Cuando la documentación fiscal, clínica o industrial no puede salir de tu red corporativa, un sistema RAG on-premise sustituye cada pieza cloud por componentes autoalojados auditables. Aquí tienes el stack completo y sus exigencias reales de hardware.",
+  "kicker": "Guía técnica · On-premise",
+  "cover": "/guias/rag-on-premise.webp",
+  "readingMinutes": 8,
+  "datePublished": "2026-12-21",
+  "primaryEntity": {
+    "name": "Generación aumentada por recuperación (RAG)",
+    "wikidata": "https://www.wikidata.org/wiki/Q121362277"
+  },
+  "mentions": [
+    {
+      "name": "Software de código abierto",
+      "wikidata": "https://www.wikidata.org/wiki/Q1130645"
+    },
+    {
+      "name": "Seguridad informática",
+      "wikidata": "https://www.wikidata.org/wiki/Q3510521"
+    },
+    {
+      "name": "Modelo extenso de lenguaje",
+      "wikidata": "https://www.wikidata.org/wiki/Q115305900"
+    }
+  ],
+  "related": [],
+  "relatedServices": [
+    "ia-on-premise",
+    "ia-open-source-privada",
+    "seguridad-inteligencia-artificial"
+  ],
+  "sources": [
+    {
+      "name": "vLLM Documentation: Production deployment engine",
+      "url": "https://docs.vllm.ai/en/latest/"
+    },
+    {
+      "name": "pgvector: Open-source vector similarity search for Postgres",
+      "url": "https://github.com/pgvector/pgvector"
+    }
+  ]
+};
+---
+<Base lang={lang} title={"RAG on-premise privado sin nube externa: arquitectura"} description={guide.description}>
+  <Schema slot="head" type="guide" lang={lang} data={guide} />
+  <GuidePage lang={lang} {...guide}>
+    <Content />
+  </GuidePage>
+</Base>

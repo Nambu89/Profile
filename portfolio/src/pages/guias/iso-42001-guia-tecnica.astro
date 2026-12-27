@@ -1,0 +1,62 @@
+---
+// portfolio/src/pages/guias/iso-42001-guia-tecnica.astro
+import Base from '../../layouts/Base.astro';
+import GuidePage from '../../components/GuidePage.astro';
+import Content from '../../guides/es/iso-42001-guia-tecnica.mdx';
+import Schema from '../../components/Schema.astro';
+
+const lang = 'es' as const;
+const guide = {
+  "title": "Norma ISO/IEC 42001: Sistema de Gestión de IA aplicado a código",
+  "description": "Mapa técnico del Anexo A y B de ISO/IEC 42001 para PYMEs: cómo enlazar el SGIA con repositorios Git, pipelines RAG, evaluación y registro de riesgos.",
+  "lead": "ISO/IEC 42001 es el estándar auditable para gestionar sistemas de inteligencia artificial. Explicamos su estructura de controles y cómo generar gran parte de las evidencias del Anexo A directamente desde el ciclo técnico sin duplicar papeleo.",
+  "kicker": "Guía estándar · ISO/IEC 42001",
+  "cover": "/guias/iso-42001-guia-tecnica.webp",
+  "readingMinutes": 8,
+  "datePublished": "2026-11-25",
+  "primaryEntity": {
+    "name": "ISO/IEC 42001",
+    "wikidata": "https://www.wikidata.org/wiki/Q138351903"
+  },
+  "mentions": [
+    {
+      "name": "Reglamento de Inteligencia Artificial",
+      "wikidata": "https://www.wikidata.org/wiki/Q108456694"
+    },
+    {
+      "name": "Agencia Española de Supervisión de la Inteligencia Artificial",
+      "wikidata": "https://www.wikidata.org/wiki/Q115628752"
+    },
+    {
+      "name": "Arquitectura de software",
+      "wikidata": "https://www.wikidata.org/wiki/Q846636"
+    }
+  ],
+  "related": [
+    "ai-compliance-saas",
+    "traceable-doc-system",
+    "bi-governance-agents"
+  ],
+  "relatedServices": [
+    "certificacion-iso-42001-ia",
+    "auditoria-gobernanza-ia",
+    "gobierno-seguridad-ia"
+  ],
+  "sources": [
+    {
+      "name": "ISO: ISO/IEC 42001 Artificial intelligence management system",
+      "url": "https://www.iso.org/standard/42001"
+    },
+    {
+      "name": "EUR-Lex: Reglamento (UE) 2024/1689 de Inteligencia Artificial",
+      "url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj"
+    }
+  ]
+};
+---
+<Base lang={lang} title={"Norma ISO/IEC 42001 SGIA: guía técnica para empresas"} description={guide.description}>
+  <Schema slot="head" type="guide" lang={lang} data={guide} />
+  <GuidePage lang={lang} {...guide}>
+    <Content />
+  </GuidePage>
+</Base>

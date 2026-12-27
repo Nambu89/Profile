@@ -79,6 +79,19 @@ export interface SchemaServiceData {
   parentBreadcrumb?: { name: string; path: string };
 }
 
+export interface SchemaGlossaryTerm {
+  id: string;
+  name: string;
+  description: string;
+  wikidata?: string;
+}
+
+export interface SchemaGlossaryData {
+  name: string;
+  description: string;
+  terms: SchemaGlossaryTerm[];
+}
+
 export interface SchemaServicesIndexData {
   description: string;
   items: Array<{ name: string; url: string; description: string }>;
@@ -95,6 +108,7 @@ type Props =
   | { type: 'article'; lang: Lang; data: SchemaArticleData }
   | { type: 'service'; lang: Lang; data: SchemaServiceData }
   | { type: 'servicesIndex'; lang: Lang; data: SchemaServicesIndexData }
+  | { type: 'glossary'; lang: Lang; data: SchemaGlossaryData }
   | { type: 'talks'; lang: Lang; data: SchemaTalksData }
   | { type: 'videos'; lang: Lang; data: SchemaVideosData }
   | { type: 'guide'; lang: Lang; data: SchemaGuideData }
@@ -481,8 +495,49 @@ if (props.type === 'person') {
         '@type': 'BreadcrumbList',
         '@id': `${canonical}#breadcrumb`,
         itemListElement: [
+        { '@type': 'ListItem', position: 1, name: t('breadcrumb.home'), item: homeUrl },
+        { '@type': 'ListItem', position: 2, name: t('nav.services'), item: canonical },
+      ],
+    },
+  ],
+};
+} else if (props.type === 'glossary') {
+  const gl = props.data;
+  const glossaryId = `${canonical}#glossary`;
+  node = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'DefinedTermSet',
+        '@id': glossaryId,
+        name: gl.name,
+        description: gl.description,
+        url: canonical,
+        inLanguage: 'es-ES',
+        isPartOf: { '@id': `${origin}/#website` },
+        about: {
+          '@type': 'Thing',
+          name: 'Inteligencia artificial',
+          sameAs: 'https://www.wikidata.org/wiki/Q11660',
+        },
+        author: { '@id': personId },
+        publisher: { '@id': personId },
+        hasDefinedTerm: gl.terms.map((term) => ({
+          '@type': 'DefinedTerm',
+          '@id': `${canonical}#${term.id}`,
+          url: `${canonical}#${term.id}`,
+          name: term.name,
+          description: term.description,
+          inDefinedTermSet: { '@id': glossaryId },
+          ...(term.wikidata ? { sameAs: term.wikidata } : {}),
+        })),
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${canonical}#breadcrumb`,
+        itemListElement: [
           { '@type': 'ListItem', position: 1, name: t('breadcrumb.home'), item: homeUrl },
-          { '@type': 'ListItem', position: 2, name: t('nav.services'), item: canonical },
+          { '@type': 'ListItem', position: 2, name: t('nav.glossary'), item: canonical },
         ],
       },
     ],

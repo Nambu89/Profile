@@ -1,0 +1,66 @@
+---
+// portfolio/src/pages/guias/frameworks-agentes-ia.astro
+import Base from '../../layouts/Base.astro';
+import GuidePage from '../../components/GuidePage.astro';
+import Content from '../../guides/es/frameworks-agentes-ia.mdx';
+import Schema from '../../components/Schema.astro';
+
+const lang = 'es' as const;
+const guide = {
+  "title": "Frameworks para construir agentes de IA: criterio de elección",
+  "description": "Comparativa técnica entre Microsoft Agent Framework, LangGraph, CrewAI y SDKs directos en Python para elegir sin sobreingeniería en PYMEs.",
+  "lead": "Antes de instalar un framework multiagente conviene comprobar si basta un cliente Python estándar con salidas tipadas. Analizamos Microsoft Agent Framework, LangGraph, CrewAI y SDKs nativos por control de estado, trazas y mantenimiento.",
+  "kicker": "Hub comparativo · Frameworks",
+  "cover": "/guias/frameworks-agentes-ia.webp",
+  "readingMinutes": 8,
+  "datePublished": "2026-12-10",
+  "primaryEntity": {
+    "name": "Sistema multi-agente",
+    "wikidata": "https://www.wikidata.org/wiki/Q529909"
+  },
+  "mentions": [
+    {
+      "name": "Microsoft",
+      "wikidata": "https://www.wikidata.org/wiki/Q2283"
+    },
+    {
+      "name": "LangChain",
+      "wikidata": "https://www.wikidata.org/wiki/Q117340550"
+    },
+    {
+      "name": "Python",
+      "wikidata": "https://www.wikidata.org/wiki/Q28865"
+    }
+  ],
+  "related": [
+    "bi-governance-agents",
+    "automotive-production-agents",
+    "resilient-doc-pipeline"
+  ],
+  "relatedServices": [
+    "implementacion-sistemas-multiagente",
+    "sistemas-multiagente",
+    "microsoft-foundry"
+  ],
+  "sources": [
+    {
+      "name": "Microsoft Learn: Microsoft Agent Framework overview",
+      "url": "https://learn.microsoft.com/en-us/agent-framework/overview/agent-framework-overview"
+    },
+    {
+      "name": "LangGraph documentation: Overview",
+      "url": "https://langchain-ai.github.io/langgraph/"
+    },
+    {
+      "name": "Model Context Protocol (MCP): Introduction",
+      "url": "https://modelcontextprotocol.io/introduction"
+    }
+  ]
+};
+---
+<Base lang={lang} title={"Frameworks para agentes de IA en producción | Comparativa"} description={guide.description}>
+  <Schema slot="head" type="guide" lang={lang} data={guide} />
+  <GuidePage lang={lang} {...guide}>
+    <Content />
+  </GuidePage>
+</Base>

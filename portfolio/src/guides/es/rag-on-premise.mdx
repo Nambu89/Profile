@@ -1,0 +1,66 @@
+## La respuesta corta
+
+- **Arquitectura privada:** Un sistema de [generación aumentada por recuperación](/glosario-ia/#rag) on-premise ejecuta ingesta, vectorización e inferencia dentro de tu propia red o servidor dedicado, sin enviar documentos a APIs externas.
+- **Hardware realista para PYMEs:** Con una GPU de 24 GB a 48 GB de VRAM en servidor Linux estándar cubres entre 5 y 25 usuarios concurrentes usando modelos cuantizados de 8B a 24B parámetros.
+- **Presupuesto acotado por fases:** La implantación en empresas medianas en España oscila entre 2.800 € y 8.500 € según integraciones, con un gasto mensual posterior de 50 € a 400 €.
+- **Aislamiento documental obligatorio:** El motor debe aplicar [listas de control de acceso en RAG](/glosario-ia/#acl-rag) antes de recuperar fragmentos para evitar filtraciones internas entre departamentos.
+
+## Qué resuelve un rag on premise frente al cloud público
+
+Un despliegue de rag on premise evita que la información confidencial salga del perímetro corporativo. Despachos jurídicos, ingenierías, clínicas y departamentos financieros manejan contratos, historiales médicos, planos técnicos o balances fiscales que no pueden quedar expuestos en registros externos.
+
+Al alojar la tubería de datos en servidores propios bajo control de la empresa, mantienes la custodia física de los ficheros originales y del índice vectorial. Ese control facilita el cumplimiento del RGPD y simplifica las auditorías frente al Reglamento de IA europeo. Antes de dimensionar hardware, puedes revisar las bases del patrón en nuestra guía de [arquitectura RAG para empresas](/guias/arquitectura-rag-empresas/).
+
+Tampoco hace falta montar un clúster multinacional. Un [consultor de IA](/) especializado en PYMEs acota el alcance por fases para evitar inversiones sin retorno. Cuando el volumen de consultas es estable y los datos son sensibles, el coste fijo de un nodo dedicado supera en predictibilidad al pago por token, como detallamos al comparar [modelos abiertos y APIs propietarias](/guias/llm-open-source-vs-api-propietaria/).
+
+## Qué componentes necesita un rag on premise y cuánta VRAM consume
+
+Montar un rag on premise en producción requiere sustituir cada servicio gestionado del cloud por un componente equivalente con licencia abierta o permisible. El rendimiento del sistema depende tanto de la extracción documental y el reordenamiento semántico como del propio modelo de lenguaje.
+
+El error más frecuente es reservar toda la memoria gráfica para el modelo generativo y olvidar que los embeddings y el reranker también consumen VRAM en paralelo. La siguiente tabla recoge la equivalencia estándar para equipos de 5 a 25 usuarios concurrentes en castellano.
+
+| Capa del pipeline | Equivalente cloud habitual | Stack on-premise recomendado | Licencia | VRAM estimada (5 a 25 usuarios) |
+| --- | --- | --- | --- | --- |
+| Ingesta y OCR | Azure Document Intelligence o Google Document AI | Docling, Tesseract o PaddleOCR | MIT / Apache 2.0 | 0 a 4 GB (CPU viable) |
+| Embeddings multilingües | text-embedding-3-large o Cohere Embed | BGE-M3 o E5-Mistral-7B cuantizado | MIT | 2 a 6 GB |
+| Índice vectorial y léxico | Pinecone o Azure AI Search | Qdrant o PostgreSQL con pgvector | Apache 2.0 / PostgreSQL | 0 GB (RAM y NVMe) |
+| Reranker semántico | Cohere Rerank | BGE-Reranker-v2-m3 | MIT | 1,5 a 3 GB |
+| Motor de inferencia LLM | OpenAI o Anthropic vía API | vLLM con Qwen 2.5 14B o Mistral Small 24B (FP8 o AWQ) | Apache 2.0 | 12 a 24 GB con caché KV |
+| Gateway RBAC y auditoría | Azure API Management | LiteLLM Proxy o FastAPI con OIDC y Active Directory | MIT | 0 GB (CPU viable) |
+
+Con una sola tarjeta de 24 GB de VRAM, como una RTX 4090 o una NVIDIA L4, ejecutas BGE-M3, el reranker y un modelo de 8B a 14B en cuantización AWQ. Esa configuración atiende entre 5 y 12 usuarios simultáneos con latencias estables. Para usar modelos de 24B a 32B parámetros con 15 a 25 usuarios concurrentes, conviene subir a 48 GB de VRAM mediante dos GPUs de 24 GB o una L40S.
+
+La elección exacta del modelo depende de la densidad técnica de tus documentos y del idioma predominante. En la guía sobre [modelos de IA locales para empresas](/guias/modelos-ia-locales-empresas/) analizamos cómo equilibrar precisión en español, tamaño de contexto y consumo de memoria según la carga real.
+
+## Cómo proteger permisos documentales y red interna en el despliegue
+
+La seguridad en un rag on premise no termina al cortar el tráfico hacia APIs públicas. Si indexas carpetas de dirección y recursos humanos sin filtrado de identidad, cualquier empleado recuperará nóminas o contratos en su primera consulta.
+
+El control de acceso actúa en dos pasos. Durante la ingesta, cada fragmento guarda los grupos de Active Directory, Entra ID o LDAP autorizados para leer el fichero. Al consultar, el gateway valida el token OIDC del usuario e inyecta un filtro obligatorio en Qdrant o pgvector antes de buscar por similitud. Así el modelo nunca recibe fragmentos que el usuario no pueda abrir en el servidor de archivos.
+
+Completa el aislamiento ubicando vLLM y la base vectorial en una VLAN sin salida a internet, accesible solo desde el proxy corporativo. Valida tipos MIME, elimina macros antes de ejecutar el OCR en contenedores sin privilegios y registra usuario, fecha y fragmentos recuperados.
+
+Antes de abrir el asistente a la plantilla, revisa nuestro servicio de [seguridad para inteligencia artificial](/servicios/seguridad-inteligencia-artificial/) y las opciones de [IA open source privada](/servicios/ia-open-source-privada/).
+
+## Cuánto cuesta montar y operar un RAG privado en España
+
+El coste total de propiedad de un rag on premise en una PYME española suma tres partidas: servidor dedicado, implantación y operación mensual. La fórmula práctica a 24 meses es:
+
+`TCO a 24 meses = Servidor o GPU dedicada + Implantación por fases + (Operación mensual x 24)`
+
+Dividir el proyecto en entregas verificables evita comprometer un presupuesto anual cerrado desde el primer día:
+
+- **Diagnóstico y prueba controlada (900 € a 2.200 €):** Inventario de fuentes, limpieza de formatos complejos, validación de recuperación sobre PDFs reales y cálculo exacto de VRAM.
+- **Implantación en producción con RBAC (2.800 € a 6.500 €):** Despliegue en Docker Compose o Kubernetes ligero, sincronización incremental de carpetas o SharePoint local, reranking multilingüe y permisos por grupo.
+- **Integraciones empresariales avanzadas (hasta 8.500 €):** Conexión con ERP, CRM interno o flujos de aprobación manteniendo toda la ejecución dentro de la red corporativa.
+- **Operación mensual recurrente (50 € a 400 € al mes):** Consumo eléctrico del nodo, copias de seguridad cifradas, monitorización de logs y actualización periódica de librerías.
+
+Al usar licencias Apache 2.0, MIT o PostgreSQL evitas cánones por asiento o subidas de tarifa de terceros. Consulta los criterios de selección de software en la guía de [IA open source para empresas](/guias/ia-open-source-empresas/).
+
+## Cuándo elegir hardware propio frente a servidor dedicado europeo
+
+Al desplegar un rag on premise, decidir entre servidor propio en oficina o nodo dedicado en Europa depende de tu equipo técnico y requisitos de latencia. Comprar equipo propio compensa cuando ya dispones de sala técnica refrigerada, alimentación ininterrumpida, copias externas y personal de sistemas para gestionar parches.
+
+Alquilar un servidor bare-metal en la Unión Europea resulta más ágil para empresas de 20 a 200 empleados sin CPD propio. Obtienes ancho de banda estable, redundancia eléctrica y aislamiento físico sin amortizar hardware a cuatro años, manteniendo los datos fuera de servicios SaaS compartidos.
+
+Un servicio especializado de [IA on-premise para empresas](/servicios/ia-on-premise/) permite validar la recuperación documental sobre tus propios archivos antes de adquirir equipamiento definitivo. Si quieres evaluar qué arquitectura encaja con tu volumen documental y presupuesto, solicita una revisión técnica en el [formulario de contacto](/#contacto).

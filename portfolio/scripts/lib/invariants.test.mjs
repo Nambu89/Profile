@@ -201,7 +201,7 @@ const guideSlugs = existsSync(GUIDES_ES_DIR)
     : [];
 
 test('todas las guías definidas existen en dist/guias/<slug>/index.html y sitemap', () => {
-    assert.ok(guideSlugs.length >= 10, `se esperaban 10 guías en src/guides/es/, hay ${guideSlugs.length}`);
+    assert.ok(guideSlugs.length >= 36, `se esperaban 36 guías en src/guides/es/, hay ${guideSlugs.length}`);
     assert.ok(existsSync(join(DIST, 'guias', 'index.html')), 'falta dist/guias/index.html');
     for (const slug of guideSlugs) {
         const htmlPath = join(DIST, 'guias', slug, 'index.html');
@@ -211,6 +211,21 @@ test('todas las guías definidas existen en dist/guias/<slug>/index.html y sitem
             `/guias/${slug}/ no aparece en dist/sitemap-0.xml`
         );
     }
+});
+
+
+test('glosario semántico /glosario-ia/ existe con DefinedTermSet y está en el sitemap', () => {
+    const gl = pages.find((p) => p.rel === '/glosario-ia/index.html');
+    assert.ok(gl, `falta dist/glosario-ia/index.html — ${BUILD_HINT}`);
+    const blocks = jsonLdBlocksOf(gl.html);
+    assert.ok(blocks.length >= 1, '/glosario-ia/ debe emitir JSON-LD');
+    const parsed = JSON.parse(blocks[0]);
+    const hasSet = JSON.stringify(parsed).includes('"DefinedTermSet"');
+    assert.ok(hasSet, '/glosario-ia/ debe declarar DefinedTermSet en JSON-LD');
+    assert.ok(
+        sitemap.includes(`<loc>${SITE_ORIGIN}/glosario-ia/</loc>`),
+        '/glosario-ia/ no aparece en dist/sitemap-0.xml'
+    );
 });
 
 // ---------------------------------------------------------------------------

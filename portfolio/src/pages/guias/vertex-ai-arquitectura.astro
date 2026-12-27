@@ -1,0 +1,58 @@
+---
+// portfolio/src/pages/guias/vertex-ai-arquitectura.astro
+import Base from '../../layouts/Base.astro';
+import GuidePage from '../../components/GuidePage.astro';
+import Content from '../../guides/es/vertex-ai-arquitectura.mdx';
+import Schema from '../../components/Schema.astro';
+
+const lang = 'es' as const;
+const guide = {
+  "title": "Qué es Vertex AI y cómo estructurarlo en producción para PYMEs",
+  "description": "Plano modular de Vertex AI en Google Cloud para PYMEs: Model Garden, RAG Engine, Agent Engine, Pipelines, Vector Search y control de cuotas IAM.",
+  "lead": "Guía práctica para estructurar proyectos en Google Cloud Vertex AI sin sobredimensionar servicios: qué hace cada módulo, dónde residen los datos en Europa y cómo fijar límites de gasto y perímetros IAM desde el primer día.",
+  "kicker": "Guía de plataforma · Google Cloud",
+  "cover": "/guias/vertex-ai-arquitectura.webp",
+  "readingMinutes": 8,
+  "datePublished": "2026-11-27",
+  "primaryEntity": {
+    "name": "Vertex AI",
+    "wikidata": "https://www.wikidata.org/wiki/Q59904785"
+  },
+  "mentions": [
+    {
+      "name": "Google Cloud Platform",
+      "wikidata": "https://www.wikidata.org/wiki/Q17054505"
+    },
+    {
+      "name": "Generación aumentada por recuperación (RAG)",
+      "wikidata": "https://www.wikidata.org/wiki/Q121362277"
+    },
+    {
+      "name": "Arquitectura de software",
+      "wikidata": "https://www.wikidata.org/wiki/Q846636"
+    }
+  ],
+  "related": [],
+  "relatedServices": [
+    "google-cloud-vertex-ai",
+    "ia-microsoft-google-cloud",
+    "arquitectura-sistemas-ia"
+  ],
+  "sources": [
+    {
+      "name": "Google Cloud: Vertex AI documentation overview",
+      "url": "https://cloud.google.com/vertex-ai/docs/start/introduction-unified-platform"
+    },
+    {
+      "name": "Google Cloud: Vertex AI RAG Engine overview",
+      "url": "https://cloud.google.com/vertex-ai/generative-ai/docs/rag-engine/rag-overview"
+    }
+  ]
+};
+---
+<Base lang={lang} title={"Vertex AI en Google Cloud: arquitectura modular y cuotas"} description={guide.description}>
+  <Schema slot="head" type="guide" lang={lang} data={guide} />
+  <GuidePage lang={lang} {...guide}>
+    <Content />
+  </GuidePage>
+</Base>

@@ -1,0 +1,77 @@
+## La respuesta corta
+
+- **Workspace frente a Gemini Enterprise:** Google Workspace añade ayuda en correo y documentos, mientras Gemini Enterprise suma buscador interno y agentes sobre conectores propios.
+- **API de Vertex AI para procesos:** Si necesitas integrar un ERP, versionar prompts en Git y controlar el gasto por petición, la API supera al modelo por usuario.
+- **Presupuesto acotado en España:** Una PYME suele asumir de 50 € a 400 € al mes en nube tras fases de proyecto de 900 € a 8.500 €.
+- **DLP y retención cero:** Vertex AI permite anonimizar datos antes de la llamada y desactivar el caché de 24 horas bajo facturación aprobada.
+
+## Qué separa a Gemini Enterprise de Workspace y la API de Vertex AI
+
+Google separa Gemini en Workspace, Gemini Enterprise y la API de Vertex AI en tres niveles pensados para problemas distintos dentro de una empresa mediana. Confundir una licencia de puesto con una plataforma de ingeniería genera costes fijos difíciles de amortizar.
+
+El primer nivel es Gemini integrado en Google Workspace dentro de los planes Business Standard y Plus. Sirve para redactar correos en Gmail, resumir textos en Docs o preparar tablas en Sheets dentro de la sesión personal de cada empleado.
+
+El segundo nivel corresponde a Gemini Enterprise, la plataforma agéntica independiente de Google Cloud. Su edición Business funciona como SaaS web (`business.gemini.google`) para 1 a 500 usuarios, ofrece unos 25 GiB indexados por persona y parte de 21 USD por usuario al mes en plan anual. Esa edición no usa la consola de Google Cloud ni admite actualización directa hacia niveles superiores. Las ediciones Standard (desde 30 USD por usuario al mes y unos 30 GiB) y Plus (unos 75 GiB con conectores avanzados) sí se gestionan desde Google Cloud.
+
+El tercer nivel es la API de Vertex AI para construir software propio con pago por token. Antes de comprometer licencias anuales, conviene validar el enfoque con un [consultor de IA](/) o revisar las opciones de [integración en Google Cloud y Microsoft](/servicios/ia-microsoft-google-cloud/).
+
+## Contraste entre productividad personal y pipelines auditables en Vertex AI
+
+Elegir entre Gemini en Workspace, Gemini Enterprise y la API de Vertex AI exige comparar propiedad técnica, seguridad, conectores y estructura de gasto. La siguiente tabla resume las diferencias operativas para una PYME.
+
+| Dimensión operativa | Gemini en Workspace | Gemini Enterprise (Standard / Plus) | API de Vertex AI en Google Cloud |
+| --- | --- | --- | --- |
+| Uso principal | Productividad individual en ofimática | Búsqueda transversal y agentes internos | Pipelines corporativos y automatización backend |
+| Propiedad de prompts | Sesiones sueltas por empleado | Agentes configurados en consola cloud | Código versionado en Git con pruebas y CI/CD |
+| Control DLP y PII | Reglas DLP nativas de Workspace | Políticas DLP de administración central | Cloud Sensitive Data Protection antes de inferencia |
+| Retención cero (ZDR) | Sin entrenamiento con datos propios | Sin entrenamiento y políticas de retención | Caché 24 h desactivable y exención de abuso |
+| Conectores CRM y ERP | Limitado al entorno Google Workspace | Conectores de catálogo (Salesforce, SAP, Jira) | Integración directa vía API, Cloud Run y MCP |
+| Residencia de datos | Regiones de datos de Workspace | Controles regionales en Google Cloud | Endpoints UE en Madrid o Bélgica con red privada |
+| Modelo de coste | Incluido en licencia Workspace | Cuota mensual fija por cada usuario | Pago por tokens más cómputo sin servidor |
+
+En las soluciones por asiento pagas cada mes por cada empleado tenga o no actividad real. En Vertex AI solo abonas los tokens procesados y el cómputo en Cloud Run, siguiendo la [arquitectura de referencia en Vertex AI](/guias/vertex-ai-arquitectura/).
+
+Si necesitas cruzar pedidos del ERP con incidencias de soporte, una licencia por puesto encarece el proyecto sin darte control del código. Para ese escenario encaja mejor nuestro [servicio técnico en Google Cloud Vertex AI](/servicios/google-cloud-vertex-ai/).
+
+## Propiedad de prompts, DLP y retención cero en producción
+
+La propiedad de los prompts, el filtrado DLP y la retención cero marcan la frontera entre un chat de oficina y un pipeline auditable en producción. Cuando el equipo depende de conversaciones sueltas, las instrucciones útiles quedan dispersas y nadie puede validar regresiones al cambiar de modelo.
+
+### Versionado de prompts y trazabilidad
+
+En Vertex AI, el prompt del sistema, el esquema JSON de salida y las herramientas residen en tu repositorio. Cada ajuste pasa por pruebas automáticas de formato y despliegue controlado. Además, Cloud Audit Logs deja constancia de qué cuenta de servicio ejecutó cada operación.
+
+### Filtrado DLP antes de la inferencia
+
+Al procesar nóminas, contratos o expedientes, conviene limpiar los campos sensibles antes de llamar al modelo. Con Cloud Sensitive Data Protection (DLP), tu servicio en Cloud Run enmascara DNI, IBAN o teléfonos antes de enviar el texto a Gemini. Este diseño facilita cumplir las obligaciones de riesgo y transparencia que detalla nuestra [guía del Reglamento de Inteligencia Artificial](/guias/reglamento-inteligencia-artificial-empresas/) respecto al [marco europeo del AI Act](/glosario-ia/#ai-act).
+
+### Qué exige la retención cero en Google Cloud
+
+Por contrato, Google no utiliza los datos de Workspace, Gemini Enterprise ni Vertex AI para entrenar modelos públicos. No obstante, Vertex AI aplica un caché temporal de hasta 24 horas y un registro breve para prevenir abusos de servicio.
+
+Para alcanzar retención cero en Vertex AI debes desactivar el caché por proyecto y tener facturación por factura aprobada para solicitar la exención del registro de abuso. Ten presente una excepción oficial: activar Grounding con Google Search o Google Maps retiene consultas durante 30 días. Combinar esta configuración con [perímetros de VPC Service Controls](/glosario-ia/#vpc-service-controls) y una revisión de [gobierno y seguridad de IA](/servicios/gobierno-seguridad-ia/) cierra salidas no autorizadas de datos.
+
+## Cómo calcular el TCO entre licencias y consumo por API
+
+Calcular el TCO de Gemini Enterprise frente a la API de Vertex AI obliga a contrastar cuotas fijas por empleado frente a volumen real de peticiones. En una empresa mediana española, esa diferencia define la viabilidad del presupuesto.
+
+```text
+TCO mensual Gemini Enterprise = (Plantilla con licencia x Cuota mensual) + Almacenamiento extra
+TCO mensual Vertex AI = Tokens Gemini + Document AI (páginas) + Cloud Run + Almacenamiento
+```
+
+Aplica tarifas oficiales de lista a una plantilla de 40 personas. Contratar Gemini Enterprise Standard a 30 USD por usuario al mes cuesta 1.200 USD mensuales fijos, unos 14.400 USD al año. Ese importe se paga íntegro aunque la mitad del equipo apenas use la herramienta.
+
+En cambio, implantar un flujo propio en la API de Vertex AI avanza por fases acotadas de 900 € a 8.500 € según alcance técnico. Una vez en producción, el consumo mensual para esa misma empresa suele situarse entre 50 € y 400 € combinando Gemini Flash y Cloud Run con escalado a cero.
+
+Si buscas asistentes de documentación sin código propio sobre archivos internos, evalúa cuándo compensan los [agentes gestionados en Agent Builder](/guias/vertex-ai-agent-builder/). Si tu empresa opera sobre Microsoft 365 y dudas entre proveedores, consulta la [comparativa técnica entre Microsoft Foundry y Vertex AI](/guias/microsoft-foundry-vs-vertex-ai/).
+
+## Criterios para decidir la implantación en una empresa mediana
+
+Definir bien el reparto entre Gemini Enterprise y Vertex AI evita duplicar licencias o quedar bloqueado en una edición sin ruta de crecimiento. Contratar Gemini Enterprise Business por su precio de entrada suele generar un cuello de botella si meses después necesitas conectores avanzados o gobierno en Google Cloud, ya que no admite subida directa a Standard.
+
+Para priorizar la inversión, separa los usos por necesidad técnica. Deja las tareas cotidianas de redacción y síntesis en las licencias de Workspace que ya utilizas. Reserva Gemini Enterprise Standard o Plus para equipos que requieran búsqueda federada sobre aplicaciones SaaS estándar sin capacidad de desarrollo interno.
+
+Destina el presupuesto de ingeniería a Vertex AI cuando necesites consultar bases de datos SQL o ejecutar reglas deterministas sobre tu ERP. También es la opción indicada si exiges aislamiento de red y procesamiento en regiones europeas como Madrid (`europe-southwest1`) o Bélgica (`europe-west1`).
+
+Si estás definiendo qué combinación se ajusta mejor a la infraestructura y al presupuesto de tu empresa, puedes detallar tu caso en el [formulario de contacto](/#contacto).

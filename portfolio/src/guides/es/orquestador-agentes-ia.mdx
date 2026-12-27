@@ -1,0 +1,59 @@
+## La respuesta corta
+
+- **Workflow determinista primero:** Si conoces los pasos exactos de principio a fin, programa una secuencia fija en lugar de dejar decidir a un modelo.
+- **Autonomía solo bajo ambigüedad:** Reserva el orquestador de agentes IA con supervisor dinámico para entradas impredecibles donde las reglas estáticas fallan.
+- **Límites duros en producción:** Todo flujo autónomo necesita un tope de turnos, un máximo de reintentos y un corte automático de gasto por ejecución.
+- **Coste viable para PYMEs:** En empresas medianas en España, una implantación por fases va de 2.800 € a 8.500 €, con un gasto API mensual de 50 € a 400 €/mes.
+
+## Qué resuelve un orquestador de agentes IA en una empresa mediana
+
+Un orquestador de agentes IA coordina el orden de ejecución, la memoria de estado, los permisos de herramientas y los límites de gasto entre modelos. Su función consiste en decidir qué parte del proceso sigue un camino fijo y qué parte exige razonamiento contextual. Confundir [orquestación](/glosario-ia/#orquestacion) con autonomía total dispara el gasto de tokens sin mejorar la fiabilidad.
+
+En una PYME española, la mayoría de incidencias aparecen cuando el equipo delega al modelo decisiones que ya estaban claras. Leer una factura y validar un NIF contra el ERP siguen un patrón estable. Si metes un bucle autónomo en ese flujo, cada ejecución tarda más y multiplica el consumo de tokens sin aportar precisión.
+
+Cuando las entradas cambian según el cliente o el canal, el enfoque cambia. En nuestra [plataforma documental multicloud con enrutado entre modelos](/casos/multicloud-doc-platform/), combinar más de siete modelos bajo reglas de enrutado redujo un proceso de unos dos meses a cuatro días. El acierto técnico fue separar la elección de modelo de la ejecución de cada tarea. Aplicamos ese mismo principio en proyectos de [arquitectura de sistemas de IA](/servicios/arquitectura-sistemas-ia/) y en nuestras notas sobre [patrones de arquitectura para agentes](/guias/arquitectura-agentes-ia/).
+
+## Matriz de decisión: workflow determinista, router, supervisor o patrón paralelo
+
+Elegir entre un workflow determinista, un router estático, un supervisor jerárquico o un patrón paralelo depende de cuánto varían tus entradas y qué coste por error asumes. No conviene instalar un [entorno multiagente](/glosario-ia/#multiagente) jerárquico cuando un enrutador sencillo resuelve la mayoría de las peticiones. Esta matriz resume cuándo usar cada patrón y qué topes aplicar.
+
+| Patrón de control | Cuándo aplicarlo en empresa | Límite de presupuesto y reintentos | Riesgo operativo principal |
+| --- | --- | --- | --- |
+| Workflow determinista | Procesos repetitivos con pasos fijos (alta de facturas, sincronización CRM) | Máximo 2 reintentos por nodo, cero bucles dinámicos y coste fijo por lote | Rigidez si llega un formato fuera de plantilla |
+| Router estático | Clasificación de tickets, correos o documentos hacia flujos especializados | 1 llamada ligera de clasificación y tope de gasto distinto por rama | Un fallo de clasificación desvía todo el caso |
+| Patrón paralelo | Consultas independientes simultáneas (búsqueda fiscal, catálogo y stock) | Presupuesto asignado por rama y tiempo límite global por petición | Multiplicación del gasto si se reintenta todo el bloque |
+| Supervisor jerárquico | Tareas abiertas con varias herramientas y orden de pasos impredecible | Tope de 4 a 6 turnos, parada por umbral en euros y aprobación humana | Latencia elevada y bucles de razonamiento |
+
+Antes de pasar al patrón paralelo o al supervisor, conviene revisar si [basta un solo agente o hacen falta varios](/guias/un-agente-o-varios/). Muchos equipos comprueban que un router estático seguido de dos workflows cortos supera en velocidad y margen de error a un supervisor abierto. Si necesitas analizar los límites operativos de la delegación, revisa también cómo acotar [agentes autónomos en entornos empresariales](/guias/agentes-autonomos-ia-empresas/).
+
+## Cómo fijar límites de presupuesto, reintentos y estado por fase
+
+Fijar topes de presupuesto y reintentos con estado persistente evita que un fallo puntual agote el saldo mensual de API. Sin estas barreras, un bucle mal acotado consume en horas el margen previsto para todo el trimestre.
+
+### Tope de turnos, umbral de coste y degradación ordenada
+
+Todo orquestador de agentes IA en producción necesita cuatro controles duros antes de recibir tráfico real. Primero, limita las iteraciones de cualquier supervisor a cuatro o seis saltos. Segundo, corta la ejecución si una petición supera un umbral en céntimos de euro. Tercero, deriva el caso a revisión humana tras dos errores seguidos de formato. Cuarto, fija un tiempo máximo global para evitar bloqueos por APIs lentas.
+
+Con control de modelo por tarea y límites por ejecución, el gasto operativo resulta predecible. En nuestro [sistema de gobierno de BI con 15 agentes](/casos/bi-governance-agents/) sobre Power BI y Fabric, cada informe completo cuesta alrededor de 0,29 EUR. Ese nivel de eficiencia permite mantener la factura mensual entre 50 € y 400 €/mes mientras el volumen de trabajo crece sin sobresaltos.
+
+### Artefactos intermedios para reanudar sin pagar dos veces
+
+Guardar el resultado validado de cada etapa impide repetir llamadas costosas cuando falla el paso final hacia una API externa. En el [pipeline documental con guardado por fases](/casos/resilient-doc-pipeline/), cada bloque genera un artefacto intermedio verificable antes de avanzar. Si el ERP cae por un corte de red, el sistema reanuda desde el último punto guardado en lugar de reprocesar todo el documento.
+
+Separar la memoria de estado del razonamiento del modelo facilita además la auditoría interna. Tu equipo inspecciona con facilidad qué dato entró en cada paso y qué esquema JSON salió con su coste exacto.
+
+## Errores frecuentes al elegir frameworks y pasar a producción
+
+Implantar un orquestador de agentes IA falla sobre todo cuando se eligen librerías complejas para problemas que se resuelven con código estándar. Instalar un grafo de estados pesado para encadenar tres llamadas HTTP añade deuda técnica y alarga la depuración sin mejorar el resultado. Evalúa el código mínimo necesario mediante una [comparativa de frameworks de agentes](/guias/frameworks-agentes-ia/) antes de comprometer la base técnica.
+
+El segundo tropiezo consiste en omitir pausas de validación humana antes de escribir en sistemas críticos. Ningún agente debería emitir facturas definitivas o modificar registros contables sin confirmación cuando la confianza cae por debajo de un umbral.
+
+El tercer fallo aparece al usar el modelo más caro para todas las tareas del grafo. Un clasificador inicial o un extractor sencillo funciona igual de bien con modelos ligeros de bajo coste, reservando el modelo avanzado para las excepciones complejas. Ese equilibrio separa un prototipo vistoso de un proyecto viable dentro de un [servicio de sistemas multiagente](/servicios/sistemas-multiagente/) o de una [implantación de sistemas multiagente](/servicios/implementacion-sistemas-multiagente/) por fases.
+
+El cuarto descuido ocurre al pasar a producción sin registrar coste por caso ni latencia por nodo. Sin esa telemetría, resulta imposible saber qué paso quema presupuesto.
+
+## Cómo validar el patrón adecuado antes de invertir en desarrollo
+
+Validar el patrón de orquestación con veinte casos reales evita pagar autonomía donde basta un flujo determinista. Antes de aprobar una fase de desarrollo, reúne veinte documentos o tickets reales con casos limpios y excepciones. Mide en esa prueba cuatro indicadores: acierto sin intervención, latencia por caso, coste en euros y derivaciones humanas.
+
+En PYMEs y empresas medianas en España, un diagnóstico inicial entre 900 € y 2.200 € permite medir esos indicadores sobre tus datos. Si los números compensan, la fase de construcción va de 2.800 € a 8.500 € con código en propiedad. Para contrastar qué arquitectura encaja en tu caso, revisa nuestra [consultoría de IA para PYMEs](/) y solicita valoración desde el [formulario de contacto](/#contacto).

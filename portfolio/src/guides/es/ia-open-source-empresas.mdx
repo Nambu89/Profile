@@ -1,0 +1,71 @@
+## La respuesta corta
+
+- **Control técnico y privacidad:** Adoptar ia open source permite ejecutar modelos en nube europea o hardware propio sin enviar datos sensibles a terceros.
+- **Licencias con letra pequeña:** Apache 2.0 y MIT otorgan libertad comercial total, mientras Llama y Gemma imponen condiciones propias fuera del estándar OSI.
+- **Presupuesto acotado para PYMEs:** Una implantación por fases cuesta entre 900 € y 8.500 €, con un gasto operativo mensual de 50 € a 400 €/mes.
+- **Cuándo elegir API externa:** Si tu volumen mensual es bajo y tus datos no exigen aislamiento estricto, una API propietaria resulta más barata.
+
+## Qué significa desplegar IA open source en una PYME
+
+Adoptar ia open source en una empresa mediana implica ejecutar modelos con pesos descargables bajo tu propio control operativo, en nube privada europea o en servidores locales. A diferencia de consumir una API cerrada, tú decides qué versión responde, dónde residen los registros y cuándo actualizas el sistema.
+
+Conviene separar dos conceptos técnicos que suelen mezclarse en el mercado. Un [modelo de lenguaje open source](/glosario-ia/#llm-open-source) bajo licencia Apache 2.0 o MIT permite uso comercial, modificación y redistribución sin límite de usuarios. En cambio, los modelos de pesos abiertos como Llama o Gemma publican los parámetros, pero añaden licencias propias con restricciones de audiencia o marca.
+
+Para una PYME en España, la ventaja práctica reside en desacoplar el motor de inferencia de la lógica de negocio. Al exponer vLLM u Ollama mediante un endpoint compatible con OpenAI, cambias de modelo sin reescribir tus aplicaciones. Puedes revisar las familias disponibles en nuestra guía sobre [modelos abiertos para uso corporativo](/guias/modelos-ia-open-source-empresas/). Si buscas aplicar este enfoque sin complejidad innecesaria, consulta el planteamiento de [IA open source privada](/servicios/ia-open-source-privada/).
+
+## Revisión de licencias de modelos y frameworks bajo el AI Act
+
+Elegir una licencia de IA abierta determina si puedes hacer ajuste fino, integrar el modelo en software B2B y cumplir con el Reglamento Europeo de IA (Reglamento (UE) 2024/1689). Antes de pasar a producción, conviene auditar la licencia de los pesos, la del código de orquestación y la de los datos de ajuste.
+
+El artículo 53(2) del AI Act exime a los modelos de propósito general con licencia libre y código abierto de entregar documentación técnica a terceros, salvo si presentan riesgo sistémico. Sus proveedores siguen obligados a mantener una política de derechos de autor y publicar un resumen del entrenamiento. Cuando una empresa mediana ajusta un modelo para uso interno, asume obligaciones básicas de alfabetización en IA (artículo 4) y transparencia (artículo 50). Si modificas los pesos y comercializas el sistema con otra finalidad, el artículo 25 puede convertirte en proveedor ante la ley. Conviene validar ese límite dentro de un marco de [gobierno y seguridad de IA](/servicios/gobierno-seguridad-ia/).
+
+| Licencia | Ejemplos verificados | Uso comercial B2B | Derivación y fine-tuning | Atribución y AI Act |
+| :--- | :--- | :--- | :--- | :--- |
+| Apache 2.0 | Mistral 7B, Qwen 3, vLLM | Permitido sin límite | Permitido en software abierto o cerrado | Conservar aviso, cambios y exención Art. 53(2) |
+| MIT | DeepSeek-R1, Ollama, PydanticAI | Permitido sin restricciones | Permitido en código propietario | Mantener copyright; sin cláusula de patente |
+| Llama Community License | Llama 3.1, Llama 3.3 | Permitido bajo 700M MAU | Permitido; nombre inicial Llama | Mostrar aviso Built with Llama; no es OSI |
+| Gemma Terms of Use | Gemma 2, Gemma 3 | Permitido según política de uso | Permitido propagando condiciones | Trasladar restricciones a terceros; no es OSI |
+| AGPL-3.0 (copyleft) | Servidores con copyleft fuerte | Permitido abriendo el código | Exige liberar cambios en red | Publicar el código modificado en acceso SaaS |
+
+Un fallo común consiste en incluir componentes AGPL-3.0 dentro de una herramienta comercial cerrada. Si ofreces acceso por red a un servicio basado en código AGPL modificado, la licencia exige publicar tus modificaciones. Revisa también los tokenizadores y las licencias de los datasets antes de entrenar.
+
+## Arquitectura técnica de referencia: nube privada frente a servidor local
+
+Una arquitectura empresarial con modelos abiertos separa el motor de inferencia, la base de datos vectorial y la capa de orquestación. Esa división evita depender de un único proveedor y permite dimensionar la memoria gráfica según las peticiones reales.
+
+### Despliegue en nube privada europea
+
+Alojar modelos cuantizados de 7B a 32B parámetros en instancias GPU dentro de regiones europeas (Madrid, Fráncfort o París) equilibra privacidad y agilidad. El tráfico circula por redes privadas virtuales con retención cero, evitando que las consultas alimenten entrenamientos externos. Este patrón encaja con flujos de [agentes con herramientas de código abierto](/guias/agentes-ia-open-source/) y con un sistema de [recuperación aumentada sobre documentos internos](/guias/rag-on-premise/).
+
+### Despliegue en infraestructura local
+
+Instalar un servidor propio con 24 GB a 48 GB de VRAM tiene sentido bajo secreto profesional estricto o en entornos sin conexión a internet. Aunque exige amortizar hardware y mantener copias de seguridad, impide cualquier salida de datos fuera de la oficina. Puedes revisar requisitos de dimensionado en la página de [IA on-premise para empresas](/servicios/ia-on-premise/).
+
+Si manejas datos no sensibles con picos irregulares de carga, revisa antes la [comparativa entre LLM open source y API propietaria](/guias/llm-open-source-vs-api-propietaria/).
+
+## Cómo calcular el TCO real y los rangos de inversión
+
+Calcular el [coste total de propiedad en IA](/glosario-ia/#tco-ia) evita pensar que un modelo descargable sale gratis. Aunque no pagas licencia por token, asumes computación, almacenamiento, red y horas técnicas de mantenimiento.
+
+La fórmula práctica para estimar el gasto operativo mensual en una PYME es directa:
+
+`TCO mensual = Cómputo (GPU dedicada o por segundo) + Almacenamiento vectorial y red + Mantenimiento y evaluación`
+
+En proyectos acotados para empresas medianas en España, el presupuesto suele ordenarse en tres fases cerradas:
+
+1. Diagnóstico técnico y auditoría de licencias: entre 900 € y 2.200 € para validar viabilidad, privacidad y arquitectura objetivo.
+2. Piloto en producción: entre 2.500 € y 6.500 € para desplegar el motor de inferencia, conectar documentos internos y medir precisión.
+3. Flujos multiagente o integración avanzada: entre 2.800 € y 8.500 € para automatizar tareas entre varios sistemas corporativos.
+
+En operación continua, un consumo moderado con escalado a cero fuera de horario sitúa la factura entre 50 € y 400 €/mes. Si tu gasto equivalente en API comercial no supera los 50 € mensuales, mantener una GPU dedicada 24 horas destruye margen. En ese tramo resulta más rentable usar endpoints europeos de pesos abiertos con pago por uso.
+
+## Pasos para implantar IA open source sin bloquear al equipo
+
+Desplegar modelos abiertos en una empresa mediana da mejores resultados cuando se acota el alcance inicial y se evalúa la calidad frente a pruebas fijas. Sigue esta secuencia para validar el retorno técnico:
+
+1. Clasifica los casos de uso según sensibilidad del dato, latencia tolerable y volumen mensual previsto.
+2. Evalúa modelos de 7B a 32B parámetros en cuantización FP8 o AWQ sobre documentos reales antes de comprar servidores.
+3. Documenta las licencias aprobadas en un registro interno y descarta dependencias copyleft en software propietario.
+4. Arranca en nube privada europea con escalado automático y migra a servidor físico solo cuando el consumo constante lo justifique.
+
+Contar con un [consultor de IA](/) especializado en arquitecturas acotadas evita inversiones prematuras en hardware y ordena el cumplimiento desde el diseño inicial. Si necesitas validar qué modelo, licencia y presupuesto encajan en tu caso, solicita una revisión técnica en el [formulario de contacto](/#contacto).

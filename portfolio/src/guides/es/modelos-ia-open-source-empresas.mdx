@@ -1,0 +1,63 @@
+## La respuesta corta
+
+- **Criterio de tamaño:** Los modelos de 7B a 32B parámetros cuantizados a 4 bits cubren la mayoría de automatizaciones en una PYME sin requerir clústeres multi-GPU.
+- **Evaluación previa:** Antes de elegir un modelo open source, puntúalo en cinco dimensiones medibles sobre tus propios documentos en español y tus esquemas JSON.
+- **Licencia y propiedad:** Prioriza licencias Apache 2.0 o MIT si buscas redistribución sin restricciones, y revisa las cláusulas comerciales en pesos con licencia comunitaria.
+- **Límite de gasto:** Un servidor GPU dedicado las 24 horas rara vez compensa por debajo de 25 millones de tokens mensuales frente a APIs europeas sin retención de datos.
+
+## Qué exige una PYME española al elegir modelos de IA open source
+
+Seleccionar modelos de IA open source para una empresa mediana en España responde a restricciones distintas a las de una multinacional. Tu equipo suele operar con fases acotadas de 900 € a 8.500 € y un gasto mensual de 50 € a 400 € para inferencia y mantenimiento. Con ese margen, elegir un modelo de 70B o 400B parámetros multiplica la factura de hardware y rara vez mejora la precisión al extraer facturas o consultar un manual.
+
+En proyectos de [consultoría de IA para PYMEs](/), el error habitual consiste en elegir modelos según tablas en inglés en lugar de probar tareas reales en castellano. Un [LLM de pesos abiertos](/glosario-ia/#llm-open-source) aporta privacidad, control de versión y salida frente al bloqueo de un proveedor único. Esas ventajas desaparecen si el modelo rompe el esquema JSON o exige dos GPU de gama alta para responder en tres segundos.
+
+Antes de comparar familias concretas, revisa el marco estratégico en la [guía de adopción open source para empresas](/guias/ia-open-source-empresas/). Si el modelo formará parte de una tubería conectada a tu ERP, conviene planificar el [diseño de arquitectura de sistemas de IA](/servicios/arquitectura-sistemas-ia/) por fases.
+
+## Rúbrica de evaluación en 5 dimensiones para PYMEs
+
+Una rúbrica de evaluación en cinco dimensiones permite puntuar modelos de IA open source candidatos con tus datos antes de escribir código de producción.
+
+| Dimensión | Qué mides antes de desplegar | Umbral práctico para PYME | Señal de descarte |
+| --- | --- | --- | --- |
+| Precisión en español corporativo | Respuestas sobre 20 a 30 textos reales (contratos, albaranes, soporte) | Cero invención de cifras y registro formal estable | Mezcla inglés o inventa datos ausentes |
+| Validez de esquema JSON | Porcentaje de salidas válidas frente a JSON Schema en 50 pruebas | 100 % de validez usando decodificación restringida | Añade texto fuera del JSON o altera campos |
+| Uso de herramientas | Elección de función y relleno de argumentos tipados | Precisión entre 3 y 8 herramientas en flujo controlado | Invoca funciones falsas o entra en bucles vacíos |
+| Memoria VRAM necesaria | VRAM de pesos cuantizados más caché KV del contexto real | Cabe en una GPU de 24 o 48 GB con 25 % de margen | Exige múltiples GPU para poco tráfico |
+| Coste por millón de tokens autoalojados | Gasto mensual de infraestructura dividido entre millones de tokens | Igual o inferior al de una API europea sin retención | Coste unitario superior al pago por uso |
+
+La ponderación de cada fila depende de tu caso de uso. Si automatizas extracción documental o clasificación de incidencias, la validez JSON y la precisión en español pesan más que la fluidez creativa. Cuando construyes flujos descritos en la [guía sobre agentes con modelos abiertos](/guias/agentes-ia-open-source/), el uso fiable de herramientas manda porque un parámetro mal tipado detiene la cadena.
+
+Prepara un lote privado con 20 o 30 ejemplos anonimizados de tu empresa. Ejecuta el mismo prompt y el mismo esquema de salida sobre tres candidatos durante una tarde. Ese ensayo corto cuesta pocos euros en créditos cloud y evita semanas de ajustes estériles.
+
+## Familias de pesos abiertos, licencias y cuándo elegir cada arquitectura
+
+La licencia y la arquitectura de un modelo de IA open source determinan qué puedes desplegar comercialmente, cómo escala tu latencia y cuánta memoria consume cada petición.
+
+Conviene distinguir entre licencias permisivas estándar (Apache 2.0 o MIT) y licencias comunitarias o propias. Familias como Qwen 2.5 en la mayoría de tamaños o Mistral 7B bajo Apache 2.0 permiten uso comercial y modificación sin topes de usuarios. La Llama Community License de Meta exige atribución explícita y fija un límite de 700 millones de usuarios activos mensuales, mientras Gemma aplica condiciones de Google. Para una PYME española esa cláusula no bloquea el uso interno, pero conviene verificarla si comercializas software propio.
+
+En arquitectura, los modelos densos de 7B a 14B parámetros ofrecen latencia estable en una sola GPU para clasificación, soporte y extracción. Los tamaños de 27B a 32B mejoran el razonamiento en español dentro de una GPU de 48 GB. Las arquitecturas Mixture-of-Experts (MoE) activan solo una parte de sus parámetros por token, acelerando la respuesta aunque sigan pidiendo VRAM para cargar todo el modelo.
+
+Puedes contrastar el comportamiento práctico de estas familias en la [comparativa de LLM con pesos abiertos](/guias/llm-open-source-empresas/). Si necesitas aislar datos confidenciales en servidores europeos dedicados, revisa las opciones de [IA open source privada](/servicios/ia-open-source-privada/).
+
+## Cálculo de VRAM, cuantización y coste por millón de tokens
+
+Dimensionar la memoria VRAM y el coste por millón de tokens de los modelos de IA open source te permite decidir con cifras si conviene autoalojar o pagar por uso.
+
+En precisión original de 16 bits (FP16 o BF16), cada mil millones de parámetros ocupa unos 2 GB de VRAM. Con cuantización a 4 bits (AWQ, GPTQ o GGUF Q4_K_M), baja a unos 0,55 GB por cada mil millones de parámetros. Suma entre un 20 % y un 35 % adicional para la caché KV y los búferes del [servidor de inferencia vLLM](/glosario-ia/#vllm).
+
+| Tamaño | Pesos FP16 / BF16 | Pesos 4 bits | VRAM con contexto | Hardware típico |
+| --- | --- | --- | --- | --- |
+| 7B a 9B | 14 a 18 GB | 4,5 a 5,5 GB | 12 a 16 GB | 1 GPU de 16 o 24 GB |
+| 14B | 28 GB | 8 a 9 GB | 18 a 24 GB | 1 GPU de 24 GB (L4 o RTX 4090) |
+| 27B a 32B | 54 a 64 GB | 16 a 20 GB | 32 a 48 GB | 1 GPU de 48 GB (L40S) |
+| 70B a 72B | 140 a 144 GB | 40 a 44 GB | 64 a 80 GB | 1 GPU de 80 GB (A100 o H100) |
+
+Para estimar el coste por millón de tokens autoalojados, divide el gasto mensual de infraestructura entre los millones de tokens procesados. Si alquilas una GPU por 350 € al mes y procesas 10 millones de tokens, pagas 35 € por millón, muy por encima de una API europea. Con 150 millones de tokens mensuales constantes, el coste baja a 2,33 € por millón y el autoalojamiento compensa.
+
+Cuando el tráfico es intermitente pero la normativa exige mantener el dato en casa, apaga la instancia fuera de horario o valora un [despliegue de IA on-premise](/servicios/ia-on-premise/). Si prefieres ejecutar modelos compactos en equipos propios, revisa la [guía para ejecutar modelos en local](/guias/modelos-ia-locales-empresas/).
+
+## Plan de validación técnica sin comprometer el presupuesto
+
+Validar modelos de IA open source en una PYME funciona mejor con hitos cortos y presupuesto cerrado antes de contratar infraestructura fija. Una primera fase de evaluación y pruebas se sitúa entre 900 € y 2.200 € para medir candidatos con la rúbrica sobre documentos reales. Si superan los umbrales de español, JSON y herramientas, el piloto se acota entre 2.500 € y 6.500 € con un gasto operativo de 50 € a 400 € al mes.
+
+Automatiza tres comprobaciones en cada cambio de modelo o prompt: validez JSON, consumo de VRAM en concurrencia y tiempo hasta el primer token. Si quieres validar qué modelo y arquitectura encajan con tu volumen antes de invertir en hardware, cuéntanos tu caso en el [formulario de contacto](/#contacto).

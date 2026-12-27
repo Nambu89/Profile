@@ -1,0 +1,61 @@
+---
+// portfolio/src/pages/guias/microsoft-agent-framework.astro
+import Base from '../../layouts/Base.astro';
+import GuidePage from '../../components/GuidePage.astro';
+import Content from '../../guides/es/microsoft-agent-framework.mdx';
+import Schema from '../../components/Schema.astro';
+
+const lang = 'es' as const;
+const guide = {
+  "title": "Microsoft Agent Framework en producción: patrones y Hosted Agents",
+  "description": "Cómo sustituye Microsoft Agent Framework a Semantic Kernel y AutoGen, integración con Microsoft Foundry, MCP, telemetría y migración práctica.",
+  "lead": "Guía técnica sobre Microsoft Agent Framework en Python: cómo unifica los aprendizajes de Semantic Kernel y AutoGen, cómo se despliega sobre Hosted Agents en Foundry y qué patrones funcionan en producción.",
+  "kicker": "Guía de framework · Microsoft",
+  "cover": "/guias/microsoft-agent-framework.webp",
+  "readingMinutes": 7,
+  "datePublished": "2026-12-08",
+  "primaryEntity": {
+    "name": "Microsoft",
+    "wikidata": "https://www.wikidata.org/wiki/Q2283"
+  },
+  "mentions": [
+    {
+      "name": "Microsoft Foundry",
+      "wikidata": "https://www.wikidata.org/wiki/Q141613812"
+    },
+    {
+      "name": "Sistema multi-agente",
+      "wikidata": "https://www.wikidata.org/wiki/Q529909"
+    },
+    {
+      "name": "Python",
+      "wikidata": "https://www.wikidata.org/wiki/Q28865"
+    }
+  ],
+  "related": [
+    "automotive-production-agents",
+    "itsm-agents-mvp"
+  ],
+  "relatedServices": [
+    "microsoft-foundry",
+    "implementacion-sistemas-multiagente",
+    "ia-microsoft-google-cloud"
+  ],
+  "sources": [
+    {
+      "name": "Microsoft Learn: Microsoft Agent Framework overview",
+      "url": "https://learn.microsoft.com/en-us/agent-framework/overview/agent-framework-overview"
+    },
+    {
+      "name": "Microsoft Learn: Host Microsoft Agent Framework agents as Foundry hosted agents",
+      "url": "https://learn.microsoft.com/en-us/azure/foundry/how-to/develop/framework-hosted-agents"
+    }
+  ]
+};
+---
+<Base lang={lang} title={"Microsoft Agent Framework en producción en Azure"} description={guide.description}>
+  <Schema slot="head" type="guide" lang={lang} data={guide} />
+  <GuidePage lang={lang} {...guide}>
+    <Content />
+  </GuidePage>
+</Base>

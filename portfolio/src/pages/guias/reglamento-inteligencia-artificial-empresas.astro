@@ -1,0 +1,62 @@
+---
+// portfolio/src/pages/guias/reglamento-inteligencia-artificial-empresas.astro
+import Base from '../../layouts/Base.astro';
+import GuidePage from '../../components/GuidePage.astro';
+import Content from '../../guides/es/reglamento-inteligencia-artificial-empresas.mdx';
+import Schema from '../../components/Schema.astro';
+
+const lang = 'es' as const;
+const guide = {
+  "title": "Reglamento Europeo de Inteligencia Artificial (AI Act) para PYMEs",
+  "description": "Obligaciones del Reglamento Europeo de IA (UE 2024/1689) por nivel de riesgo para PYMEs en España, calendario 2025-2027 y requisitos técnicos.",
+  "lead": "El Reglamento (UE) 2024/1689 ya tiene obligaciones activas para cualquier empresa que implante o use IA en España. Desglosamos qué exige según rol de proveedor o responsable del despliegue y cómo cubrirlo con evidencias de software.",
+  "kicker": "Guía regulatoria · UE 2024/1689",
+  "cover": "/guias/reglamento-inteligencia-artificial-empresas.webp",
+  "readingMinutes": 8,
+  "datePublished": "2026-12-19",
+  "primaryEntity": {
+    "name": "Reglamento de Inteligencia Artificial",
+    "wikidata": "https://www.wikidata.org/wiki/Q108456694"
+  },
+  "mentions": [
+    {
+      "name": "Agencia Española de Supervisión de la Inteligencia Artificial",
+      "wikidata": "https://www.wikidata.org/wiki/Q115628752"
+    },
+    {
+      "name": "ISO/IEC 42001",
+      "wikidata": "https://www.wikidata.org/wiki/Q138351903"
+    },
+    {
+      "name": "Seguridad informática",
+      "wikidata": "https://www.wikidata.org/wiki/Q3510521"
+    }
+  ],
+  "related": [
+    "ai-compliance-saas",
+    "public-sector-ai-plan",
+    "traceable-doc-system"
+  ],
+  "relatedServices": [
+    "gobierno-seguridad-ia",
+    "auditoria-gobernanza-ia",
+    "certificacion-iso-42001-ia"
+  ],
+  "sources": [
+    {
+      "name": "EUR-Lex: Reglamento (UE) 2024/1689 de Inteligencia Artificial",
+      "url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj"
+    },
+    {
+      "name": "AESIA: Guías prácticas de apoyo al Reglamento Europeo de IA",
+      "url": "https://aesia.digital.gob.es/es/guias-de-apoyo"
+    }
+  ]
+};
+---
+<Base lang={lang} title={"Reglamento Europeo de IA (AI Act) en la empresa española"} description={guide.description}>
+  <Schema slot="head" type="guide" lang={lang} data={guide} />
+  <GuidePage lang={lang} {...guide}>
+    <Content />
+  </GuidePage>
+</Base>

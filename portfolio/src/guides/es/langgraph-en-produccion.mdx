@@ -1,0 +1,55 @@
+## La respuesta corta
+
+- **Grafo con estado:** LangGraph ejecuta flujos de agentes como grafos dirigidos donde cada nodo lee y actualiza un estado compartido tipado.
+- **Persistencia en PostgreSQL:** Guardar checkpoints en base de datos propia permite reanudar tareas tras caídas o esperas de validación humana sin depender de servicios SaaS cerrados.
+- **Límites operativos:** Definir un tope de recursión, colas asíncronas y pruebas unitarias por nodo evita bucles infinitos y facturas imprevistas de API.
+- **Presupuesto acotado:** Una implantación por fases para una PYME en España se mueve entre 900 € y 8.500 €, con un gasto mensual de 50 € a 400 € en servidor y modelos.
+
+## Qué resuelve LangGraph frente a cadenas lineales de prompts
+
+LangGraph resuelve la coordinación de procesos con ciclos y bifurcaciones condicionales que rompen una cadena lineal clásica. Cuando un agente consulta un ERP, interpreta un PDF y valida datos contra reglas de negocio, el flujo rara vez avanza en línea recta.
+
+Un esquema lineal obliga a programar bucles externos difíciles de depurar cuando falla una herramienta. En un grafo de estado, cada paso es un nodo de Python con entrada y salida explícitas. Si una extracción devuelve campos vacíos, una arista condicional devuelve la ejecución al nodo anterior con el error anotado en el estado.
+
+Este modelo encaja en proyectos que necesitan [orquestación determinista de agentes](/glosario-ia/#orquestacion) en lugar de autonomía abierta. Para valorar alternativas dentro del ecosistema Python antes de decidirte, conviene revisar la comparativa de [frameworks para desarrollar agentes de IA](/guias/frameworks-agentes-ia/). Si tu empresa ya opera sobre servicios de Microsoft y duda entre dos herramientas, puedes consultar el análisis entre [Microsoft Agent Framework y LangGraph](/guias/microsoft-agent-framework-vs-langgraph/).
+
+## Arquitectura de producción con FastAPI, LangGraph y PostgreSQL
+
+Desplegar LangGraph en producción exige separar la recepción HTTP de la ejecución asíncrona del grafo, guardando el estado en PostgreSQL. Mantener todo en un único endpoint síncrono provoca cortes de conexión cuando un modelo tarda más de treinta segundos o encadena varias llamadas.
+
+El stack habitual en este perfil usa FastAPI para exponer la API sobre grafos de LangGraph respaldados por PostgreSQL. FastAPI recibe la petición, crea un identificador único (`thread_id`) y deposita el trabajo en una cola asíncrona. Un worker independiente recoge la tarea, carga el grafo con `AsyncPostgresSaver` y guarda una instantánea del estado tras cada nodo.
+
+Esta separación aporta dos ventajas directas frente a servicios gestionados externos. Los datos internos y los historiales de ejecución permanecen en tu infraestructura sin depender de plataformas de observabilidad de pago. Además, si el servidor se reinicia a mitad de proceso, el worker retoma el trabajo desde el último checkpoint sin repetir llamadas ya pagadas.
+
+En el portfolio técnico puedes ver este enfoque en un [flujo documental con artefactos persistentes](/casos/resilient-doc-pipeline/) y en un [sistema multiagente con síntesis trazable](/casos/traceable-doc-system/). Ambos casos muestran cómo coordinar nodos especializados manteniendo el rastro de cada paso. Para ampliar el diseño de colas, revisa la guía del [orquestador de agentes para empresas](/guias/orquestador-agentes-ia/) y las opciones de [agentes de IA con código abierto](/guias/agentes-ia-open-source/). Si buscas soporte de diseño, consulta el servicio de [arquitectura de sistemas de IA](/servicios/arquitectura-sistemas-ia/).
+
+## Checklist de despliegue de LangGraph en producción
+
+Desplegar LangGraph sin incidencias exige comprobar seis controles técnicos que evitan pérdidas de estado y sobrecostes antes de abrir el sistema a usuarios reales.
+
+| Área de control | Configuración recomendada | Fallo que previene | Verificación previa a producción |
+| --- | --- | --- | --- |
+| Checkpointer PostgreSQL | Usar `AsyncPostgresSaver` con pool de conexiones y política de borrado para hilos antiguos. | Pérdida de contexto tras reinicios y crecimiento descontrolado de tablas. | Simular caída del worker a mitad de grafo y confirmar reanudación por `thread_id`. |
+| Límites de recursión | Fijar `recursion_limit` en `RunnableConfig` y un contador de reintentos dentro del estado. | Bucles infinitos entre dos nodos que agotan el saldo de API en minutos. | Forzar un error repetido de herramienta y comprobar salida limpia con estado de fallo. |
+| Colas asíncronas | Responder con `202 Accepted` y `job_id` desde FastAPI; ejecutar el grafo en workers dedicados. | Timeouts HTTP en proxies inversos y bloqueo del hilo principal del servidor. | Lanzar veinte ejecuciones simultáneas y medir latencia de respuesta de la API. |
+| Pausa humana | Insertar `interrupt()` antes de acciones irreversibles como envíos de correo o cobros. | Ejecución automática de cambios críticos basada en una respuesta dudosa del modelo. | Pausar un flujo real, modificar un campo del estado y reanudar con usuario autorizado. |
+| Pruebas por nodo | Probar cada función de nodo con `pytest` inyectando estados fijos y modelos simulados. | Regresiones silenciosas al editar un prompt y gasto innecesario de tokens en CI. | Ejecutar toda la batería de pruebas unitarias sin conexión externa a internet. |
+| Trazabilidad propia | Registrar `thread_id`, nodo activo, latencia y tokens consumidos en logs JSON o tabla propia. | Ceguera operativa al investigar un caso erróneo y dependencia de SaaS cerrados. | Reconstruir paso a paso una ejecución fallida usando solo las consultas locales. |
+
+La validación con [supervisión humana en puntos de control](/glosario-ia/#human-in-the-loop) protege procesos que escriben en sistemas de facturación o CRM. Gracias al checkpointer en PostgreSQL, un responsable puede revisar un borrador al día siguiente sin mantener procesos colgados en memoria.
+
+Separar las pruebas por nodo de las de integración reduce el coste de mantenimiento. Cada nodo funciona como una función que recibe un estado y devuelve una actualización parcial. Si simulas la respuesta del modelo en `pytest`, verificas la lógica de enrutamiento y la validación Pydantic en menos de dos segundos. Deja las llamadas reales a modelos para una ejecución diaria programada sobre diez casos representativos.
+
+## Cuándo compensa implantar LangGraph en una PYME y cuánto cuesta
+
+LangGraph compensa en una PYME o empresa mediana cuando el proceso requiere decidir rutas condicionales o esperar confirmación humana tras un error. Si tu necesidad se limita a clasificar correos o resumir actas en un solo paso, un script en Python sobre FastAPI cuesta menos de mantener.
+
+Cuando el caso de uso sí justifica un grafo con estado, trabajar por fases acotadas protege la caja. Una empresa mediana en España no necesita clústeres complejos ni presupuestos corporativos para operar agentes fiables. Una fase inicial de diagnóstico y diseño cuesta entre 900 € y 2.200 €. Construir e integrar el flujo completo con PostgreSQL y pruebas unitarias se sitúa entre 2.800 € y 8.500 €, según los conectores internos.
+
+Tras el lanzamiento, el gasto operativo mensual en nube y APIs oscila entre 50 € y 400 €. Ese rango cubre un servidor mediano y el consumo de tokens, usando modelos ligeros en nodos de enrutamiento y modelos mayores solo en la síntesis final. Puedes revisar el alcance en el servicio de [implementación de sistemas multiagente](/servicios/implementacion-sistemas-multiagente/) y en la sección de [sistemas multiagente para empresas](/servicios/sistemas-multiagente/). También puedes contrastar tu caso directamente con un [consultor de IA](/).
+
+## Cómo arrancar el despliegue sin bloquear al equipo
+
+Arrancar un proyecto con LangGraph funciona mejor cuando acotas un único proceso repetitivo con métricas claras de tiempo ahorrado. Elige un flujo donde el equipo pierda horas moviendo información entre documentos y tablas, con un resultado fácil de revisar en segundos.
+
+Antes de escribir prompts largos, define el esquema del estado en Python y las condiciones de parada. Configura el checkpointer en PostgreSQL desde el primer día para inspeccionar cada transición en local. Si quieres validar la viabilidad técnica y estimar el coste mensual de tokens para tu empresa, envía los detalles de tu proceso en el [formulario de contacto](/#contacto).

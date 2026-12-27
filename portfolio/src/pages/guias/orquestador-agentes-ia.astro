@@ -1,0 +1,62 @@
+---
+// portfolio/src/pages/guias/orquestador-agentes-ia.astro
+import Base from '../../layouts/Base.astro';
+import GuidePage from '../../components/GuidePage.astro';
+import Content from '../../guides/es/orquestador-agentes-ia.mdx';
+import Schema from '../../components/Schema.astro';
+
+const lang = 'es' as const;
+const guide = {
+  "title": "Orquestador de agentes de IA: cuándo usar workflows o autonomía",
+  "description": "Patrones de orquestación multiagente para PYMEs: router, supervisor, handoff y paralelo, con tabla de costes reales por ejecución y control de bucles.",
+  "lead": "Criterios de ingeniería para elegir entre un workflow determinista, un router con especialistas o un supervisor multiagente, evitando bucles infinitos y disparar la factura mensual de APIs.",
+  "kicker": "Guía técnica · Orquestación IA",
+  "cover": "/guias/orquestador-agentes-ia.webp",
+  "readingMinutes": 8,
+  "datePublished": "2026-12-17",
+  "primaryEntity": {
+    "name": "Sistema multi-agente",
+    "wikidata": "https://www.wikidata.org/wiki/Q529909"
+  },
+  "mentions": [
+    {
+      "name": "Arquitectura de software",
+      "wikidata": "https://www.wikidata.org/wiki/Q846636"
+    },
+    {
+      "name": "Power BI",
+      "wikidata": "https://www.wikidata.org/wiki/Q23542287"
+    },
+    {
+      "name": "Python",
+      "wikidata": "https://www.wikidata.org/wiki/Q28865"
+    }
+  ],
+  "related": [
+    "bi-governance-agents",
+    "multicloud-doc-platform",
+    "resilient-doc-pipeline"
+  ],
+  "relatedServices": [
+    "implementacion-sistemas-multiagente",
+    "sistemas-multiagente",
+    "arquitectura-sistemas-ia"
+  ],
+  "sources": [
+    {
+      "name": "Microsoft Azure Architecture Center: AI agent orchestration patterns",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/ai-agent-design-patterns"
+    },
+    {
+      "name": "Anthropic: Building effective agents",
+      "url": "https://www.anthropic.com/engineering/building-effective-agents"
+    }
+  ]
+};
+---
+<Base lang={lang} title={"Orquestador de agentes de IA: patrones y costes"} description={guide.description}>
+  <Schema slot="head" type="guide" lang={lang} data={guide} />
+  <GuidePage lang={lang} {...guide}>
+    <Content />
+  </GuidePage>
+</Base>

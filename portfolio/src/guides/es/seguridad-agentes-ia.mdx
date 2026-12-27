@@ -1,0 +1,54 @@
+## La respuesta corta
+
+- **Mínimo privilegio por herramienta:** Asigna credenciales de solo lectura o ámbito reducido a cada conector, nunca tokens de administrador compartidos en todo el sistema.
+- **Barreras deterministas fuera del modelo:** Valida parámetros y dominios permitidos en código antes de ejecutar llamadas, combinando [reglas de contención](/glosario-ia/#guardrails) frente a ataques de [inyección de instrucciones](/glosario-ia/#prompt-injection).
+- **Aprobación humana en acciones críticas:** Limita la escritura en CRM o correo a borradores en cola y exige confirmación manual según tus [criterios de gobierno para agentes](/guias/gobierno-agentes-ia/).
+- **Presupuesto acotado para PYMEs:** En España, asegurar una arquitectura agéntica por fases cuesta de 900 € a 8.500 €, con 50 € a 400 €/mes en APIs y cloud.
+
+## Qué cambia en la seguridad en agentes de IA frente a un chatbot
+
+La seguridad en agentes de IA cambia de categoría en cuanto el modelo deja de generar texto y pasa a ejecutar acciones sobre sistemas reales. Un asistente conversacional clásico puede dar una respuesta incorrecta, pero no modifica registros ni envía correos externos. Cuando habilitas lectura de datos, escritura en CRM, navegación web o llamadas HTTP, un error de interpretación se traduce en un incidente operativo.
+
+El problema principal nace de mezclar datos externos con instrucciones del sistema. Si un agente lee el correo de un proveedor o un PDF de un candidato, el modelo procesa ese texto dentro de la misma ventana de contexto que sus reglas internas. Un atacante puede ocultar órdenes en ese archivo para secuestrar el flujo. En nuestra [guía sobre inyección de instrucciones según OWASP](/guias/owasp-llm-top-10-prompt-injection/) explicamos cómo una orden oculta fuerza al sistema a filtrar datos privados.
+
+En PYMEs y empresas medianas en España, el fallo más frecuente al desplegar [agentes autónomos en empresa](/guias/agentes-autonomos-ia-empresas/) consiste en reutilizar un token de administrador para acelerar el piloto. Si un único conector agrupa facturación, edición de clientes y correo saliente, cualquier desvío compromete toda la cuenta. Separar capacidades desde el primer prototipo evita rehacer la integración al pasar a producción.
+
+## Matriz de riesgo y mitigación por tipo de herramienta agéntica
+
+La matriz de riesgo y mitigación por herramienta agéntica permite dimensionar la seguridad en agentes de IA sin bloquear al equipo. Cada conector expone una superficie distinta y requiere un límite específico de autonomía. La siguiente tabla recoge los cuatro tipos habituales en despliegues para PYMEs y las medidas obligatorias para cada uno.
+
+| Tipo de herramienta | Superficie de riesgo | Mitigación técnica obligatoria | Límite de autonomía |
+| --- | --- | --- | --- |
+| Lectura RAG con ACL | Filtración de nóminas, contratos o márgenes entre perfiles sin acceso | Filtrar índices vectoriales por identidad del usuario antes de recuperar fragmentos | Lectura automática solo sobre documentos autorizados en esa sesión |
+| Escritura en CRM por borrador | Registros duplicados, datos corruptos o envíos erróneos a clientes | Exponer únicamente creación en estado borrador o cola de revisión | Prohibida la sobrescritura directa y el envío automático al cliente |
+| Navegación aislada en sandbox | Ejecución de scripts maliciosos o salto hacia la red interna | Contenedor efímero sin acceso a red local, sin cookies corporativas y con tiempo límite | Solo lectura o relleno controlado en dominios autorizados |
+| Llamadas HTTP con lista blanca | Exfiltración hacia servidores externos o abuso de APIs privadas | Proxy con validación de esquema JSON, lista cerrada de dominios y tokens efímeros | Bloqueo por defecto a cualquier URL o método fuera de contrato |
+
+Aplicar esta matriz facilita auditar cada caso de uso antes de escribir código. Si el equipo comercial necesita actualizar oportunidades, la herramienta entra en escritura por borrador y queda fuera de la ejecución desatendida. Para flujos que operan sobre portales sin API mediante [automatización segura de navegador](/guias/browser-automation-o-computer-use/), el contenedor desechable impide que una web externa lea sesiones abiertas del empleado. Cuando necesites revisar integraciones ya en marcha, nuestro [servicio de seguridad en inteligencia artificial](/servicios/seguridad-inteligencia-artificial/) aplica estos criterios sobre cada endpoint conectado.
+
+## Cómo aislar credenciales y tráfico de red en producción
+
+El aislamiento de credenciales y tráfico de red en producción impide que un fallo del modelo exponga secretos o alcance la red privada. El modelo nunca debe recibir contraseñas, cadenas de conexión ni tokens en su prompt de sistema. En su lugar, el agente solicita una acción estructurada y un proxy determinista en tu servidor comprueba la identidad, valida los argumentos y añade la credencial en el último salto.
+
+En arquitecturas reales que combinan extracción web con modelos de lenguaje, separar redes evita escaladas de privilegios. En nuestro [sistema agéntico para automoción](/casos/automotive-production-agents/) aislamos la red de los crawlers respecto al entorno del modelo y restringimos las acciones con contratos OpenAPI estrictos. Si una fuente externa devuelve datos manipulados, el extractor queda contenido y el modelo solo recibe campos validados.
+
+Cuando el flujo crece hacia varios especialistas en paralelo, la frontera entre módulos importa todavía más. En la [plataforma de cumplimiento con 23 agentes](/casos/ai-compliance-saas/) cada agente trabaja con controles acotados a su función, impidiendo que un módulo de lectura dispare acciones reservadas a verificación. Si diseñas una arquitectura similar, la [implementación de sistemas multiagente](/servicios/implementacion-sistemas-multiagente/) debe fijar qué agente invoca cada herramienta y bajo qué cuota.
+
+## Controles de ejecución y trazabilidad para PYMEs en España
+
+Los controles de ejecución y trazabilidad permiten que las PYMEs en España operen agentes en producción sin sorpresas técnicas ni financieras. Una medida práctica habitual consiste en fijar topes por petición, por usuario y por día. Sin un límite máximo de pasos por turno ni cuotas de consumo, un bucle provocado por un documento malformado agota el saldo mensual en horas. Con límites en el proxy, el gasto operativo en APIs y cloud se mantiene entre 50 € y 400 € al mes.
+
+Cada llamada a una herramienta debe dejar una traza inmutable en tu sistema de registros. Guarda el identificador del usuario que lanzó la consulta, la herramienta ejecutada, los parámetros enviados y la confirmación humana cuando exista. El registro acelera la depuración y genera evidencias útiles ante requisitos del Reglamento de IA europeo o normas como ISO 42001. Estructuramos ese seguimiento dentro de nuestra práctica de [gobierno y cumplimiento de IA](/servicios/gobierno-seguridad-ia/).
+
+Frente a suites corporativas diseñadas para multinacionales, una [consultoría de IA para PYMEs](/) apuesta por defensas ligeras que tu equipo pueda mantener. No hace falta contratar múltiples plataformas externas de vigilancia si un middleware propio valida esquemas, aplica listas blancas y envía registros limpios a tu repositorio actual.
+
+## Presupuesto y fases de despliegue sin sobredimensionar
+
+La planificación del presupuesto y las fases de despliegue evita pagar por infraestructura compleja antes de validar el retorno del caso de uso. En proyectos para PYMEs y empresas medianas en España, el trabajo se divide en fases acotadas entre 900 € y 8.500 € según alcance:
+
+- **Diagnóstico y mapa de permisos (900 € a 2.200 €):** Inventario de fuentes de datos, clasificación de herramientas con la matriz de riesgo y definición de límites por perfil.
+- **Piloto RAG con ACL y borradores (2.500 € a 6.500 €):** Conexión inicial de lectura filtrada por usuario y acciones de escritura en cola de aprobación.
+- **Proxy tipado y arquitectura multiagente (2.800 € a 8.500 €):** Despliegue del intermediario OpenAPI, contenedores sandbox para navegación y separación de permisos entre agentes.
+- **Revisión normativa y pruebas adversarias (1.200 € a 5.500 €):** Pruebas controladas de inyección indirecta, verificación de topes de consumo y preparación documental para cumplimiento.
+
+Trabajar por hitos encaja con equipos técnicos reducidos que buscan control real desde la primera entrega. Si tu organización gestiona infraestructura bancaria global con comités internos propios, necesitarás un programa corporativo dedicado en lugar de fases acotadas. Para revisar tu caso de uso, definir permisos y acotar el coste desde el inicio, escríbenos mediante el [formulario de contacto](/#contacto).

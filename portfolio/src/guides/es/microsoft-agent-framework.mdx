@@ -1,0 +1,62 @@
+## La respuesta corta
+
+- **Unificación técnica:** Microsoft Agent Framework combina las integraciones de Semantic Kernel y la orquestación multiagente de AutoGen en un único SDK para Python y .NET.
+- **Despliegue gestionado:** Puedes publicar cada agente como [Hosted Agent](/glosario-ia/#hosted-agent) con `azd` en Microsoft Foundry sin administrar clústeres Kubernetes propios.
+- **Observabilidad nativa:** OpenTelemetry registra desde el primer turno cada llamada al modelo, cada herramienta [MCP](/glosario-ia/#mcp) y el gasto exacto de tokens.
+- **Presupuesto para PYMEs:** En empresas medianas en España, una fase de arquitectura e implantación cuesta entre 2.800 € y 8.500 €, con un consumo cloud de 50 € a 400 €/mes.
+
+## ¿Qué es Microsoft Agent Framework y por qué unifica Semantic Kernel y AutoGen?
+
+Microsoft Agent Framework es el SDK oficial de Microsoft para diseñar, coordinar y operar agentes de IA en producción con un modelo único. Hasta ahora, los equipos técnicos elegían entre dos librerías separadas. Semantic Kernel resolvía la inyección de dependencias, los plugins tipados y la conexión con Azure, pero costaba adaptarlo a conversaciones entre varios roles. AutoGen facilitaba la delegación multiagente, aunque carecía de interfaces estables para entornos corporativos.
+
+Mantener ambos proyectos obligaba a escribir código puente para compartir memoria, reintentos o auditoría. Como muestra la guía de [frameworks para agentes de IA](/guias/frameworks-agentes-ia/), esa fragmentación frenaba el salto a producción. El nuevo SDK reúne los conectores de Semantic Kernel con el grafo de ejecución de AutoGen.
+
+Para una empresa mediana en España, esta convergencia reduce el mantenimiento desde la primera entrega. Si evalúas [este enfoque frente a grafos como LangGraph](/guias/microsoft-agent-framework-vs-langgraph/), encaja mejor cuando tu identidad y datos ya viven en Azure. Su diseño tipado facilita baterías de regresión estrictas, como los más de 1.600 tests del caso de [agentes de producción en automoción](/casos/automotive-production-agents/).
+
+## Mapa de transición desde Semantic Kernel y AutoGen hacia Microsoft Agent Framework
+
+Migrar desde Semantic Kernel o AutoGen hacia Microsoft Agent Framework sigue un mapeo por capas que conserva tu lógica de negocio. No necesitas reescribir conectores con el ERP ni descartar prompts validados. El trabajo consiste en adaptar la orquestación, estandarizar herramientas y conectar la telemetría.
+
+| Capa técnica | Semantic Kernel o AutoGen | Microsoft Agent Framework | Despliegue azd y OpenTelemetry |
+| --- | --- | --- | --- |
+| Agente base | Kernel, ChatCompletionAgent o AssistantAgent | ChatAgent sobre IChatClient | Cuotas y modelo desde `azure.yaml` |
+| Herramientas | KernelFunction y FunctionTool | Tool tipado o servidor [MCP](/glosario-ia/#mcp) | Span `execute_tool` con latencia |
+| Orquestación | GroupChatManager o procesos | Workflows tipados y handoff | Spans padre-hijo por salto |
+| Estado | ChatHistory en memoria local | Thread persistente y contexto | Sesiones vía W3C TraceContext |
+| Empaquetado | FastAPI o contenedor manual | Adaptador [Hosted Agent](/glosario-ia/#hosted-agent) | Subida directa con `azd deploy` |
+| Auditoría | Logs o callbacks ad hoc | Middleware OpenTelemetry GenAI | Exportación OTLP a Azure Monitor |
+
+El mayor ahorro aparece al aislar integraciones externas detrás de un servidor [MCP](/glosario-ia/#mcp). Así tu acceso a datos sobrevive a futuras actualizaciones del SDK. Para flujos con varios especialistas, revisa los patrones de [implementación de sistemas multiagente](/servicios/implementacion-sistemas-multiagente/) antes de migrar un chat grupal a un workflow determinista.
+
+## Cómo desplegar Hosted Agents con azd en Microsoft Foundry
+
+Los Hosted Agents en Microsoft Foundry ejecutan código de Microsoft Agent Framework en contenedores gestionados que escalan bajo demanda. En lugar de administrar un clúster Kubernetes para servir Python, la plataforma empaqueta el agente con protocolo HTTP estándar. Si necesitas contexto previo, revisa la guía de [arquitectura en Microsoft Foundry](/guias/azure-ai-foundry/) y el tutorial para lanzar [tu primer Hosted Agent](/guias/tu-primer-hosted-agent/).
+
+### Estructura del proyecto con Azure Developer CLI
+
+La herramienta Azure Developer CLI (`azd`) coordina infraestructura y despliegue desde un mismo repositorio. El archivo `azure.yaml` declara el servicio del agente, su Dockerfile y las variables de entorno. Por debajo, la carpeta `infra/` define en Bicep o Terraform el registro de contenedores, el proyecto de Foundry y la identidad administrada con permisos RBAC mínimos.
+
+La aplicación arranca el adaptador oficial y autentica llamadas con Managed Identity, sin secretos en el código. Tras validar en local, `azd up` aprovisiona recursos y publica la imagen en minutos. En nuestras más de 100h de talleres Foundry/Terraform, los bloqueos casi nunca vienen de Python. Suelen ocurrir por permisos RBAC incompletos o por falta de cuota regional del modelo.
+
+Si tu empresa reparte cargas entre nubes, este diseño encaja dentro de una arquitectura de [servicios de IA en Microsoft y Google Cloud](/servicios/ia-microsoft-google-cloud/). El proyecto de [agentes ITSM para 14.000 usuarios](/casos/itsm-agents-mvp/) demuestra cómo separar infraestructura y lógica evita cuellos de botella. Para acelerar la entrega con plantillas probadas, apóyate en nuestro servicio de [ingeniería sobre Microsoft Foundry](/servicios/microsoft-foundry/).
+
+## Trazabilidad OpenTelemetry para controlar latencia, fallos y gasto mensual
+
+La instrumentación con OpenTelemetry en Microsoft Agent Framework captura en un único rastro cada turno, llamada al modelo y ejecución de herramienta. En una PYME con un gasto de 50 € a 400 €/mes en APIs y cómputo, operar sin visibilidad sale caro. Un bucle entre dos agentes o un historial sin recorte agota la cuota mensual en horas.
+
+El SDK emite spans compatibles con las convenciones semánticas de OpenTelemetry para IA generativa. Cada traza separa el tiempo de inferencia del modelo frente a la latencia de tus consultas o servidores [MCP](/glosario-ia/#mcp). También registra tokens consumidos y errores por proveedor. Al exportar mediante OTLP, centralizas métricas en Application Insights o en un colector propio sin atarte a una sola consola.
+
+Conviene conectar esa telemetría a pruebas previas antes de publicar cambios de prompt o de modelo. Así verificas el coste medio por expediente antes de llegar a producción.
+
+## Cuándo compensa Microsoft Agent Framework y qué presupuesto prever en una PYME
+
+Adoptar Microsoft Agent Framework compensa en PYMEs y empresas medianas en España cuando un proceso exige memoria entre pasos, varias herramientas y control de costes. Si solo buscas responder dudas sobre diez documentos estáticos, un flujo sencillo sin orquestación multiagente será más barato y rápido de mantener. El framework aporta valor al automatizar triaje técnico, gestión de pedidos o preparación de ofertas conectadas a sistemas Microsoft.
+
+Para evitar desviaciones ni proyectos abiertos sin fin, conviene dividir el despliegue en fases acotadas:
+
+- **Diagnóstico y arquitectura objetivo:** Entre 900 € y 2.200 € para auditar el caso de uso, validar cuotas y cerrar el diseño técnico.
+- **Piloto funcional en Foundry:** Entre 2.500 € y 6.500 € para publicar un primer flujo en entorno controlado con telemetría activa.
+- **Sistema multiagente en producción:** Entre 2.800 € y 8.500 € para varios agentes coordinados, integración ERP o CRM, despliegue `azd` y batería de tests.
+- **Gasto operativo mensual:** Entre 50 € y 400 €/mes en APIs de modelos y cómputo cloud según el volumen real de peticiones.
+
+Si buscas apoyo práctico de un [consultor de IA](/) o una [consultoría de IA para PYMEs](/) con alcance acotado, revisamos tu código actual de Semantic Kernel o AutoGen antes de tocar infraestructura. Para valorar tu caso con plazos cerrados, utiliza el [formulario de contacto](/#contacto).

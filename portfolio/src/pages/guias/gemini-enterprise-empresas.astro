@@ -1,0 +1,58 @@
+---
+// portfolio/src/pages/guias/gemini-enterprise-empresas.astro
+import Base from '../../layouts/Base.astro';
+import GuidePage from '../../components/GuidePage.astro';
+import Content from '../../guides/es/gemini-enterprise-empresas.mdx';
+import Schema from '../../components/Schema.astro';
+
+const lang = 'es' as const;
+const guide = {
+  "title": "Gemini Enterprise frente a la API de Vertex AI en empresas",
+  "description": "Diferencias entre Gemini en Google Workspace y construir sistemas propios sobre la API de Vertex AI: privacidad UE, conectores, permisos y costes.",
+  "lead": "Una empresa que usa Google Workspace suele dudar entre activar asistentes listos para empleados o desarrollar integraciones sobre Vertex AI. Comparamos gobierno del acceso, residencia de datos en Europa y control técnico de cada vía.",
+  "kicker": "Guía de plataforma · Google Cloud",
+  "cover": "/guias/gemini-enterprise-empresas.webp",
+  "readingMinutes": 7,
+  "datePublished": "2026-11-26",
+  "primaryEntity": {
+    "name": "Google Cloud Platform",
+    "wikidata": "https://www.wikidata.org/wiki/Q17054505"
+  },
+  "mentions": [
+    {
+      "name": "Vertex AI",
+      "wikidata": "https://www.wikidata.org/wiki/Q59904785"
+    },
+    {
+      "name": "Seguridad informática",
+      "wikidata": "https://www.wikidata.org/wiki/Q3510521"
+    },
+    {
+      "name": "Reglamento de Inteligencia Artificial",
+      "wikidata": "https://www.wikidata.org/wiki/Q108456694"
+    }
+  ],
+  "related": [],
+  "relatedServices": [
+    "google-cloud-vertex-ai",
+    "ia-microsoft-google-cloud",
+    "gobierno-seguridad-ia"
+  ],
+  "sources": [
+    {
+      "name": "Google Cloud: Vertex AI Agent Builder and Gemini Enterprise",
+      "url": "https://cloud.google.com/products/agent-builder"
+    },
+    {
+      "name": "Google Cloud: Generative AI data governance on Vertex AI",
+      "url": "https://cloud.google.com/vertex-ai/generative-ai/docs/data-governance"
+    }
+  ]
+};
+---
+<Base lang={lang} title={"Gemini Enterprise frente a API Vertex AI en empresas"} description={guide.description}>
+  <Schema slot="head" type="guide" lang={lang} data={guide} />
+  <GuidePage lang={lang} {...guide}>
+    <Content />
+  </GuidePage>
+</Base>
