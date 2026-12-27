@@ -46,6 +46,8 @@ jobs:
     timeout-minutes: 20
     permissions:
       contents: write
+    env:
+      CLOUDFLARE_ACCOUNT_ID: b7eb5a58866d1be1a215afb87f7bb36a
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -64,6 +66,21 @@ jobs:
           ELEVENLABS_SPEED: ${{ vars.ELEVENLABS_SPEED }}
           PODCAST_VOICE_TEMPO: ${{ vars.PODCAST_VOICE_TEMPO }}
         run: node scripts/podcast-publish.mjs --dry-run
+
+      # Sube y borra un archivo de prueba. Un token caducado o sin permiso para el job
+      # aquí, antes de gastar créditos de voz. También sirve para probar el token:
+      # lanzando el workflow a mano, este paso corre aunque no haya episodio pendiente.
+      - name: Comprobar el acceso a R2
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          url="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/r2/buckets/audio/objects/prueba-acceso.txt"
+          r2() { curl -sS --fail-with-body --max-time 30 -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$@" "$url" >&2; }
+          if ! r2 -X PUT -H "Content-Type: text/plain" --data "prueba" || ! r2 -X DELETE; then
+            echo "::error::No se puede escribir en R2. Revisa el secret CLOUDFLARE_API_TOKEN (permiso Workers R2 Storage: Edit) y su caducidad."
+            exit 1
+          fi
+          echo "Acceso a R2 correcto."
 
       # El runner no trae ffmpeg. Va antes de narrar: si la instalación falla, el job
       # para sin haber gastado créditos de voz.
@@ -84,7 +101,6 @@ jobs:
           ELEVENLABS_SPEED: ${{ vars.ELEVENLABS_SPEED }}
           PODCAST_VOICE_TEMPO: ${{ vars.PODCAST_VOICE_TEMPO }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: b7eb5a58866d1be1a215afb87f7bb36a
         run: node scripts/podcast-publish.mjs
 
       - name: Commitear el episodio publicado
