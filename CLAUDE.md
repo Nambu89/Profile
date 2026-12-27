@@ -83,6 +83,7 @@ Los scripts de prebuild **no rompen el build** si una fuente externa falla: cons
 - **NO** modificar `public/_headers` ni `public/_redirects` sin confirmar con el usuario
 - **NO** instalar dependencias sin justificación
 - **NO** hacer push sin confirmación explícita
+- **NUNCA** subir commits, PR ni comentarios con trailers (`Co-Authored-By`, enlaces de sesión...) ni menciones al asistente de IA, tampoco como autor del commit
 - **NO** escribir secrets en archivos (todo como secretos del Worker en Cloudflare o secrets de GitHub Actions)
 - Casos enterprise siempre anonimizados: sector y tamaño, nunca el nombre del cliente
 - Entorno Windows del usuario: usar `venv/Scripts/python.exe` para Python
