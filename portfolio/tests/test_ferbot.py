@@ -9,7 +9,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "worker"))
 
 from cv_data import SECTIONS  # noqa: E402
-from ferbot import ELEVENLABS_URL, GROQ_URL, PROMPT_GUARD_MODEL, FerBot, Settings, client_key  # noqa: E402
+from ferbot import BOOKING_URL, ELEVENLABS_URL, GROQ_URL, PROMPT_GUARD_MODEL, FerBot, Settings, client_key  # noqa: E402
 from prompts import BLOCKED_ANSWER, MODERATION_POLICY, SYSTEM_PROMPTS  # noqa: E402
 
 SITE = "https://fernandopradagorge.dev"
@@ -149,6 +149,23 @@ class FerBotTest(unittest.TestCase):
 		self.apis.backup_verdict = completion('{"violation": 1}')
 		self.assertEqual(self.send({"question": "Hola"})[0], 403)
 		self.assertEqual(self.apis.asked_llm(), [])
+
+	def test_el_filtro_del_proveedor_cuenta_como_bloqueo(self):
+		by_reason = 400, {"choices": [{"message": {"content": ""}, "finish_reason": "content_filter"}]}
+		by_error = 400, {"error": {"code": "content_filter"}}
+		self.apis.input_verdict = (429, None)
+		for blocked in (by_reason, by_error):
+			self.apis.backup_verdict = blocked
+			self.assertEqual(self.send({"question": "Hola"})[0], 403)
+		self.assertEqual(self.apis.asked_llm(), [])
+		self.apis.backup_verdict = completion('{"violation": 0}')
+		self.apis.chat = [by_reason]
+		self.assertEqual(self.send({"question": "Hola"})[0], 403)
+
+	def test_el_enlace_de_reserva_siempre_es_el_bueno(self):
+		self.assertTrue(all(BOOKING_URL in prompt for prompt in SYSTEM_PROMPTS.values()))
+		self.apis.chat = [completion("Reserva: https://cal.com/fernanda\u2011prada\u2011s6nq1v/30min. O [aquí](cal.com/otro/30min)")]
+		self.assertEqual(self.send({"question": "Hola"})[1]["answer"], f"Reserva: {BOOKING_URL}. O [aquí]({BOOKING_URL})")
 
 	def test_un_veredicto_ilegible_pasa_al_respaldo(self):
 		self.apis.input_verdict = completion("no sé")
