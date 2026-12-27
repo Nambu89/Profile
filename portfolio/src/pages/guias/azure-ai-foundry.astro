@@ -1,0 +1,54 @@
+---
+// portfolio/src/pages/guias/azure-ai-foundry.astro
+import Base from '../../layouts/Base.astro';
+import GuidePage from '../../components/GuidePage.astro';
+import Content from '../../guides/es/azure-ai-foundry.mdx';
+import Schema from '../../components/Schema.astro';
+
+const lang = 'es' as const;
+const guide = {
+  title: "Azure AI Foundry y Microsoft Foundry: mapa técnico y arquitectura",
+  description: "Guía técnica de Azure AI Foundry y su evolución a Microsoft Foundry: nomenclatura real, Foundry Tools, Prompt y Hosted Agents, Terraform, OIDC y costes.",
+  lead: "Qué cambió exactamente en el paso de Azure AI Studio y Azure AI Foundry a Microsoft Foundry, cómo se ordenan Foundry Tools frente a Copilot Studio y qué arquitectura con Terraform, OIDC y control de costes funciona en producción.",
+  kicker: "Guía de plataforma · Microsoft Azure",
+  cover: "/guias/azure-ai-foundry.webp",
+  readingMinutes: 7,
+  datePublished: "2026-12-27",
+  primaryEntity: {
+    name: "Microsoft Foundry",
+    wikidata: "https://www.wikidata.org/wiki/Q141613812",
+  },
+  mentions: [
+    {
+      name: "Microsoft Azure",
+      wikidata: "https://www.wikidata.org/wiki/Q725967",
+    },
+    {
+      name: "Microsoft Copilot Studio",
+      wikidata: "https://www.wikidata.org/wiki/Q141613811",
+    },
+    {
+      name: "Python",
+      wikidata: "https://www.wikidata.org/wiki/Q28865",
+    },
+  ],
+  related: ["itsm-agents-mvp", "automotive-production-agents", "bi-governance-agents"],
+  relatedServices: ["microsoft-foundry", "ia-microsoft-google-cloud", "copilot-studio-empresas"],
+  sources: [
+    {
+      name: "Microsoft Learn: What is Microsoft Foundry",
+      url: "https://learn.microsoft.com/en-us/azure/foundry/what-is-foundry",
+    },
+    {
+      name: "Microsoft Learn: Foundry Agent Service overview",
+      url: "https://learn.microsoft.com/en-us/azure/foundry/agents/overview",
+    },
+  ],
+};
+---
+<Base lang={lang} title={"Azure AI Foundry ahora es Microsoft Foundry: guía"} description={guide.description}>
+  <Schema slot="head" type="guide" lang={lang} data={guide} />
+  <GuidePage lang={lang} {...guide}>
+    <Content />
+  </GuidePage>
+</Base>

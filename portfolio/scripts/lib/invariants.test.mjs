@@ -192,6 +192,27 @@ for (const legalSlug of ['aviso-legal', 'politica-de-privacidad', 'politica-de-c
     });
 }
 
+const GUIDES_ES_DIR = join(ROOT, 'src/guides/es');
+const guideSlugs = existsSync(GUIDES_ES_DIR)
+    ? readdirSync(GUIDES_ES_DIR)
+        .filter((f) => f.endsWith('.mdx'))
+        .map((f) => f.replace(/\.mdx$/, ''))
+        .sort()
+    : [];
+
+test('todas las guías definidas existen en dist/guias/<slug>/index.html y sitemap', () => {
+    assert.ok(guideSlugs.length >= 10, `se esperaban 10 guías en src/guides/es/, hay ${guideSlugs.length}`);
+    assert.ok(existsSync(join(DIST, 'guias', 'index.html')), 'falta dist/guias/index.html');
+    for (const slug of guideSlugs) {
+        const htmlPath = join(DIST, 'guias', slug, 'index.html');
+        assert.ok(existsSync(htmlPath), `falta dist/guias/${slug}/index.html`);
+        assert.ok(
+            sitemap.includes(`<loc>${SITE_ORIGIN}/guias/${slug}/</loc>`),
+            `/guias/${slug}/ no aparece en dist/sitemap-0.xml`
+        );
+    }
+});
+
 // ---------------------------------------------------------------------------
 // Invariantes de sitio: casos en ambos idiomas + gemelos markdown + llms.txt
 // ---------------------------------------------------------------------------

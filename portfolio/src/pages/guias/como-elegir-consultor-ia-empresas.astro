@@ -1,0 +1,40 @@
+---
+// portfolio/src/pages/guias/como-elegir-consultor-ia-empresas.astro
+import Base from '../../layouts/Base.astro';
+import GuidePage from '../../components/GuidePage.astro';
+import Schema from '../../components/Schema.astro';
+import Content from '../../guides/es/como-elegir-consultor-ia-empresas.mdx';
+
+const lang = 'es' as const;
+const guide = {
+  title: "Cómo elegir un consultor de IA para PYMEs en España",
+  description: "Checklist técnico de 12 preguntas para evaluar consultores de IA en España, señales de alerta y rangos orientativos reales para PYMEs y empresas medianas.",
+  lead: "Qué debes exigir antes de contratar consultoría de inteligencia artificial en una PYME o empresa mediana en España: 12 preguntas técnicas de evaluación, seis señales de alerta en propuestas comerciales y rangos orientativos de presupuesto por fase.",
+  kicker: "Guía de compra · PYMEs España",
+  cover: "/guias/como-elegir-consultor-ia-empresas.webp",
+  readingMinutes: 8,
+  datePublished: '2026-12-27',
+  primaryEntity: {
+    name: "Consultoría tecnológica",
+    wikidata: "https://www.wikidata.org/wiki/Q1540863",
+  },
+  mentions: [
+    { name: "Inteligencia artificial", wikidata: "https://www.wikidata.org/wiki/Q11660" },
+    { name: "Reglamento de Inteligencia Artificial", wikidata: "https://www.wikidata.org/wiki/Q108456694" },
+    { name: "Arquitectura de software", wikidata: "https://www.wikidata.org/wiki/Q846636" },
+  ],
+  related: ["automotive-production-agents", "resilient-doc-pipeline", "ngo-finance-agent"],
+  relatedServices: ["arquitectura-sistemas-ia", "gobierno-seguridad-ia", "auditoria-gobernanza-ia"],
+  sources: [
+    { name: "EUR-Lex: Reglamento (UE) 2024/1689 de Inteligencia Artificial", url: "https://eur-lex.europa.eu/eli/reg/2024/1689/oj" },
+    { name: "AESIA: Guías prácticas de apoyo al Reglamento Europeo de IA", url: "https://aesia.digital.gob.es/es/guias-de-apoyo" },
+    { name: "Microsoft Cloud Adoption Framework: AI agents strategy", url: "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ai-agents/" },
+  ],
+};
+---
+<Base lang={lang} title="Cómo elegir consultor IA para PYMEs: checklist y precios" description={guide.description}>
+  <Schema slot="head" type="guide" lang={lang} data={guide} />
+  <GuidePage lang={lang} {...guide}>
+    <Content />
+  </GuidePage>
+</Base>

@@ -1,0 +1,68 @@
+## La respuesta corta
+
+- **Definición práctica:** la generación aumentada por recuperación (RAG) inyecta fragmentos actualizados de tu documentación privada en el prompt del modelo, en lugar de depender de lo que el modelo memorizó al entrenarse.
+- **Por qué fallan las demos solo vectoriales:** trocear PDFs por longitud fija y consultar únicamente embeddings pierde referencias de facturas, códigos de artículo, cláusulas legales y tablas rotas.
+- **Qué exige producción en una PYME:** ingesta desacoplada con artefactos intermedios persistentes, búsqueda híbrida con prefiltrado por permisos ACL y citas verificables antes de mostrar la respuesta.
+- **Coste operativo habitual:** una arquitectura bien acotada en una empresa mediana en España gasta entre 50 € y 400 €/mes en nube y APIs tras el despliegue inicial.
+
+## Por qué el RAG de cuaderno se rompe en producción
+
+En un cuaderno de Python, cargar diez PDFs en memoria y consultar una base vectorial local funciona en minutos. Cuando ese prototipo recibe archivos reales de administración, ingeniería o soporte, aparecen tres fallos repetidos: tablas partidas a mitad de fila, documentos escaneados sin OCR limpio y consultas con códigos exactos que la similitud semántica confunde.
+
+Añadir más fragmentos al prompt empeora el problema porque sube la latencia, encarece cada pregunta y diluye la información útil en ruido. Al plantear la [arquitectura de sistemas de IA](/servicios/arquitectura-sistemas-ia/) junto a un [consultor de IA](/), el primer paso consiste en separar la ingesta de la consulta en tiempo real y fijar contratos claros entre fases.
+
+## Ingesta desacoplada y chunking por estructura
+
+Acumular texto bruto en memoria RAM convierte cualquier pico de carga en una caída completa del proceso. Cuando una empresa procesa lotes de contratos, manuales o licitaciones, cada documento debe transformarse una sola vez en un artefacto intermedio persistente en Markdown y almacenarse junto con sus metadatos de origen.
+
+El [pipeline documental resiliente](/casos/resilient-doc-pipeline/) validó este patrón sobre 33 expedientes de hasta 189 PDFs y 1,18 millones de caracteres. Pasar a artefactos persistentes permitió aislar fallos por fase, consolidar la extracción antes del resumido y, tras cambiar de modelo, abaratar 8 veces la entrada y 4 veces la salida.
+
+### Cómo trocear documentos sin romper el sentido
+
+El recorte ciego por número de caracteres parte frases por la mitad, separa títulos de su explicación y destruye tablas comparativas. Para evitarlo, la fragmentación sigue la estructura real del archivo:
+
+- **Encabezados jerárquicos:** cada bloque hereda la ruta completa de títulos y subtítulos para conservar el contexto de sección aunque se recupere aislado.
+- **Tablas íntegras:** las filas y cabeceras viajan juntas en Markdown o HTML limpio, nunca divididas a mitad de columna.
+- **Cláusulas y artículos:** contratos, pliegos y normativas internas se parten por unidad lógica con un solapamiento mínimo solo cuando hay remisiones entre apartados.
+- **Metadatos obligatorios:** identificador de expediente, fecha de vigencia, departamento propietario y número de página acompañan a cada fragmento indexado.
+
+Si un documento cambia en el gestor original, el pipeline reindexa únicamente ese archivo y elimina sus fragmentos previos por identificador, evitando respuestas duplicadas con versiones caducadas.
+
+## Búsqueda híbrida, reranking y permisos ACL
+
+La recuperación en producción combina búsqueda léxica mediante BM25 y búsqueda vectorial sobre embeddings densos, siguiendo la guía de diseño híbrido de Microsoft Azure. BM25 localiza códigos de pieza, CIF, referencias normativas y nombres propios con exactitud literal, mientras que los vectores capturan sinónimos y reformulaciones del usuario.
+
+Tras fusionar ambos listados mediante Reciprocal Rank Fusion, un modelo de reranking reordena los 20 o 30 candidatos iniciales para dejar en el prompt únicamente los 5 o 8 fragmentos con mayor señal. Este filtro intermedio evita saturar la ventana de contexto del modelo generador y recorta el gasto de tokens en cada consulta.
+
+### Seguridad y filtrado previo de permisos
+
+Comprobar permisos después de generar la respuesta deja expuestos datos internos en el contexto del modelo y abre la puerta a filtraciones entre departamentos. La arquitectura de [seguridad en inteligencia artificial](/servicios/seguridad-inteligencia-artificial/) exige aplicar las listas de control de acceso (ACL) del usuario directamente en la consulta al índice, antes de añadir ningún fragmento al prompt.
+
+Algunas empresas manejan nóminas, expedientes médicos o propiedad intelectual sensible con requisitos estrictos de residencia del dato. En esos casos, desplegar [IA open source privada](/servicios/ia-open-source-privada/) bajo infraestructura propia mantiene índices e inferencia dentro de tu red sin enviar documentos a terceros.
+
+## Citas verificables, routing de modelos y evaluación
+
+Un asistente interno que inventa una cifra cuando falta documentación pierde la credibilidad del equipo en la primera semana. Las instrucciones del sistema y la capa de validación posterior exigen que cada afirmación quede ligada al identificador del fragmento fuente. Si el índice no devuelve evidencia suficiente, el sistema rechaza responder e indica qué documento falta.
+
+En el [sistema documental con trazabilidad](/casos/traceable-doc-system/), diseñado para expedientes habituales de entre 200 y 500 documentos, ningún enunciado del resumen ejecutivo se emite sin su respaldo documental asociado. Este nivel de trazabilidad facilita auditorías internas y alinea la arquitectura técnica con los requisitos recogidos en las [guías de cumplimiento AESIA](/guias/guias-aesia-cumplimiento-ia/).
+
+No todas las consultas justifican el mismo modelo de lenguaje. En la [plataforma documental multicloud](/casos/multicloud-doc-platform/), el routing entre 7 o más modelos según complejidad, coste y disponibilidad redujo la preparación de pliegos complejos de unos 2 meses a 4 días. Clasificar la consulta o extraer metadatos puede correr en un modelo ligero, reservando modelos de mayor capacidad para la síntesis final.
+
+Para evitar regresiones al modificar prompts, embeddings o reglas de troceado, el pipeline de integración continua debe ejecutar pruebas automáticas antes de cada despliegue:
+
+- **Dataset dorado:** entre 50 y 150 preguntas reales validadas por negocio junto con los documentos esperados para cada caso.
+- **Precisión y fidelidad:** medición automática de si el contexto recuperado contiene la respuesta y de si la salida introduce hechos ausentes en las fuentes.
+- **Bloqueo de despliegue:** si la fidelidad o la tasa de rechazo correcto cae por debajo del umbral definido, el pipeline detiene la publicación a producción.
+
+## Niveles de arquitectura RAG para PYMEs
+
+La siguiente tabla resume cuatro configuraciones habituales en empresas medianas según riesgo documental, control de acceso y presupuesto mensual de operación.
+
+| Nivel de arquitectura | Uso recomendado | Componentes principales | Riesgo si se recorta | Perfil de gasto operativo |
+| --- | --- | --- | --- | --- |
+| Básico vectorial | Prototipo interno sin datos sensibles | Python, embeddings estándar e índice vectorial simple | Fallos en códigos exactos y tablas partidas | Tramo mínimo (sin índice dedicado) |
+| Híbrido con citas | Base de conocimiento de soporte o comercial | Ingesta a Markdown, BM25 + vectorial, reranker y citas | Alucinaciones sin fuente y respuestas sin auditoría | Tramo bajo dentro de 50 € – 400 €/mes |
+| Multi-tenant con ACL | Intranet con carpetas por rol o por cliente | Prefiltrado ACL en índice, trazabilidad y logs de acceso | Fugas entre áreas o acceso indebido a contratos | Tramo medio dentro de 50 € – 400 €/mes |
+| Pipeline documental pesado | Expedientes de cientos de PDFs y pliegos | Colas asíncronas, artefactos intermedios y routing multimodelo | Timeouts en RAM y sobrecostes por reintentos | Tramo alto dentro de 50 € – 400 €/mes |
+
+Los importes de 50 € – 400 €/mes corresponden al consumo recurrente en nube y APIs para PYMEs y empresas medianas en España. Estas cifras asumen routing de modelos y caché de consultas activos, y excluyen la inversión inicial de implantación. Si necesitas evaluar qué nivel encaja con tu volumen documental y tus requisitos de acceso, puedes detallar tu caso a través del [formulario de contacto](/#contacto).

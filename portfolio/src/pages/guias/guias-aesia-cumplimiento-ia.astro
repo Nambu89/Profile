@@ -1,0 +1,54 @@
+---
+// portfolio/src/pages/guias/guias-aesia-cumplimiento-ia.astro
+import Base from '../../layouts/Base.astro';
+import GuidePage from '../../components/GuidePage.astro';
+import Content from '../../guides/es/guias-aesia-cumplimiento-ia.mdx';
+import Schema from '../../components/Schema.astro';
+
+const lang = 'es' as const;
+const guide = {
+  title: "Guías de la AESIA: cumplimiento técnico del AI Act en España",
+  description: "Resumen técnico de las 16 guías prácticas de la AESIA para PYMEs en España: calendario del AI Act, requisitos técnicos y evidencias reales en código.",
+  lead: "Qué cubren las 16 guías prácticas de la Agencia Española de Supervisión de la Inteligencia Artificial (AESIA), qué fechas reales del Reglamento Europeo de IA aplican a una PYME en España y cómo traducir cada requisito a artefactos verificables en repositorio.",
+  kicker: "Guía regulatoria · AI Act y AESIA",
+  cover: "/guias/guias-aesia-cumplimiento-ia.webp",
+  readingMinutes: 8,
+  datePublished: "2026-12-27",
+  primaryEntity: {
+    name: "Agencia Española de Supervisión de la Inteligencia Artificial",
+    wikidata: "https://www.wikidata.org/wiki/Q115628752",
+  },
+  mentions: [
+    {
+      name: "Reglamento de Inteligencia Artificial",
+      wikidata: "https://www.wikidata.org/wiki/Q108456694",
+    },
+    {
+      name: "ISO/IEC 42001",
+      wikidata: "https://www.wikidata.org/wiki/Q138351903",
+    },
+    {
+      name: "Seguridad informática",
+      wikidata: "https://www.wikidata.org/wiki/Q3510521",
+    },
+  ],
+  related: ["ai-compliance-saas", "traceable-doc-system", "public-sector-ai-plan"],
+  relatedServices: ["gobierno-seguridad-ia", "auditoria-gobernanza-ia", "certificacion-iso-42001-ia"],
+  sources: [
+    {
+      name: "AESIA: Guías prácticas de apoyo al Reglamento Europeo de IA",
+      url: "https://aesia.digital.gob.es/es/guias-de-apoyo",
+    },
+    {
+      name: "EUR-Lex: Reglamento (UE) 2024/1689 de Inteligencia Artificial",
+      url: "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+    },
+  ],
+};
+---
+<Base lang={lang} title={"Guías AESIA y cumplimiento del AI Act para PYMEs"} description={guide.description}>
+  <Schema slot="head" type="guide" lang={lang} data={guide} />
+  <GuidePage lang={lang} {...guide}>
+    <Content />
+  </GuidePage>
+</Base>

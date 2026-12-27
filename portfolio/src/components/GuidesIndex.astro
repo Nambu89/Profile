@@ -1,8 +1,6 @@
 ---
 // portfolio/src/components/GuidesIndex.astro
-// Índice de guías en PDF para /guias y /en/guides. 0 JS. Es la dirección que
-// se dice en los Shorts («fernandopradagorge.dev/guias»): sirve para todas las
-// guías, así que un vídeo antiguo nunca apunta a una guía que no es la suya.
+// Índice de guías técnicas y descargables en /guias/.
 import { sortedGuides } from '../data/guides.ts';
 import type { Lang } from '../i18n/ui.ts';
 import { useTranslations } from '../i18n/utils.ts';
@@ -16,32 +14,81 @@ const t = useTranslations(lang);
 const items = sortedGuides();
 ---
 <main id="main" class="guides">
+  <nav class="guides__breadcrumb" aria-label={t('a11y.breadcrumb')}>
+    <a href="/">{t('breadcrumb.home')}</a>
+    <span aria-hidden="true"> / </span>
+    <span aria-current="page">{t('nav.guide')}</span>
+  </nav>
+
   <header class="guides__header">
     <h1>{t('guides.title')}</h1>
     <p class="guides__intro">{t('guides.intro')}</p>
   </header>
+
   <ul class="guides__list">
-    {items.map((g) => (
-      <li class="guide-card">
-        <a class="guide-card__link" href={g.path[lang]}>
-          <img src={g.cover} alt={`${t('guide.coverAlt')}: ${g.title[lang]}`} width="720" height="900" loading="lazy" decoding="async" />
-          <div class="guide-card__body">
-            <h2>{g.title[lang]}</h2>
-            <p>{g.summary[lang]}</p>
-            <span class="guide-card__meta">PDF · {g.pages} {t('guide.pages')} · {t('guides.free')}</span>
-          </div>
-        </a>
-      </li>
-    ))}
+    {items.map((g, index) => {
+      const badgeLabel = g.pages
+        ? `PDF · ${g.pages} ${t('guide.pages')} · ${t('guides.free')}`
+        : (g.badge?.[lang] ?? 'Guía técnica · Lectura web');
+      return (
+        <li class:list={['guide-card', { 'guide-card--editorial': !g.cover }]}>
+          <a
+            class:list={['guide-card__link', { 'guide-card__link--editorial': !g.cover }]}
+            href={g.path[lang]}
+          >
+            {g.cover && (
+              <img
+                src={g.cover}
+                alt={`${t('guide.coverAlt')}: ${g.title[lang]}`}
+                width="720"
+                height="900"
+                loading={index < 2 ? 'eager' : 'lazy'}
+                fetchpriority={index === 0 ? 'high' : undefined}
+                decoding="async"
+              />
+            )}
+            <div class="guide-card__body">
+              <h2>{g.title[lang]}</h2>
+              <p>{g.summary[lang]}</p>
+              <span class="guide-card__meta">{badgeLabel}</span>
+            </div>
+          </a>
+        </li>
+      );
+    })}
   </ul>
+
+  <section class="guides__consulting" aria-labelledby="guides-consulting-title">
+    <h2 id="guides-consulting-title">{t('guide.consultingTitle')}</h2>
+    <p>
+      {t('guide.consultingText')}
+      <a href="/">{t('guide.consultingHomeLink')}</a>,
+      consulta <a href="/servicios/">el catálogo de servicios IA para PYMEs</a>{' '}
+      {t('guide.consultingMiddle')}
+      <a href="/#contacto">{t('guide.consultingContactLink')}</a>.
+    </p>
+  </section>
 </main>
 
 <style>
   .guides {
     max-width: 60rem;
     margin: 0 auto;
-    padding: 4rem 1.5rem 6rem;
+    padding: 3rem 1.5rem 6rem;
   }
+  .guides__breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 0.5ch;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 2rem;
+  }
+  .guides__breadcrumb a { color: var(--color-text-secondary); }
+  .guides__breadcrumb a:hover { color: var(--color-accent-electric-text); }
   .guides__header {
     margin-bottom: 2.5rem;
   }
@@ -79,8 +126,13 @@ const items = sortedGuides();
     grid-template-columns: 9rem minmax(0, 1fr);
     gap: 1.25rem;
     padding: 1.25rem;
+    height: 100%;
     color: inherit;
     text-decoration: none;
+  }
+  .guide-card__link--editorial {
+    grid-template-columns: 1fr;
+    align-content: space-between;
   }
   .guide-card__link:focus-visible {
     outline: 2px solid var(--color-accent-electric);
@@ -91,13 +143,18 @@ const items = sortedGuides();
     height: auto;
     border-radius: 0.5rem;
   }
+  .guide-card__body {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
   .guide-card h2 {
     font-size: var(--text-lg);
     margin: 0 0 0.5rem;
     color: var(--color-text-primary);
   }
   .guide-card p {
-    margin: 0 0 0.75rem;
+    margin: 0 0 0.85rem;
     color: var(--color-text-secondary);
     font-size: var(--text-sm);
     line-height: 1.6;
@@ -108,10 +165,35 @@ const items = sortedGuides();
       gap: 1rem;
       padding: 1rem;
     }
+    .guide-card__link--editorial {
+      grid-template-columns: 1fr;
+    }
   }
   .guide-card__meta {
+    margin-top: auto;
     font-family: var(--font-mono);
     font-size: var(--text-xs);
+    color: var(--color-accent-electric-text);
+  }
+  .guides__consulting {
+    margin-top: 3rem;
+    padding: 1.25rem 1.5rem;
+    background: var(--color-bg-card);
+    border: 1px solid var(--veil-10);
+    border-left: 3px solid var(--color-accent-electric-text);
+    border-radius: var(--radius-brand);
+  }
+  .guides__consulting h2 {
+    font-size: var(--text-lg);
+    margin: 0 0 0.4rem;
+  }
+  .guides__consulting p {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: var(--text-sm);
+    line-height: 1.6;
+  }
+  .guides__consulting a {
     color: var(--color-accent-electric-text);
   }
 </style>

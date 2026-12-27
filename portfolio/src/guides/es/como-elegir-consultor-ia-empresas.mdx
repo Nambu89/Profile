@@ -1,0 +1,72 @@
+## La respuesta corta
+
+- **Empieza con diagnóstico acotado**: contrata 1 a 2 semanas para validar datos, permisos y retorno antes de desarrollar.
+- **Exige pruebas automáticas en contrato**: una demo no mide fiabilidad; pide un banco de evaluación propio y versiones de prompt fijadas.
+- **Conserva la propiedad técnica**: repositorio Git, credenciales de API y suscripción cloud deben pertenecer siempre a tu empresa.
+- **Estima el gasto antes de construir**: toda propuesta seria calcula el consumo mensual en modelos, vectores e infraestructura antes del piloto.
+
+## Tres perfiles en el mercado español y cuál encaja en una PYME
+
+En España puedes contratar inteligencia artificial a tres perfiles con estructuras muy distintas. Una gran consultora multinacional opera con equipos amplios y contratos corporativos que consumen presupuesto en gestión cuando solo buscas resolver un proceso concreto. En el lado opuesto, muchas agencias sin código montan flujos visuales rápidos que fallan en cuanto aparecen permisos por usuario, auditoría o picos de volumen.
+
+Un [consultor de IA](/) independiente cubre el tramo que necesita una PYME o empresa mediana: sprints cortos de alcance cerrado, código mantenible y traspaso completo sin ataduras.
+
+| Proveedor | Encaje habitual | Contratación | Propiedad y riesgo principal |
+| --- | --- | --- | --- |
+| Consultor independiente | PYMEs con un proceso concreto | Fases cortas y traspaso al equipo | Código y cuentas del cliente; menor capacidad para varios frentes simultáneos |
+| Gran consultora | Programas corporativos multiárea | Bolsas largas o retainers anuales | Tarifas de estructura que agotan presupuesto antes de producir |
+| Agencia sin código | Prototipos simples de marketing | Cuota mensual en plataforma externa | Dependencia del proveedor, control débil de errores y sin permisos ACL |
+
+## Checklist técnico de 12 preguntas antes de contratar
+
+Plantea estas doce preguntas antes de firmar. Quien ha operado sistemas reales responde con mecanismos verificables.
+
+### Arquitectura y evaluación
+
+- **1. ¿Cómo medís si el sistema mejora al tocar un prompt o modelo?** Respuesta válida: usan un conjunto fijo de casos reales con métricas automáticas en cada cambio. Señal roja: prueban cinco preguntas en un chat antes de entregar.
+- **2. ¿Empezamos con un flujo único o con varios agentes?** Respuesta válida: arrancan con un solo flujo o agente y dividen solo por límites de seguridad o equipos distintos. Señal roja: proponen cinco agentes para un caso de una sola llamada.
+- **3. ¿Qué pruebas automáticas entregáis antes de producción?** Respuesta válida: combinan tests unitarios, validación de esquemas y regresión, como los [más de 1.600 tests automáticos en producción](/casos/automotive-production-agents/) con comparativas A/B entre prompts. Señal roja: esperan que tus empleados prueben el sistema manualmente.
+
+### Propiedad del código y los datos
+
+- **4. ¿En qué cuenta cloud y repositorio se aloja la solución?** Respuesta válida: despliegan en tu cuenta de Azure, Google Cloud o servidor propio, con el código en tu Git. Señal roja: alojan el sistema en su cuenta y cobran cuota por acceso.
+- **5. ¿Cómo aplicáis permisos de acceso (ACL) sobre documentos internos?** Respuesta válida: filtran cada fragmento según identidad del usuario en SharePoint, Drive o ERP con una [arquitectura RAG](/guias/arquitectura-rag-empresas/) previa a la respuesta. Señal roja: indexan todo en una base común confiando en el prompt.
+- **6. ¿Usan nuestros documentos o chats para entrenar modelos externos?** Respuesta válida: operan bajo acuerdos empresariales en Azure, Google Cloud o entorno privado sin retención para entrenamiento. Señal roja: usan cuentas estándar sin contrato de procesamiento de datos.
+
+### Coste cloud y portabilidad
+
+- **7. ¿Cuánto costará al mes en APIs e infraestructura?** Respuesta válida: calculan volumen documental, tokens medios y coste mensual, habitual entre 50 € y 400 € al mes en PYMEs. Señal roja: dicen que el consumo es mínimo sin acotarlo.
+- **8. ¿Cuánto cuesta cambiar de proveedor de modelo en un año?** Respuesta válida: desacoplan la lógica de negocio con interfaces estándar o contenedores portables. Señal roja: atan la lógica a conectores cerrados imposibles de exportar.
+- **9. ¿Cómo procesáis expedientes grandes sin disparar tokens ni fallos?** Respuesta válida: separan la ingesta en fases persistentes con reintentos aislados y modelos ajustados por tarea. Así se logra [bajar el coste 8x en entrada y 4x en salida](/casos/resilient-doc-pipeline/) en cargas de hasta 189 PDFs. Señal roja: procesan documentos enteros en memoria en una llamada síncrona.
+
+### Seguridad y AI Act
+
+- **10. ¿Qué obligaciones del Reglamento Europeo de IA aplican?** Respuesta válida: clasifican el caso según las [guías de la AESIA](/guias/guias-aesia-cumplimiento-ia/) y generan evidencias técnicas desde el código. Señal roja: afirman que la norma solo afecta a grandes tecnológicas.
+- **11. ¿Cómo impedís acciones destructivas en CRM o ERP?** Respuesta válida: aplican validación en código, aprobación humana en escrituras críticas y mínimo privilegio. Señal roja: conceden acceso administrador confiando en el prompt.
+- **12. ¿Qué documentación y trazas entregáis al cerrar?** Respuesta válida: entregan diagramas, despliegue reproducible, registro de trazas y traspaso al equipo. Señal roja: entregan solo una URL sin logs ni manual técnico.
+
+## Seis señales de alerta antes de firmar
+
+Detén la firma y exige corrección por escrito si aparece cualquiera de estos seis puntos:
+
+- **Sin pruebas automáticas**: desplegar sobre modelos de lenguaje sin evaluación repetible convierte cada cambio futuro en un riesgo de regresión.
+- **Presupuesto sin estimación cloud**: omitir el gasto mensual en tokens, vectores y cómputo impide calcular el retorno real.
+- **Prometer emitir certificados ISO**: ninguna consultora certifica ISO/IEC 42001 por su cuenta; diseña controles para una entidad acreditada.
+- **Cuentas bajo control del proveedor**: desplegar bajo el tenant de la agencia bloquea tu portabilidad técnica.
+- **RAG sin filtrado ACL**: indexar actas, nóminas y contratos juntos sin permisos por usuario expone datos confidenciales.
+- **Multiagente antes de validar un flujo**: prueba primero un caso departamental acotado, como el [piloto en Copilot Studio resuelto en unas 20 horas sin defectos en garantía](/casos/ngo-finance-agent/).
+
+## Precios orientativos para PYMEs en España
+
+Una PYME o empresa mediana en España no necesita retainers corporativos para llevar IA a producción. Contratar por fases permite frenar o ampliar tras cada hito. Revisa el desglose en [honorarios orientativos](/#honorarios) o explora los [servicios de consultoría IA](/servicios/) disponibles.
+
+| Modalidad o fase | Rango orientativo (sin IVA) | Plazo habitual | Alcance incluido |
+| --- | --- | --- | --- |
+| Diagnóstico técnico y hoja de ruta | 900 € – 2.200 € | 1 a 2 semanas | Procesos, datos, estimación cloud y prioridad |
+| Piloto, RAG o Copilot Studio | 1.500 € – 6.500 € | 2 a 5 semanas | Agente o RAG conectado con tests y traspaso |
+| Implementación multiagente acotada | 3.500 € – 8.500 € | 4 a 8 semanas | Arquitectura desacoplada, permisos y despliegue |
+| Gobierno, auditoría y AI Act | 1.200 € – 5.500 € | 2 a 4 semanas | Clasificación de riesgo, controles e ISO/IEC 42001 |
+| Dirección técnica fraccional | 900 € – 1.800 € / mes | Recurrente | Supervisión de arquitectura, prompts y costes |
+| Gasto operativo en APIs o cloud | 50 € – 400 € / mes | Pago al proveedor | Consumo real en Azure, Google Cloud o servidor |
+
+Si estás comparando propuestas y quieres contrastar alcance o costes, envía tu caso desde el [formulario de contacto](/#contacto).

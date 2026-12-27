@@ -1,0 +1,74 @@
+## La respuesta corta
+
+- **Misma base, nombre nuevo:** Microsoft renombró Azure AI Studio y Azure AI Foundry a Microsoft Foundry. Agrupa modelos, herramientas y ejecución de agentes en un único plano PaaS.
+- **Foundry frente a Copilot Studio:** usa [Microsoft Copilot Studio](/servicios/copilot-studio-empresas/) para flujos SaaS de bajo código. Elige [Microsoft Foundry](/servicios/microsoft-foundry/) para código en Python, red privada o varios proveedores de modelos.
+- **Dos modos de ejecución:** los Prompt Agents funcionan por configuración declarativa. Los Hosted Agents corren tu código en contenedores aislados con identidad en Entra ID.
+- **Los bloqueos reales están en Azure:** en PYMEs y empresas medianas, los retrasos llegan por permisos RBAC, subredes pequeñas y cuotas sin límite de tokens.
+
+## Qué cambió de Azure AI Studio a Microsoft Foundry
+
+Microsoft unificó el portal, el SDK de proyecto y el motor de agentes bajo una sola marca. Antes vivían repartidos entre Azure OpenAI Service y Azure AI Services. El cambio afecta a la documentación oficial, los roles de Entra ID y la consola web, pero los recursos en Terraform (`Microsoft.CognitiveServices/accounts`) mantienen su base técnica.
+
+| Nombre anterior en Azure | Nombre actual en Microsoft Learn | Qué cubre en la práctica |
+| --- | --- | --- |
+| Azure AI Studio / Azure AI Foundry | Microsoft Foundry | Portal, proyectos, evaluaciones y gobierno de IA |
+| Azure AI Services | Foundry Tools | APIs gestionadas de visión, documento, voz y búsqueda |
+| Azure OpenAI in Foundry Models | Foundry Models | Catálogo con modelos de OpenAI, Anthropic, Meta y Mistral |
+| Azure AI Agent Service / Assistants | Foundry Agent Service (Prompt Agents vs Hosted Agents) | Motor para agentes declarativos y código en contenedores |
+
+Para un equipo técnico en España, la ventaja es directa. Puedes validar un agente declarativo y migrar después a Python sin cambiar de proyecto, identidad administrada ni índice en Azure AI Search. Si aún valoras opciones, consulta la comparativa sobre [dónde construir tu agente](/guias/donde-construyo-mi-agente/).
+
+## Foundry Tools frente a Copilot Studio en empresas medianas
+
+Copilot Studio y Microsoft Foundry cubren capas distintas dentro de la misma suscripción. Copilot Studio acelera asistentes sobre Microsoft 365, SharePoint y Power Platform cuando negocio mantiene los flujos. Foundry entra cuando hace falta código versionado en Git, evaluación automática por tareas o modelos fuera de Copilot.
+
+En una empresa mediana con equipo técnico reducido, combinar ambos enfoques evita trabajo duplicado:
+
+- **Elige Copilot Studio** para consultas sobre documentación interna, aprobaciones sencillas y canales de Teams sin lógica compleja.
+- **Elige Microsoft Foundry** si el agente conecta APIs propias con MCP u OpenAPI, procesa datos en Python o exige VNet privada.
+- **Combínalos cuando convenga:** Copilot Studio puede invocar agentes de Foundry o usar despliegues de Foundry Models sin duplicar infraestructura.
+
+## Prompt Agents y Hosted Agents dentro de Agent Service
+
+Foundry Agent Service distingue entre agentes configurables y agentes con código propio. Un Prompt Agent se define en portal, SDK o `azd`, y Foundry gestiona su ejecución sin contenedores.
+
+Un Hosted Agent empaqueta tu aplicación Python o C# (Agent Framework, LangGraph o SDK propio) en un contenedor gestionado. Cada sesión arranca en un sandbox aislado a nivel de máquina virtual y conserva `/files` y `$HOME` entre turnos. Tras 15 minutos de inactividad, la sesión se apaga para ahorrar cómputo. En [¿Prompt Agent o Hosted Agent?](/guias/prompt-agent-o-hosted-agent/) comparo los tamaños de sesión y su facturación.
+
+## Arquitectura en Azure: región europea, red privada y OIDC
+
+Desplegar Microsoft Foundry en una empresa española regulada exige cerrar cuatro decisiones antes de escribir prompts. Como [consultor de IA](/), aplico siempre la misma plantilla base para evitar diferencias manuales entre desarrollo y producción.
+
+### Residencia de datos en la Unión Europea
+
+Despliega el proyecto y los modelos en `Spain Central` para cumplir con el RGPD sin fricciones legales. Si necesitas mayor cuota de modelos, usa `Sweden Central` o `France Central` dentro del límite de datos europeo. Revisa siempre el tipo de despliegue antes de fijar un modelo: los modelos de Anthropic en Foundry pasan por Marketplace y operan en despliegue global.
+
+### Subredes de red privada: `/27` frente a `/24`
+
+La topología de red cambia entre modos de agente. Los Prompt Agents operan tras un grupo pequeño y fijo de direcciones IP. En cambio, cada sesión activa de un Hosted Agent consume una IP de tu subred en la VNet. Microsoft recomienda reservar al menos una subred `/27` en pruebas y una `/24` en producción si habrá concurrencia.
+
+### Pipelines sin secretos con OIDC y Workload Identity Federation
+
+Evita guardar secretos de aplicación con caducidad anual en GitHub Actions o Azure DevOps. Autentica los pipelines contra Azure mediante OIDC y Workload Identity Federation. Terraform provisiona el grupo de recursos, Key Vault, Cosmos DB, Azure AI Search y Foundry, mientras `azd` despliega el paquete Python. El agente accede a los datos mediante identidades administradas y RBAC, sin API keys en variables de entorno.
+
+## Dos errores frecuentes en Foundry: RBAC y cuota 429
+
+Durante las primeras semanas, casi todos los fallos vienen de dos detalles operativos de la plataforma que conviene fijar desde el primer despliegue.
+
+| Síntoma observado | Causa real en Azure | Solución verificada |
+| --- | --- | --- |
+| Error `401` o `403` siendo `Owner` | `Owner` solo da control sobre recursos, no invoca modelos | Asignar `Foundry User` (Azure AI User) al usuario y al proyecto |
+| Error `429` con prompts cortos | Sin tope, Azure reserva el máximo de salida por petición | Fijar `max_tokens` en las opciones del agente |
+| El agente da `200 OK` pero falla la acción | El backend devuelve el error dentro del JSON | Validar el esquema y confirmar acciones críticas en código |
+| Pruebas locales contra otro tenant | La sesión de Azure CLI apunta a otro directorio | Usar `AZURE_TOKEN_CREDENTIALS=AzureDeveloperCliCredential` con `azd` |
+
+Tienes la secuencia completa con `azd ai agent run`, `azd provision` y `azd deploy` en [la guía de tu primer Hosted Agent](/guias/tu-primer-hosted-agent/).
+
+## Costes reales y métricas probadas en proyectos
+
+Muchas PYMEs presupuestan solo el coste por token y olvidan la infraestructura fija mínima del entorno. Un piloto bien acotado mantiene la factura estable cuando se dimensiona por uso real y se apagan sesiones inactivas.
+
+En [el MVP de agentes para un ITSM corporativo](/casos/itsm-agents-mvp/), con 14.000 usuarios y unos 245.000 tickets anuales, desplegamos dos Hosted Agents separados por mínimo privilegio. La identidad del empleado llega al backend del cliente mediante OAuth *on-behalf-of* sobre MCP. Así evitamos permisos globales de administrador. La base de desarrollo (Cosmos DB *serverless*, Azure AI Search sin credenciales estáticas, Key Vault, Application Insights y Log Analytics) cuesta unos 120–180 USD al mes sin contar tokens de inferencia.
+
+En [el caso del fabricante de automóviles](/casos/automotive-production-agents/), dos agentes sobre Foundry Agent Service pasaron a producción con actas firmadas tras superar más de 1.600 tests automáticos. La regla de diseño fue estricta: el modelo propone herramientas y parámetros, pero código determinista valida y escribe en el CRM.
+
+A esos despliegues se suman 100 horas de talleres técnicos sobre Microsoft Foundry y Terraform, con unos 20 componentes reales desplegados en Azure mediante OIDC y RBAC. En una PYME española con un caso acotado, el gasto mensual post-lanzamiento en API y servicios cloud suele situarse entre 50 y 400 euros al mes.
