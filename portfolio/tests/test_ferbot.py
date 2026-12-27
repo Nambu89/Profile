@@ -9,8 +9,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "worker"))
 
 from cv_data import SECTIONS  # noqa: E402
-from ferbot import ELEVENLABS_URL, GROQ_URL, PROMPT_GUARD_MODEL, FerBot, Settings, client_key  # noqa: E402
-from prompts import BLOCKED_ANSWER, SYSTEM_PROMPTS  # noqa: E402
+from ferbot import BOOKING_URL, ELEVENLABS_URL, GROQ_URL, PROMPT_GUARD_MODEL, FerBot, Settings, client_key  # noqa: E402
+from prompts import BLOCKED_ANSWER, MODERATION_POLICY, SYSTEM_PROMPTS  # noqa: E402
 
 SITE = "https://fernandopradagorge.dev"
 ENV = {
@@ -34,6 +34,7 @@ class FakeApis:
 		self.input_verdict = completion('{"violation": 0}')
 		self.output_verdict = completion('{"violation": 0}')
 		self.chat = [completion("Hola, soy Fernando.")]
+		self.backup_verdict = completion('{"violation": 0}')
 		self.voice = (200, {"signed_url": "wss://api.elevenlabs.io/x"})
 
 	async def __call__(self, method, url, headers, body, timeout):
@@ -50,9 +51,14 @@ class FakeApis:
 			axes = range(len(texts)) if len(texts) > 1 else [3]
 			data = [{"index": i, "embedding": [2.0 if k == axis else 0.0 for k in range(40)]} for i, axis in enumerate(axes)]
 			return 200, {"data": data[::-1]}
+		if body["messages"][0]["content"] == MODERATION_POLICY:
+			return self.backup_verdict
 		return self.chat.pop(0) if len(self.chat) > 1 else self.chat[0]
 
 	def asked_llm(self):
+		return [body for body in self.foundry_chat() if body["messages"][0]["content"] != MODERATION_POLICY]
+
+	def foundry_chat(self):
 		return [body for _, url, _, body in self.calls if url.endswith("foundry.test/openai/v1/chat/completions")]
 
 
@@ -129,9 +135,42 @@ class FerBotTest(unittest.TestCase):
 		self.assertEqual(self.send({"question": "Hola"})[0], 403)
 		self.assertEqual(self.apis.asked_llm(), [])
 
-	def test_si_groq_cae_el_chat_sigue(self):
-		self.apis.guard = self.apis.input_verdict = self.apis.output_verdict = (503, None)
+	def test_si_fallan_los_dos_moderadores_el_chat_sigue(self):
+		self.apis.guard = self.apis.input_verdict = self.apis.output_verdict = self.apis.backup_verdict = (503, None)
 		self.assertEqual(self.send({"question": "Hola"})[0], 200)
+
+	def test_si_groq_no_tiene_cuota_modera_foundry(self):
+		self.apis.input_verdict = (429, None)
+		self.assertEqual(self.send({"question": "Hola"})[0], 200)
+		# El 429 no se reintenta: un Prompt Guard, una moderación de entrada y otra de salida.
+		self.assertEqual(sum(url == GROQ_URL for _, url, _, _ in self.apis.calls), 3)
+		self.assertEqual(self.apis.foundry_chat()[0]["model"], "gpt-6.1-sol")
+		self.apis.calls.clear()
+		self.apis.backup_verdict = completion('{"violation": 1}')
+		self.assertEqual(self.send({"question": "Hola"})[0], 403)
+		self.assertEqual(self.apis.asked_llm(), [])
+
+	def test_el_filtro_del_proveedor_cuenta_como_bloqueo(self):
+		by_reason = 400, {"choices": [{"message": {"content": ""}, "finish_reason": "content_filter"}]}
+		by_error = 400, {"error": {"code": "content_filter"}}
+		self.apis.input_verdict = (429, None)
+		for blocked in (by_reason, by_error):
+			self.apis.backup_verdict = blocked
+			self.assertEqual(self.send({"question": "Hola"})[0], 403)
+		self.assertEqual(self.apis.asked_llm(), [])
+		self.apis.backup_verdict = completion('{"violation": 0}')
+		self.apis.chat = [by_reason]
+		self.assertEqual(self.send({"question": "Hola"})[0], 403)
+
+	def test_el_enlace_de_reserva_siempre_es_el_bueno(self):
+		self.assertTrue(all(BOOKING_URL in prompt for prompt in SYSTEM_PROMPTS.values()))
+		self.apis.chat = [completion("Reserva: https://cal.com/fernanda\u2011prada\u2011s6nq1v/30min. O [aquí](cal.com/otro/30min)")]
+		self.assertEqual(self.send({"question": "Hola"})[1]["answer"], f"Reserva: {BOOKING_URL}. O [aquí]({BOOKING_URL})")
+
+	def test_un_veredicto_ilegible_pasa_al_respaldo(self):
+		self.apis.input_verdict = completion("no sé")
+		self.apis.backup_verdict = completion('{"violation": 1}')
+		self.assertEqual(self.send({"question": "Hola"})[0], 403)
 
 	def test_la_respuesta_bloqueada_se_sustituye(self):
 		self.apis.output_verdict = completion('{"violation": 1}')

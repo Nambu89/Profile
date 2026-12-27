@@ -37,6 +37,8 @@ RATE_LIMITS = {
 }
 MAX_BODY_CHARS = 64_000
 
+BOOKING_URL = "https://cal.com/fernando-prada-s6nq1v/30min"
+
 # (método, url, cabeceras, json o None, timeout) -> (estado, json ya parseado o None)
 HttpCall = Callable[[str, str, Dict[str, str], Optional[dict], float], Awaitable[Tuple[int, Any]]]
 # (clave, límite, ventana) -> True si la petición entra
@@ -50,6 +52,10 @@ class ApiError(Exception):
 		super().__init__(detail)
 		self.status = status
 		self.detail = detail
+
+
+class ContentFiltered(Exception):
+	"""El filtro de contenido del proveedor (Azure u OpenAI) ha bloqueado el texto."""
 
 
 @dataclass
@@ -98,14 +104,34 @@ def normalize(vector: List[float]) -> List[float]:
 	return [x / norm for x in vector]
 
 
+def is_filtered(data: Any) -> bool:
+	"""El bloqueo llega como `finish_reason` o como `error.code`, según el modelo."""
+	if not isinstance(data, dict):
+		return False
+	reasons = [choice.get("finish_reason") for choice in data.get("choices") or [] if isinstance(choice, dict)]
+	error = data.get("error")
+	return "content_filter" in reasons or (isinstance(error, dict) and error.get("code") == "content_filter")
+
+
+def fix_booking_url(text: str) -> str:
+	"""El modelo a veces copia mal el enlace de Cal.com (una letra o un guion raro)."""
+	return re.sub(r"(?:https?://)?(?:www\.)?cal\.com/\S*?30\s?min", BOOKING_URL, text)
+
+
 async def post_json(http: HttpCall, url: str, key: str, body: dict, timeout: float) -> dict:
-	"""POST a una API compatible con OpenAI (Foundry, OpenAI o Groq). Un reintento si falla el servidor."""
+	"""POST a una API compatible con OpenAI (Foundry, OpenAI o Groq). Un reintento si falla el servidor.
+
+	Un 429 no se reintenta: repetir al instante vuelve a chocar con el mismo límite.
+	Lanza ContentFiltered si el proveedor bloquea el texto, que no es lo mismo que estar caído.
+	"""
 	status = 0
 	for _ in range(2):
 		status, data = await http("POST", url, {"Authorization": f"Bearer {key}"}, body, timeout)
+		if is_filtered(data):
+			raise ContentFiltered(url.split("/")[2])
 		if status == 200 and isinstance(data, dict):
 			return data
-		if status != 429 and status < 500:
+		if status < 500:
 			break
 	# Solo el código: el cuerpo podría traer detalles de la cuenta.
 	raise RuntimeError(f"HTTP {status} de {url.split('/')[2]}")
@@ -149,6 +175,9 @@ class FerBot:
 			return 200, await self.voice_session(payload)
 		except ApiError as error:
 			return error.status, {"detail": error.detail}
+		except ContentFiltered as error:
+			print(f"[ferbot] Bloqueado por el filtro de {error}")
+			return 403, {"detail": "Content violates safety policies"}
 		except Exception as error:
 			print(f"[ferbot] {type(error).__name__}: {error}")
 			return 500, {"detail": "Error processing your request. Please try again."}
@@ -203,7 +232,7 @@ class FerBot:
 			"max_completion_tokens": 800,
 		}, timeout=60)
 
-		answer, warnings = message_text(completion), safety["warnings"]
+		answer, warnings = fix_booking_url(message_text(completion)), safety["warnings"]
 		if await self.violates_policy(answer):
 			print("[ferbot] Respuesta bloqueada por moderación")
 			answer = BLOCKED_ANSWER[language]
@@ -252,24 +281,33 @@ class FerBot:
 		return any(word in raw for word in ("malicious", "injection", "jailbreak", "unsafe", "label_1"))
 
 	async def violates_policy(self, text: str) -> bool:
-		"""Moderación (Groq). Si falla, deja pasar para no tumbar el chat."""
+		"""Moderación con Groq; si no puede (caído o sin cuota), con el modelo del chat.
+
+		Si fallan los dos, deja pasar para no tumbar el chat.
+		"""
 		if not self.settings.moderation or not text.strip():
 			return False
-		try:
-			verdict = extract_json(message_text(await post_json(self.http, GROQ_URL, self.settings.groq_key, {
-				"model": SAFEGUARD_MODEL,
-				"messages": [
-					{"role": "system", "content": MODERATION_POLICY},
-					{"role": "user", "content": text},
-				],
-				"temperature": 0,
-				"max_completion_tokens": 1024,
-				"reasoning_effort": "low",
-			}, timeout=20)))
-			return isinstance(verdict, dict) and int(verdict.get("violation", 0)) == 1
-		except Exception as error:
-			print(f"[ferbot] Moderación no disponible: {error}")
-			return False
+		body = {
+			"messages": [
+				{"role": "system", "content": MODERATION_POLICY},
+				{"role": "user", "content": text},
+			],
+			"max_completion_tokens": 1024,
+			"reasoning_effort": "low",
+		}
+		moderators = (
+			("Groq", GROQ_URL, self.settings.groq_key, {"model": SAFEGUARD_MODEL, "temperature": 0}),
+			("respaldo", f"{self.settings.llm_url}/chat/completions", self.settings.llm_key, {"model": self.settings.chat_model}),
+		)
+		for name, url, key, options in moderators:
+			try:
+				verdict = extract_json(message_text(await post_json(self.http, url, key, {**body, **options}, timeout=20)))
+				return int(verdict["violation"]) == 1
+			except ContentFiltered:
+				return True
+			except Exception as error:
+				print(f"[ferbot] Moderación ({name}) no disponible: {type(error).__name__}: {error}")
+		return False
 
 	async def voice_session(self, payload: dict) -> dict:
 		"""Signed URL de un solo uso para el agente de voz. La API key no sale de aquí."""
