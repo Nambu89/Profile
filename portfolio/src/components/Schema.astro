@@ -96,13 +96,28 @@ const t = useTranslations(lang);
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const origin = new URL(canonical).origin;
 const personId = `${origin}/#fernando-prada`;
-const homeUrl = new URL(lang === 'en' ? '/en/' : '/', Astro.site).href;
+const homeUrl = new URL('/', Astro.site).href;
 
-// Temas en los que hay casos, guías o charlas publicados en la web.
-const KNOWS_ABOUT = {
-  es: ['Agentes de IA', 'Sistemas multiagente', 'RAG', 'Microsoft Foundry', 'Foundry Agent Service', 'Copilot Studio', 'Gobierno de IA', 'AI Act', 'Power BI', 'Microsoft Fabric', 'Python'],
-  en: ['AI agents', 'Multi-agent systems', 'RAG', 'Microsoft Foundry', 'Foundry Agent Service', 'Copilot Studio', 'AI governance', 'EU AI Act', 'Power BI', 'Microsoft Fabric', 'Python'],
-} as const;
+// Entidades verificadas en Wikidata / Wikipedia para desambiguación semántica.
+const KNOWS_ABOUT = [
+  { '@type': 'Thing', name: 'Consultoría tecnológica', sameAs: 'https://www.wikidata.org/wiki/Q1540863' },
+  { '@type': 'Thing', name: 'Inteligencia artificial', sameAs: 'https://www.wikidata.org/wiki/Q11660' },
+  { '@type': 'Thing', name: 'Arquitectura de software', sameAs: 'https://www.wikidata.org/wiki/Q846636' },
+  { '@type': 'Thing', name: 'Sistemas multiagente', sameAs: 'https://www.wikidata.org/wiki/Q529909' },
+  { '@type': 'Thing', name: 'Generación aumentada por recuperación (RAG)', sameAs: 'https://www.wikidata.org/wiki/Q121362277' },
+  { '@type': 'Thing', name: 'Microsoft Foundry', sameAs: 'https://www.wikidata.org/wiki/Q141613812' },
+  { '@type': 'Thing', name: 'Microsoft Copilot Studio', sameAs: 'https://www.wikidata.org/wiki/Q141613811' },
+  { '@type': 'Thing', name: 'Microsoft Azure', sameAs: 'https://www.wikidata.org/wiki/Q725967' },
+  { '@type': 'Thing', name: 'Vertex AI', sameAs: 'https://www.wikidata.org/wiki/Q59904785' },
+  { '@type': 'Thing', name: 'Google Cloud Platform', sameAs: 'https://www.wikidata.org/wiki/Q17054505' },
+  { '@type': 'Thing', name: 'Software de código abierto', sameAs: 'https://www.wikidata.org/wiki/Q1130645' },
+  { '@type': 'Thing', name: 'Reglamento de Inteligencia Artificial', sameAs: 'https://www.wikidata.org/wiki/Q108456694' },
+  { '@type': 'Thing', name: 'ISO/IEC 42001', sameAs: 'https://www.wikidata.org/wiki/Q138351903' },
+  { '@type': 'Thing', name: 'Seguridad informática', sameAs: 'https://www.wikidata.org/wiki/Q3510521' },
+  { '@type': 'Thing', name: 'Power BI', sameAs: 'https://www.wikidata.org/wiki/Q23542287' },
+  { '@type': 'Thing', name: 'Microsoft Fabric', sameAs: 'https://www.wikidata.org/wiki/Q118720094' },
+  { '@type': 'Thing', name: 'Python', sameAs: 'https://www.wikidata.org/wiki/Q28865' },
+] as const;
 
 const currentJob = experiences.find((exp) => exp.endDate === null);
 
@@ -111,32 +126,43 @@ function personNode() {
   return {
     '@type': 'Person',
     '@id': personId,
-    // El nombre completo, con tilde, igual que en LinkedIn: es lo que une la
-    // web con el resto de perfiles. El corto queda como alias para quien
-    // busque «Fernando Prada».
     name: personalInfo.fullName,
     alternateName: personalInfo.name,
     givenName: 'Fernando',
     familyName: 'Prada Gorgé',
-    jobTitle: personalInfo.title,
+    jobTitle: 'Consultor IA y Arquitecto de Sistemas de IA',
     description: `${t('hero.mvpLabel')} · ${t('hero.subtitle')}`,
     image: new URL(profileImage.src, Astro.site).href,
     email: `mailto:${personalInfo.email}`,
     url: homeUrl,
-    address: { '@type': 'PostalAddress', addressLocality: 'Zaragoza', addressCountry: 'ES' },
-    // El empleo principal en curso (el primero sin fecha de fin). Los demás
-    // en curso, como la docencia, van anonimizados y no son una organización.
-    ...(currentJob ? { worksFor: { '@type': 'Organization', name: currentJob.company } } : {}),
-    knowsAbout: KNOWS_ABOUT[lang],
-    // Perfiles donde también aparece: ayudan a buscadores e IAs a unir las piezas.
+    address: {
+      '@type': 'PostalAddress',
+      addressLocality: 'Zaragoza',
+      addressCountry: {
+        '@type': 'Country',
+        name: 'España',
+        sameAs: 'https://www.wikidata.org/wiki/Q29',
+      },
+    },
+    ...(currentJob
+      ? {
+          worksFor: {
+            '@type': 'Organization',
+            name: currentJob.company,
+            sameAs: [
+              'https://www.wikidata.org/wiki/Q3025539',
+              'https://en.wikipedia.org/wiki/Devoteam',
+            ],
+          },
+        }
+      : {}),
+    knowsAbout: KNOWS_ABOUT,
     sameAs: [
       ...socialLinks.filter((link) => link.id !== 'email').map((link) => link.url),
-      // Perfil público de Microsoft MVP.
       'https://mvp.microsoft.com/es-ES/MVP/profile/48879a40-dd08-4786-990d-0e1c12471470',
       'https://sessionize.com/fernando-prada',
       'https://mstechgeeks.com/author/fernando-prada/',
     ],
-    // Solo las verificables (con enlace): una credencial sin prueba no suma.
     hasCredential: certifications
       .filter((cert) => cert.credentialUrl)
       .map((cert) => ({
@@ -146,8 +172,7 @@ function personNode() {
         recognizedBy: { '@type': 'Organization', name: cert.issuer },
         url: cert.credentialUrl,
       })),
-    // Reconocimientos (Microsoft MVP…): schema.org Person.award es texto.
-    award: awards.map((a) => `${a.name} – ${a.category.en} (${a.year})`),
+    award: awards.map((a) => `${a.name} – ${a.category.es} (${a.year})`),
   };
 }
 
@@ -159,12 +184,52 @@ if (props.type === 'person') {
     '@graph': [
       personNode(),
       {
+        '@type': 'ProfessionalService',
+        '@id': `${origin}/#consulting`,
+        name: 'Fernando Prada Gorgé — Consultor IA',
+        url: homeUrl,
+        description: t('hero.subtitle'),
+        provider: { '@id': personId },
+        founder: { '@id': personId },
+        areaServed: {
+          '@type': 'Country',
+          name: 'España',
+          sameAs: 'https://www.wikidata.org/wiki/Q29',
+        },
+        availableLanguage: 'es-ES',
+        priceRange: '€€€',
+        serviceType: [
+          'Consultoría de inteligencia artificial',
+          'Arquitectura de sistemas de IA',
+          'Implementación de sistemas multiagente',
+          'Consultoría Microsoft Foundry y Google Cloud Vertex AI',
+          'IA open source y despliegue privado on-premise',
+          'Gobierno y seguridad de IA',
+        ],
+        hasOfferCatalog: {
+          '@type': 'OfferCatalog',
+          name: 'Servicios de consultoría IA',
+          itemListElement: [
+            { '@type': 'Offer', itemOffered: { '@type': 'Service', name: t('services.p1.title'), description: t('services.p1.desc') } },
+            { '@type': 'Offer', itemOffered: { '@type': 'Service', name: t('services.p2.title'), description: t('services.p2.desc') } },
+            { '@type': 'Offer', itemOffered: { '@type': 'Service', name: t('services.p3.title'), description: t('services.p3.desc') } },
+            { '@type': 'Offer', itemOffered: { '@type': 'Service', name: t('services.p4.title'), description: t('services.p4.desc') } },
+            { '@type': 'Offer', itemOffered: { '@type': 'Service', name: t('services.p5.title'), description: t('services.p5.desc') } },
+          ],
+        },
+      },
+      {
         '@type': 'WebSite',
         '@id': `${origin}/#website`,
         name: personalInfo.fullName,
         alternateName: personalInfo.name,
         url: origin,
-        inLanguage: lang,
+        inLanguage: 'es-ES',
+        about: {
+          '@type': 'Thing',
+          name: 'Consultoría tecnológica',
+          sameAs: 'https://www.wikidata.org/wiki/Q1540863',
+        },
         author: { '@id': personId },
         publisher: { '@id': personId },
       },
@@ -173,11 +238,23 @@ if (props.type === 'person') {
 } else if (props.type === 'profile') {
   node = {
     '@context': 'https://schema.org',
-    '@type': 'ProfilePage',
-    '@id': `${canonical}#profilepage`,
-    url: canonical,
-    inLanguage: lang,
-    mainEntity: personNode(),
+    '@graph': [
+      {
+        '@type': 'ProfilePage',
+        '@id': `${canonical}#profilepage`,
+        url: canonical,
+        inLanguage: 'es-ES',
+        mainEntity: personNode(),
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${canonical}#breadcrumb`,
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: t('breadcrumb.home'), item: homeUrl },
+          { '@type': 'ListItem', position: 2, name: t('nav.profile'), item: canonical },
+        ],
+      },
+    ],
   };
 } else if (props.type === 'article') {
   const { title, description, dateModified, breadcrumbAncestors } = props.data;
@@ -194,7 +271,7 @@ if (props.type === 'person') {
         headline: title,
         description,
         dateModified,
-        inLanguage: lang,
+        inLanguage: 'es-ES',
         url: canonical,
         author: { '@id': personId },
         publisher: { '@id': personId },
@@ -212,33 +289,43 @@ if (props.type === 'person') {
     ],
   };
 } else if (props.type === 'guide') {
-  // La guía es un artículo en HTML (en el idioma de la página) con su PDF,
-  // siempre en castellano, como material asociado.
   const g = props.data;
+  const guidesUrl = new URL('/guias/', Astro.site).href;
   node = {
     '@context': 'https://schema.org',
-    '@type': 'Article',
-    '@id': `${canonical}#guide`,
-    headline: g.title,
-    description: g.description,
-    url: canonical,
-    inLanguage: lang,
-    datePublished: g.datePublished,
-    dateModified: g.datePublished,
-    image: new URL(g.cover, Astro.site).href,
-    isAccessibleForFree: true,
-    author: { '@id': personId },
-    publisher: { '@id': personId },
-    associatedMedia: {
-      // MediaObject para que associatedMedia y contentUrl cuadren con el
-      // vocabulario; DigitalDocument dice que es un documento.
-      '@type': ['MediaObject', 'DigitalDocument'],
-      name: g.title,
-      encodingFormat: 'application/pdf',
-      inLanguage: 'es',
-      numberOfPages: g.pages,
-      contentUrl: new URL(g.pdf, Astro.site).href,
-    },
+    '@graph': [
+      {
+        '@type': 'Article',
+        '@id': `${canonical}#guide`,
+        headline: g.title,
+        description: g.description,
+        url: canonical,
+        inLanguage: 'es-ES',
+        datePublished: g.datePublished,
+        dateModified: g.datePublished,
+        image: new URL(g.cover, Astro.site).href,
+        isAccessibleForFree: true,
+        author: { '@id': personId },
+        publisher: { '@id': personId },
+        associatedMedia: {
+          '@type': ['MediaObject', 'DigitalDocument'],
+          name: g.title,
+          encodingFormat: 'application/pdf',
+          inLanguage: 'es-ES',
+          numberOfPages: g.pages,
+          contentUrl: new URL(g.pdf, Astro.site).href,
+        },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${canonical}#breadcrumb`,
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: t('breadcrumb.home'), item: homeUrl },
+          { '@type': 'ListItem', position: 2, name: t('nav.guide'), item: guidesUrl },
+          { '@type': 'ListItem', position: 3, name: g.title, item: canonical },
+        ],
+      },
+    ],
   };
 } else if (props.type === 'podcastSeries' || props.type === 'podcastEpisode') {
   // El audio es siempre en castellano, también en /en/podcast: inLanguage 'es'.
@@ -315,7 +402,7 @@ if (props.type === 'person') {
   // fuera (ver scripts/lib/event-schema.mjs y src/data/talkEvents.ts).
   const ctx = {
     performer: { '@type': 'Person', '@id': personId, name: personalInfo.fullName, url: homeUrl },
-    image: new URL(ogImage(`/og/${lang}/talks.jpg`), Astro.site).href,
+    image: new URL(ogImage('/og/es/talks.jpg'), Astro.site).href,
   };
   const eventNodes = events
     .map((event) => toEventNode(event, talkEvents[event.id], {

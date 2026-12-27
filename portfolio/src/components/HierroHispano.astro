@@ -31,18 +31,18 @@ import { useTranslations } from '../i18n/utils.ts';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
-const en = lang === 'en';
+const en = false;
 
 // Narraciones pregeneradas con scripts/generate-narrations.mjs (voz de
 // Fernando, ElevenLabs). Solo se pinta reproductor donde ya hay MP3: el
 // navegador descarga un archivo estático y nunca toca la API ni la key.
 const narrations = narrationsData as Record<string, { file: string } | undefined>;
 
-const profileHref = en ? '/en/profile/' : '/perfil/';
+const profileHref = '/perfil/';
 // Enlace real del repositorio (portfolio.ts). Si no hubiera LinkedIn, el CTA
 // cae al ancla de contacto de la home en vez de inventar una URL.
 const linkedin = socialLinks.find((l) => l.id === 'linkedin')?.url;
-const followHref = linkedin ?? (en ? '/en/#contact' : '/#contact');
+const followHref = linkedin ?? '/#contacto';
 const followExternal = Boolean(linkedin);
 
 // Embed de Spotify derivado del enlace del álbum (/album/ -> /embed/album/).

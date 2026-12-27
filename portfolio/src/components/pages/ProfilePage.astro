@@ -18,30 +18,21 @@ import {
 import { useTranslations } from '../../i18n/utils.ts';
 import type { Lang } from '../../i18n/ui.ts';
 
-interface Props { lang: Lang }
-const { lang } = Astro.props;
+interface Props { lang?: Lang }
+const { lang = 'es' } = Astro.props;
 const t = useTranslations(lang);
 
 const META = {
-  es: {
-    altPath: '/en/profile/',
-    title: 'Fernando Prada Gorgé · Perfil profesional · Microsoft MVP',
-    description: 'Trayectoria, reconocimientos, certificaciones, competencias y workshops de Fernando Prada Gorgé, Microsoft MVP, AI Architect y Tech Lead especializado en sistemas multiagente e IA enterprise.',
-  },
-  en: {
-    altPath: '/perfil/',
-    title: 'Fernando Prada Gorgé · Professional profile · Microsoft MVP',
-    description: 'Career, awards, certifications, skills and enablement workshops from Fernando Prada Gorgé, Microsoft MVP, AI Architect and Tech Lead specialised in multi-agent systems and enterprise AI.',
-  },
+  title: 'Perfil y trayectoria | Fernando Prada Gorgé, Microsoft MVP',
+  description: 'Trayectoria profesional, reconocimiento Microsoft MVP, certificaciones oficiales y formación técnica de Fernando Prada Gorgé en España.',
 } as const;
-const meta = META[lang];
 
 // Experience no trae un campo `period` ya formateado: solo startDate/endDate
 // (Date | null). Se formatea aquí con Intl.DateTimeFormat + journey.present
 // para el puesto actual.
 function formatPeriod(exp: (typeof experiences)[number]): string {
   const fmt = (d: Date) => {
-    const s = new Intl.DateTimeFormat(lang, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(d);
+    const s = new Intl.DateTimeFormat('es-ES', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(d);
     return s.charAt(0).toUpperCase() + s.slice(1);
   };
   const end = exp.endDate ? fmt(exp.endDate) : t('journey.present');
@@ -50,10 +41,25 @@ function formatPeriod(exp: (typeof experiences)[number]): string {
 
 const PILLAR_KEYS = ['leadership.pillar1', 'leadership.pillar2', 'leadership.pillar3', 'leadership.pillar4'] as const;
 ---
-<Base lang={lang} altPath={meta.altPath} title={meta.title} description={meta.description}>
+<Base lang={lang} title={META.title} description={META.description}>
   <Schema slot="head" type="profile" lang={lang} />
   <main id="main" class="profile">
-    <PageHeader eyebrow={personalInfo.title} title={t('nav.profile')} subtitle={t('about.subtitle')} />
+    <nav class="profile__breadcrumb" aria-label={t('a11y.breadcrumb')}>
+      <a href="/">{t('breadcrumb.home')}</a>
+      <span aria-hidden="true"> / </span>
+      <span aria-current="page">{t('nav.profile')}</span>
+    </nav>
+    <PageHeader eyebrow={personalInfo.fullName} title={t('profile.pageTitle')} subtitle={t('profile.subtitle')} />
+
+    <section class="profile__consulting" aria-labelledby="profile-consulting-title">
+      <h2 id="profile-consulting-title">{t('profile.consultingTitle')}</h2>
+      <p>
+        {t('profile.consultingText')}
+        <a href="/">{t('profile.consultingLink')}</a>
+        {t('profile.consultingMiddle')}
+        <a href="/#contacto">{t('profile.contactLink')}</a>.
+      </p>
+    </section>
 
     <section class="profile__section" aria-labelledby="awards-heading">
       <h2 id="awards-heading" class="reveal">{t('awards.title')}</h2>
@@ -515,5 +521,40 @@ const PILLAR_KEYS = ['leadership.pillar1', 'leadership.pillar2', 'leadership.pil
     background: var(--color-bg-secondary);
     color: var(--color-text-secondary);
     line-height: 1.6;
+  }
+  .profile__breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 0.5ch;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding-top: 2rem;
+    margin-bottom: -1rem;
+  }
+  .profile__breadcrumb a { color: var(--color-text-secondary); }
+  .profile__breadcrumb a:hover { color: var(--color-accent-electric-text); }
+  .profile__consulting {
+    margin: 2rem 0 0;
+    padding: 1.25rem 1.5rem;
+    background: var(--color-bg-card);
+    border: 1px solid var(--veil-10);
+    border-left: 3px solid var(--color-accent-electric-text);
+    border-radius: var(--radius-brand);
+  }
+  .profile__consulting h2 {
+    font-size: var(--text-lg);
+    margin: 0 0 0.4rem;
+  }
+  .profile__consulting p {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: var(--text-sm);
+    line-height: 1.6;
+  }
+  .profile__consulting a {
+    color: var(--color-accent-electric-text);
   }
 </style>

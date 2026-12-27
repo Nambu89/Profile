@@ -49,8 +49,8 @@ export function episodeSlug(entry: EpisodeEntry): string {
 }
 
 export function podcastPath(lang: Lang, slug?: string): string {
-	const base = lang === 'en' ? '/en/podcast/' : '/podcast/';
-	return slug ? `${base}${slug}/` : base;
+	void lang;
+	return slug ? `/podcast/${slug}/` : '/podcast/';
 }
 
 /** "12 min" o "1 h 5 min". */
@@ -60,9 +60,10 @@ export function formatDuration(seconds: number): string {
 	return `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
 }
 
-/** Fecha corta del episodio en el idioma de la página. Las fechas son YYYY-MM-DD. */
-export function formatDay(iso: string, lang: Lang): string {
-	return new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'es-ES', {
+/** Fecha corta del episodio en español de España. Las fechas son YYYY-MM-DD. */
+export function formatDay(iso: string, lang: Lang = 'es'): string {
+	void lang;
+	return new Intl.DateTimeFormat('es-ES', {
 		day: 'numeric',
 		month: 'short',
 		year: 'numeric',

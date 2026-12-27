@@ -4,9 +4,8 @@
  * generate-og-image.mjs (necesita Playwright): `node scripts/generate-og-pages.mjs`.
  *
  * Salida en public/og/ (commiteada):
- *   es/podcast.jpg, en/podcast.jpg, es/talks.jpg, en/talks.jpg,
- *   es/videos.jpg, en/videos.jpg, es/cases/<slug>.jpg, en/cases/<slug>.jpg,
- *   podcast/<ep-NNN>.jpg (el episodio es el mismo en las dos lenguas).
+ *   es/podcast.jpg, es/talks.jpg, es/videos.jpg, es/cases/<slug>.jpg,
+ *   podcast/<ep-NNN>.jpg.
  * Las páginas usan su imagen si existe (src/lib/og.ts) y si no, og-image.jpg;
  * un episodio nuevo sin imagen cae en la de la portada del podcast.
  */
@@ -68,20 +67,17 @@ ${cover ? `<img class="cover" src="data:image/jpeg;base64,${podcastCover}" alt="
 
 const jobs = [
 	{ out: 'es/podcast.jpg', kicker: 'Podcast semanal', title: 'La semana en IA', cover: true },
-	{ out: 'en/podcast.jpg', kicker: 'Weekly podcast', title: 'La semana en IA', cover: true },
 	{ out: 'es/talks.jpg', kicker: 'Charlas', title: 'Agentes de IA, multiagente y Microsoft Foundry en conferencias' },
-	{ out: 'en/talks.jpg', kicker: 'Talks', title: 'AI agents, multi-agent systems and Microsoft Foundry at conferences' },
 	{ out: 'es/videos.jpg', kicker: 'Vídeos', title: 'IA de Microsoft en menos de un minuto' },
-	{ out: 'en/videos.jpg', kicker: 'Videos', title: 'Microsoft AI in under a minute' },
 ];
 
-for (const lang of ['es', 'en']) {
+for (const lang of ['es']) {
 	const dir = path.join(ROOT, 'src/content/cases', lang);
 	for (const file of readdirSync(dir).filter((f) => f.endsWith('.mdx'))) {
 		const fm = frontmatter(path.join(dir, file));
 		jobs.push({
 			out: `${lang}/cases/${file.replace(/\.mdx$/, '')}.jpg`,
-			kicker: `${lang === 'en' ? 'Case study' : 'Caso real'} · ${fm.sector ?? ''}`,
+			kicker: `Caso real · ${fm.sector ?? ''}`,
 			title: fm.title,
 		});
 	}

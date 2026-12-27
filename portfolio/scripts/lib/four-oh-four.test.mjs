@@ -1,7 +1,5 @@
 /**
- * Invariantes estructurales de dist/404.html. No conoce ni una frase de copy:
- * comprueba que la 404 existe, es noindex, trae ambos bloques de idioma y el
- * script que alterna por prefijo /en/, y links de vuelta. Requiere `npm run build`.
+ * Invariantes estructurales de dist/404.html (solo español).
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -24,18 +22,14 @@ test('la 404 es noindex', () => {
   assert.match(html, /<meta name="robots" content="[^"]*noindex[^"]*"/i);
 });
 
-test('la 404 trae ambos bloques de idioma', () => {
+test('la 404 solo muestra contenido en español', () => {
   assert.match(html, /data-lang-block="es"/);
-  assert.match(html, /data-lang-block="en"/);
+  assert.doesNotMatch(html, /data-lang-block="en"/);
+  assert.doesNotMatch(html, /href="\/en\//);
 });
 
-test('la 404 trae el script inline que alterna por prefijo /en/', () => {
-  const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join('\n');
-  assert.match(scripts, /pathname[\s\S]*?\/en\//, 'el script debe comprobar el prefijo /en/ sobre location.pathname');
-  assert.match(scripts, /data-lang-block/, 'el script debe manipular los bloques data-lang-block');
-});
-
-test('la 404 enlaza de vuelta al inicio en ambos idiomas', () => {
+test('la 404 enlaza de vuelta al inicio, casos y perfil en español', () => {
   assert.match(html, /href="\/"/);
-  assert.match(html, /href="\/en\/"/);
+  assert.match(html, /href="\/casos\/"/);
+  assert.match(html, /href="\/perfil\/"/);
 });

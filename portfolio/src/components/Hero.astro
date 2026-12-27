@@ -23,7 +23,7 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = useTranslations(lang);
-const casesHref = lang === 'en' ? '/en/cases/' : '/casos/';
+const contactHref = '/#contacto';
 
 // Credenciales del hero: el MVP primero (es la que más pesa) y después las
 // certificaciones destacadas con enlace verificable. Salen de
@@ -94,7 +94,7 @@ const badges = certifications
         )}
 
         <div class="hero__cta">
-          <a href={casesHref} class="hero__btn hero__btn--primary">
+          <a href={contactHref} class="hero__btn hero__btn--primary">
             {t('hero.cta1')}
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <path d="M5 12h14M12 5l7 7-7 7"></path>

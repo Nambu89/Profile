@@ -3,52 +3,19 @@
 // Cabecera común a las 22 rutas. 0 JS: el menú móvil se abre con el patrón
 // del checkbox oculto (input + label), no con un listener.
 import { personalInfo } from '../data/portfolio.ts';
-import type { Lang } from '../i18n/ui.ts';
 import { useTranslations } from '../i18n/utils.ts';
 
-interface Props {
-  lang: Lang;
-  /**
-   * Ruta equivalente en el otro idioma, ya normalizada (con barra final) por
-   * Base.astro a partir de la prop `altPath` que le pasa cada página. Se
-   * reenvía tal cual: recalcularla aquí duplicaría la lógica de casePath()
-   * (los slugs ES/EN de casos no son 1:1) y arriesgaría desincronizarla del
-   * valor real que ya usa el <link rel="alternate"> del <head>.
-   */
-  altPath: string;
-}
+const t = useTranslations('es');
+const homeHref = '/';
 
-const { lang, altPath } = Astro.props;
-const t = useTranslations(lang);
-const otherLang: Lang = lang === 'en' ? 'es' : 'en';
-const homeHref = lang === 'en' ? '/en/' : '/';
-
-// Rutas por idioma: los slugs ES/EN no son 1:1 (casos/cases, perfil/profile,
-// charlas/talks; videos coincide), así que localizedPath() no sirve aquí — solo sabe anteponer
-// /en, no traducir el slug. nav.articles apunta a una página que aún no
-// existe (/articulos, /en/articles): el enlace se deja puesto a propósito,
-// según el brief — se resuelve en otra tarea.
-const NAV_LINKS = lang === 'en'
-  ? [
-      { key: 'nav.cases', href: '/en/cases/' },
-      { key: 'nav.profile', href: '/en/profile/' },
-      { key: 'nav.talks', href: '/en/talks/' },
-      { key: 'nav.videos', href: '/en/videos/' },
-      { key: 'nav.guide', href: '/en/guides/' },
-      { key: 'nav.articles', href: '/en/articles/' },
-      { key: 'nav.podcast', href: '/en/podcast/' },
-      { key: 'nav.culture', href: '/en/hierro-hispano/' },
-    ]
-  : [
-      { key: 'nav.cases', href: '/casos/' },
-      { key: 'nav.profile', href: '/perfil/' },
-      { key: 'nav.talks', href: '/charlas/' },
-      { key: 'nav.videos', href: '/videos/' },
-      { key: 'nav.guide', href: '/guias/' },
-      { key: 'nav.articles', href: '/articulos/' },
-      { key: 'nav.podcast', href: '/podcast/' },
-      { key: 'nav.culture', href: '/hierro-hispano/' },
-    ];
+const NAV_LINKS = [
+  { key: 'nav.services', href: '/#servicios' },
+  { key: 'nav.cases', href: '/casos/' },
+  { key: 'nav.guide', href: '/guias/' },
+  { key: 'nav.profile', href: '/perfil/' },
+  { key: 'nav.podcast', href: '/podcast/' },
+  { key: 'nav.contact', href: '/#contacto' },
+];
 ---
 <header class="nav">
   <!-- Barra de progreso de lectura: CSS con animation-timeline, sin JS. -->
@@ -67,15 +34,6 @@ const NAV_LINKS = lang === 'en'
           <li><a href={link.href}>{t(link.key)}</a></li>
         ))}
       </ul>
-      <a
-        href={altPath}
-        class="nav__lang"
-        lang={otherLang}
-        hreflang={otherLang}
-        aria-label={t('a11y.toggleLanguage')}
-      >
-        {otherLang.toUpperCase()}
-      </a>
     </nav>
   </div>
 </header>

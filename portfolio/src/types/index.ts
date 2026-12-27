@@ -7,8 +7,8 @@
 // Localization Types
 // =========================================
 
-/** A string with Spanish and English variants, resolved at render via useLocalized(). */
-export type LocalizedString = { es: string; en: string };
+/** A string with Spanish copy and optional legacy English field. */
+export type LocalizedString = { es: string; en?: string };
 
 // =========================================
 // Personal Data Types

@@ -15,9 +15,9 @@ interface Article {
 }
 
 interface Props { article: Article; lang: Lang; readLabel: string }
-const { article, lang, readLabel } = Astro.props;
+const { article, readLabel } = Astro.props;
 
-const fecha = new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'es-ES', {
+const fecha = new Intl.DateTimeFormat('es-ES', {
     year: 'numeric', month: 'long', day: 'numeric',
 }).format(new Date(article.date));
 ---

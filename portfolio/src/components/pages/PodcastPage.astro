@@ -43,10 +43,9 @@ const eventLabel = (entry: EpisodeEntry) =>
 ---
 <Base
 	lang={lang}
-	altPath={podcastPath(lang === 'en' ? 'es' : 'en')}
 	title={`${PODCAST_NAME} — Fernando Prada`}
 	description={t('podcast.metaDescription')}
-	ogImage={ogImage(`/og/${lang}/podcast.jpg`)}
+	ogImage={ogImage('/og/es/podcast.jpg')}
 >
 	<link slot="head" rel="alternate" type="application/rss+xml" title={PODCAST_NAME} href={feedUrl} />
 	<Schema slot="head" type="podcastSeries" lang={lang} data={podcastSeriesSchema(t('podcast.metaDescription'))} />
