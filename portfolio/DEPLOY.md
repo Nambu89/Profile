@@ -1,28 +1,33 @@
-# Deploy — Portfolio (Cloudflare) + FerBot (Vercel)
+# Deploy — Portfolio + FerBot en Cloudflare
 
-Un mismo repo y dos despliegues, los dos desde `portfolio/`:
+La web estática y FerBot son un solo Worker de Cloudflare, `profile`, que se despliega desde `portfolio/`:
 
-| Qué | Dónde | Dominio |
-|-----|-------|---------|
-| Web estática de Astro (`dist/`) | Cloudflare Workers, Worker `profile` | `fernandopradagorge.dev` |
-| FerBot (FastAPI, `api/index.py`) | Vercel | `api.fernandopradagorge.dev` |
+| Qué | Dónde |
+|-----|-------|
+| Web de Astro (`dist/`) | Assets estáticos del Worker |
+| FerBot (`worker/`, Python sin dependencias) | El mismo Worker, en `/api/ferbot/chat` y `/api/ferbot/voice-session` |
+| Límite de peticiones | Durable Object `RateLimiter`, uno por ruta e IP |
+| MP3 del podcast | Todavía en Vercel Blob |
 
-El navegador llama a FerBot directamente en su subdominio, sin proxy de Cloudflare: así el rate limit de Vercel sigue viendo la IP de cada visitante. Los MP3 del podcast también siguen en Vercel (Blob). **No borres el proyecto de Vercel.** Si algún día lo haces, quita antes el registro DNS de `api`: un subdominio huérfano lo puede reclamar otro.
+`api/index.py`, `requirements.txt` y `vercel.json` siguen en el repo mientras el dominio apunte a Vercel: la misma rama funciona en los dos sitios. `vercel.json` es además la fuente de las cabeceras y los redirects.
 
 ## Estructura del deploy
 
 ```
 portfolio/
-├── api/
-│   ├── index.py            # FerBot: FastAPI. Rutas /api/ferbot/chat y /api/index
-│   └── data/cv_data.json   # CV procesado que consume el RAG
-├── scripts/                # Hooks de prebuild (ver abajo) y preprocess_cv.py (CV → JSON, offline)
+├── worker/
+│   ├── entry.py            # Lo único que depende de Cloudflare: peticiones, fetch y RateLimiter
+│   ├── ferbot.py           # Lógica: RAG, moderación, voz. Python puro, se prueba en local
+│   ├── safety.py           # Filtros contra inyección de prompts y datos personales
+│   ├── prompts.py          # Prompts del sistema y política de moderación
+│   └── cv_data.py          # Generado en prebuild desde api/data/cv_data.json
+├── tests/test_ferbot.py    # npm run test:ferbot
+├── wrangler.jsonc          # Configuración del Worker
+├── vercel.json             # Cabeceras (CSP...) y redirects. NO tocar sin confirmar
+├── api/, requirements.txt  # Backend anterior, en Vercel. No borrar hasta mover el dominio
+├── scripts/                # Hooks de prebuild y postbuild
 ├── src/                    # Astro
-├── public/                 # Estáticos: og-image.jpg, badges/, guias/, robots.txt, llms.txt, .well-known/
-├── dist/                   # Salida del build (lo que sirve Cloudflare)
-├── requirements.txt        # Deps Python de FerBot. NO BORRAR: Vercel las instala desde aquí
-├── vercel.json             # Headers (CSP...), rewrite de FerBot y redirects. NO tocar sin confirmar
-└── wrangler.jsonc          # Despliegue de dist/ en Cloudflare
+└── public/                 # Estáticos
 ```
 
 ## Build
@@ -37,22 +42,27 @@ Las fuentes externas nunca rompen el build: si fallan, se usa el snapshot commit
 
 El sitemap lo genera `@astrojs/sitemap` en `dist/sitemap-index.xml`.
 
-## Variables de entorno en Vercel
+## Secretos y variables del Worker
 
-| Variable | Obligatoria | Para qué |
-|----------|-------------|----------|
-| `FOUNDRY_OPENAI_ENDPOINT` / `FOUNDRY_API_KEY` | Sí (o OpenAI) | LLM y embeddings de FerBot en Microsoft Foundry, endpoint `/openai/v1` (p. ej. `https://<recurso>.services.ai.azure.com/openai/v1`) |
-| `FOUNDRY_CHAT_DEPLOYMENT` / `FOUNDRY_EMBEDDING_DEPLOYMENT` | Con Foundry | Nombres de los deployments de chat y de embeddings |
-| `OPENAI_API_KEY` | Si no hay Foundry | Respaldo: si faltan `FOUNDRY_OPENAI_ENDPOINT` o `FOUNDRY_API_KEY`, FerBot usa OpenAI directo (`gpt-5.4-mini` + `text-embedding-3-small`). Hoy no está en Production, y así debe seguir salvo que pongas un límite de gasto en OpenAI: el tope de la cuota de Foundry no cubre este camino |
+Worker `profile` → Settings → Variables and Secrets. Las claves, como tipo **Secret**.
+
+| Nombre | Obligatorio | Para qué |
+|--------|-------------|----------|
+| `FOUNDRY_OPENAI_ENDPOINT` / `FOUNDRY_API_KEY` | Sí | LLM y embeddings en Microsoft Foundry, endpoint `/openai/v1` (p. ej. `https://<recurso>.services.ai.azure.com/openai/v1`) |
+| `FOUNDRY_CHAT_DEPLOYMENT` / `FOUNDRY_EMBEDDING_DEPLOYMENT` | Con Foundry | Nombres de los deployments. El de embeddings tiene que aceptar `dimensions` (familia `text-embedding-3`) |
 | `GROQ_API_KEY` | Sí | Prompt Guard y moderación |
-| `FERBOT_PREVIEW_ORIGIN_REGEX` | No | Permite llamar a FerBot desde los previews de Vercel. Acótalo a este proyecto, p. ej. `^https://<proyecto>-[a-z0-9-]+-<equipo>\.vercel\.app$` |
+| `ELEVENLABS_API_KEY` | Para la voz | Signed URL del agente de voz |
+| `ELEVENLABS_AGENT_ID` | No | Otro agente de voz |
+| `OPENAI_API_KEY` | No | Respaldo si no hay Foundry. Ojo: el tope de gasto de Foundry no cubre este camino |
 | `ENABLE_CONTENT_MODERATION` / `ENABLE_PROMPT_GUARD` | No | `true` por defecto |
 
-## Rate limit de FerBot (Vercel Firewall)
+Ponlas como **Secret** también cuando no sean claves: `wrangler deploy` borra las variables de texto que no estén en `wrangler.jsonc`, pero conserva los secretos.
 
-El límite lo pone una regla del Firewall de Vercel, no el código: Firewall → Configure → Rate Limit sobre `Request Path` que **empieza por** `/api/`, clave IP, ventana fija de 5 minutos y 15 peticiones, acción 429. Tiene que ser «empieza por» y no «igual a `/api/ferbot/chat`»: el mismo handler responde también en `/api/index`, y una regla limitada a una sola ruta se salta llamando a la otra. El plan Hobby incluye una regla de este tipo. FerBot guarda además un contador en memoria por instancia, que solo frena ráfagas. El tope de gasto está en la cuota del deployment de Microsoft Foundry.
+## Límite de peticiones
 
-## Configuración en Cloudflare
+Por IP (en IPv6, por red /64): 15 preguntas cada 5 minutos y 3 sesiones de voz por hora. Lo aplica `RateLimiter` antes de leer el cuerpo o llamar a ningún modelo; si falla, la petición no pasa. FerBot solo acepta peticiones cuyo `Origin` es el propio dominio. El tope de gasto está en la cuota de Microsoft Foundry.
+
+## Configuración del build en Cloudflare
 
 Worker `profile` → Settings → Build:
 
@@ -60,35 +70,16 @@ Worker `profile` → Settings → Build:
 - Build command: `npm ci && npm run build`
 - Deploy command: `npx wrangler@4.177.0 deploy` (versión fija: sin ella, cada build ejecutaría la última publicada con las credenciales de Cloudflare)
 
-El dominio se asigna en el panel (Settings → Domains & Routes), no en `wrangler.jsonc`. En la URL `workers.dev` FerBot no responde: solo acepta el dominio de producción.
-
-## Mudanza desde Vercel (una sola vez, en este orden)
-
-1. En Vercel, añade `api.fernandopradagorge.dev` al proyecto y crea su registro DNS. Tiene que responder **antes** de fusionar: desde ese momento la web llama ahí.
-2. Da de alta el dominio en Cloudflare y compara todos los registros con los actuales (MX y TXT si hay correo). `api` va en «DNS only».
-3. Si hay DNSSEC, desactívalo en el registrador antes de cambiar los nameservers.
-4. Fusiona a `main` y revisa la web en `workers.dev`.
-5. Asigna `fernandopradagorge.dev` (y `www`, si lo usas) al Worker y pasa la verificación de abajo.
-6. Comprueba que Cloudflare no bloquea los bots de IA que `robots.txt` permite.
-
-## Configuración en Vercel
-
-- Framework Preset: `Astro`
-- Root Directory: `portfolio`
-- Build Command: `npm run build`
-- Output Directory: `dist`
-- Dominio: `api.fernandopradagorge.dev`
-
-Commits a `main` → producción en los dos sitios.
+Commits a `main` → producción. El dominio se asigna en Settings → Domains & Routes.
 
 ## Desarrollo local
 
 ```bash
-cd portfolio
-npm run dev     # http://localhost:4321
+npm run dev            # la web, en http://localhost:4321
+npm run test:ferbot    # FerBot, sin red
 ```
 
-Para probar FerBot en local, levanta `api/index.py` con uvicorn en el puerto 8000: el proxy de `astro.config.mjs` redirige `/api/ferbot/*` ahí.
+Para hablar con FerBot en local: pon las claves en `.dev.vars` (ignorado en git), lanza `npm run build` y `npx wrangler dev`. El proxy de `astro.config.mjs` envía ahí `/api/ferbot/*`.
 
 ## Verificación tras desplegar
 

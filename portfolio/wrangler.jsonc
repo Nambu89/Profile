@@ -1,10 +1,17 @@
 {
-	// Despliegue de la web estática en Cloudflare Workers. FerBot (api/) sigue en
-	// Vercel, en api.fernandopradagorge.dev. Ver DEPLOY.md.
+	// La web estática (dist/) y FerBot (worker/, en Python) en un solo Worker. Ver DEPLOY.md.
 	"name": "profile",
-	"compatibility_date": "2026-12-27",
+	"main": "worker/entry.py",
+	"compatibility_date": "2026-12-01",
+	"compatibility_flags": ["python_workers"],
 	"assets": {
 		"directory": "./dist",
-		"not_found_handling": "404-page"
-	}
+		"not_found_handling": "404-page",
+		"run_worker_first": ["/api/*"]
+	},
+	"durable_objects": {
+		"bindings": [{ "name": "RATE_LIMITER", "class_name": "RateLimiter" }]
+	},
+	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["RateLimiter"] }],
+	"observability": { "enabled": true }
 }

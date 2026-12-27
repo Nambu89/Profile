@@ -31,3 +31,8 @@ podcast-local/
 
 # Estado local de wrangler
 .wrangler/
+.dev.vars*
+
+# CV de FerBot: lo genera scripts/build-ferbot-cv.mjs desde api/data/cv_data.json
+worker/cv_data.py
+__pycache__/

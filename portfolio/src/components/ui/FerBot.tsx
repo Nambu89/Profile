@@ -21,10 +21,6 @@ interface VoiceSession {
 
 type VoiceState = 'idle' | 'connecting' | 'listening' | 'speaking';
 
-// La web está en Cloudflare y el backend de FerBot en Vercel, en su subdominio (ver
-// DEPLOY.md). En local, vacío: `astro dev` hace de proxy de /api/ferbot.
-const FERBOT_API = import.meta.env.DEV ? '' : 'https://api.fernandopradagorge.dev';
-
 // Worklets de audio servidos desde /public (los copia scripts/copy-voice-worklets.mjs
 // en el prebuild). Así la CSP no necesita blob:, data: ni CDNs en script-src.
 const VOICE_ASSETS = {
@@ -151,7 +147,7 @@ export const FerBot: React.FC<FerBotProps> = ({ initialOpen = false, lang, label
                 .slice(-6) // Keep only last 6 messages
                 .map(({ role, content }) => ({ role, content }));
 
-            const response = await fetch(`${FERBOT_API}/api/ferbot/chat`, {
+            const response = await fetch('/api/ferbot/chat', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -242,7 +238,7 @@ export const FerBot: React.FC<FerBotProps> = ({ initialOpen = false, lang, label
 
         try {
             // 2. Signed URL desde nuestro backend: la API key no sale del servidor.
-            const response = await fetch(`${FERBOT_API}/api/ferbot/voice-session`, {
+            const response = await fetch('/api/ferbot/voice-session', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ language: lang === 'en' ? 'en' : 'es' }),
