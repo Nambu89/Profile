@@ -227,15 +227,17 @@ export interface Short {
 }
 
 export interface Guide {
-  /** Ruta de la ficha en cada idioma (sin barra final). */
+  /** Ruta de la ficha (con barra final). */
   path: LocalizedString;
   title: LocalizedString;
   /** Una o dos frases para la tarjeta del índice /guias. */
   summary: LocalizedString;
-  /** Portada 720×900 en public/guias/. */
-  cover: string;
-  pages: number;
-  /** Fecha del Short que la anuncia (ISO). Ordena el índice, la más reciente primero. */
+  /** Portada 720×900 en public/guias/ cuando la guía tiene edición en PDF. */
+  cover?: string;
+  pages?: number;
+  /** Etiqueta de formato mostrada en tarjetas editoriales sin PDF. */
+  badge?: LocalizedString;
+  /** Fecha de publicación (ISO yyyy-mm-dd). Ordena el índice, la más reciente primero. */
   datePublished: string;
 }
 

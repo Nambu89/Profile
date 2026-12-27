@@ -5,6 +5,56 @@ import type { Guide } from '../types';
 
 export const guides: Guide[] = [
     {
+        path: { es: '/guias/arquitectura-rag-empresas/' },
+        title: { es: 'Arquitectura RAG para empresas y PYMEs en producción' },
+        summary: {
+            es: 'Cómo pasar RAG de un prototipo frágil a producción en PYMEs: ingesta documental, chunking, búsqueda híbrida BM25 y vectorial, permisos ACL, citas y costes.',
+        },
+        badge: { es: 'Guía técnica · Lectura web' },
+        cover: '/guias/arquitectura-rag-empresas.webp',
+        datePublished: '2026-12-27',
+    },
+    {
+        path: { es: '/guias/guias-aesia-cumplimiento-ia/' },
+        title: { es: 'Guías de la AESIA: cumplimiento técnico del AI Act en España' },
+        summary: {
+            es: 'Mapa práctico de las 16 guías de la AESIA para PYMEs en España: fechas de aplicación del AI Act, requisitos técnicos y cómo generar evidencias reales desde código.',
+        },
+        badge: { es: 'Guía regulatoria · Lectura web' },
+        cover: '/guias/guias-aesia-cumplimiento-ia.webp',
+        datePublished: '2026-12-27',
+    },
+    {
+        path: { es: '/guias/azure-ai-foundry/' },
+        title: { es: 'Azure AI Foundry y Microsoft Foundry: mapa técnico y arquitectura' },
+        summary: {
+            es: 'Qué cambió entre Azure AI Studio, Azure AI Foundry y Microsoft Foundry, cómo encajan Foundry Tools y cuándo elegir Prompt Agent, Hosted Agent o Copilot Studio.',
+        },
+        badge: { es: 'Guía de plataforma · Lectura web' },
+        cover: '/guias/azure-ai-foundry.webp',
+        datePublished: '2026-12-27',
+    },
+    {
+        path: { es: '/guias/vertex-ai-agent-builder/' },
+        title: { es: 'Vertex AI Agent Builder frente a ADK: comparativa técnica' },
+        summary: {
+            es: 'Diferencias técnicas entre Vertex AI Agent Builder, ADK en Agent Engine y Cloud Run, RAG Engine, seguridad con VPC Service Controls y portabilidad con MCP.',
+        },
+        badge: { es: 'Comparativa técnica · Lectura web' },
+        cover: '/guias/vertex-ai-agent-builder.webp',
+        datePublished: '2026-12-27',
+    },
+    {
+        path: { es: '/guias/como-elegir-consultor-ia-empresas/' },
+        title: { es: 'Cómo elegir un consultor de IA para PYMEs en España' },
+        summary: {
+            es: 'Checklist de 12 preguntas técnicas para evaluar consultores de IA, señales de alerta antes de firmar y rangos orientativos reales para PYMEs y empresas medianas.',
+        },
+        badge: { es: 'Guía de compra · PYMEs' },
+        cover: '/guias/como-elegir-consultor-ia-empresas.webp',
+        datePublished: '2026-12-27',
+    },
+    {
         path: { es: '/guias/tu-primer-hosted-agent/' },
         title: { es: 'Tu primer Hosted Agent en Foundry' },
         summary: {

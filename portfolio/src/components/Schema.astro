@@ -38,12 +38,16 @@ export interface SchemaTalksData {
 export interface SchemaGuideData {
   title: string;
   description: string;
-  /** Rutas relativas a la raíz del sitio. */
-  pdf: string;
-  cover: string;
-  pages: number;
+  /** Rutas relativas a la raíz del sitio (opcionales en guías solo web). */
+  pdf?: string;
+  cover?: string;
+  pages?: number;
   /** ISO yyyy-mm-dd */
   datePublished: string;
+  /** ISO yyyy-mm-dd (por defecto igual a datePublished) */
+  dateModified?: string;
+  primaryEntity?: { name: string; wikidata: string };
+  mentions?: Array<{ name: string; wikidata: string }>;
 }
 
 export interface SchemaPodcastSeriesData {
@@ -323,19 +327,45 @@ if (props.type === 'person') {
         url: canonical,
         inLanguage: 'es-ES',
         datePublished: g.datePublished,
-        dateModified: g.datePublished,
-        image: new URL(g.cover, Astro.site).href,
+        dateModified: g.dateModified ?? g.datePublished,
+        ...(g.cover ? { image: new URL(g.cover, Astro.site).href } : {}),
         isAccessibleForFree: true,
+        isPartOf: {
+          '@type': 'CollectionPage',
+          '@id': guidesUrl,
+        },
         author: { '@id': personId },
         publisher: { '@id': personId },
-        associatedMedia: {
-          '@type': ['MediaObject', 'DigitalDocument'],
-          name: g.title,
-          encodingFormat: 'application/pdf',
-          inLanguage: 'es-ES',
-          numberOfPages: g.pages,
-          contentUrl: new URL(g.pdf, Astro.site).href,
-        },
+        ...(g.primaryEntity
+          ? {
+              about: {
+                '@type': 'Thing',
+                name: g.primaryEntity.name,
+                sameAs: g.primaryEntity.wikidata,
+              },
+            }
+          : {}),
+        ...(g.mentions && g.mentions.length > 0
+          ? {
+              mentions: g.mentions.map((m) => ({
+                '@type': 'Thing',
+                name: m.name,
+                sameAs: m.wikidata,
+              })),
+            }
+          : {}),
+        ...(g.pdf && g.pages
+          ? {
+              associatedMedia: {
+                '@type': ['MediaObject', 'DigitalDocument'],
+                name: g.title,
+                encodingFormat: 'application/pdf',
+                inLanguage: 'es-ES',
+                numberOfPages: g.pages,
+                contentUrl: new URL(g.pdf, Astro.site).href,
+              },
+            }
+          : {}),
       },
       {
         '@type': 'BreadcrumbList',

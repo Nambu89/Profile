@@ -218,7 +218,12 @@ Fernando Prada Gorgé is an AI Consultant for Spanish SMBs (Consultor IA para PY
 - [Profile](${SITE_ORIGIN}/perfil/): Career journey, skills, awards (Microsoft MVP), certifications and leadership/enablement work
 - [Talks](${SITE_ORIGIN}/charlas/): Conference talks and confirmed speaking engagements
 - [Videos](${SITE_ORIGIN}/videos/): Short vertical videos (YouTube Shorts) on Microsoft Foundry, Copilot and AI agents
-- [Guides](${SITE_ORIGIN}/guias/): Technical guides on AI agents in Microsoft, full text in Spanish plus a free PDF in Spanish
+- [Guides](${SITE_ORIGIN}/guias/): Technical guides on RAG architecture, AI agents, Microsoft Foundry, Vertex AI, AESIA compliance and SMB AI consulting selection
+- [Guide: RAG architecture in production for SMBs](${SITE_ORIGIN}/guias/arquitectura-rag-empresas/): Decoupled ingestion, chunking, hybrid BM25 + vector search, ACL permissions and verified citations
+- [Guide: AESIA guides & EU AI Act compliance in Spain](${SITE_ORIGIN}/guias/guias-aesia-cumplimiento-ia/): Mapping the 16 AESIA practical guides to Git, CI/CD and traceability controls
+- [Guide: Azure AI Foundry & Microsoft Foundry architecture](${SITE_ORIGIN}/guias/azure-ai-foundry/): Naming evolution, Foundry Tools, Prompt vs Hosted Agents, Terraform and OIDC
+- [Guide: Vertex AI Agent Builder vs ADK](${SITE_ORIGIN}/guias/vertex-ai-agent-builder/): Vendor-neutral technical comparison across Agent Builder, ADK on Agent Engine/Cloud Run and VPC Service Controls
+- [Guide: How to choose an AI consultant in Spain](${SITE_ORIGIN}/guias/como-elegir-consultor-ia-empresas/): 12-question due-diligence checklist, red flags and SMB pricing ranges
 - [Guide: Where should I build my agent?](${SITE_ORIGIN}/guias/donde-construyo-mi-agente/): Comparing Agent Builder, Copilot Studio, Microsoft Foundry and GPUs/containers
 - [Guide: One agent or many?](${SITE_ORIGIN}/guias/un-agente-o-varios/): When to split an AI agent into several, per Microsoft's Cloud Adoption Framework
 - [Guide: Browser Automation or Computer Use?](${SITE_ORIGIN}/guias/browser-automation-o-computer-use/): Comparing the two Microsoft Foundry tools for agents that operate websites and apps without an API

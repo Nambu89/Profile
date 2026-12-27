@@ -1,0 +1,81 @@
+## La respuesta corta
+
+- **Vertex AI Agent Builder**: encaja cuando necesitas búsqueda documental gestionada, grounding sobre archivos corporativos y flujos de bajo código sin mantener orquestación propia.
+- **ADK en Agent Engine**: conviene cuando escribes agentes en Python con Agent Development Kit (ADK) y delegas sesiones, memoria y escalado en el runtime de Vertex AI.
+- **ADK en Cloud Run**: es la opción adecuada cuando exiges contenedores estándar, red VPC privada, escalado a cero y código portable fuera de Vertex AI.
+- **Criterio de partida para una PYME**: Google Cloud compensa cuando tus datos ya viven en BigQuery, Cloud Storage o Cloud Run. Si operas sobre Microsoft 365, conviene contrastarlo antes con un [consultor de IA](/).
+
+## Alcance y límites de esta comparativa
+
+Esta guía ofrece una comparativa técnica y una arquitectura de referencia basada en la documentación oficial de Google Cloud, ADK y Model Context Protocol (MCP). No recoge casos de cliente ni métricas de despliegues previos en GCP.
+
+Mi experiencia contrastada en producción pertenece al stack Microsoft, documentada en [la guía técnica de Microsoft Foundry](/guias/azure-ai-foundry/). Aquí separo ese historial del plano de referencia en Google Cloud para ayudar a equipos técnicos que valoran [servicios en Google Cloud Vertex AI](/servicios/google-cloud-vertex-ai/).
+
+## Comparativa técnica: Agent Builder frente a ADK
+
+Elegir entre configurador gestionado y código Python determina el control sobre el estado, la red privada y la facilidad de migración futura.
+
+| Dimensión | Vertex AI Agent Builder | ADK en Agent Engine | ADK en Cloud Run |
+| --- | --- | --- | --- |
+| Abstracción | Bajo código y consola gestionada | Python sin gestionar servidores | Python en contenedor estándar |
+| Estado y sesiones | Sesiones gestionadas por Google Cloud | Sesiones y memoria nativas en Vertex AI | Estado propio (Firestore, Redis o SQL) |
+| IAM y red VPC | Controles IAM del proyecto | Cuentas de servicio en plano Vertex AI | Cuenta dedicada, Direct VPC egress e ingress privado |
+| Integración RAG | Conectores nativos a GCS y BigQuery | Herramientas hacia RAG Engine o Vector Search | Acceso directo por SDK o SQL |
+| Testing | Pruebas en consola y trazas | Evaluación local ADK y Cloud Trace | Tests unitarios Python y CI/CD estándar |
+| Portabilidad | Alta dependencia del configurador | Código ADK portable; runtime acoplado | Contenedor OCI portable a cualquier nube |
+
+Cuando el objetivo se limita a consultar manuales internos con citas, Vertex AI Agent Builder acelera el arranque. En cuanto entran validaciones deterministas, llamadas a un ERP o flujos complejos en Python, ADK evita las restricciones del editor visual.
+
+Desplegar ADK en Cloud Run en lugar de Agent Engine aporta control HTTP completo con FastAPI, concurrencia granular y timeouts a medida. A cambio, el equipo asume el Dockerfile y la persistencia de sesiones.
+
+## Datos, modelos y residencia europea en Google Cloud
+
+Conviene separar la arquitectura en tres piezas independientes: acceso a modelos, capa de recuperación documental y almacenamiento operativo.
+
+### Model Garden y residencia en Europa
+
+Model Garden agrupa bajo una API común modelos de Gemini, pesos abiertos como Gemma o Llama y modelos de socios externos. Para una PYME española sujeta al RGPD, la variable crítica es la ubicación del endpoint.
+
+Las regiones `europe-southwest1` (Madrid) y `europe-west1` (Bélgica) procesan datos dentro de la Unión Europea para los modelos habilitados en cada zona. Sin embargo, algunos modelos de terceros o versiones preliminares en Model Garden solo corren sobre endpoints `global` o estadounidenses. Verificar esa disponibilidad regional antes de diseñar evita bloqueos de cumplimiento al pasar a producción.
+
+### RAG Engine, Vector Search, Cloud Storage y BigQuery
+
+Cada servicio de almacenamiento cumple un papel concreto dentro de una arquitectura de generación aumentada por recuperación (RAG):
+
+- **Cloud Storage**: guarda PDF, contratos, manuales y documentación no estructurada.
+- **BigQuery**: aloja tablas operativas, registros de actividad y búsquedas con `VECTOR_SEARCH` cuando el filtro principal requiere SQL.
+- **RAG Engine**: automatiza ingesta, troceado e indexación directa desde Cloud Storage.
+- **Vertex AI Vector Search**: proporciona índices vectoriales de baja latencia para catálogos extensos o alta concurrencia.
+
+Si el negocio exige reglas finas de particionado por secciones o búsqueda híbrida léxica y semántica, aplica los criterios de [la guía de arquitectura RAG para empresas](/guias/arquitectura-rag-empresas/) desde Python en Cloud Run.
+
+## Seguridad perimetral con VPC Service Controls e IAM
+
+Conectar agentes a información corporativa exige cerrar el perímetro antes de abrir consultas a empleados. En Google Cloud la defensa se apoya en cuatro medidas concretas:
+
+1. **Perímetro con VPC Service Controls**: aísla Vertex AI, Cloud Storage y BigQuery para frenar salidas no autorizadas de datos hacia proyectos externos, incluso ante una credencial comprometida.
+2. **Cuentas de servicio dedicadas**: cada servicio en Cloud Run o agente en Agent Engine opera con su propia identidad IAM de mínimo privilegio, sin roles amplios de editor.
+3. **Workload Identity y tokens OIDC**: elimina ficheros JSON de credenciales descargados. Las llamadas internas entre servicios usan credenciales temporales emitidas por la plataforma.
+4. **Filtrado de permisos previo al contexto**: la autorización del usuario se comprueba antes de consultar RAG Engine o BigQuery, evitando inyectar fragmentos restringidos en el prompt.
+
+Dar lectura global sobre todo un bucket de Cloud Storage y confiar en el prompt para ocultar nóminas o contratos es un error frecuente. El control de acceso debe ejecutarse siempre en la capa de recuperación o mediante metadatos filtrados antes de generar respuesta.
+
+## Portabilidad con MCP, A2A y criterios para PYMEs
+
+Desacoplar las integraciones del proveedor cloud protege la inversión en código cuando cambian tarifas o modelos.
+
+### MCP para herramientas y A2A entre agentes
+
+Model Context Protocol (MCP) estandariza cómo un agente descubre y ejecuta herramientas sobre APIs o bases de datos internas. ADK integra servidores MCP de forma nativa. Si encapsulas la lectura del ERP o CRM tras un servidor MCP, reutilizas ese conector en Vertex AI, en otro proveedor o en un servidor propio.
+
+Agent2Agent (A2A) define la comunicación entre agentes desplegados como servicios separados. Para la mayoría de PYMEs resulta innecesario añadir A2A desde el día uno. Un solo agente ADK modular con herramientas MCP reduce latencia, facilita los tests y simplifica la auditoría frente a redes distribuidas.
+
+### Cuándo elegir GCP frente a Microsoft o código abierto
+
+La elección para una PYME en España depende de dónde residen hoy sus datos y su directorio de identidades:
+
+- **Elige Google Cloud y Vertex AI** si tu analítica corre en BigQuery, los archivos están en Cloud Storage o Google Workspace y tu equipo ya opera con Cloud Run.
+- **Elige Microsoft** cuando la documentación vive en SharePoint, la identidad depende de Entra ID y priorizas integración directa con Microsoft 365, como detallo en [la comparativa de plataformas Microsoft y Google Cloud](/servicios/ia-microsoft-google-cloud/).
+- **Valora software abierto o despliegue privado** cuando necesites evitar APIs comerciales externas, mantener el tráfico dentro de tu red o trabajar con infraestructura fija.
+
+Si partes de cero en nube pública y dudas entre Agent Builder y código en Cloud Run, valida primero el caso en un contenedor Python con herramientas MCP. Así evitas rehacer las integraciones si cambias de runtime.

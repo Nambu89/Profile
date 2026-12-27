@@ -1,11 +1,10 @@
 ---
 // portfolio/src/components/GuidePage.astro
-// Página de una guía (/guias/... y /en/guides/...). El texto completo va en
-// HTML (src/guides/{es,en}/<slug>.mdx, por el slot) y el PDF queda como
-// descarga. Antes la ficha solo tenía la portada y un índice: ~130 palabras,
-// demasiado poco para que Google la indexe. 0 JS: el botón es un enlace con
-// `download` al PDF servido desde public/guias/.
+// Página de una guía (/guias/...). Admite guías con portada y descarga en PDF
+// y guías editoriales web sin PDF manteniendo la misma estructura semántica,
+// breadcrumbs, casos relacionados, servicios relacionados y fuentes oficiales.
 import { getCases, casePath, slugOf } from '../lib/cases.ts';
+import { getServices, servicePath, serviceSlug } from '../lib/services.ts';
 import { personalInfo } from '../data/portfolio.ts';
 import type { Lang } from '../i18n/ui.ts';
 import { useTranslations } from '../i18n/utils.ts';
@@ -14,23 +13,47 @@ interface Props {
   lang: Lang;
   title: string;
   lead: string;
-  pdf: string;
-  cover: string;
-  pages: number;
-  sizeKb: number;
+  pdf?: string;
+  cover?: string;
+  pages?: number;
+  sizeKb?: number;
+  kicker?: string;
+  readingMinutes?: number;
   /** ISO yyyy-mm-dd */
   datePublished: string;
   sources: Array<{ name: string; url: string }>;
-  /** Slugs de casos relacionados (los mismos en ES y EN). */
+  /** Slugs de casos relacionados. */
   related?: string[];
+  /** Slugs de servicios relacionados bajo /servicios/<slug>/. */
+  relatedServices?: string[];
 }
 
-const { lang = 'es', title, lead, pdf, cover, pages, sizeKb, datePublished, sources, related = [] } = Astro.props;
+const {
+  lang = 'es',
+  title,
+  lead,
+  pdf,
+  cover,
+  pages,
+  sizeKb,
+  kicker,
+  readingMinutes,
+  datePublished,
+  sources,
+  related = [],
+  relatedServices = [],
+} = Astro.props;
 const t = useTranslations(lang);
 const guidesHref = '/guias/';
 const dateLabel = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
   .format(new Date(`${datePublished}T00:00:00Z`));
 const cases = (await getCases(lang)).filter((c) => related.includes(slugOf(c)));
+const allServices = relatedServices.length > 0 ? await getServices() : [];
+const services = relatedServices
+  .map((target) => allServices.find((s) => serviceSlug(s) === target))
+  .filter((item): item is (typeof allServices)[number] => Boolean(item));
+const hasCover = Boolean(cover);
+const hasPdf = Boolean(pdf && pages && sizeKb);
 ---
 <main id="main" class="guide-page">
   <nav class="guide-page__breadcrumb" aria-label={t('a11y.breadcrumb')}>
@@ -40,22 +63,40 @@ const cases = (await getCases(lang)).filter((c) => related.includes(slugOf(c)));
     <span aria-hidden="true"> / </span>
     <span aria-current="page">{title}</span>
   </nav>
-  <header class="guide-page__grid">
-    <img class="guide-page__cover" src={cover} alt={`${t('guide.coverAlt')}: ${title}`} width="720" height="900" />
-    <div class="guide-page__body">
-      <p class="guide-page__kicker">{t('guide.kicker')}</p>
+  {hasCover ? (
+    <header class="guide-page__grid">
+      <img class="guide-page__cover" src={cover} alt={`${t('guide.coverAlt')}: ${title}`} width="720" height="900" fetchpriority="high" decoding="async" />
+      <div class="guide-page__body">
+        <p class="guide-page__kicker">{kicker ?? t('guide.kicker')}</p>
+        <h1>{title}</h1>
+        <p class="guide-page__lead">{lead}</p>
+        <p class:list={['guide-page__byline', { 'guide-page__byline--editorial': !hasPdf }]}>
+          {t('guide.by')} <a href="/perfil/">{personalInfo.fullName}</a>, Microsoft MVP ·{' '}
+          <time datetime={datePublished}>{dateLabel}</time>
+          {!hasPdf && readingMinutes && <span> · Lectura de {readingMinutes} min</span>}
+        </p>
+        {hasPdf && (
+          <>
+            <a class="guide-page__download" href={pdf} download>
+              {t('guide.download')} <span>PDF · {pages} {t('guide.pages')} · {sizeKb} KB</span>
+            </a>
+            <p class="guide-page__free">{t('guide.free')}</p>
+          </>
+        )}
+      </div>
+    </header>
+  ) : (
+    <header class="guide-page__header--editorial">
+      <p class="guide-page__kicker">{kicker ?? 'Guía técnica'}</p>
       <h1>{title}</h1>
       <p class="guide-page__lead">{lead}</p>
-      <p class="guide-page__byline">
+      <p class="guide-page__byline guide-page__byline--editorial">
         {t('guide.by')} <a href="/perfil/">{personalInfo.fullName}</a>, Microsoft MVP ·{' '}
         <time datetime={datePublished}>{dateLabel}</time>
+        {readingMinutes && <span> · Lectura de {readingMinutes} min</span>}
       </p>
-      <a class="guide-page__download" href={pdf} download>
-        {t('guide.download')} <span>PDF · {pages} {t('guide.pages')} · {sizeKb} KB</span>
-      </a>
-      <p class="guide-page__free">{t('guide.free')}</p>
-    </div>
-  </header>
+    </header>
+  )}
 
   <article class="guide-page__article">
     <slot />
@@ -70,6 +111,20 @@ const cases = (await getCases(lang)).filter((c) => related.includes(slugOf(c)));
       <a href="/#contacto">{t('guide.consultingContactLink')}</a>.
     </p>
   </section>
+
+  {services.length > 0 && (
+    <section class="guide-page__services" aria-labelledby="guide-services-title">
+      <h2 id="guide-services-title">{t('guide.relatedServices')}</h2>
+      <ul class="guide-page__services-grid">
+        {services.map((svc) => (
+          <li class="guide-page__service-card fx-card">
+            <a href={servicePath(serviceSlug(svc))}>{svc.data.h1}</a>
+            <p>{svc.data.summary}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
 
   {cases.length > 0 && (
     <section class="guide-page__related" aria-labelledby="guide-related">
@@ -104,6 +159,11 @@ const cases = (await getCases(lang)).filter((c) => related.includes(slugOf(c)));
     grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
     gap: 3rem;
     align-items: start;
+  }
+  .guide-page__header--editorial {
+    max-width: 46rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--veil-10);
   }
   .guide-page__cover {
     width: 100%;
@@ -177,6 +237,9 @@ const cases = (await getCases(lang)).filter((c) => related.includes(slugOf(c)));
     font-size: var(--text-sm);
     color: var(--color-text-muted);
   }
+  .guide-page__byline--editorial {
+    margin: 0;
+  }
   .guide-page__byline a { color: var(--color-text-secondary); }
   .guide-page__byline a:hover { color: var(--color-accent-electric-text); }
 
@@ -185,7 +248,7 @@ const cases = (await getCases(lang)).filter((c) => related.includes(slugOf(c)));
      de lectura de ~70 caracteres. */
   .guide-page__article {
     max-width: 46rem;
-    margin: 4rem 0 0;
+    margin: 3.5rem 0 0;
     color: var(--color-text-secondary);
     font-size: var(--text-base);
     line-height: 1.7;
@@ -198,6 +261,11 @@ const cases = (await getCases(lang)).filter((c) => related.includes(slugOf(c)));
   }
   .guide-page__article :global(h2:first-child) {
     margin-top: 0;
+  }
+  .guide-page__article :global(h3) {
+    font-size: var(--text-lg);
+    color: var(--color-text-primary);
+    margin: 2rem 0 0.75rem;
   }
   .guide-page__article :global(p),
   .guide-page__article :global(ul),
@@ -213,6 +281,16 @@ const cases = (await getCases(lang)).filter((c) => related.includes(slugOf(c)));
   }
   .guide-page__article :global(strong) {
     color: var(--color-text-primary);
+  }
+  .guide-page__article :global(a) {
+    color: var(--color-accent-electric-text);
+  }
+  .guide-page__article :global(code) {
+    font-family: var(--font-mono);
+    font-size: 0.88em;
+    padding: 0.1rem 0.35rem;
+    background: var(--veil-08);
+    border-radius: var(--radius-sm);
   }
   /* La respuesta corta, destacada: es lo primero que busca quien llega. */
   .guide-page__article :global(h2:first-child + ul) {
@@ -254,11 +332,13 @@ const cases = (await getCases(lang)).filter((c) => related.includes(slugOf(c)));
     font-size: var(--text-lg);
     margin: 0 0 0.75rem;
   }
+  .guide-page__services,
   .guide-page__related,
   .guide-page__sources-wrap {
     max-width: 46rem;
-    margin-top: 3.5rem;
+    margin-top: 3rem;
   }
+  .guide-page__services-grid,
   .guide-page__related ul {
     list-style: none;
     margin: 0;
@@ -266,15 +346,25 @@ const cases = (await getCases(lang)).filter((c) => related.includes(slugOf(c)));
     display: grid;
     gap: 1rem;
   }
+  .guide-page__service-card,
   .guide-page__related li {
+    position: relative;
     padding: 1rem 1.25rem;
     border: 1px solid var(--veil-10);
     border-radius: var(--radius-brand);
+    background: var(--color-bg-card);
   }
+  .guide-page__service-card a,
   .guide-page__related a {
     color: var(--color-accent-electric-text);
     font-weight: 600;
+    text-decoration: none;
   }
+  .guide-page__service-card a:hover,
+  .guide-page__related a:hover {
+    text-decoration: underline;
+  }
+  .guide-page__service-card p,
   .guide-page__related p {
     margin: 0.35rem 0 0;
     color: var(--color-text-secondary);

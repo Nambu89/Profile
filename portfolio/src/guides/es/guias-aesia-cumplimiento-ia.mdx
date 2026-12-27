@@ -1,0 +1,60 @@
+## La respuesta corta
+
+- **Origen y alcance**: las 16 guías prácticas de la Agencia Española de Supervisión de la Inteligencia Artificial (AESIA) nacen del entorno controlado de pruebas español y traducen el Reglamento Europeo de IA a requisitos operativos para PYMEs.
+- **Estructura en tres bloques**: incluyen dos guías introductorias, trece guías sobre requisitos técnicos específicos y un manual acompañado de un archivo ZIP con listas de comprobación en Excel.
+- **Evidencia sobre código**: demostrar cumplimiento ante clientes B2B o inspecciones exige artefactos verificables en repositorio, pipelines de CI/CD y registros de producción, no cuestionarios estáticos.
+- **Frontera jurídica**: la ingeniería aporta las pruebas técnicas de cómo opera cada modelo, mientras que la calificación legal definitiva de un sistema corresponde a asesoría jurídica especializada.
+
+## Calendario del AI Act para PYMEs en España
+
+El Reglamento (UE) 2024/1689 aplica de forma escalonada según el nivel de riesgo de cada sistema y el papel de la empresa como proveedor o responsable del despliegue. Estas son las fechas previstas en el texto regulatorio europeo:
+
+- **Febrero de 2025**: entran en vigor las prohibiciones de prácticas inaceptables, como la puntuación social o la manipulación subliminal, junto con la obligación de alfabetización en IA para el personal.
+- **Agosto de 2025**: comienzan las reglas de transparencia, propiedad intelectual y documentación para modelos de uso general (GPAI), además de la designación operativa de las autoridades de gobernanza nacionales.
+- **Agosto de 2026**: fecha marcada para la aplicación general del reglamento, las obligaciones de transparencia frente a usuarios y los sistemas de alto riesgo del Anexo III.
+- **Agosto de 2027**: plazo fijado originalmente para sistemas integrados como componentes de seguridad en productos regulados bajo el Anexo I, como maquinaria industrial o dispositivos médicos.
+
+La Unión Europea revisa y ajusta determinados plazos de alto riesgo mediante el paquete Ómnibus Digital ante el retraso de normas técnicas armonizadas. La AESIA traslada esos ajustes normativos directamente a las revisiones periódicas de sus guías de apoyo. Para una PYME en España, trabajar los controles técnicos desde el diseño evita rehacer integraciones a contrarreloj cuando un cliente o licitación pida evidencias.
+
+## Qué cubren las 16 guías prácticas de la AESIA
+
+Publicadas a partir del piloto español del sandbox regulatorio de IA, las 16 guías ordenan el cumplimiento técnico en tres bloques y se actualizan conforme evolucionan los criterios europeos:
+
+- **Guías 01 y 02 (alcance y conceptos)**: presentan el marco general del reglamento, las diferencias entre proveedor y responsable del despliegue y ejemplos prácticos para encuadrar casos de uso reales.
+- **Guías 03 a 15 (requisitos técnicos)**: detallan las trece áreas técnicas aplicables principalmente a sistemas de alto riesgo, aunque útiles como referencia de ingeniería en cualquier sistema en producción. Cubren evaluación de conformidad (03), gestión de calidad (04), gestión de riesgos (05), vigilancia humana (06), gobernanza del dato (07), transparencia (08), precisión (09), solidez (10), ciberseguridad (11), registros o logs (12), vigilancia poscomercialización (13), notificación de incidentes graves (14) y documentación técnica (15).
+- **Guía 16 y compendio ZIP (autodiagnóstico)**: recogen el manual de uso y un paquete descargable con listas de comprobación en Excel y ejemplos cumplimentados por requisito.
+
+Desde mi trabajo como [consultor de IA](/), el enfoque más eficiente para una PYME consiste en convertir las listas de la Guía 16 en criterios de aceptación dentro del repositorio. Esa disciplina conecta el trabajo diario de desarrollo con una práctica estructurada de [gobierno y seguridad de la IA](/servicios/gobierno-seguridad-ia/) sin duplicar burocracia.
+
+## De la guía de la AESIA al artefacto en repositorio
+
+Una hoja de cálculo rellenada a mano queda obsoleta en cuanto cambia una versión del modelo, un prompt del sistema o el índice documental. La siguiente tabla mapea siete bloques técnicos de la AESIA con las pruebas concretas que conviene generar desde Git, CI/CD y producción:
+
+| Guías AESIA y requisito | Qué exige en una PYME | Artefacto técnico en repositorio, CI/CD y producción |
+| --- | --- | --- |
+| 04 y 15 · Calidad y documentación técnica | Ficha viva de arquitectura, modelos activos, versiones y límites conocidos del sistema. | Manifiesto o ficha de modelo en Git por servicio, revisión vía Pull Request y esquemas de API versionados. |
+| 05 · Gestión de riesgos | Identificación de fallos previsibles, usos indebidos y controles antes de desplegar. | Matriz de riesgos vinculada al repositorio junto con topes de consumo y cuotas por cliente configuradas en código. |
+| 06 · Supervisión humana (HITL) | Intervención efectiva de una persona antes de ejecutar acciones con impacto operativo o legal. | Flujos de aprobación humana antes de escribir en ERP o CRM, con registro del validador y marca temporal. |
+| 07 · Gobernanza del dato | Procedencia trazable, filtrado de datos personales y control de acceso por perfil. | Pipelines de ingesta con detección de PII, metadatos de origen y permisos RBAC en soluciones de [arquitectura RAG para empresas](/guias/arquitectura-rag-empresas/). |
+| 08 y 12 · Transparencia y registros | Aviso al usuario final y rastro reconstruible entre petición, contexto recuperado y salida. | Logs estructurados con versión de modelo, versión de prompt, fuentes citadas y retención en almacenamiento inmutable. |
+| 09 y 10 · Precisión y solidez | Medición continua del acierto, control de alucinaciones y estabilidad ante entradas anómalas. | Puertas de evaluación en CI/CD con pruebas deterministas y LLM-as-judge que bloquean despliegues defectuosos. |
+| 11, 13 y 14 · Ciberseguridad, vigilancia e incidentes | Defensa frente a inyección de prompts o fugas, seguimiento continuo y notificación de fallos graves. | Reglas de aislamiento de red, filtrado de salidas, alertas de deriva en producción y protocolo de respuesta a incidentes. |
+
+## Evidencia automatizada frente a formularios: tres casos reales
+
+Comprobar requisitos sobre artefactos reales reduce semanas de revisión manual y elimina respuestas subjetivas en las auditorías internas. Tres proyectos en producción ilustran cómo se implementa este patrón:
+
+- **Evaluación regulatoria sobre el proyecto real**: en el [sistema multiagente de compliance](/casos/ai-compliance-saas/), 23 agentes persistentes inspeccionan código fuente, documentación y configuraciones frente a 12 dimensiones, 193 medidas guía y 16 documentos oficiales. El análisis sobre unos 510 pares Apartado × Medida pasó de requerir días de revisión manual a unos 7 minutos por evaluación.
+- **Trazabilidad afirmación a fuente en expedientes**: el [sistema documental con trazabilidad fuerte](/casos/traceable-doc-system/) procesa expedientes habituales de 200 a 500 documentos, y miles en operaciones complejas, mediante una arquitectura que escaló de 3 agentes en prueba de concepto a 7 en su versión avanzada. Cada afirmación del resumen ejecutivo queda enlazada al documento origen para impedir respuestas sin respaldo verificable.
+- **Validación por fases desde el arranque**: en el [plan estratégico de IA municipal](/casos/public-sector-ai-plan/) para un ayuntamiento de unos 24.000 habitantes, organizado en 5 fases con 12 casos de uso y 2 pilotos RAG, un validador de cumplimiento revisa AI Act, RGPD/LOPDGDD y Esquema Nacional de Seguridad en cada etapa en lugar de dejar el control para el final.
+
+## Cómo empezar en una PYME sin bloquear entregas
+
+Una empresa mediana con varios asistentes o automatizaciones no necesita replicar la estructura de cumplimiento de una multinacional. Cuatro pasos ordenados cubren lo prioritario manteniendo costes de operación previsibles:
+
+1. **Inventariar modelos, prompts y accesos**: documentar en un único archivo del repositorio qué APIs externas, copilots o agentes internos procesan datos corporativos y qué permisos tienen asignados.
+2. **Separar riesgo y alcance con las Guías 01 y 02**: distinguir asistentes internos de consulta, que se resuelven con control de acceso y transparencia básica, de flujos incluidos en el Anexo III como filtrado de candidatos o evaluación crediticia.
+3. **Automatizar pruebas y trazabilidad en CI/CD**: incorporar un conjunto fijo de casos de prueba antes de publicar cambios de prompt, guardar logs con vínculo a fuentes y exigir confirmación humana en acciones externas.
+4. **Verificar brechas antes de clientes exigentes o licitaciones**: ejecutar una [auditoría técnica de IA](/servicios/auditoria-gobernanza-ia/) para validar logs, sesgos y controles de seguridad, y extender esas evidencias hacia una [preparación técnica para ISO/IEC 42001](/servicios/certificacion-iso-42001-ia/) si el cliente solicita certificación acreditada.
+
+Las pruebas en repositorio demuestran cómo se comporta el sistema y qué salvaguardas aplica, pero no reemplazan el dictamen jurídico sobre contratos, bases legitimadoras del RGPD o encaje legal en el Anexo III. Si quieres traducir las guías de la AESIA a controles concretos en tus repositorios actuales, puedes solicitar una revisión técnica inicial a través del [formulario de contacto](/#contacto).

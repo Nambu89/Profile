@@ -1,0 +1,59 @@
+---
+// portfolio/src/pages/guias/arquitectura-rag-empresas.astro
+import Base from '../../layouts/Base.astro';
+import GuidePage from '../../components/GuidePage.astro';
+import Content from '../../guides/es/arquitectura-rag-empresas.mdx';
+import Schema from '../../components/Schema.astro';
+
+const lang = 'es' as const;
+const guide = {
+  title: 'Arquitectura RAG para empresas y PYMEs en producción',
+  description:
+    'Guía técnica de arquitectura RAG en producción: ingesta desacoplada, chunking, búsqueda híbrida BM25 y vectorial, permisos ACL, citas verificables y costes.',
+  lead: 'Cómo llevar un sistema RAG de la prueba en cuaderno a producción en una PYME o empresa mediana: pipeline de ingesta desacoplado, chunking por estructura, búsqueda híbrida con permisos ACL, citas verificables y control real de coste por consulta.',
+  kicker: 'Guía técnica · Arquitectura IA',
+  cover: '/guias/arquitectura-rag-empresas.webp',
+  readingMinutes: 8,
+  datePublished: '2026-12-27',
+  primaryEntity: {
+    name: 'Generación aumentada por recuperación (RAG)',
+    wikidata: 'https://www.wikidata.org/wiki/Q121362277',
+  },
+  mentions: [
+    {
+      name: 'Arquitectura de software',
+      wikidata: 'https://www.wikidata.org/wiki/Q846636',
+    },
+    {
+      name: 'Seguridad informática',
+      wikidata: 'https://www.wikidata.org/wiki/Q3510521',
+    },
+    {
+      name: 'Python',
+      wikidata: 'https://www.wikidata.org/wiki/Q28865',
+    },
+  ],
+  related: ['resilient-doc-pipeline', 'traceable-doc-system', 'multicloud-doc-platform'],
+  relatedServices: [
+    'arquitectura-sistemas-ia',
+    'seguridad-inteligencia-artificial',
+    'ia-open-source-privada',
+  ],
+  sources: [
+    {
+      name: 'Microsoft Azure Architecture Center: RAG solution design and evaluation guide',
+      url: 'https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/rag/rag-solution-design-and-evaluation-guide',
+    },
+    {
+      name: 'Azure AI Search: Hybrid search overview',
+      url: 'https://learn.microsoft.com/en-us/azure/search/hybrid-search-overview',
+    },
+  ],
+};
+---
+<Base lang={lang} title={"Arquitectura RAG en producción para PYMEs y empresas"} description={guide.description}>
+  <Schema slot="head" type="guide" lang={lang} data={guide} />
+  <GuidePage lang={lang} {...guide}>
+    <Content />
+  </GuidePage>
+</Base>
