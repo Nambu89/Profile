@@ -1,0 +1,20 @@
+{
+	// La web estática (dist/) y FerBot (worker/, en Python) en un solo Worker. Ver DEPLOY.md.
+	"name": "profile",
+	"main": "worker/entry.py",
+	"compatibility_date": "2026-12-01",
+	// Usa el SDK `workers` del propio runtime: sin él habría que empaquetarlo con pywrangler.
+	"compatibility_flags": ["python_workers", "disable_python_external_sdk"],
+	"assets": {
+		"directory": "./dist",
+		"not_found_handling": "404-page",
+		"run_worker_first": ["/api/*"]
+	},
+	"durable_objects": {
+		"bindings": [{ "name": "RATE_LIMITER", "class_name": "RateLimiter" }]
+	},
+	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["RateLimiter"] }],
+	"workers_dev": false,
+	"preview_urls": false,
+	"observability": { "enabled": true }
+}

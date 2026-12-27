@@ -10,7 +10,6 @@
  */
 
 import React, { useState, useEffect, useRef } from 'react';
-import { track } from '@vercel/analytics';
 
 import { Markdown } from './Markdown';
 import './FerBot.css';
@@ -226,7 +225,6 @@ export const FerBot: React.FC<FerBotProps> = ({ initialOpen = false, lang, label
         }
         setVoiceError(null);
         setVoiceState('connecting');
-        track('ferbot_voice_started');
 
         // 1. Permiso de micrófono primero, para dar un error claro si se niega.
         try {
@@ -282,9 +280,7 @@ export const FerBot: React.FC<FerBotProps> = ({ initialOpen = false, lang, label
     };
 
     const toggleChat = () => {
-        if (!isOpen) {
-            track('ferbot_opened');
-        } else {
+        if (isOpen) {
             void stopVoice();
         }
         setIsOpen(!isOpen);

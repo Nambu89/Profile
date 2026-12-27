@@ -17,12 +17,11 @@ export default defineConfig({
   vite: {
     server: {
       proxy: {
-        // Local dev only — en producción lo sirve la función serverless api/index.py
+        // Solo en local: FerBot corre aparte con `npx wrangler dev` (ver DEPLOY.md).
         '/api/ferbot': {
-          target: 'http://localhost:8000',
+          target: 'http://localhost:8787',
           changeOrigin: true,
-          secure: true,
-          rewrite: (path) => path.replace(/^\/api\/ferbot/, '/api'),
+          headers: { origin: 'http://localhost:8787' },
         },
       },
     },

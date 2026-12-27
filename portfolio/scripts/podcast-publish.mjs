@@ -1,6 +1,6 @@
 /**
  * Publica el episodio aprobado del podcast: narra el guion (ElevenLabs), le pone la
- * música de intro y cierre (ffmpeg, podcast-assets/), sube el MP3 a Vercel Blob y marca
+ * música de intro y cierre (ffmpeg, podcast-assets/), sube el MP3 a Cloudflare R2 y marca
  * el episodio como publicado.
  *
  * Los episodios a dos voces (dialogue: true, desde el ep. 2) van con Text to Dialogue:
@@ -16,17 +16,16 @@
  *
  *   --dry-run         Solo dice qué episodio narraría y cuántos caracteres costaría.
  *   --out=DIR         Modo local: deja en DIR la voz sola y, si hay ffmpeg, la mezcla.
- *                     No sube nada ni toca el episodio, y no necesita BLOB_READ_WRITE_TOKEN.
+ *                     No sube nada ni toca el episodio, y no necesita CLOUDFLARE_API_TOKEN.
  *   --episode=ep-NNN  Con --out: narra ese episodio aunque ya esté publicado (rehacer el audio).
  *   --sample          Con --out: solo la intro y las dos primeras noticias, para probar la voz
  *                     gastando pocos créditos.
  *
- * Entorno: ELEVENLABS_API_KEY y BLOB_READ_WRITE_TOKEN (solo se leen del entorno;
+ * Entorno: ELEVENLABS_API_KEY, CLOUDFLARE_API_TOKEN (permiso de edición de R2) y CLOUDFLARE_ACCOUNT_ID (solo se leen del entorno;
  * nunca se escriben ni se loguean). Opcionales: ELEVENLABS_VOICE_ID (Fernando),
  * ELEVENLABS_COHOST_VOICE_ID (Andrea), ELEVENLABS_TTS_MODEL,
  * ELEVENLABS_SPEED (de 0.7 a 1.2, por defecto 0.92; Text to Dialogue no la usa) y
  * PODCAST_VOICE_TEMPO (estira la voz antes de mezclar, de 0.8 a 1.2, por defecto 1: sin estirar).
- * BLOB_DEPS_DIR: carpeta donde el workflow instaló @vercel/blob (no es dependencia de la web).
  *
  * Necesita ffmpeg (con rubberband, para el tempo) y ffprobe en el PATH para la música.
  * Si no están o la mezcla falla, publica solo la voz y lo avisa: la narración ya está pagada.
@@ -34,7 +33,6 @@
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -64,6 +62,10 @@ import {
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const EPISODES_DIR = join(ROOT, 'src', 'content', 'podcast');
 const ASSETS_DIR = join(ROOT, 'podcast-assets');
+
+// Bucket de R2 y su dominio público. El dominio está también en media-src (public/_headers).
+const R2_BUCKET = 'audio';
+const AUDIO_ORIGIN = 'https://audio.fernandopradagorge.dev';
 
 // Misma voz y modelo que las fichas narradas (scripts/generate-narrations.mjs).
 // Fernando quiere siempre Eleven v4 para su voz.
@@ -164,8 +166,8 @@ if (!apiKey) {
 	console.error('Falta ELEVENLABS_API_KEY en el entorno.');
 	process.exit(1);
 }
-if (!outDir && !process.env.BLOB_READ_WRITE_TOKEN) {
-	console.error('Falta BLOB_READ_WRITE_TOKEN en el entorno.');
+if (!outDir && !(process.env.CLOUDFLARE_API_TOKEN && process.env.CLOUDFLARE_ACCOUNT_ID)) {
+	console.error('Faltan CLOUDFLARE_API_TOKEN o CLOUDFLARE_ACCOUNT_ID en el entorno.');
 	process.exit(1);
 }
 
@@ -233,7 +235,7 @@ const sections = sectionAudio.map((parts) => Buffer.concat(parts));
 const voice = Buffer.concat(sections);
 
 // La narración ya acabó: la key de ElevenLabs sale del entorno antes de lanzar
-// ffmpeg y de cargar código de terceros (@vercel/blob), que no la necesitan.
+// ffmpeg y de subir nada, que no la necesitan.
 delete process.env.ELEVENLABS_API_KEY;
 
 /** Primera línea de un error, para que su texto no meta comandos de Actions en el log. */
@@ -297,29 +299,30 @@ if (outDir) {
 	process.exit(0);
 }
 
-// @vercel/blob lo instala el workflow aparte (npm install --no-save --ignore-scripts).
-const require = createRequire(join(process.env.BLOB_DEPS_DIR || process.cwd(), 'package.json'));
-const { put } = require('@vercel/blob');
-
-// El hash en el nombre hace la URL inmutable: si se regenera el audio, la URL cambia
-// y ninguna caché ni app de podcast sirve la versión vieja.
-const upload = (name, data) => put(`podcast/${name}-${createHash('sha256').update(data).digest('hex').slice(0, 10)}.mp3`, data, {
-	access: 'public',
-	contentType: 'audio/mpeg',
-	addRandomSuffix: false,
-	cacheControlMaxAge: 31536000,
-});
-const blob = await upload(slug, audio);
+/** Sube un MP3 al bucket de R2 con la API de Cloudflare y devuelve su URL pública. */
+async function upload(name, data) {
+	// El hash en el nombre hace la URL inmutable: si se regenera el audio, la URL cambia
+	// y ninguna caché ni app de podcast sirve la versión vieja.
+	const key = `podcast/${name}-${createHash('sha256').update(data).digest('hex').slice(0, 10)}.mp3`;
+	const res = await fetch(`https://api.cloudflare.com/client/v4/accounts/${process.env.CLOUDFLARE_ACCOUNT_ID}/r2/buckets/${R2_BUCKET}/objects/${key}`, {
+		method: 'PUT',
+		signal: AbortSignal.timeout(300000),
+		headers: { Authorization: `Bearer ${process.env.CLOUDFLARE_API_TOKEN}`, 'Content-Type': 'audio/mpeg' },
+		body: data,
+	});
+	if (!res.ok) throw new Error(`R2 respondió ${res.status}: ${(await res.text()).slice(0, 300)}`);
+	return `${AUDIO_ORIGIN}/${key}`;
+}
+const url = await upload(slug, audio);
 
 const today = new Date().toISOString().slice(0, 10);
-writeFileSync(path, markPublished(markdown, { url: blob.url, bytes: audio.length, duration, music }, today));
-console.log(`Publicado ${slug}${music ? ' con música' : ' sin música'}: ${blob.url} (${Math.round(audio.length / 1024)} KB, ~${Math.round(duration / 60)} min).`);
+writeFileSync(path, markPublished(markdown, { url, bytes: audio.length, duration, music }, today));
+console.log(`Publicado ${slug}${music ? ' con música' : ' sin música'}: ${url} (${Math.round(audio.length / 1024)} KB, ~${Math.round(duration / 60)} min).`);
 
 // La voz sola también se guarda: si un día cambia la música, se remezcla sin volver a narrar.
 if (music) {
 	try {
-		const raw = await upload(`voz/${slug}`, voice);
-		console.log(`Voz sin música: ${raw.url}`);
+		console.log(`Voz sin música: ${await upload(`voz/${slug}`, voice)}`);
 	} catch (err) {
 		console.warn(`::warning::No se pudo guardar la voz sin música (${firstLine(err)}). El episodio ya está publicado.`);
 	}

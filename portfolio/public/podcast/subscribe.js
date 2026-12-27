@@ -1,6 +1,6 @@
 // portfolio/public/podcast/subscribe.js
 // Botón «Copiar dirección» de PodcastSubscribe.astro. Va en un archivo aparte y no
-// inline para no añadir otro hash a la CSP de vercel.json ('self' ya lo permite).
+// inline para no añadir otro hash a la CSP de public/_headers ('self' ya lo permite).
 // Sin portapapeles no se muestra el botón: la dirección sigue a la vista. Si la
 // copia falla, se selecciona la dirección para copiarla a mano.
 for (const button of document.querySelectorAll('.subscribe__button[data-copy]')) {

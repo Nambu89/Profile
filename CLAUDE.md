@@ -1,6 +1,6 @@
 # Profile — Portfolio personal de Fernando Prada
 
-Web en producción: https://fernandopradagorge.dev (Vercel, raíz del proyecto `portfolio/`).
+Web en producción: https://fernandopradagorge.dev (Cloudflare Workers; ver `portfolio/DEPLOY.md`).
 
 ## Arquitectura
 
@@ -21,13 +21,14 @@ Profile/
 │   │   ├── i18n/              # ui.ts (diccionario ES/EN) + utils.ts (useTranslations)
 │   │   ├── layouts/           # Base.astro (head, OG, tema, FerBot) y CaseLayout.astro
 │   │   └── styles/            # variables.css (tokens), base.css, animations.css
-│   ├── api/index.py           # FerBot: FastAPI serverless (RAG sobre el CV, Microsoft Foundry u OpenAI)
-│   ├── api/data/cv_data.json  # CV preprocesado que usa el RAG
-│   ├── requirements.txt       # Deps Python de FerBot. NO BORRAR (ver Reglas críticas)
+│   ├── worker/                # FerBot: Worker de Cloudflare en Python sin dependencias (RAG sobre el CV)
+│   ├── tests/                 # Tests de FerBot (`npm run test:ferbot`)
+│   ├── cv/cv_data.json        # CV preprocesado que usa el RAG
 │   ├── scripts/               # Hooks de prebuild (RSS, Sessionize, Shorts, i18n, llms.txt, worklets de voz)
 │   │                          #   y generate-narrations.mjs (manual, gasta créditos de ElevenLabs)
 │   ├── public/                # Estáticos: og-image.jpg, badges/, guias/, .well-known/
-│   └── vercel.json            # Headers de seguridad (CSP), rewrite de FerBot, redirects
+│   ├── public/_headers        # Cabeceras de seguridad (CSP); _redirects, los redirects. Los lee Cloudflare
+│   └── wrangler.jsonc         # Worker de Cloudflare: dist/ y FerBot
 ├── .github/workflows/         # Refrescos automáticos: artículos (diario), Shorts (cada hora), charlas (mensual)
 ├── README Proyectos/          # READMEs de los proyectos propios (fuente para las fichas)
 ├── docs/                      # Planes y notas de trabajo anteriores (histórico)
@@ -42,11 +43,11 @@ Profile/
 - **Animación**: solo CSS. Entrada del hero con keyframes, secciones `.reveal` con `animation-timeline: view()` y View Transitions entre páginas. Todo respeta `prefers-reduced-motion`. No hay GSAP ni Three.js
 - **Tipografía**: self-hosted con @fontsource (Inter, Space Grotesk, JetBrains Mono)
 - **i18n**: rutas paralelas ES/EN; textos de interfaz en `src/i18n/ui.ts`; datos bilingües con `LocalizedString` (`{ es, en }`)
-- **FerBot**: FastAPI + RAG; LLM y embeddings en Microsoft Foundry (respaldo: OpenAI directo, GPT-5.4 mini); defensas: regex anti-inyección, Prompt Guard y moderación (Groq), rate limit con una regla del Vercel Firewall (15 peticiones / 5 min por IP) más un contador en memoria, CORS cerrado al dominio. El tope de gasto está en la cuota de Foundry
-- **FerBot por voz**: agente de ElevenLabs (`agent_4001m8a5kx2se70s8sdqhtaf5t46`, voz clonada de Fernando con `eleven_v4_turbo`, base de conocimiento con el CV). El navegador pide una signed URL de un solo uso a `POST /api/ferbot/voice-session` (FastAPI, Origin obligatorio, 3 sesiones/IP/hora) y abre la conversación con `@elevenlabs/client`, que se carga bajo demanda. Los worklets de audio se copian de `node_modules` a `public/ferbot-voice/` en prebuild (ignorado en git) para no abrir la CSP. Límites en el agente: 3 min por charla, 2 a la vez, 8 al día. Env: `ELEVENLABS_API_KEY` (y opcional `ELEVENLABS_AGENT_ID`)
+- **FerBot**: Python puro + RAG, llamando por HTTP a las APIs (sin SDKs); LLM y embeddings en Microsoft Foundry (respaldo: OpenAI directo, GPT-5.4 mini); defensas: regex anti-inyección, Prompt Guard y moderación (Groq), rate limit con un Durable Object (15 peticiones / 5 min por IP), solo acepta el `Origin` de la propia web. El tope de gasto está en la cuota de Foundry
+- **FerBot por voz**: agente de ElevenLabs (`agent_4001m8a5kx2se70s8sdqhtaf5t46`, voz clonada de Fernando con `eleven_v4_turbo`, base de conocimiento con el CV). El navegador pide una signed URL de un solo uso a `POST /api/ferbot/voice-session` (Origin obligatorio, 3 sesiones/IP/hora) y abre la conversación con `@elevenlabs/client`, que se carga bajo demanda. Los worklets de audio se copian de `node_modules` a `public/ferbot-voice/` en prebuild (ignorado en git) para no abrir la CSP. Límites en el agente: 3 min por charla, 2 a la vez, 8 al día. Env: `ELEVENLABS_API_KEY` (y opcional `ELEVENLABS_AGENT_ID`)
 - **Fichas narradas de Hierro Hispano**: MP3 pregenerados en `public/audio/hierro-hispano/` con `npm run narrations` (modelo `eleven_v4`: la voz de Fernando va siempre con Eleven v4; lanzado a mano con `ELEVENLABS_API_KEY` en el entorno; `--dry-run`, `--budget=N`, `--only=slug`). `src/data/narrations.json` dice qué fichas tienen audio; solo esas pintan el reproductor. Las 44 fichas suman ~40.500 caracteres: no caben en un mes del plan Starter (30.000 créditos, compartidos con la voz de FerBot)
 - **Reserva de reuniones**: enlace a Cal.com (no hay embed)
-- **Analytics**: Vercel Analytics y Speed Insights
+- **Analytics**: ninguna. Si se activa Cloudflare Web Analytics, hay que permitirla en la CSP
 
 ## Comandos (desde `portfolio/`)
 
@@ -58,7 +59,7 @@ Profile/
 
 Los scripts de prebuild **no rompen el build** si una fuente externa falla: conservan el snapshot commiteado. La excepción es `guard-i18n.mjs`, que **sí** lo rompe si un caso no tiene paridad ES/EN o si hay castellano en `content/cases/en/`.
 
-`check-csp.mjs` (postbuild) también rompe el build: la CSP de `vercel.json` no lleva `'unsafe-inline'` en `script-src`, sino el hash SHA-256 de cada `<script>` inline. Si tocas un script inline o actualizas Astro (cambia la hidratación de la isla de FerBot), te imprime los hashes que faltan para `script-src`.
+`check-csp.mjs` (postbuild) también rompe el build: la CSP de `public/_headers` no lleva `'unsafe-inline'` en `script-src`, sino el hash SHA-256 de cada `<script>` inline. Si tocas un script inline o actualizas Astro (cambia la hidratación de la isla de FerBot), te imprime los hashes que faltan para `script-src`.
 
 ## Convenciones
 
@@ -79,11 +80,11 @@ Los scripts de prebuild **no rompen el build** si una fuente externa falla: cons
 
 ## Reglas críticas
 
-- **NO** modificar `vercel.json` sin confirmar con el usuario
+- **NO** modificar `public/_headers` ni `public/_redirects` sin confirmar con el usuario
 - **NO** instalar dependencias sin justificación
 - **NO** hacer push sin confirmación explícita
-- **NO** escribir secrets en archivos (todo via env vars en Vercel)
-- **NO** borrar `portfolio/requirements.txt`: el runtime Python de Vercel instala desde ahí las deps de FerBot. Borrarlo rompe FerBot en producción
+- **NUNCA** subir commits, PR ni comentarios con trailers (`Co-Authored-By`, enlaces de sesión...) ni menciones al asistente de IA, tampoco como autor del commit
+- **NO** escribir secrets en archivos (todo como secretos del Worker en Cloudflare o secrets de GitHub Actions)
 - Casos enterprise siempre anonimizados: sector y tamaño, nunca el nombre del cliente
 - Entorno Windows del usuario: usar `venv/Scripts/python.exe` para Python
 - Siempre `npm run build` después de cambiar algo, para pasar `astro check` y el guardián i18n

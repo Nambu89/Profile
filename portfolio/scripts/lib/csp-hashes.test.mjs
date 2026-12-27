@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { cspHash, inlineScriptHashes, inlineHandlerProblems, scriptSrcSources, vercelCsp } from './csp-hashes.mjs';
+import { cspHash, inlineScriptHashes, inlineHandlerProblems, scriptSrcSources, headersCsp } from './csp-hashes.mjs';
 
 test('cspHash da el formato de la CSP (vector conocido de SHA-256)', () => {
 	// sha256("") en base64
@@ -43,9 +43,9 @@ test('inlineHandlerProblems detecta también atributos sin comillas', () => {
 	assert.equal(inlineHandlerProblems('<a href=/javascript-guide>guía</a><a data-href="javascript:x">x</a>').length, 0);
 });
 
-test('scriptSrcSources y vercelCsp leen la política de vercel.json', async () => {
-	const config = JSON.parse(await readFile(new URL('../../vercel.json', import.meta.url), 'utf8'));
-	const sources = scriptSrcSources(vercelCsp(config));
+test('scriptSrcSources y headersCsp leen la política de public/_headers', async () => {
+	const headers = await readFile(new URL('../../public/_headers', import.meta.url), 'utf8');
+	const sources = scriptSrcSources(headersCsp(headers));
 	assert.ok(sources.includes("'self'"));
 	assert.ok(!sources.includes("'unsafe-inline'"), "script-src no debe volver a llevar 'unsafe-inline'");
 	assert.ok(sources.some((s) => s.startsWith("'sha256-")));

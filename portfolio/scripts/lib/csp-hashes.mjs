@@ -1,5 +1,5 @@
 /**
- * La CSP de vercel.json no lleva 'unsafe-inline' en script-src: cada <script>
+ * La CSP de public/_headers no lleva 'unsafe-inline' en script-src: cada <script>
  * inline del HTML generado (tema, revelado de diagramas, la hidratación de la
  * isla de FerBot que mete Astro...) tiene que estar permitido por su hash
  * SHA-256. Si un script cambia y su hash no está, el navegador lo bloquea en
@@ -51,12 +51,7 @@ export function scriptSrcSources(policy) {
 	return directive ? directive.split(/\s+/).slice(1) : [];
 }
 
-/** La cabecera Content-Security-Policy global de un vercel.json ya parseado. */
-export function vercelCsp(config) {
-	for (const rule of config.headers ?? []) {
-		for (const header of rule.headers ?? []) {
-			if (header.key?.toLowerCase() === 'content-security-policy') return header.value;
-		}
-	}
-	return '';
+/** La cabecera Content-Security-Policy de un archivo _headers de Cloudflare. */
+export function headersCsp(text) {
+	return text.match(/^\s+content-security-policy:\s*(.+)$/im)?.[1].trim() ?? '';
 }

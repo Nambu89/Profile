@@ -1,6 +1,6 @@
 // Imagen Open Graph propia de una página, si existe en public/ (las genera
 // scripts/generate-og-pages.mjs); si no, la de reserva. El build corre desde
-// portfolio/ (también en Vercel), así que public/ cuelga de process.cwd().
+// portfolio/ (también en Cloudflare), así que public/ cuelga de process.cwd().
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 

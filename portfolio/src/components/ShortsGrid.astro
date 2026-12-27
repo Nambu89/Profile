@@ -5,7 +5,7 @@
 // Patrón "fachada": hasta que alguien pulsa, cada tarjeta es una imagen propia
 // (public/shorts/<youtubeId>.webp) dentro de un enlace a YouTube. Al pulsar,
 // un script mínimo la cambia por el iframe de youtube-nocookie.com (permitido
-// en frame-src de vercel.json). Así la página no carga ~1 MB de JS de YouTube
+// en frame-src de public/_headers). Así la página no carga ~1 MB de JS de YouTube
 // por vídeo ni pone cookies de terceros, y sin JS el enlace sigue funcionando.
 // La portada es propia porque la miniatura de YouTube no existe mientras el
 // vídeo está programado.

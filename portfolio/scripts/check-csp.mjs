@@ -1,5 +1,5 @@
 /**
- * postbuild: comprueba que la CSP de vercel.json deja ejecutar todos los
+ * postbuild: comprueba que la CSP de public/_headers deja ejecutar todos los
  * scripts inline de dist/. Rompe el build si falta algún hash, con la lista
  * lista para pegar en script-src. Los hashes que sobran solo se avisan.
  *
@@ -9,7 +9,7 @@
  */
 import { readdir, readFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
-import { inlineScriptHashes, inlineHandlerProblems, scriptSrcSources, vercelCsp } from './lib/csp-hashes.mjs';
+import { inlineScriptHashes, inlineHandlerProblems, scriptSrcSources, headersCsp } from './lib/csp-hashes.mjs';
 
 const DIST = 'dist';
 
@@ -21,8 +21,8 @@ async function* htmlFiles(dir) {
 	}
 }
 
-const config = JSON.parse(await readFile('vercel.json', 'utf8'));
-const allowed = new Set(scriptSrcSources(vercelCsp(config)));
+const headers = await readFile('public/_headers', 'utf8');
+const allowed = new Set(scriptSrcSources(headersCsp(headers)));
 
 const seen = new Map(); // hash -> primer archivo donde aparece
 const handlerProblems = [];
@@ -35,7 +35,7 @@ for await (const file of htmlFiles(DIST)) {
 const missing = [...seen].filter(([hash]) => !allowed.has(`'${hash}'`));
 const stale = [...allowed].filter((s) => s.startsWith("'sha256-") && !seen.has(s.slice(1, -1)));
 
-if (stale.length) console.warn(`[check-csp] Hashes en vercel.json que ya no usa ningún script (puedes quitarlos): ${stale.join(' ')}`);
+if (stale.length) console.warn(`[check-csp] Hashes en public/_headers que ya no usa ningún script (puedes quitarlos): ${stale.join(' ')}`);
 
 if (handlerProblems.length) {
 	console.error('[check-csp] Hay manejadores inline o enlaces javascript:, que la CSP bloquea:');
@@ -44,9 +44,9 @@ if (handlerProblems.length) {
 }
 
 if (missing.length) {
-	console.error('[check-csp] Hay scripts inline que la CSP de vercel.json bloquearía en producción:');
+	console.error('[check-csp] Hay scripts inline que la CSP de public/_headers bloquearía en producción:');
 	for (const [hash, file] of missing) console.error(`  '${hash}'  (${file})`);
-	console.error("[check-csp] Añade esos hashes al script-src de vercel.json (y quita los que sobren).");
+	console.error("[check-csp] Añade esos hashes al script-src de public/_headers (y quita los que sobren).");
 	process.exit(1);
 }
 

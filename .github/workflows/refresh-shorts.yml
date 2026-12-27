@@ -2,7 +2,7 @@
 #
 # Mismo patrón que refresh-articles.yml: ejecuta el mismo script que el
 # prebuild y COMMITEA el resultado si cambió. El push dispara el deploy normal
-# de Vercel. Así, cuando YouTube publica un Short programado, la web lo enseña
+# de Cloudflare. Así, cuando YouTube publica un Short programado, la web lo enseña
 # como mucho una hora después sin redesplegar a mano.
 #
 # fetch-shorts-status.mjs pregunta a oEmbed de YouTube (sin clave de API) si
@@ -59,4 +59,4 @@ jobs:
           Automático (.github/workflows/refresh-shorts.yml). El push dispara el
           build, que pinta en /videos los Shorts que ya son públicos."
           git push
-          echo "Estado actualizado y pusheado — Vercel desplegará."
+          echo "Estado actualizado y pusheado — Cloudflare desplegará."
