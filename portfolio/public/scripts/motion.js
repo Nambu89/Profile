@@ -2,7 +2,7 @@
 //
 // Los dos únicos efectos del rediseño que necesitan JS. Va como archivo
 // estático y no como <script> de Astro porque Astro inlinea los scripts
-// pequeños y la CSP (vercel.json) solo admite inline con hash: así basta con
+// pequeños y la CSP (public/_headers) solo admite inline con hash: así basta con
 // el 'self' que ya tiene script-src. Se carga con defer desde Base.astro.
 (function () {
 	'use strict';

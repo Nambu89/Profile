@@ -7,14 +7,13 @@ La web estática y FerBot son un solo Worker de Cloudflare, `profile`, que se de
 | Web de Astro (`dist/`) | Assets estáticos del Worker |
 | FerBot (`worker/`, Python sin dependencias) | El mismo Worker, en `/api/ferbot/chat` y `/api/ferbot/voice-session` |
 | Límite de peticiones | Durable Object `RateLimiter`, uno por ruta e IP |
-| MP3 del podcast | Todavía en Vercel Blob |
+| MP3 del podcast | Bucket `audio` de R2, en `https://audio.fernandopradagorge.dev/podcast/` |
 
-**Estado de la mudanza.** El dominio entra por dos rutas de Cloudflare (Workers Routes de la zona):
+Dominios, todos en la zona `fernandopradagorge.dev` de Cloudflare:
 
-- `fernandopradagorge.dev/*` → Worker `profile`
-- `fernandopradagorge.dev/api/*` → sin Worker: sigue en Vercel. Se borra cuando FerBot tenga sus secretos en el Worker.
-
-Para volver a Vercel basta con borrar las dos rutas: los registros DNS siguen apuntando allí. `api/index.py`, `requirements.txt` y `vercel.json` se quedan en el repo hasta apagar Vercel: el mismo código funciona en los dos sitios. `vercel.json` es además la fuente de las cabeceras y los redirects.
+- `fernandopradagorge.dev` → dominio propio (Custom Domain) del Worker `profile`
+- `www.fernandopradagorge.dev` → redirect 301 al dominio raíz (Redirect Rule)
+- `audio.fernandopradagorge.dev` → bucket `audio` de R2, con los MP3 del podcast
 
 ## Estructura del deploy
 
@@ -25,14 +24,13 @@ portfolio/
 │   ├── ferbot.py           # Lógica: RAG, moderación, voz. Python puro, se prueba en local
 │   ├── safety.py           # Filtros contra inyección de prompts y datos personales
 │   ├── prompts.py          # Prompts del sistema y política de moderación
-│   └── cv_data.py          # Generado en prebuild desde api/data/cv_data.json
+│   └── cv_data.py          # Generado en prebuild desde cv/cv_data.json
 ├── tests/test_ferbot.py    # npm run test:ferbot
 ├── wrangler.jsonc          # Configuración del Worker
-├── vercel.json             # Cabeceras (CSP...) y redirects. NO tocar sin confirmar
-├── api/, requirements.txt  # Backend anterior, en Vercel. No borrar hasta mover el dominio
+├── cv/                     # CV de FerBot: PDF y cv_data.json (scripts/preprocess_cv.py)
 ├── scripts/                # Hooks de prebuild y postbuild
 ├── src/                    # Astro
-└── public/                 # Estáticos
+└── public/                 # Estáticos, _headers (CSP) y _redirects
 ```
 
 ## Build
@@ -41,7 +39,9 @@ portfolio/
 
 1. `prebuild`: `fetch-articles.mjs` (RSS de MSTechGeeks), `fetch-talks.mjs` (Sessionize), `fetch-shorts-status.mjs` (YouTube), `guard-i18n.mjs` y `build-llms.mjs` (genera `public/llms.txt`).
 2. `build`: `astro check && astro build`.
-3. `postbuild`: `build-cloudflare.mjs` genera `dist/_headers` y `dist/_redirects` desde `vercel.json`, que sigue siendo la única fuente (Cloudflare no lo lee; si hay una regla que no sabe traducir, rompe el build). Después, `check-csp.mjs` comprueba que cada `<script>` inline de `dist/` tiene su hash en el `script-src` de `vercel.json`. Si falta alguno, rompe el build y lista los hashes que hay que añadir.
+3. `postbuild`: `check-csp.mjs` comprueba que cada `<script>` inline de `dist/` tiene su hash en el `script-src` de `public/_headers`. Si falta alguno, rompe el build y lista los hashes que hay que añadir. Después, `check-links.mjs` y `check-img-alt.mjs`.
+
+Las cabeceras (CSP incluida) y los redirects están en `public/_headers` y `public/_redirects`, que Astro copia a `dist/`. Se aplican a los archivos estáticos, no a las respuestas de `/api/*`: esas las pone `worker/entry.py`.
 
 Las fuentes externas nunca rompen el build: si fallan, se usa el snapshot commiteado. `guard-i18n.mjs` sí lo rompe a propósito si un caso no tiene su par ES/EN o si se cuela castellano en `content/cases/en/`.
 
@@ -75,7 +75,14 @@ Worker `profile` → Settings → Build:
 - Build command: `npm ci && npm run build`
 - Deploy command: `npx wrangler@4.177.0 deploy` (versión fija: sin ella, cada build ejecutaría la última publicada con las credenciales de Cloudflare)
 
-Commits a `main` → producción. El dominio llega por las rutas de arriba.
+Commits a `main` → producción. El dominio se gestiona en Settings → Domains & Routes.
+
+## Podcast
+
+`.github/workflows/podcast-publish.yml` narra el episodio y sube el MP3 a R2 con la API de Cloudflare. Necesita estos secrets en GitHub (Settings → Secrets and variables → Actions):
+
+- `ELEVENLABS_API_KEY`
+- `CLOUDFLARE_API_TOKEN`: token con permiso **Workers R2 Storage: Edit**, solo en esta cuenta
 
 ## Desarrollo local
 
@@ -99,6 +106,6 @@ Y abre la home en el navegador para comprobar que FerBot responde.
 
 ## Problemas típicos
 
-- **FerBot no responde**: mira los logs del Worker (`profile` → Observability) y que estén todos los secretos. Mientras `/api/*` siga en Vercel, los logs y las variables son los de Vercel.
+- **FerBot no responde**: mira los logs del Worker (`profile` → Observability) y que estén todos los secretos.
 - **FerBot bloquea a un usuario legítimo**: el mensaje es genérico a propósito; el motivo exacto está en los logs.
 - **Cold starts**: la primera llamada tras un rato inactiva puede tardar 5-10 s porque genera los embeddings del CV.

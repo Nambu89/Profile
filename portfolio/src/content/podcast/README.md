@@ -4,7 +4,7 @@ Un `ep-NNN.md` por episodio. No se escriben a mano:
 
 1. `.github/workflows/podcast-draft.yml` (viernes) genera el borrador y abre un PR.
 2. Fernando revisa y edita el guion en el PR. Merge = aprobación.
-3. `.github/workflows/podcast-publish.yml` narra el guion, sube el MP3 a Vercel Blob
+3. `.github/workflows/podcast-publish.yml` narra el guion, sube el MP3 a Cloudflare R2
    y marca el episodio como `published` con su `audio`.
 
 Desde el ep. 2 el podcast va a dos voces, Fernando y Andrea Berges (`dialogue: true`

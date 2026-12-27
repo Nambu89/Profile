@@ -4,7 +4,7 @@
 // y su portada en public/shorts/<id>.webp (un fotograma vertical, 540 px de ancho).
 // Qué se pinta lo decide YouTube: el workflow refresh-shorts.yml comprueba cada
 // hora (y el prebuild en cada build) qué vídeos son ya públicos y lo guarda en
-// shorts-live.json. Cuando uno se publica, el workflow commitea y Vercel
+// shorts-live.json. Cuando uno se publica, el workflow commitea y Cloudflare
 // despliega solo. Si un id aún no se ha comprobado, manda publishAt.
 import type { Short } from '../types';
 import liveStatus from './shorts-live.json';

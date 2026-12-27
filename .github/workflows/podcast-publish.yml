@@ -3,13 +3,14 @@
 # Al mergear el PR del borrador (merge = aprobación), narra el guion en ElevenLabs
 # (Eleven v4): a dos voces, Fernando y Andrea, con Text to Dialogue desde el ep. 2, o
 # con la voz de Fernando sola en los de una voz. Le pone la música de intro y cierre
-# (y una ráfaga entre noticias a dos voces) con ffmpeg, sube el MP3 a Vercel Blob y
+# (y una ráfaga entre noticias a dos voces) con ffmpeg, sube el MP3 a Cloudflare R2 y
 # commitea el episodio marcado como publicado.
-# Ese push dispara el deploy normal de Vercel.
+# Ese push dispara el deploy normal de Cloudflare.
 # Narra como mucho un episodio por ejecución.
 #
 # Secrets del repo (Settings → Secrets and variables → Actions):
-#   ELEVENLABS_API_KEY, BLOB_READ_WRITE_TOKEN
+#   ELEVENLABS_API_KEY
+#   CLOUDFLARE_API_TOKEN (permiso Workers R2 Storage: Edit, solo en esta cuenta)
 #   ELEVENLABS_VOICE_ID (opcional, por defecto la voz clonada de Fernando)
 #   ELEVENLABS_COHOST_VOICE_ID (opcional, por defecto la voz clonada de Andrea)
 # Variables del repo (opcionales): ELEVENLABS_SPEED, de 0.7 a 1.2 (por defecto 0.92), y
@@ -48,8 +49,8 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          # El token de escritura no se queda en .git/config: en este job corre código
-          # de terceros (@vercel/blob). Solo se usa en el último paso, para el push.
+          # El token de escritura no se queda en .git/config.
+          # Solo se usa en el último paso, para el push.
           persist-credentials: false
 
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
@@ -63,14 +64,6 @@ jobs:
           ELEVENLABS_SPEED: ${{ vars.ELEVENLABS_SPEED }}
           PODCAST_VOICE_TEMPO: ${{ vars.PODCAST_VOICE_TEMPO }}
         run: node scripts/podcast-publish.mjs --dry-run
-
-      # @vercel/blob no es dependencia de la web: se instala aparte, sin scripts de
-      # instalación y en un paso sin secrets, así que ningún paquete puede leerlos.
-      - name: Instalar @vercel/blob
-        run: |
-          mkdir -p "$RUNNER_TEMP/blob-deps" && cd "$RUNNER_TEMP/blob-deps"
-          npm init -y >/dev/null
-          npm install --no-save --no-audit --no-fund --ignore-scripts @vercel/blob@2.8.2 >/dev/null
 
       # El runner no trae ffmpeg. Va antes de narrar: si la instalación falla, el job
       # para sin haber gastado créditos de voz.
@@ -90,8 +83,8 @@ jobs:
           ELEVENLABS_COHOST_VOICE_ID: ${{ secrets.ELEVENLABS_COHOST_VOICE_ID }}
           ELEVENLABS_SPEED: ${{ vars.ELEVENLABS_SPEED }}
           PODCAST_VOICE_TEMPO: ${{ vars.PODCAST_VOICE_TEMPO }}
-          BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}
-          BLOB_DEPS_DIR: ${{ runner.temp }}/blob-deps
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: b7eb5a58866d1be1a215afb87f7bb36a
         run: node scripts/podcast-publish.mjs
 
       - name: Commitear el episodio publicado
@@ -109,12 +102,12 @@ jobs:
 
           Automático (.github/workflows/podcast-publish.yml)."
           # Otro workflow puede haber pusheado a main mientras se narraba. Si el push
-          # fallara, el audio ya está en Blob y repetir la ejecución volvería a gastar voz.
+          # fallara, el audio ya está en R2 y repetir la ejecución volvería a gastar voz.
           auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
           for i in 1 2 3; do
             git -c http.https://github.com/.extraheader="$auth" pull --rebase origin main \
               && git -c http.https://github.com/.extraheader="$auth" push origin HEAD:main && exit 0
             sleep $((i * 5))
           done
-          echo "No se pudo pushear el episodio publicado. El audio ya está en Blob: revisa el log antes de relanzar." >&2
+          echo "No se pudo pushear el episodio publicado. El audio ya está en R2: revisa el log antes de relanzar." >&2
           exit 1

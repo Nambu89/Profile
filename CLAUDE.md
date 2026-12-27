@@ -1,6 +1,6 @@
 # Profile — Portfolio personal de Fernando Prada
 
-Web en producción: https://fernandopradagorge.dev (mudanza de Vercel a Cloudflare Workers en curso; ver `portfolio/DEPLOY.md`).
+Web en producción: https://fernandopradagorge.dev (Cloudflare Workers; ver `portfolio/DEPLOY.md`).
 
 ## Arquitectura
 
@@ -23,14 +23,11 @@ Profile/
 │   │   └── styles/            # variables.css (tokens), base.css, animations.css
 │   ├── worker/                # FerBot: Worker de Cloudflare en Python sin dependencias (RAG sobre el CV)
 │   ├── tests/                 # Tests de FerBot (`npm run test:ferbot`)
-│   ├── api/index.py           # FerBot anterior, en Vercel (FastAPI). Se borra al mover el dominio
-│   ├── api/data/cv_data.json  # CV preprocesado que usa el RAG
-│   ├── requirements.txt       # Deps Python de FerBot. NO BORRAR (ver Reglas críticas)
+│   ├── cv/cv_data.json        # CV preprocesado que usa el RAG
 │   ├── scripts/               # Hooks de prebuild (RSS, Sessionize, Shorts, i18n, llms.txt, worklets de voz)
 │   │                          #   y generate-narrations.mjs (manual, gasta créditos de ElevenLabs)
 │   ├── public/                # Estáticos: og-image.jpg, badges/, guias/, .well-known/
-│   ├── vercel.json            # Headers de seguridad (CSP), rewrite de FerBot, redirects. Fuente también
-│   │                          #   de dist/_headers y dist/_redirects (scripts/build-cloudflare.mjs)
+│   ├── public/_headers        # Cabeceras de seguridad (CSP); _redirects, los redirects. Los lee Cloudflare
 │   └── wrangler.jsonc         # Worker de Cloudflare: dist/ y FerBot
 ├── .github/workflows/         # Refrescos automáticos: artículos (diario), Shorts (cada hora), charlas (mensual)
 ├── README Proyectos/          # READMEs de los proyectos propios (fuente para las fichas)
@@ -62,7 +59,7 @@ Profile/
 
 Los scripts de prebuild **no rompen el build** si una fuente externa falla: conservan el snapshot commiteado. La excepción es `guard-i18n.mjs`, que **sí** lo rompe si un caso no tiene paridad ES/EN o si hay castellano en `content/cases/en/`.
 
-`check-csp.mjs` (postbuild) también rompe el build: la CSP de `vercel.json` no lleva `'unsafe-inline'` en `script-src`, sino el hash SHA-256 de cada `<script>` inline. Si tocas un script inline o actualizas Astro (cambia la hidratación de la isla de FerBot), te imprime los hashes que faltan para `script-src`.
+`check-csp.mjs` (postbuild) también rompe el build: la CSP de `public/_headers` no lleva `'unsafe-inline'` en `script-src`, sino el hash SHA-256 de cada `<script>` inline. Si tocas un script inline o actualizas Astro (cambia la hidratación de la isla de FerBot), te imprime los hashes que faltan para `script-src`.
 
 ## Convenciones
 
@@ -83,11 +80,10 @@ Los scripts de prebuild **no rompen el build** si una fuente externa falla: cons
 
 ## Reglas críticas
 
-- **NO** modificar `vercel.json` sin confirmar con el usuario
+- **NO** modificar `public/_headers` ni `public/_redirects` sin confirmar con el usuario
 - **NO** instalar dependencias sin justificación
 - **NO** hacer push sin confirmación explícita
-- **NO** escribir secrets en archivos (todo via env vars en Vercel)
-- **NO** borrar `portfolio/requirements.txt`: el runtime Python de Vercel instala desde ahí las deps de FerBot. Borrarlo rompe FerBot en producción
+- **NO** escribir secrets en archivos (todo como secretos del Worker en Cloudflare o secrets de GitHub Actions)
 - Casos enterprise siempre anonimizados: sector y tamaño, nunca el nombre del cliente
 - Entorno Windows del usuario: usar `venv/Scripts/python.exe` para Python
 - Siempre `npm run build` después de cambiar algo, para pasar `astro check` y el guardián i18n

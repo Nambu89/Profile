@@ -4,7 +4,7 @@
  * Pregunta a oEmbed de YouTube por cada id y guarda el resultado en
  * src/data/shorts-live.json, que es lo que decide qué se pinta en /videos.
  * Solo reescribe el JSON si cambia algún estado: así el workflow commitea (y
- * Vercel despliega) únicamente cuando un vídeo se publica o se retira.
+ * Cloudflare despliega) únicamente cuando un vídeo se publica o se retira.
  * Este script NUNCA rompe el build: ante cualquier error -> console.warn + exit 0.
  */
 import { readFile, writeFile } from 'node:fs/promises';

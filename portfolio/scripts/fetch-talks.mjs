@@ -6,7 +6,7 @@
  * This script must NEVER fail the build: any error -> console.warn + exit 0.
  *
  * Why fetch at build instead of using Sessionize's <script> embed:
- * - The CSP in vercel.json only allows scripts from 'self', cal.com and Vercel;
+ * - The CSP in public/_headers only allows scripts from 'self', cal.com;
  *   a sessionize.com script would be blocked outright.
  * - Even allowed, prerender.mjs blocks and strips third-party scripts from the
  *   snapshot on purpose, so crawlers and LLMs would see an empty hole where the
@@ -17,7 +17,7 @@
  * lives here because this repo is PRIVATE and the payload is a subset of the
  * public speaker profile (Sessionize says so itself). It never reaches the
  * client bundle — this runs at build. If the repo ever goes public, move it to
- * SESSIONIZE_URL in Vercel (the env override below already supports that) and
+ * SESSIONIZE_URL in the Cloudflare build variables (the env override below already supports that) and
  * reset the URL in Sessionize.
  */
 import { readFile, writeFile } from 'node:fs/promises';

@@ -18,7 +18,7 @@ const PUBLIC_ARTIFACTS = [
     'astro.config.mjs',
     'public/robots.txt',
     'public/llms.txt',
-    'vercel.json',
+    'public/_headers',
     'generate-og-image.mjs',
     'scripts/fetch-articles.mjs',
 ];

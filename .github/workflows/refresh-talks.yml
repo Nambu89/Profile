@@ -2,15 +2,13 @@
 #
 # En vez de disparar un Deploy Hook, este workflow ejecuta el mismo fetcher que
 # el build y COMMITEA el resultado si cambió. El push dispara el deploy normal
-# de Vercel. Ventajas sobre el Deploy Hook:
+# de Cloudflare. Ventajas sobre el Deploy Hook:
 #   - cero configuración manual: no hay hook que crear ni secret que añadir
 #     (GITHUB_TOKEN es automático)
 #   - el snapshot en git queda igual al desplegado, en vez de divergir en
 #     silencio hasta el siguiente build
 #   - el diff del commit dice qué charla entró, así que el historial lo cuenta
 #
-# Nota: los crons de vercel.json NO sirven aquí — invocan una función
-# serverless, no reconstruyen, y las charlas se traen en prebuild.
 name: Refresh talks
 
 on:
@@ -56,4 +54,4 @@ jobs:
           build, que re-estampa el JSON-LD de charlas y la sección ## Talks de
           llms.txt desde este snapshot."
           git push
-          echo "Snapshot actualizado y pusheado — Vercel desplegará."
+          echo "Snapshot actualizado y pusheado — Cloudflare desplegará."

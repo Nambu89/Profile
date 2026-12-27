@@ -47,7 +47,7 @@ const followExternal = Boolean(linkedin);
 
 // Embed de Spotify derivado del enlace del álbum (/album/ -> /embed/album/).
 // El <iframe> exige que open.spotify.com esté en el frame-src de la CSP
-// (vercel.json). loading="lazy": está bajo el fold.
+// (public/_headers). loading="lazy": está bajo el fold.
 const spotifyEmbed = (url?: string) =>
   url?.replace('open.spotify.com/album/', 'open.spotify.com/embed/album/');
 

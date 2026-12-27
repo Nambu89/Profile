@@ -173,9 +173,9 @@ test('publicación: detecta pendientes, trocea el guion y marca el episodio', as
 	assert.equal(mp3Duration(1440000), 60, 'a 192 kbps');
 	assert.equal(mp3Duration(480000, 64), 60);
 
-	const published = markPublished(md, { url: 'https://x.public.blob.vercel-storage.com/podcast/ep-001.mp3', bytes: 480000, duration: 60 }, '2026-11-27');
+	const published = markPublished(md, { url: 'https://audio.fernandopradagorge.dev/podcast/ep-001.mp3', bytes: 480000, duration: 60 }, '2026-11-27');
 	assert.match(published, /^status: "published"$/m);
-	assert.match(published, /^audio: \{"url":"https:\/\/x\.public/m);
+	assert.match(published, /^audio: \{"url":"https:\/\/audio\.fernandopradagorge\.dev\/podcast\/ep-001\.mp3"/m);
 	assert.match(published, /^publishedAt: "2026-11-27"$/m);
 	assert.equal(isPendingEpisode(published), false);
 	assert.deepEqual(dialogueSections(published), dialogueSections(md), 'el cuerpo no cambia');
@@ -183,7 +183,7 @@ test('publicación: detecta pendientes, trocea el guion y marca el episodio', as
 	assert.throws(() => markPublished(published, { url: 'https://x', bytes: 1, duration: 1 }, '2026-11-27'), /borrador/);
 
 	assert.match(published, /"music":false\}$/m, 'sin música por defecto');
-	const withMusic = markPublished(md, { url: 'https://x.public.blob.vercel-storage.com/podcast/ep-001.mp3', bytes: 480000, duration: 60, music: true }, '2026-11-27');
+	const withMusic = markPublished(md, { url: 'https://audio.fernandopradagorge.dev/podcast/ep-001.mp3', bytes: 480000, duration: 60, music: true }, '2026-11-27');
 	assert.match(withMusic, /^audio: \{.*"music":true\}$/m);
 });
 
@@ -236,12 +236,12 @@ test('buildPodcastFeed: RSS con iTunes, enclosure y texto escapado', async () =>
 		cover: 'https://fernandopradagorge.dev/podcast/cover.jpg',
 		episodes: [{
 			slug: 'ep-002', number: 2, title: 'Semana <b>loca</b> & "rara"', date: '2026-11-27', publishedAt: '2026-11-28',
-			headlines: ['Llega A'], audio: { url: 'https://x.public.blob.vercel-storage.com/podcast/ep-002-abc.mp3', bytes: 480000, duration: 60 },
+			headlines: ['Llega A'], audio: { url: 'https://audio.fernandopradagorge.dev/podcast/ep-002-abc.mp3', bytes: 480000, duration: 60 },
 		}],
 	});
 	assert.ok(feed.startsWith('<?xml version="1.0" encoding="UTF-8"?>'));
 	assert.match(feed, /<itunes:image href="https:\/\/fernandopradagorge\.dev\/podcast\/cover\.jpg"\/>/);
-	assert.match(feed, /<enclosure url="https:\/\/x\.public\.blob\.vercel-storage\.com\/podcast\/ep-002-abc\.mp3" length="480000" type="audio\/mpeg"\/>/);
+	assert.match(feed, /<enclosure url="https:\/\/audio\.fernandopradagorge\.dev\/podcast\/ep-002-abc\.mp3" length="480000" type="audio\/mpeg"\/>/);
 	assert.match(feed, /<guid isPermaLink="true">https:\/\/fernandopradagorge\.dev\/podcast\/ep-002\/<\/guid>/);
 	assert.match(feed, /<pubDate>Sat, 28 Nov 2026 06:00:00 GMT<\/pubDate>/);
 	assert.ok(feed.includes('Semana &lt;b&gt;loca&lt;/b&gt; &amp; &quot;rara&quot;'));

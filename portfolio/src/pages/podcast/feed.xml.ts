@@ -1,6 +1,6 @@
 // portfolio/src/pages/podcast/feed.xml.ts
 // Feed RSS del podcast para las apps (Apple Podcasts, Spotify, Pocket Casts...).
-// Se genera en el build: cada episodio publicado entra con su MP3 de Vercel Blob.
+// Se genera en el build: cada episodio publicado entra con su MP3 de Cloudflare R2.
 // El canal va en castellano, como el audio; por eso no hay versión /en.
 import type { APIRoute } from 'astro';
 import { useTranslations } from '../../i18n/utils.ts';

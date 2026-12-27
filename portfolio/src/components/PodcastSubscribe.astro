@@ -4,7 +4,7 @@
 // del programa; el resto de apps, con su enlace propio para suscribirse al feed
 // (podcastAppLinks) y, para cualquier otra, se copia la dirección.
 // Los enlaces funcionan sin JS. El botón de copiar lo activa public/podcast/subscribe.js,
-// en un archivo aparte y no inline para no añadir otro hash a la CSP de vercel.json.
+// en un archivo aparte y no inline para no añadir otro hash a la CSP de public/_headers.
 import type { Lang } from '../i18n/ui.ts';
 import { useTranslations } from '../i18n/utils.ts';
 import { PODCAST_NAME, PODCAST_SPOTIFY_URL } from '../lib/podcast.ts';
