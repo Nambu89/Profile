@@ -84,6 +84,8 @@ Commits a `main` → producción. El dominio se gestiona en Settings → Domains
 - `ELEVENLABS_API_KEY`
 - `CLOUDFLARE_API_TOKEN`: token con permiso **Workers R2 Storage: Edit**, solo en esta cuenta
 
+Antes de narrar, el workflow sube y borra un archivo de prueba en R2, así que un token caducado no gasta créditos de voz. Para probar el token: Actions → Podcast publish → Run workflow.
+
 ## Desarrollo local
 
 ```bash
