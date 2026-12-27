@@ -1,6 +1,6 @@
 # Profile — Portfolio personal de Fernando Prada
 
-Web en producción: https://fernandopradagorge.dev (Vercel, raíz del proyecto `portfolio/`).
+Web en producción: https://fernandopradagorge.dev (Cloudflare Workers). FerBot: https://api.fernandopradagorge.dev (Vercel). Los dos se despliegan desde `portfolio/`; ver `portfolio/DEPLOY.md`.
 
 ## Arquitectura
 
@@ -27,7 +27,9 @@ Profile/
 │   ├── scripts/               # Hooks de prebuild (RSS, Sessionize, Shorts, i18n, llms.txt, worklets de voz)
 │   │                          #   y generate-narrations.mjs (manual, gasta créditos de ElevenLabs)
 │   ├── public/                # Estáticos: og-image.jpg, badges/, guias/, .well-known/
-│   └── vercel.json            # Headers de seguridad (CSP), rewrite de FerBot, redirects
+│   ├── vercel.json            # Headers de seguridad (CSP), rewrite de FerBot, redirects. Fuente también
+│   │                          #   de dist/_headers y dist/_redirects (scripts/build-cloudflare.mjs)
+│   └── wrangler.jsonc         # Despliegue de dist/ en Cloudflare
 ├── .github/workflows/         # Refrescos automáticos: artículos (diario), Shorts (cada hora), charlas (mensual)
 ├── README Proyectos/          # READMEs de los proyectos propios (fuente para las fichas)
 ├── docs/                      # Planes y notas de trabajo anteriores (histórico)
@@ -46,7 +48,7 @@ Profile/
 - **FerBot por voz**: agente de ElevenLabs (`agent_4001m8a5kx2se70s8sdqhtaf5t46`, voz clonada de Fernando con `eleven_v4_turbo`, base de conocimiento con el CV). El navegador pide una signed URL de un solo uso a `POST /api/ferbot/voice-session` (FastAPI, Origin obligatorio, 3 sesiones/IP/hora) y abre la conversación con `@elevenlabs/client`, que se carga bajo demanda. Los worklets de audio se copian de `node_modules` a `public/ferbot-voice/` en prebuild (ignorado en git) para no abrir la CSP. Límites en el agente: 3 min por charla, 2 a la vez, 8 al día. Env: `ELEVENLABS_API_KEY` (y opcional `ELEVENLABS_AGENT_ID`)
 - **Fichas narradas de Hierro Hispano**: MP3 pregenerados en `public/audio/hierro-hispano/` con `npm run narrations` (modelo `eleven_v4`: la voz de Fernando va siempre con Eleven v4; lanzado a mano con `ELEVENLABS_API_KEY` en el entorno; `--dry-run`, `--budget=N`, `--only=slug`). `src/data/narrations.json` dice qué fichas tienen audio; solo esas pintan el reproductor. Las 44 fichas suman ~40.500 caracteres: no caben en un mes del plan Starter (30.000 créditos, compartidos con la voz de FerBot)
 - **Reserva de reuniones**: enlace a Cal.com (no hay embed)
-- **Analytics**: Vercel Analytics y Speed Insights
+- **Analytics**: ninguna. Si se activa Cloudflare Web Analytics, hay que permitirla en la CSP
 
 ## Comandos (desde `portfolio/`)
 

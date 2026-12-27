@@ -12,7 +12,7 @@ Sistemas multiagente, RAG y gobierno de IA enterprise en producción, sobre el s
 | Interactividad | Una sola isla React: FerBot |
 | FerBot | FastAPI serverless en Vercel, RAG con embeddings de OpenAI, GPT-5.4 mini, moderación y Prompt Guard con Groq |
 | Idiomas | Español (por defecto) e inglés |
-| Deploy | Vercel |
+| Deploy | Cloudflare Workers (web) y Vercel (FerBot) |
 
 ## Arrancar en local
 

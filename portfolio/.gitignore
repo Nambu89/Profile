@@ -28,3 +28,6 @@ podcast-local/
 *.njsproj
 *.sln
 *.sw?
+
+# Estado local de wrangler
+.wrangler/

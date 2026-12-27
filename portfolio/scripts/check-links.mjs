@@ -36,7 +36,7 @@ for await (const file of htmlFiles(DIST)) {
 			continue;
 		}
 		if (!checked.has(href)) {
-			// /api/... lo sirve la función de Vercel, no está en dist/.
+			// /api/... lo sirve FerBot desde Vercel, no está en dist/.
 			const target = href.endsWith('/') ? join(DIST, href, 'index.html') : join(DIST, href);
 			checked.set(href, href.startsWith('/api/') || (await exists(target)));
 		}
