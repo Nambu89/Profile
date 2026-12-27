@@ -1,0 +1,176 @@
+---
+import LegalLayout from '../layouts/LegalLayout.astro';
+---
+<LegalLayout
+  title="Política de privacidad — Fernando Prada Gorgé"
+  description="Tratamiento de datos personales conforme al RGPD y LOPDGDD en fernandopradagorge.dev, uso de FerBot y derechos ante la AEPD."
+  heading="Política de privacidad"
+>
+  <h2>1. Responsable del tratamiento</h2>
+  <p>
+    De conformidad con el Reglamento (UE) 2016/679 (RGPD) y la Ley Orgánica 3/2018, de 5 de diciembre, de Protección de
+    Datos Personales y garantía de los derechos digitales (LOPDGDD), se informa de que el responsable del tratamiento
+    es:
+  </p>
+  <ul>
+    <li><strong>Responsable:</strong> Fernando Prada Gorgé</li>
+    <li><strong>Ubicación profesional:</strong> Zaragoza, España</li>
+    <li><strong>Correo electrónico:</strong> <a href="mailto:fernandopradagorge@gmail.com">fernandopradagorge@gmail.com</a></li>
+    <li><strong>Sitio web:</strong> <a href="https://fernandopradagorge.dev/">https://fernandopradagorge.dev</a></li>
+  </ul>
+  <p>
+    La identificación fiscal completa (NIF y domicilio profesional) se facilita directamente en las propuestas
+    comerciales, presupuestos y facturas emitidos a clientes e interesados, conforme al artículo 10 de la LSSI-CE.
+  </p>
+
+  <h2>2. Datos tratados, finalidades y bases jurídicas</h2>
+  <p>
+    Este sitio web está diseñado bajo el principio de minimización de datos. No dispone de registro de usuarios ni
+    almacena historiales de chat o formularios en bases de datos propias. Los tratamientos activos responden a las
+    siguientes finalidades y bases legales del artículo 6.1 del RGPD:
+  </p>
+  <ul>
+    <li>
+      <strong>Atención de consultas profesionales B2B por correo electrónico:</strong> el formulario de contacto de la
+      página principal (<a href="/#contacto">/#contacto</a>) valida los datos en tu propio navegador y compone un enlace
+      <code>mailto:</code> dirigido a <a href="mailto:fernandopradagorge@gmail.com">fernandopradagorge@gmail.com</a>
+      (o te permite copiar el resumen al portapapeles). No existe envío silencioso ni almacenamiento en base de datos de
+      servidor. Cuando decides enviarnos el correo, tratamos tu nombre, correo electrónico, empresa si la indicas y el
+      contenido de la consulta para responderte y preparar valoraciones o presupuestos.
+      <br /><em>Base jurídica:</em> aplicación de medidas precontractuales a petición del interesado (art. 6.1.b RGPD) e
+      interés legítimo en atender comunicaciones profesionales dirigidas al consultor (art. 6.1.f RGPD).
+    </li>
+    <li>
+      <strong>Seguridad de la infraestructura y control efímero de peticiones en FerBot:</strong> el sitio web y los
+      puntos de acceso de FerBot operan sobre Cloudflare Workers (<code>profile</code>). Para proteger la API frente a
+      abusos y envíos automatizados, un Durable Object en Cloudflare (<code>RateLimiter</code>) conserva de forma
+      efímera la dirección IP del visitante (o el prefijo <code>/64</code> en conexiones IPv6) durante
+      <strong>5 minutos</strong> en el chat de texto y durante <strong>1 hora</strong> en las sesiones de voz. No
+      existe ninguna base de datos permanente de historiales de conversación ni de direcciones IP.
+      <br /><em>Base jurídica:</em> interés legítimo en garantizar la seguridad, integridad y disponibilidad del servicio
+      (art. 6.1.f RGPD).
+    </li>
+    <li>
+      <strong>Consultas voluntarias por texto y voz en FerBot:</strong> cuando escribes un mensaje en FerBot, el texto de
+      la consulta y el contexto de la sesión abierta en tu navegador se envían al Worker para verificar que no contenga
+      inyecciones ni contenido prohibido y generar una respuesta sobre el currículum y los proyectos de Fernando Prada.
+      Si pulsas de forma voluntaria el botón para hablar por voz, el navegador solicita permiso de micrófono y abre una
+      sesión de audio en tiempo real con ElevenLabs. Se recomienda no introducir datos personales sensibles ni secretos
+      empresariales en el chat.
+      <br /><em>Base jurídica:</em> consentimiento manifestado al iniciar la consulta o autorizar el micrófono en el
+      navegador (art. 6.1.a RGPD) e interés legítimo en la moderación técnica frente a usos maliciosos (art. 6.1.f RGPD).
+    </li>
+    <li>
+      <strong>Reserva opcional de reuniones mediante Cal.com:</strong> únicamente si pulsas de forma expresa el enlace
+      externo hacia Cal.com para agendar una reunión de 30 minutos, facilitarás directamente en esa plataforma los datos
+      necesarios para coordinar la cita.
+      <br /><em>Base jurídica:</em> aplicación de medidas precontractuales a petición del interesado (art. 6.1.b RGPD) y
+      consentimiento al iniciar la reserva externa (art. 6.1.a RGPD).
+    </li>
+  </ul>
+
+  <h2>3. Destinatarios y encargados del tratamiento</h2>
+  <p>
+    No cedemos ni vendemos datos personales a terceros con fines comerciales o publicitarios. Para prestar el servicio
+    técnico de la web y de FerBot intervienen los siguientes proveedores tecnológicos bajo sus respectivas condiciones de
+    encargo o prestación de servicios:
+  </p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Proveedor</th>
+        <th>Función en la arquitectura</th>
+        <th>Datos implicados</th>
+        <th>Activación</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Cloudflare</td>
+        <td>Alojamiento estático, Worker <code>profile</code>, almacenamiento R2 (<code>audio.fernandopradagorge.dev/podcast/</code>) y Durable Object <code>RateLimiter</code></td>
+        <td>Cabeceras técnicas HTTP e IP o prefijo IPv6 <code>/64</code> efímera (5 min chat / 1 h voz)</td>
+        <td>Al acceder al sitio web o usar FerBot</td>
+      </tr>
+      <tr>
+        <td>Microsoft Foundry / Azure OpenAI o OpenAI API</td>
+        <td>Generación de respuestas de FerBot y embeddings semánticos del CV</td>
+        <td>Texto de la consulta enviada en FerBot y contexto conversacional de la sesión abierta</td>
+        <td>Solo al enviar un mensaje en FerBot</td>
+      </tr>
+      <tr>
+        <td>Groq</td>
+        <td>Moderación de seguridad y detección de inyecciones de prompt</td>
+        <td>Texto de la consulta enviada en FerBot</td>
+        <td>Solo al enviar un mensaje en FerBot</td>
+      </tr>
+      <tr>
+        <td>ElevenLabs</td>
+        <td>Emisión de URL firmada y sesión de voz bidireccional de FerBot (máximo 3 minutos)</td>
+        <td>Flujo de audio del micrófono durante la llamada</td>
+        <td>Únicamente si el visitante pulsa voluntariamente iniciar voz en FerBot</td>
+      </tr>
+      <tr>
+        <td>Cal.com</td>
+        <td>Agenda externa opcional para concertar llamadas de 30 minutos</td>
+        <td>Nombre, correo, franja horaria y notas que introduzca el interesado</td>
+        <td>Únicamente si el visitante pulsa el enlace externo de reserva</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>4. Transferencias internacionales de datos</h2>
+  <p>
+    Algunos proveedores tecnológicos mencionados (como Cloudflare, Microsoft, OpenAI, Groq, ElevenLabs o Cal.com)
+    pueden procesar datos en servidores situados en Estados Unidos u otros territorios fuera del Espacio Económico
+    Europeo. Cuando se producen dichas transferencias, se amparan en decisiones de adecuación de la Comisión Europea,
+    como el Marco de Privacidad de Datos UE-EE. UU. (EU-US Data Privacy Framework) para entidades certificadas, o en la
+    suscripción de Cláusulas Contractuales Tipo aprobadas por la Comisión Europea junto con medidas técnicas de
+    minimización (ausencia de base de datos persistente de historiales en FerBot y borrado automático de la caché de
+    limitación de tasa).
+  </p>
+
+  <h2>5. Plazos reales de conservación</h2>
+  <ul>
+    <li>
+      <strong>Limitador de tasa de FerBot (<code>RateLimiter</code>):</strong> la IP o prefijo <code>/64</code> se
+      conserva en Cloudflare Durable Objects un máximo de <strong>5 minutos</strong> para peticiones de chat y
+      <strong>1 hora</strong> para solicitudes de sesión de voz, tras lo cual una alarma interna borra el registro de
+      forma automática.
+    </li>
+    <li>
+      <strong>Conversaciones con FerBot:</strong> el historial de mensajes no se guarda en ninguna base de datos del
+      servidor; permanece únicamente en la memoria de la pestaña del navegador mientras mantienes la conversación abierta.
+    </li>
+    <li>
+      <strong>Correos electrónicos y solicitudes B2B:</strong> se conservan durante el tiempo necesario para responder a tu
+      consulta o desarrollar la relación profesional y, en caso de contratación, durante los plazos legales exigidos por
+      la normativa fiscal y mercantil en España.
+    </li>
+    <li>
+      <strong>Registros de observabilidad de plataforma:</strong> los registros técnicos mínimos de Cloudflare Workers se
+      retienen exclusivamente durante el periodo operativo establecido por la plataforma para diagnóstico de errores y
+      seguridad.
+    </li>
+  </ul>
+
+  <h2>6. Derechos de las personas interesadas (ARSULIPO)</h2>
+  <p>
+    Puedes ejercer en cualquier momento tus derechos de acceso, rectificación, supresión, limitación del tratamiento,
+    portabilidad y oposición (derechos ARSULIPO), así como retirar el consentimiento otorgado sin que ello afecte a la
+    licitud del tratamiento previo, y a no ser objeto de decisiones basadas únicamente en el tratamiento automatizado
+    que produzcan efectos jurídicos.
+  </p>
+  <p>
+    Para ejercer cualquiera de estos derechos, envía un correo electrónico a
+    <a href="mailto:fernandopradagorge@gmail.com">fernandopradagorge@gmail.com</a> indicando el derecho que deseas
+    ejercer. Cuando resulte necesario verificar tu identidad frente a dudas razonables, podrá solicitarse documentación
+    acreditativa mínima.
+  </p>
+  <p>
+    Asimismo, si consideras que el tratamiento de tus datos no se ajusta a la normativa vigente, tienes derecho a
+    presentar una reclamación ante la autoridad de control competente en España: la Agencia Española de Protección de
+    Datos (AEPD), a través de su sede electrónica en
+    <a href="https://www.aepd.es" target="_blank" rel="noopener noreferrer">https://www.aepd.es</a>.
+  </p>
+</LegalLayout>

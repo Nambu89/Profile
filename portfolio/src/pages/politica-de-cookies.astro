@@ -1,0 +1,122 @@
+---
+import LegalLayout from '../layouts/LegalLayout.astro';
+---
+<LegalLayout
+  title="Política de cookies — Fernando Prada Gorgé"
+  description="Uso exclusivo de almacenamiento técnico (localStorage) y ausencia de cookies analíticas o publicitarias según la LSSI-CE y la AEPD."
+  heading="Política de cookies"
+>
+  <h2>1. Qué son las cookies y las tecnologías equivalentes</h2>
+  <p>
+    Una cookie es un pequeño archivo que un sitio web almacena en el navegador del usuario para recordar información
+    entre cargas de página. La normativa española (artículo 22.2 de la LSSI-CE) y la Guía sobre el uso de las cookies de
+    la Agencia Española de Protección de Datos (AEPD) equiparan a las cookies cualquier otra tecnología de almacenamiento
+    y recuperación de datos en el equipo terminal del usuario, incluido el almacenamiento local del navegador
+    (<code>localStorage</code>).
+  </p>
+
+  <h2>2. Por qué este sitio web no instala cookies analíticas ni publicitarias</h2>
+  <p>
+    Este sitio web no utiliza sistemas de analítica comportamental, etiquetas de seguimiento, píxeles de conversión ni
+    redes publicitarias. No se instalan cookies propias ni de terceros con fines estadísticos, comerciales o de
+    elaboración de perfiles.
+  </p>
+  <p>
+    De acuerdo con el artículo 22.2 de la LSSI-CE y los criterios de la Guía de la AEPD, están exentos de consentimiento
+    y de banner informativo aquellos dispositivos de almacenamiento estrictamente necesarios para prestar un servicio o
+    preferencia de interfaz solicitada expresamente por el usuario. Por ese motivo, esta web no muestra un banner de
+    aceptación de cookies.
+  </p>
+
+  <h2>3. Inventario técnico de almacenamiento en navegador</h2>
+  <p>
+    El único dato persistente que este sitio guarda por defecto en tu navegador es la preferencia visual de tema claro u
+    oscuro mediante <code>localStorage</code> cuando utilizas el selector de tema:
+  </p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Clave / Nombre</th>
+        <th>Tecnología</th>
+        <th>Titular</th>
+        <th>Finalidad</th>
+        <th>Duración</th>
+        <th>Régimen legal</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>theme</code></td>
+        <td><code>localStorage</code></td>
+        <td>Propio (<code>fernandopradagorge.dev</code>)</td>
+        <td>Preferencia técnica para recordar si el visitante ha seleccionado el modo claro u oscuro de la interfaz</td>
+        <td>Persistente en el navegador hasta que el usuario cambie el ajuste o borre los datos del sitio</td>
+        <td>Exenta de consentimiento (art. 22.2 LSSI-CE y Guía AEPD: preferencia técnica de interfaz solicitada por el usuario)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>4. Contenidos embebidos de terceros bajo acción del usuario</h2>
+  <p>
+    Determinadas páginas multimedia pueden cargar reproductores externos de terceros que operan bajo sus propias
+    políticas de privacidad y cookies:
+  </p>
+  <ul>
+    <li>
+      <strong>Vídeos de YouTube en <a href="/videos/">/videos/</a> (<code>youtube-nocookie.com</code>):</strong> la
+      página muestra inicialmente una imagen estática alojada en el propio servidor (patrón fachada) sin cargar scripts
+      ni cookies de Google o YouTube. Únicamente cuando pulsas de forma voluntaria sobre un vídeo para reproducirlo se
+      inserta el reproductor en el dominio de privacidad mejorada <code>youtube-nocookie.com</code>, momento a partir del
+      cual YouTube puede utilizar almacenamiento técnico o de sesión necesario para la reproducción.
+    </li>
+    <li>
+      <strong>Reproductores de Spotify en <a href="/hierro-hispano/">/hierro-hispano/</a> (<code>open.spotify.com</code>):</strong>
+      la sección cultural del proyecto musical incluye reproductores embebidos de álbumes en Spotify con carga diferida.
+      Al cargarse o reproducirse el componente, Spotify puede leer o almacenar cookies e identificadores técnicos
+      conforme a su propia política.
+    </li>
+    <li>
+      <strong>Audio propio del pódcast (<a href="/podcast/">/podcast/</a>) y narraciones propias:</strong> los archivos
+      MP3 se sirven directamente desde almacenamiento propio en Cloudflare R2
+      (<code>audio.fernandopradagorge.dev/podcast/</code>) o desde el propio dominio, sin cookies de rastreo.
+    </li>
+    <li>
+      <strong>Enlaces salientes externos:</strong> al pulsar enlaces hacia plataformas externas como
+      <a href="https://cal.com" target="_blank" rel="noopener noreferrer">Cal.com</a>, LinkedIn, GitHub, YouTube o
+      Spotify abandonas este sitio web y pasan a aplicarse las políticas de cookies de dichos servicios.
+    </li>
+  </ul>
+
+  <h2>5. Cómo gestionar o eliminar el almacenamiento local y las cookies en tu navegador</h2>
+  <p>
+    Puedes consultar, bloquear o eliminar en cualquier momento el valor <code>theme</code> guardado en
+    <code>localStorage</code> y cualquier cookie almacenada por servicios externos desde la configuración de tu
+    navegador:
+  </p>
+  <ul>
+    <li>
+      <strong>Google Chrome:</strong> abre <em>Configuración &gt; Privacidad y seguridad &gt; Configuración de sitios &gt;
+      Ver permisos y datos almacenados en sitios</em>, busca <code>fernandopradagorge.dev</code> (o el dominio de
+      terceros correspondiente) y pulsa el icono de papelera para borrar sus datos locales y cookies.
+    </li>
+    <li>
+      <strong>Mozilla Firefox:</strong> accede a <em>Ajustes &gt; Privacidad y seguridad &gt; Cookies y datos del sitio
+      &gt; Administrar datos</em>, selecciona el dominio deseado y pulsa <em>Eliminar seleccionados</em>.
+    </li>
+    <li>
+      <strong>Apple Safari:</strong> en macOS ve a <em>Ajustes (o Preferencias) &gt; Privacidad &gt; Gestionar datos
+      de sitios web</em>, busca el dominio y pulsa <em>Eliminar</em>. En iOS o iPadOS accede a <em>Ajustes &gt; Safari
+      &gt; Avanzado &gt; Datos de sitios web</em>.
+    </li>
+    <li>
+      <strong>Microsoft Edge:</strong> entra en <em>Configuración &gt; Cookies y permisos del sitio &gt; Administrar y
+      eliminar cookies y datos del sitio &gt; Ver todas las cookies y datos del sitio</em>, localiza el dominio y
+      elimina sus datos almacenados.
+    </li>
+  </ul>
+  <p>
+    Si eliminas la clave <code>theme</code> de <code>localStorage</code>, la web volverá a aplicar automáticamente el
+    tema claro u oscuro configurado en tu sistema operativo sin afectar al resto de funcionalidades.
+  </p>
+</LegalLayout>

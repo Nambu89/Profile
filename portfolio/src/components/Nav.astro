@@ -1,67 +1,248 @@
 ---
 // portfolio/src/components/Nav.astro
-// Cabecera común a las 22 rutas. 0 JS: el menú móvil se abre con el patrón
-// del checkbox oculto (input + label), no con un listener.
+// Barra superior minimalista con un megamenú global animado que reúne
+// Servicios, Casos, Guías, Perfil, Podcast y Contacto. El estado abierto se
+// gobierna desde public/scripts/nav-megamenu.js (.nav.is-open) con retardo de
+// salida y fijado por clic, nunca por :hover CSS puro.
 import { personalInfo } from '../data/portfolio.ts';
 import { useTranslations } from '../i18n/utils.ts';
 
 const t = useTranslations('es');
-const homeHref = '/';
 
-const NAV_LINKS = [
-  { key: 'nav.services', href: '/#servicios' },
-  { key: 'nav.cases', href: '/casos/' },
-  { key: 'nav.guide', href: '/guias/' },
-  { key: 'nav.profile', href: '/perfil/' },
-  { key: 'nav.podcast', href: '/podcast/' },
-  { key: 'nav.contact', href: '/#contacto' },
-];
+const SERVICE_PILLARS = [
+  {
+    href: '/servicios/arquitectura-sistemas-ia/',
+    title: t('services.p1.title'),
+    desc: 'RAG trazable, evaluación y control de coste.',
+    icon: 'arch',
+  },
+  {
+    href: '/servicios/sistemas-multiagente/',
+    title: t('services.p2.title'),
+    desc: 'Orquestación, contratos MCP y pruebas automáticas.',
+    icon: 'agents',
+  },
+  {
+    href: '/servicios/ia-microsoft-google-cloud/',
+    title: t('services.p3.title'),
+    desc: 'Foundry, Copilot Studio y Vertex AI.',
+    icon: 'cloud',
+  },
+  {
+    href: '/servicios/ia-open-source-privada/',
+    title: 'IA privada open source',
+    desc: 'Modelos abiertos, TCO y despliegue on-premise.',
+    icon: 'shield',
+  },
+  {
+    href: '/servicios/gobierno-seguridad-ia/',
+    title: t('services.p5.title'),
+    desc: 'AI Act, AESIA, ISO 42001 y seguridad técnica.',
+    icon: 'lock',
+  },
+] as const;
+
+const EXPLORE_ITEMS = [
+  {
+    href: '/casos/',
+    title: t('nav.cases'),
+    desc: t('nav.megaCasesDesc'),
+    icon: 'cases',
+  },
+  {
+    href: '/guias/',
+    title: t('nav.guide'),
+    desc: t('nav.megaGuidesDesc'),
+    icon: 'guides',
+  },
+  {
+    href: '/perfil/',
+    title: t('nav.profile'),
+    desc: t('nav.megaProfileDesc'),
+    icon: 'profile',
+  },
+  {
+    href: '/podcast/',
+    title: t('nav.podcast'),
+    desc: t('nav.megaPodcastDesc'),
+    icon: 'podcast',
+  },
+] as const;
 ---
-<header class="nav">
-  <!-- Barra de progreso de lectura: CSS con animation-timeline, sin JS. -->
+<header class="nav" data-mega-root>
   <span class="nav__progress" aria-hidden="true"></span>
   <div class="nav__container">
-    <a href={homeHref} class="nav__brand">{personalInfo.name}</a>
+    <a href="/" class="nav__brand">{personalInfo.name}</a>
 
-    <input type="checkbox" id="nav-toggle" class="nav__toggle-input" aria-label={t('a11y.openMenu')} />
-    <label for="nav-toggle" class="nav__toggle">
-      <span></span><span></span><span></span>
-    </label>
+    <div class="nav__actions">
+      <button
+        type="button"
+        class="nav__menu-trigger"
+        aria-expanded="false"
+        aria-controls="site-megamenu"
+        aria-label={t('nav.megaToggle')}
+        data-mega-toggle
+      >
+        <span class="nav__menu-lines" aria-hidden="true">
+          <span></span><span></span>
+        </span>
+        <span class="nav__menu-label">{t('nav.menu')}</span>
+        <svg class="nav__menu-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <polyline points="6 9 12 15 18 9" />
+        </svg>
+      </button>
 
-    <nav class="nav__menu" aria-label={t('a11y.menuOverlay')}>
-      <ul class="nav__links">
-        {NAV_LINKS.map((link) => (
-          <li><a href={link.href}>{t(link.key)}</a></li>
-        ))}
-      </ul>
-    </nav>
+      <a href="/#contacto" class="nav__cta">{t('nav.contact')}</a>
+    </div>
   </div>
+
+  <div class="nav__backdrop" data-mega-backdrop aria-hidden="true"></div>
+
+  <nav class="nav__mega-panel" id="site-megamenu" aria-label={t('a11y.menuOverlay')} data-mega-panel>
+    <div class="nav__mega-accent" aria-hidden="true"></div>
+    <div class="nav__mega-layout">
+      <section class="nav__mega-col nav__mega-col--services" aria-labelledby="mega-services-heading">
+        <p class="nav__mega-heading" id="mega-services-heading">{t('nav.megaTitle')}</p>
+        <ul class="nav__mega-services-grid">
+          {SERVICE_PILLARS.map((item, idx) => (
+            <li class="nav__mega-cell" style={`--i: ${idx}`}>
+              <a href={item.href} class="nav__mega-card">
+                <span class="nav__mega-icon" aria-hidden="true">
+                  {item.icon === 'arch' && (
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                      <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                      <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                      <rect x="8.5" y="14" width="7" height="7" rx="1.5" />
+                      <path d="M6.5 10v2h11v-2M12 12v2" />
+                    </svg>
+                  )}
+                  {item.icon === 'agents' && (
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                      <circle cx="12" cy="5" r="2.5" />
+                      <circle cx="5" cy="18" r="2.5" />
+                      <circle cx="19" cy="18" r="2.5" />
+                      <path d="M10.5 7 6.5 15.5M13.5 7l4 8.5M7.5 18h9" />
+                    </svg>
+                  )}
+                  {item.icon === 'cloud' && (
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                      <path d="M17.5 19H7a4.5 4.5 0 0 1-.4-8.98A6 6 0 0 1 18.2 11a4 4 0 0 1-.7 8Z" />
+                    </svg>
+                  )}
+                  {item.icon === 'shield' && (
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                      <rect x="3" y="4" width="18" height="7" rx="1.5" />
+                      <rect x="3" y="13" width="18" height="7" rx="1.5" />
+                      <path d="M7 7.5h.01M7 16.5h.01" />
+                    </svg>
+                  )}
+                  {item.icon === 'lock' && (
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
+                      <path d="m9 12 2 2 4-4" />
+                    </svg>
+                  )}
+                </span>
+                <span class="nav__mega-copy">
+                  <strong>{item.title}</strong>
+                  <span>{item.desc}</span>
+                </span>
+              </a>
+            </li>
+          ))}
+          <li class="nav__mega-cell" style="--i: 5">
+            <a href="/servicios/" class="nav__mega-card nav__mega-card--all">
+              <span class="nav__mega-copy">
+                <strong>{t('nav.megaAll')} →</strong>
+                <span>{t('nav.megaAllDesc')}</span>
+              </span>
+            </a>
+          </li>
+        </ul>
+      </section>
+
+      <section class="nav__mega-col nav__mega-col--explore" aria-labelledby="mega-explore-heading">
+        <p class="nav__mega-heading" id="mega-explore-heading">{t('nav.megaExploreTitle')}</p>
+        <ul class="nav__mega-explore-grid">
+          {EXPLORE_ITEMS.map((item, idx) => (
+            <li class="nav__mega-cell" style={`--i: ${idx + 6}`}>
+              <a href={item.href} class="nav__mega-card">
+                <span class="nav__mega-icon" aria-hidden="true">
+                  {item.icon === 'cases' && (
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                      <rect x="3" y="7" width="18" height="13" rx="1.5" />
+                      <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                    </svg>
+                  )}
+                  {item.icon === 'guides' && (
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                      <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                      <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z" />
+                    </svg>
+                  )}
+                  {item.icon === 'profile' && (
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                      <circle cx="12" cy="8" r="4" />
+                      <path d="M4 20a8 8 0 0 1 16 0" />
+                    </svg>
+                  )}
+                  {item.icon === 'podcast' && (
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                      <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3Z" />
+                      <path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8" />
+                    </svg>
+                  )}
+                </span>
+                <span class="nav__mega-copy">
+                  <strong>{item.title}</strong>
+                  <span>{item.desc}</span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <aside class="nav__mega-aside nav__mega-cell" style="--i: 10">
+        <div>
+          <p class="nav__mega-cta-eyebrow">{t('nav.megaCtaEyebrow')}</p>
+          <p class="nav__mega-cta-title">{t('nav.megaCtaTitle')}</p>
+          <p class="nav__mega-cta-text">{t('nav.megaCtaText')}</p>
+        </div>
+        <div class="nav__mega-aside-actions">
+          <a href="/#contacto" class="nav__mega-cta-btn">
+            {t('hero.cta1')} →
+          </a>
+          <a href="/#honorarios" class="nav__mega-secondary-link">
+            {t('nav.megaPricingLink')} →
+          </a>
+        </div>
+      </aside>
+    </div>
+  </nav>
 </header>
 
 <style>
-  /* Pegada arriba: siempre a mano y con la barra de progreso en su borde. */
   .nav {
     position: sticky;
     top: 0;
     z-index: var(--z-sticky);
     background: var(--nav-bg);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--veil-10);
   }
 
   .nav__container {
     position: relative;
+    z-index: calc(var(--z-sticky) + 3);
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-lg);
     max-width: var(--container-max);
     margin: 0 auto;
-    /* El padding derecho extra reserva sitio al botón de tema, que vive fuera
-       de este árbol (Base.astro) y se ancla por CSS al final de este archivo:
-       sin este hueco el hamburguesa/selector de idioma quedarían debajo. */
-    padding: var(--space-md) calc(var(--container-padding) + 3rem) var(--space-md) var(--container-padding);
+    padding: 0.85rem calc(var(--container-padding) + 3.25rem) 0.85rem var(--container-padding);
   }
 
   .nav__brand {
@@ -72,167 +253,391 @@ const NAV_LINKS = [
     text-decoration: none;
     white-space: nowrap;
   }
-  .nav__brand:hover {
+  .nav__brand:hover,
+  .nav__brand:focus-visible {
     color: var(--color-accent-electric-text);
   }
 
-  /* Checkbox oculto pero enfocable: opacity+tamaño 1px, no display:none (eso
-     lo sacaría del orden de tabulación y el menú se volvería inoperable con
-     teclado). */
-  .nav__toggle-input {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 1px;
-    height: 1px;
-    opacity: 0;
-    overflow: hidden;
+  .nav__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
   }
 
-  .nav__toggle {
-    display: none;
+  .nav__menu-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-height: 40px;
+    padding: 0.45rem 0.9rem;
+    background: var(--color-bg-card);
+    border: 1px solid var(--veil-20);
+    border-radius: var(--radius-brand);
+    color: var(--color-text-primary);
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: border-color var(--duration-fast) var(--ease-out-expo),
+                color var(--duration-fast) var(--ease-out-expo),
+                background var(--duration-fast) var(--ease-out-expo);
+  }
+  .nav__menu-trigger:hover,
+  .nav__menu-trigger:focus-visible,
+  .nav.is-open .nav__menu-trigger {
+    border-color: var(--color-accent-electric-text);
+    color: var(--color-accent-electric-text);
+  }
+
+  .nav__menu-lines {
+    display: flex;
     flex-direction: column;
     justify-content: center;
-    align-items: center;
     gap: 5px;
-    width: 40px;
-    height: 40px;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-brand);
-    cursor: pointer;
+    width: 16px;
+    height: 16px;
   }
-  .nav__toggle span {
+  .nav__menu-lines span {
     display: block;
-    width: 20px;
-    height: 2px;
-    background: var(--color-text-primary);
+    width: 16px;
+    height: 1.8px;
+    background: currentColor;
     border-radius: 2px;
+    transition: transform var(--duration-fast) var(--ease-out-expo);
   }
-  .nav__toggle-input:focus-visible ~ .nav__toggle {
-    outline: 2px solid var(--color-accent-electric-text);
-    outline-offset: 2px;
+  .nav.is-open .nav__menu-lines span:nth-child(1) {
+    transform: translateY(3.4px) rotate(45deg);
   }
-  .nav__toggle-input:checked ~ .nav__toggle span:nth-child(1) {
-    transform: translateY(7px) rotate(45deg);
+  .nav.is-open .nav__menu-lines span:nth-child(2) {
+    transform: translateY(-3.4px) rotate(-45deg);
   }
-  .nav__toggle-input:checked ~ .nav__toggle span:nth-child(2) {
+
+  .nav__menu-chevron {
+    transition: transform 220ms var(--ease-out-expo);
+  }
+  .nav.is-open .nav__menu-chevron {
+    transform: rotate(180deg);
+  }
+
+  .nav__cta {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0.45rem 1rem;
+    border-radius: var(--radius-brand);
+    background: var(--color-accent-electric);
+    color: var(--color-on-accent-electric);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background var(--duration-fast) var(--ease-out-expo),
+                transform var(--duration-fast) var(--ease-out-expo);
+  }
+  .nav__cta:hover,
+  .nav__cta:focus-visible {
+    background: var(--color-accent-electric-hover);
+    transform: translateY(-1px);
+  }
+
+  @media (max-width: 520px) {
+    .nav__cta {
+      display: none;
+    }
+  }
+
+  /* ---- Backdrop suave ---- */
+  .nav__backdrop {
+    position: fixed;
+    top: 100%;
+    left: 0;
+    right: 0;
+    height: 100dvh;
+    background: var(--scrim-20);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
     opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 220ms var(--ease-out-expo), visibility 220ms;
+    z-index: calc(var(--z-sticky) + 1);
   }
-  .nav__toggle-input:checked ~ .nav__toggle span:nth-child(3) {
-    transform: translateY(-7px) rotate(-45deg);
+  .nav.is-open .nav__backdrop {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
   }
 
-  .nav__menu {
-    display: flex;
-    align-items: center;
-    gap: var(--space-xl);
+  /* ---- Panel global del mega menú (abierto únicamente con .nav.is-open) ---- */
+  .nav__mega-panel {
+    position: absolute;
+    top: calc(100% + 0.35rem);
+    left: 50%;
+    width: min(68rem, calc(100vw - 2rem));
+    padding: 1.5rem;
+    background: var(--nav-bg-solid);
+    border: 1px solid var(--veil-20);
+    border-radius: var(--radius-brand);
+    box-shadow: 0 24px 60px -20px var(--scrim-50), 0 0 36px -18px var(--color-accent-electric-glow);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateX(-50%) translateY(-10px) scale(0.985);
+    transform-origin: top center;
+    transition: opacity 220ms var(--ease-out-expo),
+                transform 260ms var(--ease-out-expo),
+                visibility 260ms;
+    z-index: calc(var(--z-sticky) + 2);
   }
 
-  .nav__links {
-    display: flex;
-    align-items: center;
-    gap: var(--space-lg);
+  /* Puente invisible entre la cabecera y el panel para evitar cortes al bajar el ratón */
+  .nav__mega-panel::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -28px;
+    height: 28px;
+  }
+
+  .nav.is-open .nav__mega-panel {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+
+  .nav__mega-accent {
+    height: 2px;
+    margin: -1.5rem -1.5rem 1.25rem;
+    background: linear-gradient(90deg, var(--color-accent-electric-text), var(--color-accent-light), transparent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 340ms var(--ease-out-expo);
+  }
+  .nav.is-open .nav__mega-accent {
+    transform: scaleX(1);
+  }
+
+  .nav__mega-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) 16.5rem;
+    gap: 1.35rem;
+    align-items: stretch;
+  }
+
+  .nav__mega-col {
+    min-width: 0;
+  }
+
+  .nav__mega-heading {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--color-accent-electric-text);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin: 0 0 0.85rem;
+  }
+
+  .nav__mega-services-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
     list-style: none;
     margin: 0;
     padding: 0;
   }
-  .nav__links a {
-    font-size: var(--text-sm);
-    font-weight: 500;
-    color: var(--color-text-secondary);
-    text-decoration: none;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    white-space: nowrap;
-    /* Zona de clic de 44 px de alto sin mover el texto (touch-target-size). */
-    display: inline-block;
-    padding-block: 0.75rem;
-  }
-  .nav__links a:hover {
-    color: var(--color-text-primary);
+
+  .nav__mega-explore-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.6rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
   }
 
-  .nav__lang {
+  .nav__mega-cell {
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 200ms var(--ease-out-expo) calc(var(--i, 0) * 22ms),
+                transform 240ms var(--ease-out-expo) calc(var(--i, 0) * 22ms);
+  }
+  .nav.is-open .nav__mega-cell {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .nav__mega-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+    height: 100%;
+    padding: 0.75rem 0.85rem;
+    background: var(--color-bg-card);
+    border: 1px solid var(--veil-10);
+    border-radius: var(--radius-brand);
+    text-decoration: none;
+    transition: border-color var(--duration-fast) var(--ease-out-expo),
+                transform var(--duration-fast) var(--ease-out-expo);
+  }
+  .nav__mega-card:hover,
+  .nav__mega-card:focus-visible {
+    border-color: var(--color-accent-electric-text);
+    transform: translateY(-2px);
+  }
+
+  .nav__mega-card--all {
+    border-style: dashed;
+  }
+
+  .nav__mega-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-sm);
+    background: var(--color-bg-elevated);
+    color: var(--color-accent-electric-text);
+    border: 1px solid var(--veil-10);
+  }
+
+  .nav__mega-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 0.18rem;
+    min-width: 0;
+  }
+  .nav__mega-copy strong {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-text-primary);
+    line-height: 1.25;
+  }
+  .nav__mega-card:hover .nav__mega-copy strong,
+  .nav__mega-card:focus-visible .nav__mega-copy strong {
+    color: var(--color-accent-electric-text);
+  }
+  .nav__mega-copy span {
+    font-size: 0.78rem;
+    color: var(--color-text-secondary);
+    line-height: 1.38;
+  }
+
+  .nav__mega-aside {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.15rem;
+    background: var(--color-bg-card);
+    border: 1px solid var(--veil-10);
+    border-left: 3px solid var(--color-accent-electric-text);
+    border-radius: var(--radius-brand);
+  }
+  .nav__mega-cta-eyebrow {
     font-family: var(--font-mono);
     font-size: var(--text-xs);
-    font-weight: 600;
     color: var(--color-accent-electric-text);
-    border: 1px solid var(--veil-20);
+    margin: 0 0 0.4rem;
+  }
+  .nav__mega-cta-title {
+    font-family: var(--font-heading);
+    font-size: var(--text-lg);
+    font-weight: 700;
+    color: var(--color-text-primary);
+    margin: 0 0 0.5rem;
+  }
+  .nav__mega-cta-text {
+    font-size: var(--text-sm);
+    color: var(--color-text-secondary);
+    line-height: 1.5;
+    margin: 0;
+  }
+  .nav__mega-aside-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+  .nav__mega-cta-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    padding: 0.65rem 0.9rem;
     border-radius: var(--radius-brand);
-    padding: 0.2rem 0.55rem;
+    background: var(--color-accent-electric);
+    color: var(--color-on-accent-electric);
+    font-size: var(--text-sm);
+    font-weight: 600;
     text-decoration: none;
-    letter-spacing: 0.05em;
+    transition: background var(--duration-fast) var(--ease-out-expo);
   }
-  .nav__lang:hover {
-    border-color: var(--color-accent-electric-text);
+  .nav__mega-cta-btn:hover,
+  .nav__mega-cta-btn:focus-visible {
+    background: var(--color-accent-electric-hover);
+  }
+  .nav__mega-secondary-link {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--color-accent-electric-text);
+    text-decoration: none;
+    text-align: center;
+    padding: 0.25rem 0;
+  }
+  .nav__mega-secondary-link:hover,
+  .nav__mega-secondary-link:focus-visible {
+    text-decoration: underline;
   }
 
-  /* Corte en 1320px: ocho enlaces + marca + idioma + botón de tema necesitan
-     ~1.310px en castellano (medido con Playwright al añadir Podcast). Por
-     debajo, el enlace de idioma se metía debajo del botón de tema; con siete
-     enlaces ya pasaba entre 1.081 y ~1.190px. */
-  @media (max-width: 1320px) {
-    .nav__toggle {
-      display: flex;
-    }
-
-    .nav__menu {
-      position: absolute;
+  /* ---- Responsive <= 1024px ---- */
+  @media (max-width: 1024px) {
+    .nav__mega-panel {
       top: 100%;
       left: 0;
       right: 0;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: var(--space-lg);
-      background: var(--nav-bg-solid);
-      border-bottom: 1px solid var(--veil-10);
-      padding: var(--space-lg) var(--container-padding);
-      max-height: 0;
-      overflow: hidden;
-      opacity: 0;
-      transition: max-height var(--duration-normal) var(--ease-out-expo),
-                  opacity var(--duration-normal) var(--ease-out-expo);
-    }
-
-    .nav__links {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: var(--space-md);
-    }
-
-    /* El alto abierto sale del contenido real (ocho enlaces de 44 px más el
-       idioma, ~33rem) con margen. Si la pantalla es más baja, el menú hace
-       scroll en vez de cortar enlaces (4.5rem = alto de la cabecera). */
-    .nav__toggle-input:checked ~ .nav__menu {
-      max-height: min(40rem, calc(100dvh - 4.5rem));
+      width: 100%;
+      max-height: calc(100dvh - 4.25rem);
       overflow-y: auto;
       overscroll-behavior: contain;
-      opacity: 1;
+      padding: 1.25rem var(--container-padding) 1.75rem;
+      border-left: 0;
+      border-right: 0;
+      border-radius: 0;
+      transform: translateY(-10px);
+    }
+    .nav.is-open .nav__mega-panel {
+      transform: translateY(0);
+    }
+    .nav__mega-panel::before {
+      display: none;
+    }
+    .nav__mega-accent {
+      margin: -1.25rem calc(var(--container-padding) * -1) 1.15rem;
+    }
+    .nav__mega-layout {
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
+    .nav__mega-services-grid {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    }
+    .nav__mega-explore-grid {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
     }
   }
 
-  /* El botón de tema es de Base.astro: botón vanilla + script inline que lo
-     resuelve antes del primer paint. No se toca ni se duplica aquí, solo se
-     ancla por posición para que viva visualmente en la cabecera. Al ser
-     `position: absolute` sin ancestro posicionado de por medio, su
-     contenedor de referencia es el bloque inicial (arranca en el mismo punto
-     que este header, el primer elemento del body), así que ambos se
-     desplazan juntos con el scroll. */
   :global(#theme-toggle) {
-    /* fixed y no absolute desde que la cabecera es sticky: así el botón la
-       acompaña al bajar. */
     position: fixed;
-    /* Centrado a mano contra la cabecera: al no ser descendiente suyo, su
-       bloque contenedor es el inicial y un `top: 50%` mediría la ventana, no
-       el header. Medido: cabecera 68px, botón 36px -> (68-36)/2 = 16px.
-       Si cambia el padding de .nav__container, hay que recalcular esto. */
-    top: 1rem;
+    top: 0.9rem;
     right: var(--container-padding);
-    z-index: calc(var(--z-sticky) + 1);
+    z-index: calc(var(--z-sticky) + 4);
   }
 
-  /* Progreso de lectura en el borde inferior de la cabecera. Sin soporte de
-     animation-timeline o con movimiento reducido no se pinta. */
   .nav__progress {
     position: absolute;
     left: 0;
@@ -250,9 +655,6 @@ const NAV_LINKS = [
     to { transform: scaleX(1); }
   }
 
-  /* En los primeros 120 px de scroll la cabecera se vuelve más sólida y gana
-     una sombra. Solo cambian fondo y sombra, no la altura: encoger un
-     elemento sticky mientras se hace scroll mueve el contenido de debajo. */
   @keyframes nav-solid {
     to {
       background: var(--nav-bg-solid);
@@ -276,6 +678,21 @@ const NAV_LINKS = [
         animation-timeline: scroll(root);
         animation-range: 0 120px;
       }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nav__backdrop,
+    .nav__mega-panel,
+    .nav__mega-accent,
+    .nav__mega-cell,
+    .nav__mega-card,
+    .nav__menu-trigger,
+    .nav__menu-lines span,
+    .nav__menu-chevron,
+    .nav__cta,
+    .nav__mega-cta-btn {
+      transition: none;
     }
   }
 </style>

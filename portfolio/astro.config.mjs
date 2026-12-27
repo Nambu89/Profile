@@ -12,7 +12,11 @@ export default defineConfig({
     react(),
     mdx(),
     sitemap({
-      filter: (page) => !page.includes('/hierro-hispano/'),
+      filter: (page) =>
+        !page.includes('/hierro-hispano/') &&
+        !page.includes('/aviso-legal/') &&
+        !page.includes('/politica-de-privacidad/') &&
+        !page.includes('/politica-de-cookies/'),
     }),
   ],
   vite: {

@@ -1,0 +1,78 @@
+---
+title: "Microsoft Foundry para PYMEs: despliegue en Azure"
+h1: "Agentes y arquitectura en Microsoft Foundry para PYMEs"
+description: "Diseño y despliegue para PYMEs de Prompt Agents y Hosted Agents en Microsoft Foundry con Python, Terraform, OIDC y control real de costes."
+primaryKeyword: "microsoft foundry pymes"
+eyebrow: "Plataforma Azure IA"
+category: "specialty"
+pillarSlug: "ia-microsoft-google-cloud"
+order: 7
+summary: "Implantación acotada de Prompt Agents y Hosted Agents en Microsoft Foundry para PYMEs con Python, Terraform y control de costes."
+directAnswer: "Microsoft Foundry permite desplegar desde agentes declarativos hasta código propio en Python con identidad de Entra ID, herramientas MCP y aislamiento de red en Azure. El servicio cubre diseño de topología, elección entre Prompt Agent y Hosted Agent, infraestructura reproducible con Terraform y Azure DevOps mediante OIDC, evaluación automática de respuestas y optimización de costes en desarrollo y producción."
+primaryEntity:
+  name: "Microsoft Foundry"
+  wikidata: "https://www.wikidata.org/wiki/Q141613812"
+mentions:
+  - name: "Microsoft Azure"
+    wikidata: "https://www.wikidata.org/wiki/Q725967"
+  - name: "Sistema multi-agente"
+    wikidata: "https://www.wikidata.org/wiki/Q529909"
+  - name: "Python"
+    wikidata: "https://www.wikidata.org/wiki/Q28865"
+deliverables:
+  - "Diseño de topología en Microsoft Foundry con separación de agentes, identidades y permisos de mínimo privilegio"
+  - "Módulos Terraform y pipelines de Azure DevOps con federación OIDC y despliegue de agentes vía azd y Python"
+  - "Configuración de red privada VNet, Key Vault, Application Insights y acceso sin API keys a Azure AI Search"
+  - "Banco de evaluación automatizada por tareas completadas y estimación mensual de cómputo y tokens"
+idealFor:
+  - "PYMEs tecnológicas y equipos pequeños en Azure que llevan agentes Python desde pruebas locales hasta producción"
+  - "Empresas medianas que necesitan permisos por usuario, despliegue reproducible con Terraform y factura predecible"
+notFor:
+  - "Casos simples de preguntas sobre SharePoint sin lógica propia, mejor resueltos con Copilot Studio"
+  - "Grandes programas de aterrizaje cloud para multinacionales con múltiples tenants y comités"
+relatedCases: ["automotive-production-agents", "itsm-agents-mvp", "ai-compliance-saas"]
+relatedGuides: ["/guias/donde-construyo-mi-agente/", "/guias/prompt-agent-o-hosted-agent/", "/guias/tu-primer-hosted-agent/"]
+relatedServices: ["ia-microsoft-google-cloud", "copilot-studio-empresas", "implementacion-sistemas-multiagente"]
+indicativeRange: "2.500 € – 6.500 €"
+updated: 2026-12-27
+---
+
+## Prompt Agent o Hosted Agent: qué arquitectura elegir en Foundry
+
+La primera decisión técnica en Microsoft Foundry no es qué modelo usar. Primero hay que decidir si el caso cabe en un Prompt Agent declarativo o exige un Hosted Agent con código propio en Python y `azd`. Ambos comparten herramientas como OpenAPI, MCP, Azure AI Search y gestión de identidades, pero cambian el control operativo y la arquitectura de red.
+
+Un Prompt Agent se define por configuración y Foundry gestiona su ejecución y escalado sin contenedores propios. Un Hosted Agent empaqueta tu código Python o C# dentro de un contenedor gestionado con identidad propia en Entra ID. Cada sesión corre en su propio sandbox aislado a nivel de máquina virtual y admite frameworks como Agent Framework o LangGraph. En la guía [¿Prompt Agent o Hosted Agent?](/guias/prompt-agent-o-hosted-agent/) documento los tamaños de sesión y las regiones disponibles, incluida Spain Central.
+
+| Dimensión técnica | Prompt Agent (Foundry) | Hosted Agent (Foundry) | Azure Container Apps (propio) |
+| --- | --- | --- | --- |
+| Código de orquestación | Ninguno, pura configuración | Tu código Python o C# con `azd` | Tu código y tu servidor HTTP o worker |
+| Identidad y sesión | Entra ID del agente | Identidad Entra propia y sandbox VM | Managed Identity y estado gestionado aparte |
+| Red privada VNet | Grupo reducido y fijo de IPs | Una IP por sesión activa (`/24` en prod) | Integración VNet completa de tu aplicación |
+| Protocolos y herramientas | OpenAPI, MCP, Responses API | OpenAPI, MCP, Responses e Invocations | Cualquier protocolo, SDK o cola asíncrona |
+| Facturación base | Inferencia y herramientas | Inferencia, herramientas y CPU/RAM activa | Cómputo de contenedor y llamadas al modelo |
+| Cuándo encaja mejor | Asistentes rápidos sin flujo complejo | Lógica propia sin operar Kubernetes | Sistemas multiagente largos o webhooks |
+
+En [el caso del fabricante de automóviles](/casos/automotive-production-agents/) combinamos Foundry Agent Service con Azure Functions para que el código decida las validaciones críticas y el modelo solo proponga. En [la plataforma SaaS de cumplimiento normativo](/casos/ai-compliance-saas/) levantamos 23 agentes persistentes sobre Foundry. Ese sistema evalúa código fuente y evidencias reales en siete minutos por proyecto.
+
+## Red privada, identidad OIDC y despliegue reproducible con Terraform
+
+Llevar Foundry a una empresa española regulada suele atascarse en permisos, secretos y red, no en el prompt. Por eso separo la infraestructura base en Terraform de la lógica del agente en Python, eliminando secretos estáticos desde el primer commit.
+
+Los pipelines en Azure DevOps se autentican contra Azure mediante OIDC y Workload Identity Federation. El acceso a Azure AI Search, Cosmos DB y Key Vault funciona con identidades administradas y roles RBAC específicos, sin API keys compartidas. Aquí conviene evitar un bloqueo clásico al arrancar: el rol Owner en el grupo de recursos permite crear infraestructura, pero no autoriza a invocar modelos sin asignar el rol Foundry User.
+
+En el diseño de red existe una diferencia práctica importante entre ambos modos de agente. Los Prompt Agents operan tras un grupo pequeño y fijo de direcciones IP. En cambio, cada sesión activa de un Hosted Agent consume una IP de tu subred, así que conviene reservar al menos una `/27` para pruebas y `/24` para producción. Cuando el agente llama a sistemas internos vía MCP, la identidad del empleado debe propagarse con OAuth passthrough u on-behalf-of. Así evitamos crear superusuarios involuntarios, exactamente como aplicamos en [el MVP ITSM para 14.000 usuarios](/casos/itsm-agents-mvp/).
+
+## Costes reales en desarrollo, evaluación y capacitación de equipos
+
+La factura de un entorno de desarrollo en Microsoft Foundry es predecible si se mide por recurso desde el inicio. En el entorno ITSM con Cosmos DB serverless, Azure AI Search sin credenciales estáticas, Key Vault, Application Insights y Log Analytics, la base ronda entre 120 y 180 dólares al mes sin modelos.
+
+Para evitar desvíos al pasar a producción aplico tres controles obligatorios desde la primera semana:
+
+1. Fijar `max_tokens` en las opciones del agente para evitar errores 429 causados por reservas excesivas de salida.
+2. Evaluar los modelos con benchmarks propios por tareas completadas y eficiencia de herramientas (`pass^k`), como explico en [la guía del primer Hosted Agent](/guias/tu-primer-hosted-agent/).
+3. Fijar versiones explícitas de agente y modelo después de comprobar que las trazas llegan completas a Application Insights.
+4. Confirmar en código las acciones con efecto sobre sistemas externos, sin delegar la autorización al texto del prompt.
+
+Además del desarrollo llave en mano, formo a tu equipo interno para que opere la plataforma con autonomía. Llevo 100 horas de talleres técnicos impartidos sobre Microsoft Foundry, Terraform, permisos RBAC, OIDC y Azure Pipelines. Han participado hasta 60 asistentes por sesión, desplegando unos 20 componentes reales en Azure.
+
+Si necesitas aterrizar una arquitectura en Foundry o resolver bloqueos técnicos en un proyecto existente, puedes revisar [el pilar de plataformas cloud](/servicios/ia-microsoft-google-cloud/), ver [la implantación multiagente](/servicios/implementacion-sistemas-multiagente/) o escribirme desde [el formulario de contacto](/#contacto).

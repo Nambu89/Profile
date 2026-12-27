@@ -65,6 +65,21 @@ export interface SchemaPodcastEpisodeData {
   audio: { url: string; bytes: number; duration: number };
 }
 
+export interface SchemaServiceData {
+  name: string;
+  serviceType: string;
+  description: string;
+  dateModified: string;
+  primaryEntity: { name: string; wikidata: string };
+  mentions?: Array<{ name: string; wikidata: string }>;
+  parentBreadcrumb?: { name: string; path: string };
+}
+
+export interface SchemaServicesIndexData {
+  description: string;
+  items: Array<{ name: string; url: string; description: string }>;
+}
+
 export interface SchemaVideosData {
   /** Solo los ya publicados: un VideoObject de un vídeo privado no se indexa. */
   shorts: Short[];
@@ -74,6 +89,8 @@ type Props =
   | { type: 'person'; lang: Lang }
   | { type: 'profile'; lang: Lang }
   | { type: 'article'; lang: Lang; data: SchemaArticleData }
+  | { type: 'service'; lang: Lang; data: SchemaServiceData }
+  | { type: 'servicesIndex'; lang: Lang; data: SchemaServicesIndexData }
   | { type: 'talks'; lang: Lang; data: SchemaTalksData }
   | { type: 'videos'; lang: Lang; data: SchemaVideosData }
   | { type: 'guide'; lang: Lang; data: SchemaGuideData }
@@ -196,15 +213,19 @@ if (props.type === 'person') {
           name: 'España',
           sameAs: 'https://www.wikidata.org/wiki/Q29',
         },
+        audience: {
+          '@type': 'BusinessAudience',
+          audienceType: 'PYMEs y empresas medianas en España',
+        },
         availableLanguage: 'es-ES',
-        priceRange: '€€€',
+        priceRange: '€€',
         serviceType: [
-          'Consultoría de inteligencia artificial',
-          'Arquitectura de sistemas de IA',
-          'Implementación de sistemas multiagente',
-          'Consultoría Microsoft Foundry y Google Cloud Vertex AI',
-          'IA open source y despliegue privado on-premise',
-          'Gobierno y seguridad de IA',
+          'Consultoría de inteligencia artificial para PYMEs',
+          'Arquitectura de sistemas de IA para PYMEs',
+          'Implementación de sistemas multiagente para PYMEs',
+          'Consultoría Microsoft Foundry y Google Cloud Vertex AI para PYMEs',
+          'IA open source y despliegue privado on-premise para PYMEs',
+          'Gobierno y seguridad de IA para PYMEs',
         ],
         hasOfferCatalog: {
           '@type': 'OfferCatalog',
@@ -323,6 +344,115 @@ if (props.type === 'person') {
           { '@type': 'ListItem', position: 1, name: t('breadcrumb.home'), item: homeUrl },
           { '@type': 'ListItem', position: 2, name: t('nav.guide'), item: guidesUrl },
           { '@type': 'ListItem', position: 3, name: g.title, item: canonical },
+        ],
+      },
+    ],
+  };
+} else if (props.type === 'service') {
+  const s = props.data;
+  const servicesUrl = new URL('/servicios/', Astro.site).href;
+  const parentUrl = s.parentBreadcrumb
+    ? new URL(s.parentBreadcrumb.path, Astro.site).href
+    : servicesUrl;
+  const breadcrumbItems = [
+    { name: t('breadcrumb.home'), url: homeUrl },
+    { name: t('nav.services'), url: servicesUrl },
+    ...(s.parentBreadcrumb
+      ? [{ name: s.parentBreadcrumb.name, url: new URL(s.parentBreadcrumb.path, Astro.site).href }]
+      : []),
+    { name: s.name, url: canonical },
+  ];
+
+  node = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Service',
+        '@id': `${canonical}#service`,
+        name: s.name,
+        serviceType: s.serviceType,
+        description: s.description,
+        url: canonical,
+        inLanguage: 'es-ES',
+        dateModified: s.dateModified,
+        provider: { '@id': personId },
+        areaServed: {
+          '@type': 'Country',
+          name: 'España',
+          sameAs: 'https://www.wikidata.org/wiki/Q29',
+        },
+        audience: {
+          '@type': 'BusinessAudience',
+          audienceType: 'PYMEs y empresas medianas en España',
+        },
+        about: {
+          '@type': 'Thing',
+          name: s.primaryEntity.name,
+          sameAs: s.primaryEntity.wikidata,
+        },
+        ...(s.mentions && s.mentions.length > 0
+          ? {
+              mentions: s.mentions.map((m) => ({
+                '@type': 'Thing',
+                name: m.name,
+                sameAs: m.wikidata,
+              })),
+            }
+          : {}),
+        isPartOf: {
+          '@type': 'WebPage',
+          '@id': parentUrl,
+        },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${canonical}#breadcrumb`,
+        itemListElement: breadcrumbItems.map((item, i) => ({
+          '@type': 'ListItem',
+          position: i + 1,
+          name: item.name,
+          item: item.url,
+        })),
+      },
+    ],
+  };
+} else if (props.type === 'servicesIndex') {
+  const idx = props.data;
+  node = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        '@id': `${canonical}#collection`,
+        name: t('servicesIndex.title'),
+        description: idx.description,
+        url: canonical,
+        inLanguage: 'es-ES',
+        isPartOf: { '@id': `${origin}/#website` },
+        about: {
+          '@type': 'Thing',
+          name: 'Consultoría tecnológica',
+          sameAs: 'https://www.wikidata.org/wiki/Q1540863',
+        },
+      },
+      {
+        '@type': 'ItemList',
+        '@id': `${canonical}#list`,
+        name: t('servicesIndex.title'),
+        itemListElement: idx.items.map((item, i) => ({
+          '@type': 'ListItem',
+          position: i + 1,
+          name: item.name,
+          url: new URL(item.url, Astro.site).href,
+          description: item.description,
+        })),
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${canonical}#breadcrumb`,
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: t('breadcrumb.home'), item: homeUrl },
+          { '@type': 'ListItem', position: 2, name: t('nav.services'), item: canonical },
         ],
       },
     ],

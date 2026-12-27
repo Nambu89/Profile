@@ -1,0 +1,74 @@
+---
+title: "Arquitectura de sistemas de IA para PYMEs y empresas"
+h1: "Arquitectura de sistemas de IA para PYMEs"
+description: "Diseño de sistemas de IA para PYMEs: ingesta documental, RAG con citas verificables, evaluación automática y control real del coste por consulta."
+primaryKeyword: "arquitectura de sistemas de ia para pymes"
+eyebrow: "Arquitectura IA"
+category: "pillar"
+order: 1
+summary: "Diseño de sistemas de IA mantenibles para PYMEs con ingesta documental, RAG trazable por cita, evaluación y control de coste."
+directAnswer: "Un sistema de IA pasa a producción cuando separa el modelo del flujo determinista, valida sus respuestas con tests automáticos antes de cada despliegue y mide el coste por consulta. Diseño arquitecturas prácticas para PYMEs y empresas medianas con ingesta documental desacoplada, RAG híbrido trazable hasta el fragmento fuente, observabilidad y guardarraíles en código."
+primaryEntity:
+  name: "Arquitectura de software"
+  wikidata: "https://www.wikidata.org/wiki/Q846636"
+mentions:
+  - name: "RAG"
+    wikidata: "https://www.wikidata.org/wiki/Q121362277"
+  - name: "Python"
+    wikidata: "https://www.wikidata.org/wiki/Q28865"
+  - name: "Seguridad informática"
+    wikidata: "https://www.wikidata.org/wiki/Q3510521"
+deliverables:
+  - "Documento de arquitectura objetivo, topología de red y contrato de datos entre servicios"
+  - "Diseño del pipeline de ingesta, troceado e índice híbrido con trazabilidad por cita"
+  - "Batería inicial de evaluación automática y umbrales de aceptación previos a producción"
+  - "Modelo de observabilidad, límites de gasto por consulta y plan de despliegue por fases"
+idealFor:
+  - "PYMEs y equipos técnicos reducidos con prototipos en LLM que fallan al escalar documentos, permisos o latencia"
+  - "Empresas medianas que necesitan trazabilidad verificable por cita y control estricto del coste mensual antes de abrir a usuarios"
+notFor:
+  - "Pruebas exploratorias sin integración ni documentos reales del negocio"
+  - "Grandes programas de transformación corporativa multinacional con decenas de áreas y comités"
+relatedCases: ["multicloud-doc-platform", "resilient-doc-pipeline", "traceable-doc-system"]
+relatedGuides: ["/guias/donde-construyo-mi-agente/", "/guias/prompt-agent-o-hosted-agent/"]
+relatedServices: ["sistemas-multiagente", "ia-microsoft-google-cloud", "gobierno-seguridad-ia"]
+indicativeRange: "2.500 € – 6.500 €"
+updated: 2026-12-27
+---
+
+## Por qué fallan los prototipos al llegar a producción
+
+La mayoría de los prototipos con modelos de lenguaje se rompen en cuanto reciben documentos reales, permisos por usuario y tráfico concurrente. Un cuaderno de Python que responde bien sobre diez archivos colapsa cuando tiene que procesar expedientes heterogéneos y mantener latencias estables.
+
+El fallo casi nunca está en el modelo elegido. Suele venir de acoplar en memoria la lectura de PDFs, la construcción del contexto y la llamada de inferencia. En la refactorización documentada en [el caso del pipeline documental resiliente](/casos/resilient-doc-pipeline/), separar la ingesta en artefactos intermedios persistentes permitió validar 33 expedientes de hasta 189 PDFs y 1,18 millones de caracteres. Migrar el modelo y desacoplar las fases redujo además el coste de entrada en 8 veces y el de salida en 4.
+
+El segundo punto de rotura aparece al desplegar cambios sin red de seguridad. Modificar una instrucción del sistema para arreglar un caso concreto suele romper tres comportamientos previos que nadie vigila. Por eso aplico una regla fija en ingeniería de software aplicada a IA: el modelo propone y el código decide. Todo cambio en prompts, troceado o herramientas pasa por baterías automáticas antes de tocar producción, como en los [dos agentes de automoción en producción](/casos/automotive-production-agents/), respaldados por más de 1.600 tests automáticos.
+
+## Capas de una arquitectura de IA mantenible
+
+Diseñar un sistema fiable en una PYME exige tratar la inferencia como un componente más dentro de una topología clásica de servicios. Cada capa asume una responsabilidad aislada para que puedas sustituir modelos o bases vectoriales sin reescribir la lógica de negocio.
+
+En recuperación documental, la búsqueda vectorial pura falla con referencias exactas, códigos de producto y cláusulas legales. Un RAG híbrido combina búsqueda léxica BM25 con similitud semántica, reordenación de candidatos y filtrado previo por permisos de acceso. Como muestra el [sistema documental con trazabilidad fuerte](/casos/traceable-doc-system/), cada afirmación generada en expedientes de 200 a 500 documentos queda anclada a su documento y fragmento origen. Si el índice no devuelve evidencia verificable, el sistema responde que no dispone del dato en lugar de inventarlo.
+
+| Capa arquitectónica | Decisión de diseño | Fallo que evita | Control o métrica |
+| --- | --- | --- | --- |
+| **Ingesta documental** | Cola asíncrona y artefactos Markdown intermedios | Pérdida de estado y caídas por falta de memoria | Reintento aislado por fase y hash de documento |
+| **Recuperación (RAG)** | Índice híbrido léxico-vectorial con filtro ACL | Alucinaciones y fugas entre departamentos | Tasa de citas verificadas y recall por consulta |
+| **Orquestación** | Flujo tipado con timeouts y routing de modelos | Cadenas opacas y bloqueos por proveedor único | Latencia p95 y tasa de respaldo entre modelos |
+| **Evaluación** | Banco dorado ejecutado en CI antes de publicar | Regresiones silenciosas tras editar un prompt | Umbral mínimo de acierto y pruebas de mutación |
+| **Observabilidad** | Trazas distribuidas desde petición hasta token | Cajas negras imposibles de depurar en soporte | Correlación por trace ID de herramientas y chunks |
+| **Gasto** | Presupuesto por tenant y caché semántica o de prefijo | Facturas imprevistas por bucles o contexto largo | Coste medio por consulta y límite duro diario |
+
+El enrutamiento entre modelos evita pagar precios de gama alta para tareas mecánicas de clasificación o extracción. En la [plataforma documental multicloud](/casos/multicloud-doc-platform/), el enrutamiento dinámico entre más de 7 modelos según coste, calidad y disponibilidad redujo la generación de pliegos complejos de dos meses a cuatro días de trabajo técnico.
+
+## Cuándo escalar el diseño y elegir runtime
+
+Un flujo de recuperación lineal deja de servir cuando una petición requiere consultar tres sistemas externos, verificar reglas de negocio y corregir su propia salida. En ese punto conviene evaluar si pasas a una topología coordinada en nuestro servicio de [sistemas multiagente](/servicios/sistemas-multiagente/) o si basta con ampliar las herramientas de un único servicio.
+
+También hay que decidir pronto dónde vive el código del agente. En la guía [¿Dónde construyo mi agente?](/guias/donde-construyo-mi-agente/) detallo los criterios para elegir entre plataformas gestionadas como Copilot Studio, servicios PaaS como Microsoft Foundry o contenedores propios con Python. Si tu empresa opera sobre GCP o exige control de red propio, también puedes revisar los planos de [arquitectura en Google Cloud Vertex AI](/servicios/google-cloud-vertex-ai/), las opciones de [despliegue de IA on-premise](/servicios/ia-on-premise/) o el [mapa completo de servicios de consultoría IA](/servicios/). Si ya trabajas sobre Azure, el análisis entre [Prompt Agent o Hosted Agent](/guias/prompt-agent-o-hosted-agent/) marca cómo afecta cada opción a tu red privada, a los costes de cómputo y al ciclo de despliegue.
+
+## Qué entregas recibes y cómo empezamos
+
+Cada encargo de arquitectura termina con documentación técnica accionable para tu equipo de ingeniería, no con diapositivas genéricas. El entregable incluye diagramas de secuencia, contratos JSON entre servicios, especificación del pipeline de datos y el diseño del banco de evaluación que impedirá regresiones futuras.
+
+Si tienes un prototipo bloqueado antes de pasar a producción o quieres validar el diseño antes de invertir meses de desarrollo, solicita una revisión técnica en el [formulario de contacto](/#contacto). Analizamos tu stack actual, tus restricciones de red y el volumen esperado para darte un plano viable desde la primera semana, con un gasto operativo posterior que en PYMEs suele situarse entre 50 € y 400 € al mes en APIs y servicios cloud.

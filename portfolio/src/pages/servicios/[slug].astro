@@ -1,0 +1,19 @@
+---
+import ServiceLayout from '../../layouts/ServiceLayout.astro';
+import { getServices, serviceSlug } from '../../lib/services.ts';
+import { render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const services = await getServices();
+  return services.map((entry) => ({
+    params: { slug: serviceSlug(entry) },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+---
+<ServiceLayout entry={entry}>
+  <Content />
+</ServiceLayout>

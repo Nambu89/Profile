@@ -27,8 +27,8 @@ const [latestEpisode] = await getPublishedEpisodes();
 const [podcastTextBefore, podcastTextAfter = ''] = t('home.explore.podcastText').split('{title}');
 
 const META = {
-  title: 'Consultor IA para empresas | Fernando Prada Gorgé',
-  description: 'Consultor de inteligencia artificial en España. Arquitectura de sistemas de IA, agentes multiagente, Microsoft Foundry, Vertex AI, IA privada y gobierno de IA.',
+  title: 'Consultor IA para PYMEs y empresas | Fernando Prada',
+  description: 'Consultor de inteligencia artificial para PYMEs en España. Arquitectura IA, agentes, Microsoft Foundry, Vertex AI, IA privada y AI Act con rangos claros.',
   casesHref: '/casos/',
   videosHref: '/videos/',
   talksHref: '/charlas/',
@@ -37,7 +37,13 @@ const META = {
 } as const;
 
 const METRIC_KEYS = ['tests', 'agents', 'users', 'students'] as const;
-const SERVICE_PILLARS = ['p1', 'p2', 'p3', 'p4', 'p5'] as const;
+const SERVICE_PILLARS = [
+  { key: 'p1', href: '/servicios/arquitectura-sistemas-ia/' },
+  { key: 'p2', href: '/servicios/sistemas-multiagente/' },
+  { key: 'p3', href: '/servicios/ia-microsoft-google-cloud/' },
+  { key: 'p4', href: '/servicios/ia-open-source-privada/' },
+  { key: 'p5', href: '/servicios/gobierno-seguridad-ia/' },
+] as const;
 const PRICING_TIERS = ['t1', 't2', 't3', 't4'] as const;
 const CONTACT_AREAS = [
   'arch',
@@ -100,12 +106,12 @@ const statementWords = t('home.statement').split(/\s+/);
         <ul class="services-grid">
           {SERVICE_PILLARS.map((pillar) => (
             <li class="service-card fx-card">
-              <h3>{t(`services.${pillar}.title`)}</h3>
-              <p>{t(`services.${pillar}.desc`)}</p>
+              <h3><a href={pillar.href}>{t(`services.${pillar.key}.title`)}</a></h3>
+              <p>{t(`services.${pillar.key}.desc`)}</p>
             </li>
           ))}
         </ul>
-        <a class="home-section__footer-link" href="/#contacto">{t('contact.button')} →</a>
+        <a class="home-section__footer-link" href="/servicios/">{t('services.more')} →</a>
       </div>
     </section>
 
@@ -498,6 +504,7 @@ const statementWords = t('home.statement').split(/\s+/);
 
   .service-card,
   .pricing-card {
+    position: relative;
     padding: 1.5rem;
     background: var(--color-bg-card);
     border: 1px solid var(--veil-10);
@@ -508,6 +515,20 @@ const statementWords = t('home.statement').split(/\s+/);
     font-size: var(--text-lg);
     margin: 0 0 0.6rem;
     color: var(--color-text-primary);
+  }
+  .service-card a {
+    color: var(--color-text-primary);
+    text-decoration: none;
+  }
+  .service-card a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  .service-card a:hover,
+  .service-card a:focus-visible {
+    color: var(--color-accent-electric-text);
   }
   .service-card p,
   .pricing-card__desc {

@@ -1,0 +1,79 @@
+---
+title: "Seguridad en inteligencia artificial para PYMEs"
+h1: "Seguridad en inteligencia artificial para agentes y RAG"
+description: "Blindamos agentes y sistemas RAG para PYMEs frente a inyección de prompts, fugas de PII, fallos de permisos RBAC y abuso de credenciales."
+primaryKeyword: "seguridad inteligencia artificial pymes"
+eyebrow: "Ciberseguridad IA"
+category: "specialty"
+pillarSlug: "gobierno-seguridad-ia"
+order: 11
+summary: "Controles técnicos para PYMEs contra inyección de prompts, filtrado de datos personales, permisos RBAC en búsqueda y mínimo privilegio."
+directAnswer: "Asegurar un sistema de IA exige proteger tres fronteras que el código tradicional no contempla: lo que entra en el contexto del modelo, lo que el índice de búsqueda devuelve a cada usuario y las credenciales con las que un agente ejecuta herramientas. Implantamos defensa en profundidad verificada con pruebas automatizadas."
+primaryEntity:
+  name: "Seguridad informática"
+  wikidata: "https://www.wikidata.org/wiki/Q3510521"
+mentions:
+  - name: "Inyección de prompt"
+    wikidata: "https://www.wikidata.org/wiki/Q116737628"
+  - name: "Reglamento de Inteligencia Artificial"
+    wikidata: "https://www.wikidata.org/wiki/Q108456694"
+  - name: "Arquitectura de software"
+    wikidata: "https://www.wikidata.org/wiki/Q846636"
+deliverables:
+  - "Arquitectura de aislamiento frente a inyección directa e indirecta de prompts en RAG y navegación"
+  - "Pipeline de detección y enmascaramiento de PII previo al envío de peticiones al proveedor LLM"
+  - "Revisión de permisos RBAC por usuario en índices vectoriales, conectores y herramientas"
+  - "Suite automatizada de red teaming y validación de salidas estructuradas integrada en CI/CD"
+idealFor:
+  - "PYMEs que conectan agentes a CRM, correo, portales web externos o carpetas documentales internas"
+  - "Empresas medianas que manejan datos personales, financieros o confidenciales en flujos con LLMs"
+notFor:
+  - "Auditorías de red perimetral clásica o pentesting de infraestructura sin componentes de IA"
+  - "Programas SOC o red teaming corporativo continuo para grandes multinacionales"
+relatedCases:
+  - "automotive-production-agents"
+  - "ai-compliance-saas"
+relatedGuides:
+  - "/guias/browser-automation-o-computer-use/"
+relatedServices:
+  - "gobierno-seguridad-ia"
+  - "implementacion-sistemas-multiagente"
+  - "auditoria-gobernanza-ia"
+indicativeRange: "1.500 € – 4.200 €"
+updated: 2026-12-27
+---
+
+Un modelo de lenguaje no distingue entre las instrucciones de sistema y el texto que lee de un PDF o de una página web. Si un agente tiene permisos de escritura y lee un documento manipulado, el propio texto externo puede desviarlo para filtrar información o ejecutar acciones no autorizadas.
+
+Este servicio forma parte de la práctica de [gobierno y seguridad de la IA](/servicios/gobierno-seguridad-ia/) y nace de llevar sistemas reales a producción como [consultor de IA](/). Aplicamos controles específicos sobre el contexto del modelo, la recuperación de datos y la ejecución de herramientas.
+
+## Inyección de prompts, datos personales y permisos en RAG
+
+La superficie de ataque crece en cuanto un asistente deja de responder solo con su conocimiento base. Hay dos vectores que aparecen en casi todas las revisiones técnicas que realizo:
+
+1. **Inyección indirecta en documentos y navegación web**: un archivo subido al repositorio o una web consultada por el agente puede contener instrucciones ocultas. Como detalla nuestra [guía sobre Browser Automation y Computer Use](/guias/browser-automation-o-computer-use/), Microsoft advierte expresamente sobre este riesgo en pantalla y exige máquinas aisladas y aprobación humana para comprobaciones sensibles.
+2. **Indices compartidos sin filtrado RBAC**: indexar SharePoint, Confluence o carpetas de red en una única base vectorial con una cuenta de servicio suele romper la confidencialidad. El modelo acaba resumiendo nóminas o contratos a un usuario que nunca tuvo permiso sobre el archivo original.
+
+En [los dos agentes en producción para automoción](/casos/automotive-production-agents/), resolvimos este riesgo separando capas de red y privilegios. Los rastreadores de licitaciones operan en una máquina aislada que nunca conversa con el modelo. Por su parte, el agente de leads consulta el catálogo mediante herramientas OpenAPI tipadas. Todo el flujo corre detrás de guardarraíles de contenido y salidas estructuradas.
+
+Además, algunas arquitecturas exigen enviar texto a endpoints gestionados externos. En esos casos, intercalamos un filtro determinista y NER previo para detectar y anonimizar PII (DNI, IBAN, teléfonos y nombres) antes de que la petición salga de tu red.
+
+## Matriz de amenazas OWASP y contramedidas verificables
+
+Cada control de seguridad tiene que dejar una prueba reproducible en código o infraestructura. Esta tabla resume las amenazas más frecuentes en LLMs y sistemas multiagente junto con la defensa técnica que implementamos:
+
+| Riesgo en LLMs y agentes | Vector real de fallo | Contramedida técnica verificable |
+| --- | --- | --- |
+| Inyección directa e indirecta | Texto malicioso en el chat, en un PDF indexado o en el DOM de una web | Separación estricta de roles, sanitización de entradas, esquemas JSON tipados y máquina aislada para navegación |
+| Exposición de datos sensibles (PII) | Volcado de información confidencial en prompts, logs o respuestas | Detección y tokenización previa a la llamada al modelo, más depuración automática de trazas |
+| Escalada de permisos en RAG | Cuenta maestra que recupera documentos sin validar identidad | Propagación de tokens OIDC del usuario final y filtros de seguridad obligatorios por consulta en el índice |
+| Abuso de herramientas y credenciales | Secretos estáticos en código o agentes con permisos excesivos | Identidades administradas, acceso temporal mediante Key Vault y principio de mínimo privilegio por herramienta |
+| Regresiones silenciosas | Cambios de prompt o actualización de modelo que rompen guardarraíles | Baterías de red teaming automatizado y pruebas de mutación en CI/CD antes del despliegue |
+
+## Red teaming previo al despliegue y credenciales de agentes
+
+Una defensa que no se ataca de forma sistemática caduca en cuanto alguien modifica dos líneas del system prompt. En proyectos críticos combinamos pruebas deterministas con ataques automatizados de mutación sobre casos límite. Validamos ese enfoque en producción con más de 1.600 tests automáticos y comparativas A/B entre versiones fijadas del prompt.
+
+Este blindaje se coordina directamente con el diseño de flujos autónomos en [implementación de sistemas multiagente](/servicios/implementacion-sistemas-multiagente/) y con la verificación posterior en la [auditoría de gobernanza e IA](/servicios/auditoria-gobernanza-ia/). También conecta con la evaluación continua que documentamos en [la plataforma multiagente de compliance](/casos/ai-compliance-saas/).
+
+Si necesitas revisar la seguridad de un agente o auditar las fronteras de un RAG ya conectado a datos internos, cuéntame tu caso en el [formulario de contacto](/#contacto).

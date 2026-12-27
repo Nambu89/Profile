@@ -1,0 +1,78 @@
+---
+title: "Auditoría técnica de IA para PYMEs y cumplimiento"
+h1: "Auditoría técnica de IA y cumplimiento para PYMEs"
+description: "Auditoría técnica independiente de IA para PYMEs: logs, trazabilidad documental, evaluación determinista y LLM-as-judge, sesgos y mapa AESIA."
+primaryKeyword: "auditoria inteligencia artificial pymes"
+eyebrow: "Auditoría técnica"
+category: "specialty"
+pillarSlug: "gobierno-seguridad-ia"
+order: 12
+summary: "Revisión técnica independiente para PYMEs de sistemas de IA en producción o preproducción con evaluación medible y evidencias AESIA."
+directAnswer: "Auditamos sistemas de IA sobre artefactos reales, no sobre cuestionarios rellenados a mano. Revisamos trazabilidad de logs y fuentes, diseñamos baterías mixtas de evaluación determinista y LLM-as-judge, detectamos sesgos en datos o clasificación y entregamos un mapa de evidencias listo para comités internos, clientes B2B y criterios de la AESIA."
+primaryEntity:
+  name: "Reglamento de Inteligencia Artificial"
+  wikidata: "https://www.wikidata.org/wiki/Q108456694"
+mentions:
+  - name: "AESIA"
+    wikidata: "https://www.wikidata.org/wiki/Q115628752"
+  - name: "ISO/IEC 42001"
+    wikidata: "https://www.wikidata.org/wiki/Q138351903"
+  - name: "Consultoría tecnológica"
+    wikidata: "https://www.wikidata.org/wiki/Q1540863"
+deliverables:
+  - "Informe técnico de hallazgos priorizados sobre código, prompts, pipelines de datos y arquitectura"
+  - "Batería reproducible de evaluación determinista y LLM-as-judge sobre casos reales del negocio"
+  - "Verificación de trazabilidad documental, logs de auditoría y retención de evidencias"
+  - "Matriz de cumplimiento operativo frente a requisitos del AI Act y guías prácticas de la AESIA"
+idealFor:
+  - "PYMEs que contrataron un proveedor externo y necesitan una segunda opinión técnica imparcial antes de aceptar la entrega"
+  - "PYMEs B2B que deben demostrar fiabilidad, control de sesgos y trazabilidad ante clientes exigentes"
+notFor:
+  - "Solicitudes de sello oficial o certificación acreditada ISO, que corresponden a una entidad certificadora independiente"
+  - "Auditorías regulatorias de grupos multinacionales o dictámenes exclusivamente jurídicos sin revisión técnica"
+relatedCases:
+  - "ai-compliance-saas"
+  - "bi-governance-agents"
+  - "traceable-doc-system"
+relatedGuides: []
+relatedServices:
+  - "gobierno-seguridad-ia"
+  - "certificacion-iso-42001-ia"
+  - "seguridad-inteligencia-artificial"
+indicativeRange: "1.200 € – 3.500 €"
+updated: 2026-12-27
+---
+
+Aceptar un sistema de IA porque las cinco demos de presentación funcionaron bien es asumir deuda operativa a ciegas. Sin evaluación automatizada, sin registro de qué documento respaldó cada respuesta y sin pruebas de regresión sobre datos reales, nadie puede garantizar qué hará el modelo mañana en producción.
+
+Como [consultor de IA](/), ejecuto auditorías técnicas independientes dentro del área de [gobierno y seguridad de la IA](/servicios/gobierno-seguridad-ia/). Verificamos con pruebas reproducibles cómo responde el sistema, qué datos toca y dónde alucina o introduce sesgos. También identificamos qué evidencias faltan para defenderlo ante dirección o clientes exigentes.
+
+## Qué inspeccionamos en código, datos y trazas
+
+Una auditoría útil empieza abriendo el repositorio y las trazas de ejecución, no enviando hojas de cálculo al equipo de producto. En la plataforma descrita en [este caso de compliance multiagente](/casos/ai-compliance-saas/), evaluamos artefactos reales frente a 12 dimensiones, 193 medidas guía y 16 documentos oficiales. Eso reduce a minutos un análisis que manualmente consumía días y dependía de respuestas subjetivas.
+
+El foco técnico cambia según la naturaleza del sistema auditado:
+
+- **Trazabilidad y cita de fuentes**: comprobamos que cada salida relevante conserve el rastro hasta su fuente original. En [el sistema documental con trazabilidad fuerte](/casos/traceable-doc-system/), cada afirmación del resumen sobre expedientes de 200 a 500 documentos queda vinculada al archivo exacto que la sostiene.
+- **Calidad semántica y gobierno analítico**: en entornos de datos, validamos definiciones de métricas, reglas de negocio y seguridad. En [el sistema de gobierno sobre Power BI y Fabric](/casos/bi-governance-agents/), la validación estructurada de 16 modelos semánticos y la consistencia de KPIs está respaldada por más de 294 tests verdes.
+- **Sesgos y estabilidad clasificatoria**: medimos si el sistema trata de forma asimétrica determinados perfiles, territorios o categorías documentales cuando cambian datos de entrada no determinantes.
+
+## Evaluación determinista combinada con LLM-as-judge
+
+Evaluar solo con métricas de similitud de texto oculta errores graves de negocio. Por eso estructuramos dos niveles de prueba sobre un conjunto dorado curado con casos reales y escenarios adversos:
+
+Primero ejecutamos aserciones deterministas sobre esquema JSON, campos obligatorios, citas válidas, errores silenciosos en HTTP y listas de bloqueo. Después aplicamos evaluadores LLM-as-judge calibrados contra criterios explícitos de fidelidad al contexto, completitud y tono. Fijamos umbrales mínimos que bloquean despliegues defectuosos.
+
+## Evidencias auditables ante clientes B2B y guías AESIA
+
+Los clientes B2B en Europa y las guías prácticas de la AESIA piden pruebas concretas de supervisión, gestión de riesgos y documentación técnica. La siguiente matriz muestra qué artefacto técnico respalda cada exigencia durante una revisión externa:
+
+| Requisito auditable | Qué pregunta el comité o cliente B2B | Artefacto técnico que lo demuestra |
+| --- | --- | --- |
+| Trazabilidad de decisiones | ¿Cómo sabemos por qué el sistema dio esta respuesta hace tres meses? | Log inmutable con versión de modelo, versión de prompt, contexto recuperado y salida |
+| Control de alucinaciones | ¿Qué porcentaje de fallos tiene el sistema sobre documentos reales? | Histórico de ejecución de la batería de evaluación con tasa de fidelidad y precisión |
+| Supervisión humana | ¿Cuándo interviene una persona antes de ejecutar un cambio o envío? | Registro de eventos de aprobación, usuario validador y marca temporal en flujos críticos |
+| Sesgos y calidad de datos | ¿El clasificador o extractor discrimina o degrada ciertos expedientes? | Matriz de confusión segmentada por cohortes y reporte de distribución del dataset |
+| Seguridad operativa | ¿Qué impide que un usuario extraiga datos ajenos o manipule el prompt? | Resultados de pruebas de [seguridad en inteligencia artificial](/servicios/seguridad-inteligencia-artificial/) y configuración RBAC |
+
+Al cerrar la auditoría entregamos un plan de remediación priorizado por riesgo e impacto de ingeniería. Si el siguiente paso es sistematizar esos controles dentro de un marco certificable de gestión de IA, la transición natural es preparar la [certificación ISO/IEC 42001](/servicios/certificacion-iso-42001-ia/). Para evaluar el alcance de una auditoría sobre tus sistemas actuales, puedes escribirme desde el [formulario de contacto](/#contacto).

@@ -1,0 +1,76 @@
+---
+title: "Copilot Studio para PYMEs: límites y arquitectura"
+h1: "Copilot Studio para PYMEs y flujos en Microsoft 365"
+description: "Consultoría Copilot Studio para PYMEs: integración con Teams y SharePoint, licenciamiento, gobierno y cuándo dar el salto a código en Foundry."
+primaryKeyword: "copilot studio pymes"
+eyebrow: "Low-Code Microsoft 365"
+category: "specialty"
+pillarSlug: "ia-microsoft-google-cloud"
+order: 8
+summary: "Diseño, gobierno y puesta en marcha de agentes en Copilot Studio para PYMEs sobre Microsoft 365, Teams y SharePoint."
+directAnswer: "Copilot Studio permite desplegar agentes departamentales en Teams y SharePoint en pocas semanas respetando los permisos nativos de Microsoft 365. El servicio cubre definición del primer caso de uso, estructura de entornos y políticas de datos en Power Platform, estimación de licenciamiento y el plan técnico para migrar o conectar con código en Microsoft Foundry cuando la lógica crece."
+primaryEntity:
+  name: "Microsoft Copilot Studio"
+  wikidata: "https://www.wikidata.org/wiki/Q141613811"
+mentions:
+  - name: "Microsoft Foundry"
+    wikidata: "https://www.wikidata.org/wiki/Q141613812"
+  - name: "Microsoft Azure"
+    wikidata: "https://www.wikidata.org/wiki/Q725967"
+  - name: "Power BI"
+    wikidata: "https://www.wikidata.org/wiki/Q23542287"
+deliverables:
+  - "Arquitectura de agente en Copilot Studio integrado con Microsoft Teams, SharePoint y permisos de Entra ID"
+  - "Gobierno de Power Platform: separación de entornos dev, test y prod, roles en Dataverse y reglas DLP de conectores"
+  - "Modelo de licenciamiento y consumo de mensajes adaptado a usuarios internos o canales externos"
+  - "Documento de traspaso y criterios técnicos de transición hacia arquitectura high-code en Microsoft Foundry"
+idealFor:
+  - "PYMEs que trabajan a diario en Microsoft 365, Teams y SharePoint y quieren un primer agente operativo en pocas semanas"
+  - "Equipos de administración, finanzas, RR. HH. o soporte interno que buscan validar adopción real sin levantar servidores"
+notFor:
+  - "Procesos que requieren generación documental compleja o lógica Python determinista"
+  - "Despliegues corporativos globales para grandes multinacionales con gobierno centralizado en múltiples países"
+relatedCases: ["ngo-finance-agent", "public-sector-ai-plan"]
+relatedGuides: ["/guias/donde-construyo-mi-agente/", "/guias/un-agente-o-varios/"]
+relatedServices: ["ia-microsoft-google-cloud", "microsoft-foundry", "gobierno-seguridad-ia"]
+indicativeRange: "1.500 € – 4.200 €"
+updated: 2026-12-27
+---
+
+## Cuándo encaja Copilot Studio y dónde aparece su límite real
+
+Copilot Studio funciona muy bien cuando el agente responde sobre documentación viva en SharePoint y opera dentro de Microsoft Teams. Respeta de forma nativa lo que cada empleado tiene permiso para ver en Microsoft 365. En ese escenario evita levantar infraestructura propia, autenticación ni frontends desde cero.
+
+Así ocurrió en [el agente de finanzas para una ONG de cooperación internacional](/casos/ngo-finance-agent/). Empezamos por un único departamento piloto sobre SharePoint y Teams apoyado en el licenciamiento de Microsoft 365 de la entidad. La entrega cerró sin defectos en garantía tras consumir alrededor de 20 horas de una bolsa de 160. Ese proyecto demuestra el valor del low-code cuando el alcance está acotado y el equipo quiere validar adopción real con usuarios.
+
+El mismo caso dejó clara la frontera técnica de la plataforma. El cliente pidió por iniciativa propia pasar a una segunda fase en high-code para resolver lo que el low-code no cubre bien. Necesitaban generar documentos estructurados complejos y ejecutar refrescos de datos de forma programada. Cuando aparecen transformaciones complejas, validaciones deterministas en código o integraciones legacy fuera de Power Platform, forzarlo todo en Copilot Studio dispara el mantenimiento y vuelve frágil cada cambio.
+
+## Agent Builder frente a Copilot Studio y Microsoft Foundry
+
+Dentro de Microsoft existen tres niveles de construcción que a menudo se solapan en reuniones comerciales. Conviene separarlos por capacidad real de código, conectores y gobierno antes de elegir.
+
+| Criterio de elección | Agent Builder (M365 Copilot) | Copilot Studio (SaaS low-code) | Microsoft Foundry (PaaS pro-code) |
+| --- | --- | --- | --- |
+| Dónde se construye | Dentro de Microsoft 365 Copilot | Estudio SaaS de Power Platform | Portal Foundry, Python, C# y `azd` |
+| Perfil que lo mantiene | Usuario o equipo de negocio | Equipo funcional e IT con Power Platform | Ingeniería de software y plataforma |
+| Conectores y acciones | Conocimiento M365 y acciones básicas | Más de mil conectores Power Platform | OpenAPI, MCP, código propio y SDKs |
+| Gobierno de ciclo de vida | Ligado al tenant M365 | Entornos dev/test/prod, Dataverse y DLP | Git, Terraform, CI/CD OIDC y tests automáticos |
+| Modelo y evaluación | Modelos gestionados por Copilot | Modelos M365 o conectados desde Foundry | Elección libre de modelo y evals por código |
+| Mejor caso de uso | Preguntas y respuestas de un equipo | Procesos departamentales y aprobaciones en Teams | Agentes críticos, lógica compleja o red privada |
+
+Tal como detallo en [¿Dónde construyo mi agente?](/guias/donde-construyo-mi-agente/) y en [¿Un agente o varios?](/guias/un-agente-o-varios/), estas plataformas se combinan sin problemas. Puedes validar la demanda en Copilot Studio durante las primeras semanas y conectar después procesos pesados o subagentes desarrollados en [Microsoft Foundry](/servicios/microsoft-foundry/). Un agente de Foundry también puede publicarse directamente en Teams cuando el caso ya exige código desde el primer día.
+
+## Criterios de licenciamiento, conectores y gobierno en Power Platform
+
+El fallo más habitual en proyectos de Copilot Studio es aprobar un piloto sin modelar el licenciamiento ni las políticas de Power Platform. Los empleados con licencia de Microsoft 365 Copilot cubren el uso interno en contextos autenticados concretos. En cambio, los usuarios sin licencia M365 Copilot, las acciones autónomas o los canales externos consumen capacidad de mensajes o facturación por uso.
+
+Un buen diseño separa qué respuestas salen de conocimiento indexado en SharePoint y cuáles disparan flujos o conectores premium. También mide cuántos turnos consume cada conversación para que el departamento financiero no se encuentre sorpresas al escalar de un departamento piloto a toda la plantilla.
+
+En materia de gobierno aplico cuatro controles antes de abrir ningún agente a producción:
+
+1. Separar entornos dedicados de desarrollo, validación y producción fuera del entorno por defecto de la compañía.
+2. Configurar políticas de prevención de pérdida de datos (DLP) para impedir que conectores internos de SharePoint o Power BI se mezclen con conectores públicos no aprobados.
+3. Auditar los permisos previos en Dataverse y en las bibliotecas de SharePoint, ya que un agente expone de inmediato carpetas que antes estaban mal restringidas por oscuridad.
+4. Revisar requisitos normativos desde la fase de diseño en administraciones o sectores regulados, como hicimos en [el plan estratégico de IA municipal](/casos/public-sector-ai-plan/).
+
+Si quieres comprobar si tu caso departamental cabe en Copilot Studio o conviene diseñarlo sobre [plataformas cloud y Foundry](/servicios/ia-microsoft-google-cloud/), lo revisamos juntos. También evaluamos el encaje dentro de [gobierno y seguridad de IA](/servicios/gobierno-seguridad-ia/) desde [el formulario de contacto](/#contacto).

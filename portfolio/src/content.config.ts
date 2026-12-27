@@ -58,4 +58,40 @@ const podcast = defineCollection({
   }),
 });
 
-export const collections = { cases, podcast };
+const services = defineCollection({
+  loader: glob({ pattern: '*.mdx', base: './src/content/services' }),
+  schema: z.object({
+    title: z.string().min(20).max(60),
+    h1: z.string(),
+    description: z.string().min(110).max(160),
+    primaryKeyword: z.string(),
+    eyebrow: z.string(),
+    category: z.enum(['pillar', 'specialty']),
+    pillarSlug: z.string().optional(),
+    order: z.number(),
+    summary: z.string(),
+    directAnswer: z.string(),
+    primaryEntity: z.object({
+      name: z.string(),
+      wikidata: z.url({ protocol: /^https$/ }),
+    }),
+    mentions: z
+      .array(
+        z.object({
+          name: z.string(),
+          wikidata: z.url({ protocol: /^https$/ }),
+        })
+      )
+      .default([]),
+    deliverables: z.array(z.string()).min(3),
+    idealFor: z.array(z.string()).min(2),
+    notFor: z.array(z.string()).min(2),
+    relatedCases: z.array(z.string()).default([]),
+    relatedGuides: z.array(z.string()).default([]),
+    relatedServices: z.array(z.string()).min(2),
+    indicativeRange: z.string(),
+    updated: z.coerce.date(),
+  }),
+});
+
+export const collections = { cases, podcast, services };

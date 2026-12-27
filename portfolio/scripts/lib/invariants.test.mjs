@@ -149,6 +149,49 @@ test('solo español: no se emiten páginas ni enlaces internos bajo /en/', () =>
     }
 });
 
+test('Hierro Hispano es noindex/nofollow, falta del sitemap y en footer va con rel="nofollow"', () => {
+    const hh = pages.find((p) => p.rel === '/hierro-hispano/index.html');
+    assert.ok(hh, `falta dist/hierro-hispano/index.html — ${BUILD_HINT}`);
+    assert.match(hh.html, /<meta name="robots" content="noindex,\s*nofollow"/i);
+    assert.ok(!sitemap.includes('/hierro-hispano/'), 'el proyecto cultural no debe estar en el sitemap');
+
+    const home = pages.find((p) => p.rel === '/index.html');
+    assert.ok(home, `falta dist/index.html — ${BUILD_HINT}`);
+    const hhFooterLink = home.html.match(/<a\b[^>]*href="\/hierro-hispano\/"[^>]*>/i);
+    assert.ok(hhFooterLink, 'el footer debe enlazar a /hierro-hispano/');
+    assert.match(hhFooterLink[0], /rel="[^"]*\bnofollow\b[^"]*"/i);
+});
+
+const SERVICES_DIR = join(ROOT, 'src/content/services');
+const serviceSlugs = existsSync(SERVICES_DIR)
+    ? readdirSync(SERVICES_DIR)
+        .filter((f) => f.endsWith('.mdx'))
+        .map((f) => f.replace(/\.mdx$/, ''))
+        .sort()
+    : [];
+
+test('todos los servicios definidos existen en dist/servicios/<slug>/index.html y sitemap', () => {
+    assert.ok(serviceSlugs.length >= 13, `se esperaban 13 servicios en src/content/services/, hay ${serviceSlugs.length}`);
+    assert.ok(existsSync(join(DIST, 'servicios', 'index.html')), 'falta dist/servicios/index.html');
+    for (const slug of serviceSlugs) {
+        const htmlPath = join(DIST, 'servicios', slug, 'index.html');
+        assert.ok(existsSync(htmlPath), `falta dist/servicios/${slug}/index.html`);
+        assert.ok(
+            sitemap.includes(`<loc>${SITE_ORIGIN}/servicios/${slug}/</loc>`),
+            `/servicios/${slug}/ no aparece en dist/sitemap-0.xml`
+        );
+    }
+});
+
+for (const legalSlug of ['aviso-legal', 'politica-de-privacidad', 'politica-de-cookies']) {
+    test(`página legal /${legalSlug}/ existe, es noindex y no está en sitemap`, () => {
+        const page = pages.find((p) => p.rel === `/${legalSlug}/index.html`);
+        assert.ok(page, `falta dist/${legalSlug}/index.html — ${BUILD_HINT}`);
+        assert.ok(isNoindex(page.html), `/${legalSlug}/ debe llevar noindex`);
+        assert.ok(!sitemap.includes(`/${legalSlug}/`), `/${legalSlug}/ no debe aparecer en el sitemap`);
+    });
+}
+
 // ---------------------------------------------------------------------------
 // Invariantes de sitio: casos en ambos idiomas + gemelos markdown + llms.txt
 // ---------------------------------------------------------------------------
