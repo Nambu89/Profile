@@ -187,19 +187,5 @@
       "Inteligencia Artificial"
     ],
     "excerpt": "Una notación ligera que puede reducir tus costes en IA hasta un 60 %… sin tocar una sola línea de tu modelo. Introducción Cada vez que trabajamos con modelos de lenguaje, pagamos por tokens.Y no, no hablamos de fichas de..."
-  },
-  {
-    "id": "arquitectura-de-agentes-con-microsoft-agent-framework",
-    "title": "Arquitectura de agentes con Microsoft Agent Framework",
-    "url": "https://mstechgeeks.com/arquitectura-de-agentes-con-microsoft-agent-framework/",
-    "date": "2025-11-11",
-    "tags": [
-      "AI",
-      "Arquitectura",
-      "Agent Framework",
-      "Azure AI Foundry",
-      "Desarrollo Cloud"
-    ],
-    "excerpt": "Cómo diseñar un ecosistema multiagente en Azure que razona, colabora y ejecuta tareas de forma autónoma. Hace tiempo que no escribo en un blog y ya me estaba picando el gusanillo de la escritura.Y qué mejor manera de volver que..."
   }
 ]
