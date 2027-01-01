@@ -1,6 +1,13 @@
 {
   "talks": [
     {
+      "id": "198904",
+      "title": "\"AI mi madre\" Un comité para cambiar un botón",
+      "url": "https://sessionize.com/s/fernando-prada/ai-mi-madre-un-comite-para-cambiar-un-boton/198904",
+      "language": "EN",
+      "excerpt": "Spec, plan, tasks, implementar, verificar. Un pipeline estupendo… si vas a fusionar dos empresas. Pero ¿para cambiar un botón, o un texto de un formulario? Eso ya es convocar un comité: acta, orden del día, reparto de tareas y revisión…"
+    },
+    {
       "id": "192088",
       "title": "Agentes bajo control: las 4 capas de gobernanza que debemos exigir a nuestros agentes.",
       "url": "https://sessionize.com/s/fernando-prada/agentes-bajo-control-las-4-capas-de-gobernanza-que/192088",
